@@ -25,10 +25,10 @@ if TYPE_CHECKING:
 class PackageSettingsOEIS(PackageSettings):
 	urlRepository: str = 'https://github.com/oeis/oeisdata.git'
 	"""Git export of the OEIS: sequence entries in `seq/`, and supporting files, such as b-files, in `files/` through Git LFS."""
-	pathClone: Path = dataclasses.field(default_factory=Path)
+	pathRepository_oeisdata: Path = dataclasses.field(default_factory=Path)
 	"""Local sparse clone of `urlRepository`. Nothing commits to this clone."""
-	pathSnapshot: Path = dataclasses.field(init=False)
-	"""Copy, in the oeisdata directory layout, of the files of `pathClone` for `boxOfIDs`, distributed with the package."""
+	path_oeisdata: Path = dataclasses.field(init=False)
+	"""Copy, in the oeisdata directory layout, of the files of `pathRepository_oeisdata` for `boxOfIDs`, distributed with the package."""
 	pathTerms: Path = dataclasses.field(init=False)
 	"""B-files, in the oeisdata directory layout, of terms computed by this package that oeisdata lacks."""
 
@@ -47,12 +47,12 @@ class PackageSettingsOEIS(PackageSettings):
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		super().__post_init__(identifierPackageFALLBACK)
-		if self.pathClone == Path():
+		if self.pathRepository_oeisdata == Path():
 			if socket.gethostname() == 'duda':
-				self.pathClone = Path('/clones/oeisdata')
+				self.pathRepository_oeisdata = Path('/clones/oeisdata')
 			else:
-				self.pathClone = self.pathPackage.parents[2] / 'oeisdata'
-		self.pathSnapshot = self.pathPackage / 'oeisdata'
+				self.pathRepository_oeisdata = self.pathPackage.parents[2] / 'oeisdata'
+		self.path_oeisdata = self.pathPackage / 'oeisdata'
 		self.pathTerms = self.pathPackage / 'terms'
 		self.boxOfIDsCounting = (*self.boxOfIDsMapFolding, 'A000682', 'A005316', 'A007822', 'A223096')
 		self.boxOfIDs = (*self.boxOfIDsMapFolding

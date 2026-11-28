@@ -38,14 +38,15 @@ from mapFolding.kitFilesystem import writeText
 from more_itertools import consume
 from operator import attrgetter, itemgetter
 from pathlib import Path, PurePosixPath
+from tqdm import tqdm
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from collections.abc import Iterable, Mapping
 	from dulwich.objects import ObjectID
 
-def 工repo(pathClone: Path, urlRepository: str) -> Repo:
-	"""Open the clone of `urlRepository` at `pathClone`, or make the clone when `pathClone` is absent.
+def 工repo(pathRepository: Path, urlRepository: str) -> Repo:
+	"""Open the clone of `urlRepository` at `pathRepository`, or make the clone when `pathRepository` is absent.
 
 	(AI generated docstring)
 
@@ -53,23 +54,24 @@ def 工repo(pathClone: Path, urlRepository: str) -> Repo:
 
 	Parameters
 	----------
-	pathClone : Path
+	pathRepository : Path
 		Directory of the clone.
 	urlRepository : str
-		Remote repository to clone when `pathClone` does not exist.
+		Remote repository to clone when `pathRepository` does not exist.
 
 	Returns
 	-------
 	repo : Repo
 		The open repository. Close the repository when finished.
 	"""
-	if pathClone.exists():
-		repo: Repo = Repo(pathClone)
+	if pathRepository.exists():
+		repo: Repo = Repo(pathRepository)
 	else:
 		client, path = get_transport_and_path(urlRepository)
-		with closing(client):
-			repo = client.clone(path, str(pathClone), mkdir=True, checkout=False, depth=1, branch='main'
-				, filter_spec=b'blob:none', protocol_version=2, origin_url=urlRepository)
+		with closing(client), tqdm(bar_format='{desc}', leave=False) as tqdmFetch:
+			repo = client.clone(path, str(pathRepository), mkdir=True, checkout=False, depth=1, branch='main'
+				, filter_spec=b'blob:none', protocol_version=2, origin_url=urlRepository
+				, progress=compose_left(bytes.decode, str.strip, tqdmFetch.set_description_str))
 	return repo
 
 def getObjectIDsWanted(boxOfObjectIDs: list[ObjectID]
@@ -149,12 +151,14 @@ def checkoutPaths(boxOfRelativePath: Iterable[PurePosixPath], repo: Repo) -> Rep
 	boxOfObjectIDs: list[ObjectID] = list(filterfalse(repo.object_store.__contains__, lookupObjects.values()))
 	if boxOfObjectIDs:
 		client, path = get_transport_and_path(repo.get_config().get((b'remote', b'origin'), b'url').decode(), config=repo.get_config_stack())
-		with closing(client), closing(MemoryRepo()) as repoObjects:
-			client.fetch(path, repoObjects, determine_wants=partial(getObjectIDsWanted, boxOfObjectIDs), protocol_version=2)
+		with closing(client), closing(MemoryRepo()) as repoObjects, tqdm(bar_format='{desc}', leave=False) as tqdmFetch:
+			client.fetch(path, repoObjects, determine_wants=partial(getObjectIDsWanted, boxOfObjectIDs), protocol_version=2
+				, progress=compose_left(bytes.decode, str.strip, tqdmFetch.set_description_str))
 			repo.object_store.add_objects(tuple(zip(map(repoObjects.object_store.__getitem__, repoObjects.object_store), repeat(None), strict=False)))
 	filterLFS = LFSFilterDriver(LFSStore.from_repo(repo, create=True)
 		, ConfigFile.from_file(BytesIO(repo.object_store.get_raw(lookupObjects.pop(b'.lfsconfig'))[1])))
-	consume(map(writeText, map(partial(readTextGit, repo=repo, filterLFS=filterLFS), lookupObjects.values())
+	consume(map(writeText, map(partial(readTextGit, repo=repo, filterLFS=filterLFS)
+			, tqdm(lookupObjects.values(), desc='Checking out files', leave=False))
 		, map(compose_left(bytes.decode, Path(repo.path).joinpath), lookupObjects), strict=True))
 	return repo
 
@@ -174,8 +178,9 @@ def updateRepo(repo: Repo) -> Repo:
 		The supplied repository.
 	"""
 	client, path = get_transport_and_path(repo.get_config().get((b'remote', b'origin'), b'url').decode(), config=repo.get_config_stack())
-	with closing(client):
-		result = client.fetch(path, repo, depth=1, ref_prefix=[b'refs/heads/main'], filter_spec=b'blob:none', protocol_version=2)
+	with closing(client), tqdm(bar_format='{desc}', leave=False) as tqdmFetch:
+		result = client.fetch(path, repo, depth=1, ref_prefix=[b'refs/heads/main'], filter_spec=b'blob:none', protocol_version=2
+			, progress=compose_left(bytes.decode, str.strip, tqdmFetch.set_description_str))
 	repo.refs.import_refs(Ref(b'refs/remotes/origin'), {Ref(b'main'): result.refs[Ref(b'refs/heads/main')]})
 	repo.refs[Ref(b'HEAD')] = repo.refs[Ref(b'refs/remotes/origin/main')]
 	return repo

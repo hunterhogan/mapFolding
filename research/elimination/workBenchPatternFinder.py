@@ -19,7 +19,7 @@ from mapFolding.measure import invertLeafIn2上nDimensions, 工dimension首零
 from more_itertools import flatten
 from operator import add, iadd, isub, mul
 from pprint import pformat, pprint
-from typing import Any, overload, TYPE_CHECKING
+from typing import Any, cast, overload, TYPE_CHECKING
 import sys
 
 if TYPE_CHECKING:
@@ -29,7 +29,9 @@ if TYPE_CHECKING:
 
 def _getGroupedBy(state: StateElimination, pileTarget: Pile, groupByLeavesAtPiles: tuple[Pile, ...]) -> dict[Leaf | tuple[Leaf, ...], list[Leaf]]:
 	dataframeFoldings: pandas.DataFrame = raiseIfNone(getDataFrameFoldings(state))
-	groupedBy: dict[Leaf | tuple[Leaf, ...], list[Leaf]] = dataframeFoldings.groupby(list(groupByLeavesAtPiles))[pileTarget].apply(list).to_dict()
+	#=SIN= `cast`: pandas-stubs types the keys of `Series.to_dict` as `Hashable`; the keys are the leaves at `groupByLeavesAtPiles`.
+	groupedBy: dict[Leaf | tuple[Leaf, ...], list[Leaf]] = cast('dict[Leaf | tuple[Leaf, ...], list[Leaf]]'
+		, dataframeFoldings.groupby(list(groupByLeavesAtPiles))[pileTarget].apply(list).to_dict())
 	return {leaves: sorted(set(boxOfLeaves)) for leaves, boxOfLeaves in groupedBy.items()}
 
 @overload

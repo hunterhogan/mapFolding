@@ -10,6 +10,7 @@ from mapFolding.dataBaskets import StateMapFolding
 from mapFolding.dataStructures import makeDataContainer
 from mapFolding.oeis import getTotalFoldsKnown
 from mapFolding.theTypes import 形ArrayTotalLeaves1D
+from typing import get_args
 import dataclasses
 
 @dataclasses.dataclass(slots=True)
@@ -33,7 +34,7 @@ class LeafSequenceState(StateMapFolding):
 		Array storing the sequence of leaf connections discovered.
 	"""
 
-	leafSequence: 形ArrayTotalLeaves1D = dataclasses.field(default_factory=lambda: 形ArrayTotalLeaves1D([]), init=True, metadata={'dtype': 形ArrayTotalLeaves1D.__args__[1].__args__[0]})
+	leafSequence: 形ArrayTotalLeaves1D = dataclasses.field(default_factory=lambda: 形ArrayTotalLeaves1D([]), init=True, metadata={'dtype': get_args(get_args(形ArrayTotalLeaves1D)[1])[0]})
 	"""
 	Array storing the sequence of leaf connections discovered during computation.
 
@@ -58,7 +59,7 @@ class LeafSequenceState(StateMapFolding):
 
 		"""
 		super().__post_init__()
-		if not self.leafSequence.shape:
+		if self.leafSequence.ndim == 0:
 			totalFoldsKnown: int | None = getTotalFoldsKnown(self.mapShape)
 			if totalFoldsKnown is not None:
 				groupsOfFoldsKnown: int = totalFoldsKnown // self.totalLeaves

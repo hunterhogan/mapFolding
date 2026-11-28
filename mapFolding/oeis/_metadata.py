@@ -6,9 +6,9 @@ from hunterMakesPy import errorL33T
 from itertools import chain, count, filterfalse, islice, repeat, takewhile
 from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, makeTriangle
 from mapFolding.kitFilesystem import readText, writeText
-from mapFolding.oeis._beDRY import format_bFile, formatOEISid, formatOEISname, makeValuesKnown, parse_bFile, parseEntry, parseOffset
+from mapFolding.oeis._beDRY import format_bFile, formatOEISid, formatOEISname, parse_bFile, parseEntry, parseOffset
 from mapFolding.oeis._dataBaskets import MetadataOEISid, MetadataOEISidTriangle
-from mapFolding.oeis._kitFilesystem import filterEntryAbsent, makePathFilename_bFile, makePathFilenameEntry
+from mapFolding.oeis._kitFilesystem import filterEntryAbsent, makePathFilename_bFile, makePathFilenameEntry, readValuesPublished
 from mapFolding.oeis._theSSOT import settingsOEIS
 from operator import add, methodcaller
 from typing import TYPE_CHECKING
@@ -322,13 +322,9 @@ def _makeCoordinatesRow(metadata: MetadataOEISidTriangle, row: int) -> Iterator[
 	return zip(repeat(row), range(metadata['columnStart'], metadata['columnStart'] + metadata['rowLength'](row)))
 
 def _getMetadataOEISid(oeisID: OEISid) -> MetadataOEISid:
-	lookupField: dict[str, list[str]] = parseEntry(readText(makePathFilenameEntry(oeisID, settingsOEIS.pathSnapshot)))
-	contents: str = readText(makePathFilename_bFile(oeisID, settingsOEIS.pathSnapshot), default='')
-	if contents:
-		valuesKnown: dict[int, int] = parse_bFile(contents)
-	else:
-		valuesKnown = makeValuesKnown(lookupField)
-	contents = readText(makePathFilename_bFile(oeisID, settingsOEIS.pathTerms), default='')
+	lookupField: dict[str, list[str]] = parseEntry(readText(makePathFilenameEntry(oeisID, settingsOEIS.path_oeisdata)))
+	valuesKnown: dict[int, int] = readValuesPublished(oeisID, settingsOEIS.path_oeisdata)
+	contents: str = readText(makePathFilename_bFile(oeisID, settingsOEIS.pathTerms), default='')
 	if contents:
 		valuesKnown.update(dissoc(parse_bFile(contents), *valuesKnown))
 	return MetadataOEISid(boxOfCommonNames=lookupCommonNames.get(oeisID, ()), description=' '.join(lookupField['%N']), offset=parseOffset(lookupField), valuesKnown=valuesKnown, valueUnknown=max(valuesKnown) + 1)
@@ -338,12 +334,12 @@ def _makeMetadataOEISidTriangle(oeisID: OEISid, rowLength: Callable[[int], int],
 	return MetadataOEISidTriangle(boxOfCommonNames=metadata['boxOfCommonNames'], description=metadata['description'], offset=metadata['offset']
 		, valuesKnown=metadata['valuesKnown'], valueUnknown=metadata['valueUnknown'], rowLength=rowLength, rowStart=rowStart, columnStart=columnStart)
 
-boxOfOEISidAbsent: tuple[OEISid, ...] = filterEntryAbsent(settingsOEIS.boxOfIDs, settingsOEIS.pathSnapshot)
-"""Implemented OEIS IDs without an entry in `settingsOEIS.pathSnapshot`."""
+boxOfOEISidAbsent: tuple[OEISid, ...] = filterEntryAbsent(settingsOEIS.boxOfIDs, settingsOEIS.path_oeisdata)
+"""Implemented OEIS IDs without an entry in `settingsOEIS.path_oeisdata`."""
 if boxOfOEISidAbsent:
-	from mapFolding.oeis._oeisdataClone import checkoutSnapshot
-	checkoutSnapshot(boxOfOEISidAbsent)
-	boxOfOEISidAbsent = filterEntryAbsent(settingsOEIS.boxOfIDs, settingsOEIS.pathSnapshot)
+	from mapFolding.oeis._oeisdataClone import checkout_oeisdata
+	checkout_oeisdata(boxOfOEISidAbsent)
+	boxOfOEISidAbsent = filterEntryAbsent(settingsOEIS.boxOfIDs, settingsOEIS.path_oeisdata)
 	if boxOfOEISidAbsent:
 		message: str = (f"I could not find OEIS snapshot entries for `{boxOfOEISidAbsent = }`. "
 			"I will continue with the available metadata.\n")

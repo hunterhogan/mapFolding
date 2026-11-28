@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from functools import partial
 from humpy_cytoolz import juxt
-from itertools import chain, repeat
-from mapFolding.kitFilesystem import filterPathAbsent, makePathFilename
+from itertools import chain, filterfalse, repeat
+from mapFolding.kitFilesystem import filterPathAbsent, makePathFilename, readText, writeText
+from mapFolding.oeis._beDRY import format_bFile, makeValuesKnown, parse_bFile, parseEntry
 from oeis_tools import oeis_bfile
 from pathlib import PurePath
 from typing import TYPE_CHECKING
@@ -26,3 +27,22 @@ def makeBoxOfPathFilename[形PurePath: PurePath](boxOfOEISid: Iterable[OEISid], 
 
 def filterEntryAbsent(boxOfOEISid: Iterable[OEISid], path_oeisdata: Path) -> tuple[OEISid, ...]:
 	return filterPathAbsent(boxOfOEISid, partial(makePathFilenameEntry, path_oeisdata=path_oeisdata))
+
+def readValuesPublished(oeisID: OEISid, path_oeisdata: Path) -> dict[int, int]:
+	contents: str = readText(makePathFilename_bFile(oeisID, path_oeisdata), default='')
+	if contents:
+		valuesPublished: dict[int, int] = parse_bFile(contents)
+	else:
+		valuesPublished = makeValuesKnown(parseEntry(readText(makePathFilenameEntry(oeisID, path_oeisdata))))
+	return valuesPublished
+
+def removeTermsPublished(oeisID: OEISid, path_oeisdata: Path, pathTerms: Path) -> Path:
+	pathFilename: Path = makePathFilename_bFile(oeisID, pathTerms)
+	boxOfRecordsPublished: set[str] = set(format_bFile(readValuesPublished(oeisID, path_oeisdata)).splitlines(keepends=True))
+	contents: str = readText(pathFilename, default='')
+	contentsUnpublished: str = ''.join(filterfalse(boxOfRecordsPublished.__contains__, contents.splitlines(keepends=True)))
+	if not contentsUnpublished:
+		pathFilename.unlink(missing_ok=True)
+	elif contentsUnpublished != contents:
+		writeText(contentsUnpublished, pathFilename)
+	return pathFilename
