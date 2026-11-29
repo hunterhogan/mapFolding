@@ -66,7 +66,14 @@ optional-dependencies = { codon = [
 ], pandas = [
   "pandas",
   "pyarrow",
-], polars = ["polars>=1.44.2"] }
+], polars = ["polars>=1.44.2"], testing = [
+  "hypothesis",
+  "packaging",
+  "pandas",
+  "pyarrow",
+  "pytest>=9.0",
+  "pytest-xdist",
+] }
 
 [project.urls]
 Context7 = "https://context7.com/hunterhogan/mapfolding"
@@ -79,7 +86,7 @@ Repository = "https://github.com/hunterhogan/mapFolding.git"
 
 [dependency-groups]
 development = ["gmpy2-stubs", "google-api-python-client-stubs>=1.35.0", "ipykernel", "ipywidgets", "matplotlib", "memray; sys_platform == 'linux'", "mpmath>=1.4.0", "networkx", "pandas-stubs", "py-spy", "pyarrow-stubs", "pytest-cov", "setuptools", "types-networkx", "types-tqdm"]
-testing = ["dulwich", "hypothesis", "ortools", "packaging", "pandas", "polars>=1.44.2", "pyarrow", "pytest>=9.0", "pytest-env", "pytest-xdist"]
+testing = ["dulwich", "mapFolding[testing]", "ortools", "polars>=1.44.2", "pytest-env"]
 
 [build-system]
 requires = ["setuptools"]
@@ -317,7 +324,7 @@ skip-magic-trailing-comma = true
 # === OK_EDIT: path-sync hunterhogan ===
 
 [tool.setuptools]
-package-data = { "*" = ["py.typed"], mapFolding = ["_semiotics.md", "_symbols.md", "oeis/oeisdata/**/*", "oeis/terms/**/*"] }
+package-data = { "*" = ["py.typed"], mapFolding = ["_semiotics.md", "_symbols.md", "oeis/oeisdata/**/*", "oeis/terms/**/*", "tests/dataSamples/*.album", "tests/dataSamples/*.pkl"] }
 packages = { find = { include = ["mapFolding*"] } }
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===

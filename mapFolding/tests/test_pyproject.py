@@ -41,14 +41,18 @@ def test_dependencies(commandImport: list[str], extra: str, expected: Mapping[st
 	pytest.param('oeisdata', {'mapFolding.kitGit'}, id='oeisdata'),
 	pytest.param('ortools', {'mapFolding.algorithms.constraintPropagation'}, id='ortools'),
 	pytest.param('pandas', {'mapFolding.algorithms.matrixMeandersPandas', 'mapFolding.synthesized.matrixMeanders.prunePandas'}, id='pandas'),
+	pytest.param('testing', {'mapFolding.tests', 'mapFolding.tests.conftest', 'mapFolding.tests.conftestAnnex'}, id='testing'),
 ))
 def test_optionalDependencies(commandImport: list[str], extra: str, boxOfModule: set[str]) -> None:
 	"""After `pip install mapFolding[extra]`, each module in `boxOfModule` imports.
 
 	Reference: the modules in the `expected` of `test_dependencies` that lack an import name that `extra` supplies. A distribution
 	in `extra` can require a distribution in another extra, as `ortools` requires `pandas`, so this test ignores other modules.
+	`testing` also supplies the plugin `mapFolding.tests.conftest` and the annex that `mapFolding.tests` re-exports, which
+	another package's tests import.
 
-	Gap: the `testing` dependency group does not install the distributions of the `codon` extra. No module imports `polars`.
+	Gap: the `testing` dependency group does not install the distributions of the `codon` extra. No module imports `polars`. The
+	fixtures that read `dataSamples` call `pandas` and `pyarrow`, which the `testing` extra supplies, only when they run.
 	"""
 	assertEqualTo(boxOfModule.intersection(json.loads(subprocess.run(commandImport, check=True, stdout=subprocess.PIPE).stdout))
 		, set(), 'import_module', extra=extra)

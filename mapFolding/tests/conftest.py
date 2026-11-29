@@ -1,4 +1,8 @@
-"""Fixtures that own temporary files, package state, the processor total, a command, and expensive immutable objects."""
+"""Fixtures that own temporary files, package state, the processor total, a command, and expensive immutable objects.
+
+Another package that counts with `mapFolding` receives these fixtures by registering this module as a plugin in its root
+`conftest.py`: `pytest_plugins = ('mapFolding.tests.conftest',)`.
+"""
 from __future__ import annotations
 
 from functools import partial
@@ -33,7 +37,7 @@ import tomllib
 if TYPE_CHECKING:
 	from collections.abc import Iterator
 	from mapFolding.oeis import OEISid
-	from mapFolding.theTypes import Folding, 形Triangle
+	from mapFolding.theTypes import Default, Folding, 形Triangle
 	from numpy.typing import NDArray
 	from typing import Any
 
@@ -132,10 +136,14 @@ def job(request: pytest.FixtureRequest, tmp_path: Path) -> RecipeJobTheorem2:
 		, pathFilenameTotalFolds=PurePosixPath(tmp_path, 'jobNumba.totalFolds'), totalFoldsMultiplier=state.totalLeaves)
 
 @pytest.fixture
-def argv(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> list[str]:
-	"""Command-line arguments `request.param` in `sys.argv` for one test."""
-	monkeypatch.setattr(sys, 'argv', list(request.param))
-	return sys.argv
+def identifiers(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Default]:
+	"""The `Default` in `request.param`, whose `pathRoot` is a directory owned by one test.
+
+	`pathRoot` changes in place, so a generator that reads the same `Default` from its package also writes there. `pathRoot` is
+	restored after the test.
+	"""
+	with patch.dict(request.param['filesystem'], pathRoot=PurePosixPath(tmp_path)):
+		yield request.param
 
 @pytest.fixture
 def cpuTotal(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[int]:

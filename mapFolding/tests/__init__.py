@@ -2,7 +2,8 @@
 
 Test package organization (in mapFolding/tests/):
 - conftest.py: Fixtures: job directories, album directories, b-file directories, known values, the processor total, written
-	files, Numba jobs, enumerated foldings, expected values and triangle cells from OEIS, and the command that runs `importModules.py`
+	files, Numba jobs, output directories of module generators, enumerated foldings, expected values and triangle cells from
+	OEIS, and the command that runs `importModules.py`
 - conftestAnnex.py: Assertion helpers for mapFolding's own domain objects, re-exported here
 - dataSamples/: Samples shared by several test modules, and facts about them
 - test_A400429.py: Diagonals of the semi-meander triangle, the A005315 anchors, and rational-series coefficients
@@ -34,6 +35,14 @@ Development tool that is not part of the suite:
 
 Each test module holds its own parametrization, imports its assertion helpers from `mapFolding.tests` and its shared samples
 from `mapFolding.tests.dataSamples`, and receives the fixtures in `conftest.py` by name.
+
+Another package that counts or generates with `mapFolding` tests its own algorithms with this infrastructure:
+- Its testing dependencies include `mapFolding[testing]`, which installs everything that this package's tests import.
+- Its root `conftest.py` registers this suite's fixtures as a plugin: `pytest_plugins = ('mapFolding.tests.conftest',)`.
+- Its `tests/__init__.py` re-exports the assertion helpers of `hunterMakesPy.tests`, and the helpers here that it uses.
+- Its tests receive the fixtures by name. `expected` is a(n) of the `oeisID` and `n` parameters, from the stored b-file;
+	`identifiers` gives a generator a `pathRoot` that one test owns; `albumKnown`, `arrayFoldings`, and `pathAlbum` read the
+	albums and enumerated foldings in `dataSamples`, which the distribution includes.
 """
 from __future__ import annotations
 
