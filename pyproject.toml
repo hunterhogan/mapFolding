@@ -56,7 +56,17 @@ dependencies = [
   "tqdm",
   "typing_extensions>=4.16.0",
 ]
-optional-dependencies = { codon = ["codon-jit>=0.4.6; sys_platform == 'linux'", "lief; sys_platform == 'linux'"], oeisdata = ["dulwich>=1.2.21"], ortools = ["ortools"], pandas = ["pandas", "pyarrow"], polars = ["polars>=1.44.2"] }
+optional-dependencies = { codon = [
+  "codon-jit>=0.4.6; sys_platform == 'linux'",
+  "lief; sys_platform == 'linux'",
+], oeisdata = [
+  "dulwich>=1.2.21",
+], ortools = [
+  "ortools",
+], pandas = [
+  "pandas",
+  "pyarrow",
+], polars = ["polars>=1.44.2"] }
 
 [project.urls]
 Context7 = "https://context7.com/hunterhogan/mapfolding"
@@ -69,7 +79,7 @@ Repository = "https://github.com/hunterhogan/mapFolding.git"
 
 [dependency-groups]
 development = ["gmpy2-stubs", "google-api-python-client-stubs>=1.35.0", "ipykernel", "ipywidgets", "matplotlib", "memray; sys_platform == 'linux'", "mpmath>=1.4.0", "networkx", "pandas-stubs", "py-spy", "pyarrow-stubs", "pytest-cov", "setuptools", "types-networkx", "types-tqdm"]
-testing = ["dulwich", "hypothesis", "ortools", "pandas", "polars>=1.44.2", "pyarrow", "pytest>=9.0", "pytest-env", "pytest-xdist"]
+testing = ["dulwich", "hypothesis", "ortools", "packaging", "pandas", "polars>=1.44.2", "pyarrow", "pytest>=9.0", "pytest-env", "pytest-xdist"]
 
 [build-system]
 requires = ["setuptools"]
@@ -143,7 +153,7 @@ strict = true
 testpaths = ["mapFolding/tests"]
 
 [tool.pytest_env]
-HF_HUB_OFFLINE = "1" # Tests read `dataSamples` and never download from a data repository.
+HF_HUB_OFFLINE = "1"  # Tests read `dataSamples` and never download from a data repository.
 # Re-confirmed: numba Version: 0.63.1 2025 December 30
 NUMBA_JIT_COVERAGE = "1"  # This does not work, whether it is 0 or 1.
 # NUMBA_DISABLE_JIT = "1" # This is the only way to get coverage data

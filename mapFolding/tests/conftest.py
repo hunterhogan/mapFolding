@@ -1,14 +1,16 @@
-"""Fixtures that own temporary files, package state, the processor total, and expensive immutable objects."""
+"""Fixtures that own temporary files, package state, the processor total, a command, and expensive immutable objects."""
 from __future__ import annotations
 
 from functools import partial
+from humpy_cytoolz import compose_left, valfilter
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.parseParameters import defineConcurrencyLimit
-from itertools import repeat
+from importlib.metadata import packages_distributions, requires
+from itertools import chain, product as CartesianProduct, repeat
 from mapFolding import kitFilesystem
 from mapFolding.dataBaskets import StateElimination, StateMapFolding
 from mapFolding.kitAST.RecipeJob import RecipeJobTheorem2
-from mapFolding.kitFilesystem import getDataFrameFoldings, makePathFilenameFolds, readAlbum, writeAlbum, writeText
+from mapFolding.kitFilesystem import getDataFrameFoldings, makePathFilenameFolds, readAlbum, readText, writeAlbum, writeText
 from mapFolding.oeis import getMetadata, getTriangle, getValuesKnown
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
@@ -18,18 +20,22 @@ from numba import get_num_threads, set_num_threads
 #=SIN= Type-checker suppression: `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime through `globals()`, which no static checker can see.
 from numba.core.config import NUMBA_NUM_THREADS
 from operator import add
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 import numpy
 import pytest
 import sys
+import tomllib
 
 if TYPE_CHECKING:
 	from collections.abc import Iterator
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Folding, 形Triangle
 	from numpy.typing import NDArray
+	from typing import Any
 
 @pytest.fixture
 def expected(oeisID: OEISid, n: int) -> int:
@@ -140,3 +146,27 @@ def cpuTotal(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) ->
 	set_num_threads(min(request.param, NUMBA_NUM_THREADS))
 	yield request.param
 	set_num_threads(threadsNumba)
+
+@pytest.fixture
+def commandImport(extra: str, pytestconfig: pytest.Config) -> list[str]:
+	"""Command that imports each module in a new interpreter, which lacks what `pip install mapFolding[extra]` does not install.
+
+	`pyproject.toml` supplies the requirements of the package, because the metadata of an editable installation can be out of
+	date. The metadata of each other distribution supplies its requirements. An import name is absent if every distribution that
+	supplies the name is one that the installation does not need. An empty `extra` is an installation without extras.
+	"""
+	project: dict[str, Any] = tomllib.loads(readText(raiseIfNone(pytestconfig.inipath)))['project']
+	boxOfDistribution: set[str] = {canonicalize_name(project['name'])}
+	boxOfRequirement: set[tuple[str, str]] = set()
+	boxOfPending: set[tuple[str, str]] = set(zip(
+		chain(project['dependencies'], {'': (), **project['optional-dependencies']}[extra]), repeat('')))
+	while boxOfPending:
+		boxOfRequirement.update(boxOfPending)
+		specifier, extraRequired = boxOfPending.pop()
+		requirement: Requirement = Requirement(specifier)
+		if requirement.marker is None or requirement.marker.evaluate({'extra': extraRequired}):
+			boxOfDistribution.add(canonicalize_name(requirement.name))
+			boxOfPending.update(set(CartesianProduct(requires(requirement.name) or (), ('', *requirement.extras))) - boxOfRequirement)
+	return [sys.executable, '-X', 'utf8', str(settingsPackage.pathPackage / 'tests' / 'importModules.py')
+		, str(settingsPackage.pathPackage.parent), settingsPackage.identifierPackage
+		, *valfilter(compose_left(partial(map, canonicalize_name), boxOfDistribution.isdisjoint), packages_distributions())]

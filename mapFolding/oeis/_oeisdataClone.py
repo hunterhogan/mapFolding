@@ -3,7 +3,6 @@ from __future__ import annotations
 from functools import partial
 from itertools import filterfalse
 from mapFolding.kitFilesystem import copyTexts, removeDirectoriesEmpty
-from mapFolding.kitGit import checkoutPaths, updateRepo, 工repo
 from mapFolding.oeis._kitFilesystem import filterEntryAbsent, makeBoxOfPathFilename, removeTermsPublished
 from mapFolding.oeis._theSSOT import settingsOEIS
 from more_itertools import consume
@@ -15,6 +14,10 @@ if TYPE_CHECKING:
 	from mapFolding.oeis import OEISid
 
 def checkout_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None) -> Path:
+	#=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
+	# ruff: ignore[import-outside-top-level]
+	from mapFolding.kitGit import checkoutPaths, 工repo
+
 	if boxOfOEISid is None:
 		boxOfOEISid = settingsOEIS.boxOfIDs
 	pathRepository_oeisdata = pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata
@@ -25,6 +28,10 @@ def checkout_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepositor
 
 def update_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None
 		, pathTerms: Path = settingsOEIS.pathTerms) -> Path:
+	#=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
+	# ruff: ignore[import-outside-top-level]
+	from mapFolding.kitGit import updateRepo, 工repo
+
 	if boxOfOEISid is None:
 		boxOfOEISid = settingsOEIS.boxOfIDs
 	with 工repo(pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata, settingsOEIS.urlRepository) as repo:
