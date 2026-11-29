@@ -27,6 +27,8 @@ Maps and leaves
 		Compute cumulative dimension-product sums from the head of a map.
 	getTotalLeaves
 		Compute the definitive total number of leaves for a map shape.
+	makeMapShapeAnte
+		Make the shape of the smaller map that holds the first leaves of a map.
 
 Flow control
 	mapShapeIs2上nDimensions
@@ -414,6 +416,42 @@ def getTotalLeaves(mapShape: tuple[int, ...]) -> int:
 			raise OverflowError(message)
 		productDimensions *= dimension
 	return productDimensions
+
+def makeMapShapeAnte(mapShape: tuple[int, ...]) -> tuple[int, ...]:
+	"""Make the shape of the smaller map that holds the first leaves of `mapShape`.
+
+	(AI generated docstring)
+
+	You can use the result to extend the foldings of a smaller map into foldings of `mapShape`. Leaf
+	labels increase first along the first dimension, so the last dimension alone determines which
+	leaves come last. The smaller map lacks only those leaves, and every leaf and crease that the
+	two maps share has the same labels.
+
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		Positive dimension lengths, with at least one dimension.
+
+	Returns
+	-------
+	mapShapeAnte : tuple[int, ...]
+		`mapShape` with its last length decreased by one. If the last length would become one, the
+		result omits the last dimension, so `(2, 2, 2)` produces `(2, 2)`. If the last length of
+		`mapShape` is already one, the result also omits the last dimension, and both maps have the
+		same leaves.
+
+	Examples
+	--------
+	The module `mapFolding.algorithms.insertion` finds the album that it can extend.
+
+		```python
+		mapShapeAnte: tuple[int, ...] = makeMapShapeAnte(mapShape)
+		```
+	"""
+	mapShapeAnte: tuple[int, ...] = mapShape[:-1]
+	if 2 < mapShape[-1]:
+		mapShapeAnte = (*mapShapeAnte, mapShape[-1] - 1)
+	return mapShapeAnte
 
 #======== Flow control ================================================
 

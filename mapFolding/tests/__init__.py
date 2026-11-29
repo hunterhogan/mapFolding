@@ -26,7 +26,7 @@ Test package organization (in mapFolding/tests/):
 - test_semiotics.py: Dimension-position ideographs and head-relative labels
 
 Development tool that is not part of the suite:
-- createDataSamples.py: Extracts combined leaf domains from the enumerated foldings into `dataSamples`
+- createDataSamples.py: Copies albums, and extracts combined leaf domains from the enumerated foldings, into `dataSamples`
 
 Each test module holds its own parametrization, imports its assertion helpers from `mapFolding.tests` and its shared samples
 from `mapFolding.tests.dataSamples`, and receives the fixtures in `conftest.py` by name.

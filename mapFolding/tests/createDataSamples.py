@@ -1,17 +1,44 @@
 from __future__ import annotations
 
+from functools import partial
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.kitFilesystem import writePython
 from mapFolding.dataBaskets import StateElimination
-from mapFolding.kitFilesystem import getDataFrameFoldings
+from mapFolding.kitFilesystem import copyTexts, getDataFrameFoldings, makePathFilenameFolds
+from mapFolding.kitHuggingFace import downloadPathAbsent
 from mapFolding.theSSOT import settingsPackage
-from pathlib import Path, PurePath
+from more_itertools import consume
+from pathlib import Path, PurePath, PurePosixPath
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from collections.abc import Callable, Sequence
+	from collections.abc import Callable, Iterable, Sequence
 	from typing import Any
 	import pandas
+
+def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
+		(2,), (1, 2), (1, 5), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (3, 3), (3, 4), (2, 2, 2), (2, 2, 2, 2))) -> Path:
+	"""Copy the album of each `mapShape` from `settingsPackage.pathAlbum` to `settingsPackage.pathDataSamples`.
+
+	(AI generated docstring)
+
+	You can use this function to update the albums that the tests read. An album that is absent from
+	`settingsPackage.pathAlbum` is first downloaded from `settingsPackage.repo_idAlbum`. Existing
+	sample albums are replaced.
+
+	Parameters
+	----------
+	boxOfMapShape : Iterable[tuple[int, ...]]
+		Map shapes of the albums to copy. The default is every album that the tests read.
+
+	Returns
+	-------
+	pathDataSamples : Path
+		The directory that received the albums.
+	"""
+	boxOfRelativePath: tuple[PurePosixPath, ...] = tuple(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.album'), boxOfMapShape))
+	consume(map(partial(downloadPathAbsent, pathRepository=settingsPackage.pathAlbum, repo_id=settingsPackage.repo_idAlbum), boxOfRelativePath))
+	return copyTexts(boxOfRelativePath, settingsPackage.pathAlbum, settingsPackage.pathDataSamples)
 
 def makeVerificationDataLeavesDomain(sequenceTotalDimensions: Sequence[int], boxOfLeaves: Sequence[int | Callable[[int], int]], pathFilename: PurePath | None = None, settings: dict[str, dict[str, Any]] | None = None) -> PurePath:
 	"""Create a Python module containing combined domain data for multiple leaves across multiple map shapes.

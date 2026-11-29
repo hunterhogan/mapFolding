@@ -9,6 +9,8 @@
 - sourcesPython.py: Python source texts for the syntax transformations of `mapFolding.kitAST`
 - triangles.py: Triangles of integers, and a sequence that forms a triangle
 - arrayFoldings2上{n}Dimensional.pkl: The enumerated foldings, read by `mapFolding.kitFilesystem.getDataFrameFoldings`
+- p{mapShape}.album: Representative foldings of a map, copied from the albums data repository by
+	`mapFolding.tests.createDataSamples.copyAlbums`
 
 Each test module holds its own parametrization. Consumers do not mutate any object here.
 """

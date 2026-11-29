@@ -236,10 +236,10 @@ def makePathFilenameFolds[形PurePath: PurePath](mapShape: tuple[int, ...], path
 
 	Examples
 	--------
-	The module `mapFolding.algorithms.insertion` locates the album of `mapShape`.
+	The module `mapFolding.algorithms.insertion` names the album of a smaller map.
 
 		```python
-		pathFilenameAlbum: Path = makePathFilenameFolds(mapShape, settingsPackage.pathAlbum, suffix='.album')
+		relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.album')
 		```
 	"""
 	return makePathFilename(path, 'p' + 'x'.join(map(str, mapShape)), suffix=suffix)
@@ -432,7 +432,7 @@ def iterableToCSV(boxOfBoxes: Iterable[Iterable[Any]], pathFilename: Path, *, ap
 	`writeAlbum` writes each folding as a CSV record.
 
 		```python
-		return iterableToCSV(album, pathFilename)
+		iterableToCSV(album, pathFilename.with_name(f'{pathFilename.name}.incomplete'))
 		```
 	"""
 	pathFilename.parent.mkdir(parents=True, exist_ok=True)
@@ -494,20 +494,25 @@ def saveTotal(pathFilename: PathLike[str], countTotal: int) -> PurePosixPath:
 	try:
 		pathFilenameWritten: Path | str = writeStringToHere(str(countTotal), pathFilename)
 
+	#ruff: ignore[blind-except]  #=SIN= We want to recover from everything.
 	except BaseException as ERRORmessage:
 
+		#ruff: ignore[too-many-statements-in-try-clause]  #=SIN= No, it's not.
 		try:
 			stdout.write((banner := '\n' + ' '.join(['countTotal'] * 5) + '\n') + f"\n{countTotal = }\n" + banner)
 			stdout.writelines(str(ERRORmessage))
 			stdout.write(banner + f"\n{countTotal = }\n" + banner)
 
+			#ruff: ignore[os-getcwd, os-path-join]  #=SIN= The point is to not use pathlib since it just failed.
 			pathFilenameWritten = os.path.join(os.getcwd(), 'countTotal' + ''.join(((countTotal % 3) + 2) * ['YO_']) + '.txt')
 
+			#ruff: ignore[open-file-with-context-handler]  #=SIN= The contextmanager failed.
 			streamWriteFallback: TextIOWrapper = Path(pathFilenameWritten).open('w', encoding='utf-8')
 			streamWriteFallback.write(str(countTotal))
 			streamWriteFallback.close()
 			stdout.write(pathFilenameWritten)
 
+		#ruff: ignore[bare-except]  #=SIN= We want to recover from everything.
 		except:
 			stdout.write(str(countTotal))
 			pathFilenameWritten = ''
@@ -520,7 +525,13 @@ def writeAlbum(album: Iterable[Folding], pathFilename: Path) -> Path:
 
 	You can use this function to persist a collection of foldings for `readAlbum` or
 	`streamAlbum`. This function delegates writing to `iterableToCSV`, which creates missing
-	parent directories and replaces existing file contents.
+	parent directories.
+
+	Incomplete Albums
+	-----------------
+	This function writes the records to a file in the same directory, whose name is the name of
+	`pathFilename` followed by `'.incomplete'`. After all records have been written, that file
+	replaces `pathFilename`. If `album` fails or the computation stops, `pathFilename` is unchanged.
 
 	Parameters
 	----------
@@ -541,7 +552,7 @@ def writeAlbum(album: Iterable[Folding], pathFilename: Path) -> Path:
 	`streamAlbum`
 		Read saved folding records without loading the complete album.
 	"""
-	return iterableToCSV(album, pathFilename)
+	return iterableToCSV(album, pathFilename.with_name(f'{pathFilename.name}.incomplete')).replace(pathFilename)
 
 def writeDiagonal(lookupDiagonal: Mapping[int, int], pathFilename: Path, 次diagonal: int, *, append: bool = False) -> Path:
 	"""Write `lookupDiagonal` as sorted group, diagonal-offset, and value records.

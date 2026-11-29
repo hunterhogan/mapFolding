@@ -77,23 +77,20 @@ def pathLikeWrite(request: pytest.FixtureRequest, pathRootJobDEFAULT: Path) -> P
 def pathAlbum(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
 	"""Album directory, owned by one test, in place of `settingsPackage.pathAlbum`.
 
-	The directory holds a copy of the stored album of the `mapShape` in `request.param`, or no album if `request.param` is `None`.
+	The directory holds a copy of the sample album of the `mapShape` in `request.param`, or no album if `request.param` is `None`.
 	"""
 	if request.param is not None:
-		writeAlbum(readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathAlbum, suffix='.album'))
+		writeAlbum(readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathDataSamples, suffix='.album'))
 			, makePathFilenameFolds(request.param, tmp_path, suffix='.album'))
 	monkeypatch.setattr(settingsPackage, 'pathAlbum', tmp_path)
 	return tmp_path
 
 @pytest.fixture(scope='session')
 def albumKnown(request: pytest.FixtureRequest) -> tuple[Folding, ...]:
-	"""The stored album of the `mapShape` in `request.param`, or no foldings if `request.param` is `None`.
-
-	Session scope reads each album once, before `pathAlbum` redirects `settingsPackage.pathAlbum`.
-	"""
+	"""The sample album of the `mapShape` in `request.param`, or no foldings if `request.param` is `None`."""
 	albumKnown: tuple[Folding, ...] = ()
 	if request.param is not None:
-		albumKnown = readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathAlbum, suffix='.album'))
+		albumKnown = readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathDataSamples, suffix='.album'))
 	return albumKnown
 
 @pytest.fixture

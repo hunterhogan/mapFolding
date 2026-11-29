@@ -2,80 +2,74 @@
 
 (AI generated docstring)
 
-You can read an album for a map with one fewer dimension and build constrained elimination branches
-for a map whose dimension lengths are all two. You can also record the folding collection already
-present in state.
+You can read an album for a map with one fewer dimension, build constrained elimination branches
+for a map whose dimension lengths are all two, and save the completed foldings as an album.
 
 Contents
 --------
 Functions
-	makeAlbum2上nDimensional
-		Build target-map search spaces from an album with one fewer dimension.
-	makeDescendants
-		Build constrained target-map branches from one smaller-map folding.
-	recordAlbum2上nDimensional
-		Write the state's collected folding representatives to an album.
+	doTheNeedful
+		Extend the album of a smaller map and write an album.
 """
 
 from __future__ import annotations
 
-# DEVELOPMENT module.
-from __future__ import annotations
-
-from concurrent.futures import as_completed, ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
 from humpy_cytoolz import keyfilter as filterPile
-from itertools import pairwise
+from itertools import cycle, pairwise, repeat
 from mapFolding import 一, 二, 零
+from mapFolding.algorithms.eliminationCrease import doTheNeedful as eliminateFolds
+from mapFolding.beDRY import defineProcessorLimit, makeMapShapeAnte, validateMapShape
 from mapFolding.choicesLeaf import makeAntiChoicesLeaf
 from mapFolding.dataBaskets import PermutationSpace, StateElimination
 from mapFolding.filters import 是valid
-from mapFolding.kitFilesystem import makePathFilenameFolds, readAlbum, writeAlbum
+from mapFolding.kitFilesystem import makePathFilenameFolds, streamAlbum, writeAlbum
+from mapFolding.kitHuggingFace import downloadPathAbsent, locatePathFAILearly
 from mapFolding.leafDomains import getDomainLeaf
-from mapFolding.oeis import makeMapShape
 from mapFolding.pinIt import atPileExcludeLeaf, excludeLeaf_rBeforeLeaf_k, pinLeavesDimension二, pinPilesAtEnds
 from mapFolding.reduceIt import boxOfFunctionsReduction2上nDimensional, reduceLeafSpace
 from mapFolding.theSSOT import settingsPackage
+from pathlib import PurePosixPath
 from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
 from Z0Z_tools import DOTitems
 
 if TYPE_CHECKING:
-	from collections.abc import Iterable
-	from concurrent.futures import Future
+	from collections.abc import Callable, Iterable
+	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.theTypes import ChoicesLeaf, Folding, Leaf, Pile
 	from pathlib import Path
 
-def makeDescendants(folding: Folding, state: StateElimination, position: int) -> StateElimination:
-	"""Build constrained target-map branches from one smaller-map folding.
+def _makeDescendants(diagram: Folding, mapShape: tuple[int, ...], position: int) -> StateElimination:
+	"""I use this operation to build constrained target-map branches from one smaller-map folding.
 
 	(AI generated docstring)
 
-	You can use the leaf ordering in `folding` to restrict the target map in `state`. You try possible
-	piles for the final leaf in `folding`, pin end piles, and reduce the resulting branches. You update
-	`state` in place and receive progress output.
+	The leaf order in `diagram` restricts the target map. I try possible piles for the final leaf in
+	`diagram`, pin end piles, and reduce the resulting branches.
 
 	Parameters
 	----------
-	folding : Folding
+	diagram : Folding
 		Source folding from the album for a map with one fewer dimension.
-	state : StateElimination
-		Target elimination state with every dimension length equal to two and appropriate reductions
-		configured.
+	mapShape : tuple[int, ...]
+		Dimension lengths of the target map, each equal to two.
 	position : int
-		Progress-display row assigned to this worker.
+		Progress-display row assigned to this source folding.
 
 	Returns
 	-------
 	state : StateElimination
-		The same state with accumulated constrained permutation spaces. You do not obtain a count of all
-		descendants.
+		New state with accumulated constrained permutation spaces, without a count of all descendants.
 	"""
-	leaf一: Leaf = folding[-1]
+	state: StateElimination = StateElimination(mapShape, boxOfFunctionsReduction=boxOfFunctionsReduction2上nDimensional)
+	leaf一: Leaf = diagram[-1]
 	domain一: range = getDomainLeaf(state, leaf一)
-	leaves: tuple[Leaf, ...] = tuple(reversed(folding[2:-1]))
+	leaves: tuple[Leaf, ...] = tuple(reversed(diagram[2:-1]))
 	antiChoicesLeaf: ChoicesLeaf = makeAntiChoicesLeaf(state.totalLeaves, leaves)
 	boxOfPermutationSpace: list[PermutationSpace] = []
-	for pile in tqdm(domain一, total=len(domain一), disable=False, position=position, leave=False, desc=f"for pile in domain一 of folding {folding[2:6]}"):
+	for pile in tqdm(domain一, total=len(domain一), disable=False, position=position, leave=False, desc=f"for pile in domain一 of diagram {diagram[2:6]}"):
 		boxOfPermutationSpace.extend(state.boxOfPermutationSpace)
 		state.boxOfPermutationSpace = []
 
@@ -98,7 +92,7 @@ def makeDescendants(folding: Folding, state: StateElimination, position: int) ->
 					state = pinLeavesDimension二(state, CPUlimit=True)
 
 			domain_r: Iterable[Pile] = tuple(filter(state.pile.__gt__, getDomainLeaf(state, r)))
-			pilesForOthers: set[Pile] = set(range(len(folding) - state.pile - 次)).intersection(domain_r)
+			pilesForOthers: set[Pile] = set(range(len(diagram) - state.pile - 次)).intersection(domain_r)
 			for pileSacrifice in pilesForOthers:
 				state.boxOfPermutationSpace = 是valid(atPileExcludeLeaf(state.boxOfPermutationSpace, pileSacrifice, r))
 
@@ -111,94 +105,74 @@ def makeDescendants(folding: Folding, state: StateElimination, position: int) ->
 	state.boxOfPermutationSpace.extend(boxOfPermutationSpace)
 	return state
 
-def makeAlbum2上nDimensional(state: StateElimination, workersMaximum: int) -> StateElimination:
-	"""Build target-map search spaces from an album with one fewer dimension.
+def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> Path:
+	"""Extend the album of a map with one fewer dimension and write an album.
 
 	(AI generated docstring)
 
-	You can read the previous-dimension album from `settingsPackage.pathAlbum`,
-	process each source folding with `makeDescendants`, and gather worker permutation spaces and
-	folding collections.
-
-	Concurrency
-	-----------
-	Tasks run through `concurrent.futures.ProcessPoolExecutor`. Each task receives a new elimination
-	state initialized with a shallow copy of the supplied permutation-space list.
+	You can constrain the target map with each folding in the smaller album, complete the remaining
+	branches with `mapFolding.algorithms.eliminationCrease`, and save the foldings in ascending order with
+	`mapFolding.kitFilesystem.writeAlbum`. You use the shared `settingsPackage.pathAlbum` as the output
+	directory. You receive progress output.
 
 	Parameters
 	----------
-	state : StateElimination
-		Target elimination state with every dimension length equal to two. The previous-dimension album must
-		exist.
-	workersMaximum : int
-		Positive maximum number of worker processes.
-
-	Returns
-	-------
-	state : StateElimination
-		The same state with active spaces replaced by worker results and worker folding collections appended.
-
-	See Also
-	--------
-	`makeDescendants`
-		Build target-map branches from one source folding instead of a complete album.
-
-	Examples
-	--------
-	The insertion script prepares target-map search spaces from the preceding album.
-
-		```python
-		state = makeAlbum2上nDimensional(state, 14)
-		```
-
-	"""
-	album: Iterable[Folding] = readAlbum(makePathFilenameFolds(makeMapShape('A001417', state.totalDimensions - 1), settingsPackage.pathAlbum, suffix='.album'))
-
-	with ProcessPoolExecutor(workersMaximum) as concurrencyManager:
-		boxOfClaimTickets: list[Future[StateElimination]] = []
-		for position, folding, in enumerate(album):
-			stateCopy: StateElimination = StateElimination(state.mapShape, state.boxOfPermutationSpace.copy()
-						, boxOfFunctionsReduction=boxOfFunctionsReduction2上nDimensional
-					)
-			boxOfClaimTickets.append(concurrencyManager.submit(makeDescendants, folding, stateCopy, position % workersMaximum + 1))
-
-		state.boxOfPermutationSpace = []
-
-		for claimTicket in tqdm(as_completed(boxOfClaimTickets), total=len(boxOfClaimTickets), disable=False, desc='for folding in album'):
-			sherpa: StateElimination = claimTicket.result()
-			state.boxOfPermutationSpace.extend(sherpa.boxOfPermutationSpace)
-			state.boxOfFolding.extend(sherpa.boxOfFolding)
-
-	return state
-
-def recordAlbum2上nDimensional(state: StateElimination) -> Path:
-	"""Write the state's collected folding representatives to an album.
-
-	(AI generated docstring)
-
-	You can sort `state.boxOfFolding` and save the collection with `mapFolding.kitFilesystem.writeAlbum`
-	to the album directory. You save only collected foldings, without enumerating unresolved
-	permutation spaces.
-
-	Parameters
-	----------
-	state : StateElimination
-		Elimination state providing the map shape and folding collection to write.
+	mapShape : tuple[int, ...]
+		At least three dimension lengths, each equal to two. The album of the map with one fewer
+		dimension must exist in `settingsPackage.pathAlbum` or in `settingsPackage.repo_idAlbum`.
+	CPUlimit : ConcurrencyLimit = None
+		Processor limit interpreted by `mapFolding.beDRY.defineProcessorLimit`. `None`, `False`, and `0`
+		use available processors; `True` selects one. Positive values limit usage and negative values reserve
+		processors.
 
 	Returns
 	-------
 	pathFilenameAlbum : Path
-		Path of the album written for the state's map shape.
+		Path of the album written for `mapShape`.
+
+	See Also
+	--------
+	`mapFolding.algorithms.insertion.doTheNeedful`
+		Make the same album by inserting leaves.
+
+	Existing Album
+	--------------
+	Before computing, `mapFolding.kitHuggingFace.locatePathFAILearly` raises `FileExistsError` if the album of
+	`mapShape` exists in `settingsPackage.pathAlbum` or in `settingsPackage.repo_idAlbum`. Asking the
+	repository requires a connection unless you set the environment variable `HF_HUB_OFFLINE` to `1`.
 
 	Examples
 	--------
-	The insertion script records its collected foldings.
+	The `easyRun.insertion` module selects this function when `mapShape` satisfies
+	`mapFolding.beDRY.mapShapeIs2上nDimensions`.
 
 		```python
-		recordAlbum2上nDimensional(state)
+		pathFilenameAlbum = doTheNeedful(mapShape, CPUlimit)
 		```
 
 	"""
-	pathFilenameAlbum: Path = makePathFilenameFolds(state.mapShape, settingsPackage.pathAlbum, suffix='.album')
-	writeAlbum(sorted(state.boxOfFolding), pathFilenameAlbum)
-	return pathFilenameAlbum
+	mapShape = validateMapShape(mapShape)
+
+	pathFilenameAlbum: Path = locatePathFAILearly(makePathFilenameFolds(mapShape, PurePosixPath(), suffix='.album')
+		, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
+	workersMaximum: int = defineProcessorLimit(CPUlimit)
+
+	relativePathAnte: PurePosixPath = makePathFilenameFolds(makeMapShapeAnte(mapShape), PurePosixPath(), suffix='.album')
+	diagrams: tuple[Folding, ...] = tuple(streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)))
+	state: StateElimination = StateElimination(mapShape, boxOfFunctionsReduction=boxOfFunctionsReduction2上nDimensional)
+
+	with ExitStack() as resourceManager:
+		mapDiagrams: Callable[[Callable[[Folding, tuple[int, ...], int], StateElimination], Iterable[Folding], Iterable[tuple[int, ...]], Iterable[int]]
+			, Iterable[StateElimination]] = map
+		if 1 < workersMaximum:
+			concurrencyManager: ProcessPoolExecutor = resourceManager.enter_context(ProcessPoolExecutor(workersMaximum))
+			mapDiagrams = concurrencyManager.map
+		for sherpa in tqdm(mapDiagrams(_makeDescendants, diagrams, repeat(mapShape), cycle(range(1, workersMaximum + 1)))
+				, total=len(diagrams), disable=False, desc='for diagram in diagrams'):
+			state.boxOfPermutationSpace.extend(sherpa.boxOfPermutationSpace)
+			state.boxOfFolding.extend(sherpa.boxOfFolding)
+
+	state.moveToBoxOfFolding()
+	if state.boxOfPermutationSpace:
+		state = eliminateFolds(state, workersMaximum)
+	return writeAlbum(sorted(state.boxOfFolding), pathFilenameAlbum)

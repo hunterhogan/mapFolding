@@ -17,8 +17,11 @@ Shared settings
 from __future__ import annotations
 
 from hunterMakesPy import PackageSettings
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from platformdirs import user_data_path
 import dataclasses
+import socket
+import sys
 
 @dataclasses.dataclass
 class mapFoldingPackageSettings(PackageSettings):
@@ -45,8 +48,15 @@ class mapFoldingPackageSettings(PackageSettings):
 	pathDataSamples : Path
 		Derived directory `pathPackage / 'tests' / 'dataSamples'`. Initialization does not create
 		the directory.
+	pathDataRoot : Path
+		Directory that holds the local copy of each data repository. The default is `C:/data` on
+		Hunter's Windows computer and the user-data directory of `identifierPackage` elsewhere.
+		Initialization does not create the directory.
+	repo_idAlbum : str = 'hunterhogan/mapFoldingAlbums'
+		Hugging Face dataset repository of the albums.
 	pathAlbum : Path
-		Directory `pathPackage / 'albums'` shared by album readers and writers.
+		Local copy of `repo_idAlbum`, shared by album readers and writers. The directory is
+		`pathDataRoot` joined with the name of the repository.
 
 	Examples
 	--------
@@ -67,17 +77,25 @@ class mapFoldingPackageSettings(PackageSettings):
 	(AI generated docstring)
 	"""
 
+	pathDataRoot: Path = dataclasses.field(default_factory=Path)
+	"""Directory that holds the local copy of each data repository."""
+
+	repo_idAlbum: str = 'hunterhogan/mapFoldingAlbums'
+	"""Hugging Face dataset repository of the albums."""
 	pathAlbum: Path = dataclasses.field(init=False, default=Path())
+	"""Local copy of `repo_idAlbum`."""
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
-		"""Finish package initialization from `identifierPackageFALLBACK` and derive `pathDataSamples`.
+		"""Finish package initialization from `identifierPackageFALLBACK` and derive the data paths.
 
 		(AI generated docstring)
 
 		This method completes initialization of `mapFoldingPackageSettings`. This method delegates
 		package discovery and package-root resolution to the inherited initialization logic using
 		`identifierPackageFALLBACK`. This method then sets `pathDataSamples` to
-		`pathPackage / 'tests' / 'dataSamples'` so the package can locate bundled sample data.
+		`pathPackage / 'tests' / 'dataSamples'` so the package can locate bundled sample data. This
+		method selects the default `pathDataRoot` if you did not supply one, and derives the local
+		copy of each data repository from `pathDataRoot`.
 
 		Parameters
 		----------
@@ -87,7 +105,12 @@ class mapFoldingPackageSettings(PackageSettings):
 		"""
 		super().__post_init__(identifierPackageFALLBACK)
 		self.pathDataSamples = self.pathPackage / 'tests' / 'dataSamples'
-		self.pathAlbum = self.pathPackage / 'albums'
+		if self.pathDataRoot == Path():
+			if (sys.platform, socket.gethostname()) == ('win32', 'duda'):
+				self.pathDataRoot = Path('C:/data')
+			else:
+				self.pathDataRoot = user_data_path(self.identifierPackage, appauthor=False)
+		self.pathAlbum = self.pathDataRoot / PurePosixPath(self.repo_idAlbum).name
 
 settingsPackage = mapFoldingPackageSettings('mapFolding')
 """Global package settings."""

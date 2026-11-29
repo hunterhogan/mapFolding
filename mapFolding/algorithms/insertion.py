@@ -2,8 +2,8 @@
 
 (AI generated docstring)
 
-You can build leaf orders incrementally and save surviving diagrams as an album.
-You check the arches of each newly inserted leaf in every dimension of the supplied map shape.
+You can build leaf orders incrementally and save surviving diagrams as an album. You can start from
+the album of a smaller map. You check the arches of each newly inserted leaf in every dimension of the supplied map shape.
 
 Contents
 --------
@@ -13,20 +13,23 @@ Functions
 """
 from __future__ import annotations
 
+from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
 from functools import partial
 from hunterMakesPy import decreasing
 from itertools import chain
 from mapFolding import leafOrigin, pileOrigin
-from mapFolding.algorithms.iff import creaseViolation吗 as archesCross吗, getCreasePost as getArchPost, oddLeaf吗
-from mapFolding.beDRY import defineProcessorLimit, getMapShapeProducts, getTotalLeaves, validateMapShape
-from mapFolding.kitFilesystem import makePathFilenameFolds, writeAlbum
+from mapFolding.algorithms.iff import creaseViolation吗 as archesCross吗, getCreasePost as getArchPost, leaf_kBeforeLeaf_r吗, oddLeaf吗
+from mapFolding.beDRY import (
+	defineProcessorLimit, getMapShapeProducts, getTotalLeaves, makeMapShapeAnte, mapShapeIs2上nDimensions, validateMapShape)
+from mapFolding.kitFilesystem import makePathFilenameFolds, streamAlbum, writeAlbum
+from mapFolding.kitHuggingFace import downloadPathAbsent, locatePathFAILearly, pathExists吗
 from mapFolding.theSSOT import settingsPackage
-from multiprocessing.pool import Pool
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from collections.abc import Iterable
+	from collections.abc import Callable, Iterable
 	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.theTypes import Folding, Leaf, Pile
 	from pathlib import Path
@@ -175,9 +178,24 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	Representative selection
 	------------------------
-	You keep the origin leaf at pile zero. At insertion depth three, you retain diagrams where leaf
-	one precedes leaf two. You receive an album containing representatives subject to those restrictions,
-	without a returned count or recorded symmetry multipliers.
+	You keep the origin leaf at pile zero, and you retain diagrams where leaf one precedes leaf two. If
+	`mapShape` has at least three dimensions and every length is two, you also retain only diagrams where
+	the leaves one, two, four, and each later power of two are in that order. The dimensions of such a map
+	are interchangeable, so this order retains one diagram from each group of `factorial(len(mapShape))`
+	diagrams. You receive an album containing representatives subject to those restrictions, without a
+	returned count or recorded symmetry multipliers.
+
+	Existing Album
+	--------------
+	Before computing, `mapFolding.kitHuggingFace.locatePathFAILearly` raises `FileExistsError` if the album of
+	`mapShape` exists in `settingsPackage.pathAlbum` or in `settingsPackage.repo_idAlbum`. Asking the
+	repository requires a connection unless you set the environment variable `HF_HUB_OFFLINE` to `1`.
+
+	Starting Album
+	--------------
+	If the album of the smaller map from `mapFolding.beDRY.makeMapShapeAnte` exists, you extend that album
+	instead of starting with one leaf. An album whose map has at least three dimensions, all of length two,
+	lacks representatives that other maps need, so you extend such an album only for a map of the same kind.
 
 	Parameters
 	----------
@@ -197,8 +215,11 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	------
 	ValueError
 		If shape validation fails or the diagram contains zero leaves.
-	FileExistsError
-		If the destination album already exists.
+
+	See Also
+	--------
+	`mapFolding.algorithms.insertion2上nDimensional.doTheNeedful`
+		Make the same album with elimination when every dimension length is two.
 
 	Examples
 	--------
@@ -216,29 +237,37 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		message: str = f'I received `{mapShape = }` with `{totalLeaves = }`, but I need at least one leaf.'
 		raise ValueError(message)
 
-	leavesInserted: int = 1
-	diagramsAtDepth: Iterable[Folding] = ((leafOrigin,),)
-	pathFilenameAlbum: Path = makePathFilenameFolds(mapShape, settingsPackage.pathAlbum, suffix='.album')
-	if pathFilenameAlbum.exists():
-		message: str = f'I found that `{pathFilenameAlbum = }` already exists.'
-		raise FileExistsError(message)
+	pathFilenameAlbum: Path = locatePathFAILearly(makePathFilenameFolds(mapShape, PurePosixPath(), suffix='.album')
+		, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
 	workersMaximum: int = defineProcessorLimit(CPUlimit)
 
-	with ExitStack() as resourceManager:
-		processManager: Pool | None = None
-		if workersMaximum > 1:
-			processManager = resourceManager.enter_context(Pool(workersMaximum))
-		while leavesInserted < totalLeaves:
-			leavesInserted += 1
-			if processManager is None:
-				diagramsAtDepth = chain.from_iterable(map(partial(_makeDescendants, mapShape=mapShape), diagramsAtDepth))
-			else:
-				diagramsAtDepth = chain.from_iterable(processManager.imap_unordered(partial(_makeDescendants, mapShape=mapShape), diagramsAtDepth, chunksize=2**10))
-			if leavesInserted == 3:
-				diagramsAtDepth = filter(lambda diagram: diagram.index(1) < diagram.index(2), diagramsAtDepth)
-		writeAlbum(diagramsAtDepth, pathFilenameAlbum)
+	lookupLeaf_k: dict[Leaf, Leaf] = {2: 1}
+	if mapShapeIs2上nDimensions(mapShape):
+		mapShapeProducts: tuple[int, ...] = getMapShapeProducts(mapShape)
+		lookupLeaf_k = dict(zip(mapShapeProducts[1:], mapShapeProducts, strict=False))
 
-	return pathFilenameAlbum
+	mapShapeAnte: tuple[int, ...] = makeMapShapeAnte(mapShape)
+	relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.album')
+	if ((mapShapeIs2上nDimensions(mapShape) or not mapShapeIs2上nDimensions(mapShapeAnte))
+		and pathExists吗(relativePathAnte, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
+	):
+		leaf: Leaf = getTotalLeaves(mapShapeAnte)
+		diagrams: Iterable[Folding] = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum))
+	else:
+		leaf = leafOrigin + 1
+		diagrams = ((leafOrigin,),)
+
+	with ExitStack() as resourceManager:
+		mapDiagrams: Callable[[Callable[[Folding], tuple[Folding, ...]], Iterable[Folding]], Iterable[tuple[Folding, ...]]] = map
+		if 1 < workersMaximum:
+			concurrencyManager: ProcessPoolExecutor = resourceManager.enter_context(ProcessPoolExecutor(workersMaximum))
+			mapDiagrams = partial(concurrencyManager.map, chunksize=2**10, buffersize=2 * workersMaximum)
+		while leaf < totalLeaves:
+			diagrams = chain.from_iterable(mapDiagrams(partial(_makeDescendants, mapShape=mapShape), diagrams))
+			if leaf in lookupLeaf_k:
+				diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
+			leaf += 1
+		return writeAlbum(diagrams, pathFilenameAlbum)
 
 # DEVELOPMENT Changes:
 # TODO to make the files smaller, use a truncated notation. The graph notation I created is very

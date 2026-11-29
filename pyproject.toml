@@ -44,6 +44,7 @@ dependencies = [
   "anyascii",
   "astToolkit>=0.14.3",
   "gmpy2",
+  "huggingface_hub",
   "hunterMakesPy>=0.10.2",
   "more_itertools",
   "numba",
@@ -142,6 +143,7 @@ strict = true
 testpaths = ["mapFolding/tests"]
 
 [tool.pytest_env]
+HF_HUB_OFFLINE = "1" # Tests read `dataSamples` and never download from a data repository.
 # Re-confirmed: numba Version: 0.63.1 2025 December 30
 NUMBA_JIT_COVERAGE = "1"  # This does not work, whether it is 0 or 1.
 # NUMBA_DISABLE_JIT = "1" # This is the only way to get coverage data

@@ -1,6 +1,3 @@
-#=SIN=
-# DEVELOPMENT module.
-
 """Generate stamp-folding and meander permutations with linked interval search.
 
 (AI generated docstring)
@@ -12,16 +9,20 @@ selection through `SettingsMode`.
 Contents
 --------
 Search Functions
+	appendFoldings
+		Append completed foldings under the selected family rules.
 	count
 		Explore completions of a prepared search state.
 	cross
 		Explore one crossing and restore the interval links afterward.
+	foldingCanonical吗
+		Test whether a folding represents its equivalence class.
 	insert
 		Insert a configured interval into a node's interval list.
+	makeFolding
+		Make the folding that a completed search state encodes.
 	remove
 		Remove a boundary interval from a node's accessible intervals.
-	savePermutation
-		Append completed leaf orders under the selected family rules.
 	setIntervalEnds
 		Assign a node's interval endpoints from the state.
 	visitIntervals
@@ -72,13 +73,15 @@ Indices
 
 from __future__ import annotations
 
+from hunterMakesPy import oneIndexed
 from itertools import repeat, starmap
+from mapFolding import leafOrigin
+from mapFolding.algorithms.iff import leaf_kBeforeLeaf_r吗
 from typing import TYPE_CHECKING
 import dataclasses
 
 if TYPE_CHECKING:
-	from collections.abc import Sequence
-	from mapFolding.theTypes import Folding
+	from mapFolding.theTypes import Folding, Leaf
 	from typing import Literal, LiteralString
 
 """# DEVELOPMENT mode specific
@@ -214,10 +217,10 @@ class Node:
 
 @dataclasses.dataclass(slots=True)
 class StateStampMeander:
-	n: int
-	boxOfPermutations: list[tuple[int, ...]] = dataclasses.field(default_factory=list[tuple[int, ...]])
+	totalLeaves: int
+	album: list[Folding] = dataclasses.field(default_factory=list[tuple[int, ...]])
 
-	crossingAfter: int = 2
+	leaf: Leaf = 2
 	interval首Permutation: int = empty
 	side: Side = left
 	wind: int = 0
@@ -239,29 +242,29 @@ class StateStampMeander:
 
 	@property
 	def total(self) -> int:
-		"""Obtain the number of permutations collected by the search.
+		"""Obtain the number of foldings collected by the search.
 
 		(AI generated docstring)
 
 		Returns
 		-------
-		totalPermutations : int
-			Current length of `self.boxOfPermutations`.
+		totalFoldings : int
+			Current length of `self.album`.
 		"""
-		return len(self.boxOfPermutations)
+		return len(self.album)
 
 	def __post_init__(self) -> None:
-		"""Allocate interval and node records for the requested number of crossings.
+		"""Allocate interval and node records for the requested number of leaves.
 
 		(AI generated docstring)
 
 		State Initialization
 		--------------------
-		`self.boxOfIntervals` and `self.boxOfNodes` each receive `2 * self.n + 1` fresh records.
+		`self.boxOfIntervals` and `self.boxOfNodes` each receive `2 * self.totalLeaves + 1` fresh records.
 		Empty scratch lists receive entries for the required side and selection indices.
 		The initial crossing links are prepared separately by `initializeState`.
 		"""
-		totalDataStructures: int = 2 * self.n + 1
+		totalDataStructures: int = 2 * self.totalLeaves + 1
 		self.boxOfIntervals = tuple(starmap(Interval, repeat((), totalDataStructures)))
 		self.boxOfNodes = tuple(starmap(Node, repeat((), totalDataStructures)))
 		if not self.end:
@@ -293,30 +296,30 @@ def count(state: StateStampMeander, mode: SettingsMode)  -> StateStampMeander:
 	Returns
 	-------
 	state : StateStampMeander
-		The same state with completed leaf orders appended to `state.boxOfPermutations`.
+		The same state with completed leaf orders appended to `state.album`.
 		Search scratch fields are updated in place.
 	"""
-	if state.n < state.crossingAfter:
-		savePermutation(state, mode)
-	elif mode.meanders and ((state.n - state.crossingAfter) <= state.wind):
+	if state.totalLeaves < state.leaf:
+		appendFoldings(state, mode)
+	elif mode.meanders and ((state.totalLeaves - state.leaf) <= state.wind):
 		state.side = state.boxOfNodes[state.次node].sideWindStop
 		state.次interval[here] = state.boxOfNodes[state.次node].intervalWindStop
 		state.intervalWindStopVisited = False
 		cross(state, mode=mode)
 	else:
 		state.side = left
-		crossingAfter: int = state.crossingAfter
+		leaf: Leaf = state.leaf
 		次node: int = state.次node
 		wind: int = state.wind
 		visitIntervals(state, mode)
 
-		if (not (mode.symmetricSemiMeanders and crossingAfter == 2)
-			and not (mode.semiMeanders and crossingAfter == 2)
-			and not (mode.folds and crossingAfter == 2 and not mode.equivalenceClasses)
-			and not (mode.meanders and crossingAfter == 2 and not mode.equivalenceClasses and state.n % 2)
+		if (not (mode.symmetricSemiMeanders and leaf == 2)
+			and not (mode.semiMeanders and leaf == 2)
+			and not (mode.folds and leaf == 2 and not mode.equivalenceClasses)
+			and not (mode.meanders and leaf == 2 and not mode.equivalenceClasses and state.totalLeaves % 2)
 		):
 			state.side = right
-			state.crossingAfter = crossingAfter
+			state.leaf = leaf
 			state.次node = 次node
 			state.wind = wind
 			visitIntervals(state, mode)
@@ -330,7 +333,7 @@ def visitIntervals(state: StateStampMeander, mode: SettingsMode) -> None:
 	Input Mutation
 	--------------
 	`state` receives each branch's crossing selection and winding-stop status. Completed
-	leaf orders accumulate in `state.boxOfPermutations` during the search.
+	leaf orders accumulate in `state.album` during the search.
 
 	Parameters
 	----------
@@ -339,7 +342,7 @@ def visitIntervals(state: StateStampMeander, mode: SettingsMode) -> None:
 	mode : SettingsMode
 		Family and representative-selection rules applied to each branch.
 	"""
-	crossingAfter: int = state.crossingAfter
+	leaf: Leaf = state.leaf
 	次node: int = state.次node
 	wind: int = state.wind
 	side: Side = state.side
@@ -350,7 +353,7 @@ def visitIntervals(state: StateStampMeander, mode: SettingsMode) -> None:
 
 	while 次interval:
 		次intervalRight: int = state.boxOfIntervals[次interval].to[right]
-		state.crossingAfter = crossingAfter
+		state.leaf = leaf
 		state.次node = 次node
 		state.wind = wind
 		state.side = side
@@ -370,7 +373,7 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 	Input Mutation
 	--------------
 	Interval and permutation links change during the branch and are restored afterward.
-	Completed leaf orders remain in `state.boxOfPermutations`, and scratch fields remain changed.
+	Completed leaf orders remain in `state.album`, and scratch fields remain changed.
 
 	Parameters
 	----------
@@ -391,8 +394,8 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 	intervalWindStopΩ: int = nodeAfter.intervalWindStop
 	sideWindStopΩ: Side = nodeAfter.sideWindStop
 
-	次nodeLeft: int = 2 * state.crossingAfter - 1
-	次nodeRight: int = 2 * state.crossingAfter
+	次nodeLeft: int = 2 * state.leaf - 1
+	次nodeRight: int = 2 * state.leaf
 
 	nodeLeft: Node = state.boxOfNodes[次nodeLeft]
 	nodeRight: Node = state.boxOfNodes[次nodeRight]
@@ -487,7 +490,7 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 	state.intervalEnds = nodeAfter.intervals[side]
 	state.次interval[here] = 次nodeLeft
 	state.end[side] = interval.end[side]
-	state.end[side ^ 1] = state.crossingAfter
+	state.end[side ^ 1] = state.leaf
 	state.次interval[side] = nodeAfter.intervals[side].Ω  # not IntervalEnds.stop
 	state.次interval[side ^ 1] = empty
 	state.次nodeAfter = 次nodeLeft
@@ -496,7 +499,7 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 	side = right
 	state.intervalEnds = nodeAfter.intervals[side]
 	state.次interval[here] = 次nodeRight
-	state.end[side ^ 1] = state.crossingAfter
+	state.end[side ^ 1] = state.leaf
 	state.end[side] = interval.end[side]
 	state.次interval[side ^ 1] = empty
 	state.次interval[side] = nodeAfter.intervals[side].首  # not IntervalEnds.stop
@@ -511,7 +514,7 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 	state.次interval[here] = 次interval
 	updatePermutation(state)
 
-	state.crossingAfter += 1
+	state.leaf += 1
 	state.次node = 次nodeAfter
 	if mode.folds and (wind == 0) and (次interval in {node.intervalsRight.stop, node.intervalsLeft.stop}):
 		pass
@@ -639,61 +642,81 @@ def setIntervalEnds(state: StateStampMeander, node: Node) -> None:
 			node.intervals[side].首 = state.interval[side].首
 			node.intervals[side].Ω = state.interval[side].Ω
 
-def savePermutation(state: StateStampMeander, mode: SettingsMode) -> None:
-	"""Append completed leaf orders under the selected family and symmetry rules.
+def makeFolding(state: StateStampMeander) -> Folding:
+	"""Make the folding that the linked intervals of a completed search state encode.
 
 	(AI generated docstring)
-
-	Permutation Collection
-	----------------------
-	`state.boxOfPermutations` receives the completed leaf order and any required reversal.
-	Semi-meanders gain a fixed initial leaf and shifted labels. Equivalence-class modes
-	can reject a leaf order rather than append it.
 
 	Parameters
 	----------
 	state : StateStampMeander
-		Completed search state whose interval links encode a permutation of `state.n` labels.
-	mode : SettingsMode
-		Family and representative-selection rules for the saved leaf orders.
-	"""
-	permutation: Sequence[int] = [0] * state.n
-	次interval: int = state.interval首Permutation
-	次permutation: int = 0
-	leaf1Visited: bool = False
+		Completed search state with `state.totalLeaves` leaves.
 
-	while 次permutation < state.n:
-		permutation[次permutation] = state.boxOfIntervals[次interval].end[right]
-		if permutation[次permutation] == 1:
-			leaf1Visited = True
-		elif mode.equivalenceClasses and (permutation[次permutation] == state.n) and not leaf1Visited:
-			return
+	Returns
+	-------
+	folding : Folding
+		Leaf labels by pile position. The first label is one.
+	"""
+	diagram: list[Leaf] = []
+	次interval: int = state.interval首Permutation
+	while len(diagram) < state.totalLeaves:
+		diagram.append(state.boxOfIntervals[次interval].end[right])
 		次interval = state.boxOfIntervals[次interval].permutation[right]
-		次permutation += 1
+	return tuple(diagram)
+
+def foldingCanonical吗(folding: Folding) -> bool:
+	"""Test whether `folding` represents its equivalence class.
+
+	(AI generated docstring)
+
+	The representative has the first leaf before the last leaf. The representative is also no greater,
+	in lexicographic order, than the folding with the opposite pile order and the opposite leaf order.
+
+	Parameters
+	----------
+	folding : Folding
+		Complete folding with at least one leaf, whose first leaf label is one.
+
+	Returns
+	-------
+	isCanonical : bool
+		`True` when `folding` is the representative.
+	"""
+	totalLeaves: int = len(folding)
+	return (leaf_kBeforeLeaf_r吗(leafOrigin + oneIndexed, totalLeaves, folding)
+		and folding <= tuple(map((totalLeaves + 1).__sub__, reversed(folding))))
+
+def appendFoldings(state: StateStampMeander, mode: SettingsMode) -> None:
+	"""Append completed foldings to the album under the selected family and symmetry rules.
+
+	(AI generated docstring)
+
+	Album Collection
+	----------------
+	`state.album` receives the completed folding and any required reversal. Semi-meanders gain a
+	fixed first leaf and shifted labels. Equivalence-class modes append only representatives.
+
+	Parameters
+	----------
+	state : StateStampMeander
+		Completed search state whose interval links encode a folding of `state.totalLeaves` leaves.
+	mode : SettingsMode
+		Family and representative-selection rules for the foldings.
+	"""
+	folding: Folding = makeFolding(state)
 
 	if mode.equivalenceClasses:
-		次permutation = 0
-		while 次permutation < state.n:
-			comparisonCanonical: int = state.n - permutation[state.n - 次permutation - 1] + 1
-			if permutation[次permutation] < comparisonCanonical:
-				break
-			if comparisonCanonical < permutation[次permutation]:
-				return
-			次permutation += 1
-
-	elif mode.folds and (not mode.equivalenceClasses) and (2 <= len(permutation)):
-		state.boxOfPermutations.append(tuple(reversed(permutation)))
-
-	elif mode.semiMeanders:
-		permutation = tuple(map((1).__add__, permutation))
-		if 2 <= len(permutation):
-			state.boxOfPermutations.append((1, *reversed(permutation)))
-		permutation = [1, *permutation]
-
-	elif mode.meanders and (not mode.equivalenceClasses) and (2 <= len(permutation)) and state.n % 2:
-		state.boxOfPermutations.append(tuple(reversed(permutation)))
-
-	state.boxOfPermutations.append(tuple(permutation))
+		if foldingCanonical吗(folding):
+			state.album.append(folding)
+	else:
+		if 2 <= len(folding) and (mode.folds or (mode.meanders and state.totalLeaves % 2)):
+			state.album.append(tuple(reversed(folding)))
+		elif mode.semiMeanders:
+			folding = tuple(map(oneIndexed.__add__, folding))
+			if 2 <= len(folding):
+				state.album.append((leafOrigin + oneIndexed, *reversed(folding)))
+			folding = (leafOrigin + oneIndexed, *folding)
+		state.album.append(folding)
 
 #================== Mode-specific functions ================================================================
 
@@ -754,19 +777,19 @@ def updatePermutation(state: StateStampMeander) -> None:
 
 	Input Mutation
 	--------------
-	Permutation links include intervals `2 * state.crossingAfter - 1` and
-	`2 * state.crossingAfter` in place of the selected interval. The original interval's
+	Permutation links include intervals `2 * state.leaf - 1` and
+	`2 * state.leaf` in place of the selected interval. The original interval's
 	links remain available to `restorePermutation`.
 
 	Parameters
 	----------
 	state : StateStampMeander
-		Search state with the selected interval and next crossing number prepared.
+		Search state with the selected interval and next leaf prepared.
 	"""
 	次permutationLeft: int = state.boxOfIntervals[state.次interval[here]].permutation[left]
 	次permutationRight: int = state.boxOfIntervals[state.次interval[here]].permutation[right]
-	次intervalLeft: int = 2 * state.crossingAfter - 1
-	次intervalRight: int = 2 * state.crossingAfter
+	次intervalLeft: int = 2 * state.leaf - 1
+	次intervalRight: int = 2 * state.leaf
 
 	state.boxOfIntervals[次intervalLeft].permutation[left] = 次permutationLeft
 	state.boxOfIntervals[次intervalLeft].permutation[right] = 次intervalRight
@@ -791,7 +814,7 @@ def initializeState(state: StateStampMeander) -> None:
 	Input Mutation
 	--------------
 	`state` receives two linked intervals around leaf one, boundary labels zero and
-	`state.n + 1`, and the initial winding stop. Existing search data is overwritten.
+	`state.totalLeaves + 1`, and the initial winding stop. Existing search data is overwritten.
 
 	Parameters
 	----------
@@ -811,7 +834,7 @@ def initializeState(state: StateStampMeander) -> None:
 	state.intervalEnds = state.boxOfNodes[0].intervalsRight
 	state.次interval[here] = 2
 	state.end[left] = 1
-	state.end[right] = state.n + 1
+	state.end[right] = state.totalLeaves + 1
 	state.次nodeAfter = 1
 	insert(state)
 
@@ -888,11 +911,11 @@ def doTheNeedful(n: int, kind: LiteralString) -> list[Folding]:
 		semiMeanders=kind == 'semi',
 		symmetricSemiMeanders=kind == 'semi-meanders symmetric',
 	)
-	nNormalized: int = n - mode.semiMeanders
-	state: StateStampMeander = StateStampMeander(nNormalized)
-	if nNormalized == 0:
-		savePermutation(state, mode)
+	totalLeaves: int = n - mode.semiMeanders
+	state: StateStampMeander = StateStampMeander(totalLeaves)
+	if totalLeaves == 0:
+		appendFoldings(state, mode)
 	else:
 		initializeState(state)
 		state = count(state, mode)
-	return state.boxOfPermutations
+	return state.album

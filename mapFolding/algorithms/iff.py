@@ -190,6 +190,38 @@ def foldingValid吗(folding: Folding, mapShape: tuple[int, ...]) -> bool:
 	"""
 	return leavesPinnedValid吗(dict(enumerate(folding)), mapShape)
 
+def leaf_kBeforeLeaf_r吗(leaf_k: Leaf, leaf_r: Leaf, folding: Folding) -> bool:
+	"""Test whether `leaf_k` is in an earlier pile than `leaf_r` in `folding`.
+
+	(AI generated docstring)
+
+	You can use this predicate to select one folding from each group of equivalent foldings. The
+	comparison does not depend on whether the first leaf label is zero or one.
+
+	Parameters
+	----------
+	leaf_k : Leaf
+		Leaf in `folding`.
+	leaf_r : Leaf
+		Leaf in `folding`.
+	folding : Folding
+		Complete or partial leaf order.
+
+	Returns
+	-------
+	before : bool
+		`True` when `leaf_k` precedes `leaf_r`, or when `leaf_k` and `leaf_r` are the same leaf.
+
+	Examples
+	--------
+	The module `mapFolding.algorithms.insertion` discards equivalent diagrams after inserting a leaf.
+
+		```python
+		diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
+		```
+	"""
+	return folding.index(leaf_k) <= folding.index(leaf_r)
+
 def leavesPinnedValid吗(leavesPinned: PinnedLeaves, mapShape: tuple[int, ...]) -> bool:
 	"""Validate a concrete `Folding` by checking for crease crossings in every dimension.
 
