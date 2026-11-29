@@ -41,7 +41,6 @@ from operator import attrgetter, methodcaller
 from typing import TYPE_CHECKING, TypeIs
 from Z0Z_tools import DOTvalues
 import numpy
-import pandas
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -239,6 +238,10 @@ def makeAgreements(boxOfPermutationSpace: Sequence[PermutationSpace], arrayFoldi
 	agreements : NDArray[numpy.bool_]
 		`agreements[folding, permutationSpace]` is `True` when that folding agrees with that permutation space.
 	"""
+	#=SIN= Import inside a function: `pandas` is optional.
+	# ruff: ignore[import-outside-top-level]
+	import pandas
+
 	leavesPinned: pandas.DataFrame = (pandas.DataFrame(map(methodcaller('pinnedLeaves'), boxOfPermutationSpace))
 		.melt(ignore_index=False, var_name='pile', value_name='leaf').dropna().astype({'leaf': int}).reset_index(names='permutationSpace'))
 	foldings: pandas.DataFrame = (pandas.DataFrame(arrayFoldings)

@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "mapFolding"
-version = "0.41.0"
+version = "0.41.1"
 description = "Map folding, meanders, stamp folding, semi-meanders. Experiment with algorithm transformations, and analyze computational states."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -56,7 +56,24 @@ dependencies = [
   "tqdm",
   "typing_extensions>=4.16.0",
 ]
-optional-dependencies = { codon = ["codon-jit>=0.4.6; sys_platform == 'linux'", "lief; sys_platform == 'linux'"], oeisdata = ["dulwich>=1.2.21"], ortools = ["ortools"], pandas = ["pandas", "pyarrow"], polars = ["polars>=1.44.2"], testing = ["dulwich>=1.2.21", "hypothesis", "pandas", "pyarrow", "pytest>=9.0", "pytest-xdist"] }
+optional-dependencies = { codon = [
+  "codon-jit>=0.4.6; sys_platform == 'linux'",
+  "lief; sys_platform == 'linux'",
+], oeisdata = [
+  "dulwich>=1.2.21",
+], ortools = [
+  "ortools",
+], pandas = [
+  "pandas",
+  "pyarrow",
+], polars = ["polars>=1.44.2"], testing = [
+  "hypothesis",
+  "packaging",
+  "pandas",
+  "pyarrow",
+  "pytest>=9.0",
+  "pytest-xdist",
+] }
 
 [project.urls]
 Context7 = "https://context7.com/hunterhogan/mapfolding"
@@ -69,7 +86,7 @@ Repository = "https://github.com/hunterhogan/mapFolding.git"
 
 [dependency-groups]
 development = ["gmpy2-stubs", "google-api-python-client-stubs>=1.35.0", "ipykernel", "ipywidgets", "matplotlib", "memray; sys_platform == 'linux'", "mpmath>=1.4.0", "networkx", "pandas-stubs", "py-spy", "pyarrow-stubs", "pytest-cov", "setuptools", "types-networkx", "types-tqdm"]
-testing = ["mapFolding[testing]", "ortools", "polars>=1.44.2", "pytest-env"]
+testing = ["dulwich", "mapFolding[testing]", "ortools", "polars>=1.44.2", "pytest-env"]
 
 [build-system]
 requires = ["setuptools"]
@@ -143,7 +160,7 @@ strict = true
 testpaths = ["mapFolding/tests"]
 
 [tool.pytest_env]
-HF_HUB_OFFLINE = "1" # Tests read `dataSamples` and never download from a data repository.
+HF_HUB_OFFLINE = "1"  # Tests read `dataSamples` and never download from a data repository.
 # Re-confirmed: numba Version: 0.63.1 2025 December 30
 NUMBA_JIT_COVERAGE = "1"  # This does not work, whether it is 0 or 1.
 # NUMBA_DISABLE_JIT = "1" # This is the only way to get coverage data
