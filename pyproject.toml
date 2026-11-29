@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "mapFolding"
-version = "0.40.1"
+version = "0.41.0"
 description = "Map folding, meanders, stamp folding, semi-meanders. Experiment with algorithm transformations, and analyze computational states."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -45,7 +45,7 @@ dependencies = [
   "astToolkit>=0.14.3",
   "gmpy2",
   "huggingface_hub",
-  "hunterMakesPy>=0.10.2",
+  "hunterMakesPy>=0.10.3",
   "more_itertools",
   "numba",
   "numba_progress",
