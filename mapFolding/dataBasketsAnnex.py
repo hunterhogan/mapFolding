@@ -26,7 +26,6 @@ References
 from __future__ import annotations
 
 from contextlib import ExitStack
-from mapFolding.dataBaskets import StateMapFolding, StateMapFoldingSymmetric
 from mapFolding.dataStructures import ShapeArray, ShapeSlicer
 from numba import typeof, types as numba_types
 from numba.core import cgutils
@@ -139,6 +138,10 @@ class 形DataclassNumba(numba_types.StructRef):
 		return tuple(map(unliteral, fields))
 
 形StateMapFoldingNumba = 形DataclassNumba
+
+#=SIN= Late import: `dataBaskets` imports the names above from this module, so they must exist first.
+# ruff: ignore[module-import-not-at-top-of-file]
+from mapFolding.dataBaskets import StateMapFolding, StateMapFoldingSymmetric
 
 @typeof_impl.register(StateMapFoldingSymmetric)
 @typeof_impl.register(StateMapFolding)

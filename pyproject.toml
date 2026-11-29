@@ -41,19 +41,19 @@ classifiers = [
 scripts = { OEIS_for_n = "mapFolding.oeis:OEIS_for_n", getOEISids = "mapFolding.oeis:getOEISids" }
 dependencies = [
   "Z0Z_tools>=4.1.2",
-  "anyascii",
+  "anyascii>=0.3.3",
   "astToolkit>=0.14.3",
-  "gmpy2",
-  "huggingface_hub",
+  "gmpy2>=2.2.2",
+  "huggingface_hub>=1.2.1",
   "hunterMakesPy>=0.10.3",
-  "more_itertools",
-  "numba",
-  "numba_progress",
-  "numpy",
-  "oeis-tools",
-  "platformdirs",
-  "sympy",
-  "tqdm",
+  "more_itertools>=11.0",
+  "numba>=0.63",
+  "numba_progress>=1.1",
+  "numpy>=2.3.2",
+  "oeis-tools>=0.2",
+  "platformdirs>=4.5",
+  "sympy>=1.14",
+  "tqdm>=4.67",
   "typing_extensions>=4.16.0",
 ]
 optional-dependencies = { codon = [
@@ -110,6 +110,21 @@ run = { branch = true, concurrency = ["multiprocessing"], data_file = "mapFoldin
   "mapFolding/algorithms/foldsSymmetric.py",
   "**/Z0Z_*",
 ], parallel = true, source = ["."] }
+
+[tool.importlinter]
+root_package = "mapFolding"
+exclude_type_checking_imports = true
+
+[[tool.importlinter.contracts]]
+name = "Modules outside mapFolding.oeis import only its public API"
+type = "protected"
+protected_modules = ["mapFolding.oeis.*"]
+allowed_importers = ["mapFolding.oeis", "mapFolding.tests"]
+ignore_imports = [
+  "mapFolding.kitAST.oeis.oeisModules -> mapFolding.oeis._symbolic",
+  "mapFolding.kitAST.oeis.oeisTests -> mapFolding.oeis._symbolic",
+  "mapFolding.kitAST.oeis.oeisTests -> mapFolding.oeis._symbolicRelations",
+]
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.isort]
@@ -360,3 +375,6 @@ exclude = ["archive"]
 [tool.updateCitation]
 filenameCitationDOTcff = "CITATION.cff"
 pathFilenameCitationSSOT = "citations/CITATION.cff"
+
+[tool.wheelTest]
+modulesOptional = { "mapFolding.algorithms.constraintPropagation" = "ortools", "mapFolding.algorithms.matrixMeandersPandas" = "pandas", "mapFolding.kitAST.linux" = "lief", "mapFolding.kitGit" = "dulwich", "mapFolding.synthesized.matrixMeanders.prunePandas" = "pandas" }
