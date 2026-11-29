@@ -30,7 +30,7 @@ You can use the package to calculate sequence terms, dissect an algorithm's stat
 | Inspect or change a computation      | [`dataBaskets.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/dataBaskets.py) describes the state containers; [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/) contains source implementations. |
 | Transform or specialize an algorithm | [`kitAST/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/kitAST/) generates variants and jobs, with derived implementations in [`synthesized/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/synthesized/).                |
 | Explore a different search strategy  | [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/) contains elimination, constraint propagation, and insertion; package modules provide search-space analysis.                                                        |
-| Validate a new implementation        | [`test_algorithms.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/test_algorithms.py) compares implementations with known sequence values.                                                                                           |
+| Validate a new implementation        | [`tests/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/tests/) compares implementations with known sequence values; [another package can use its fixtures](#test-your-own-algorithms-with-the-mapfolding-tests).                          |
 
 The module, function, and class docstrings explain parameters, state layouts, mathematical relationships, and implementation details. Use them when choosing an experiment or following a computation through the package.
 
@@ -233,7 +233,7 @@ NumPy and Numba are included in the base dependencies. Optional extras add other
 | `pandas`      | Pandas and Arrow meander implementations                                          |
 | `codon`       | [Codon](https://docs.exaloop.io/)-compiled jobs on Linux                          |
 | `ortools`     | Experimental constraint propagation; installed only on Python versions below 3.15 |
-| `testing`     | Test dependencies and optional implementations exercised by the tests             |
+| `testing`     | Everything that `mapFolding.tests` imports, for testing your own algorithms       |
 | `development` | Profiling, notebooks, type stubs, and development tools                           |
 
 For example:
@@ -266,19 +266,45 @@ On a POSIX shell:
 . .venv/bin/activate
 ```
 
-Then install the development and testing extras:
+Then install the package with the development and testing dependency groups:
 
 ```console
-pip install -e ".[development,testing]"
+pip install -e . --group development --group testing
 ```
 
 Run project commands from the repository root with the environment active. For example, to check the main counting implementations:
 
 ```console
-pytest mapFolding/tests/test_algorithms.py
+pytest mapFolding/tests/test_basecamp.py
 ```
 
-The tests compare algorithm variants with known OEIS values and exercise generated jobs. When adding a counting implementation, extend the relevant test cases in [`test_algorithms.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/test_algorithms.py). Triangle conversions, OEIS updates, and sequence formulas have dedicated checks in `test_dataStructures.py`, `test_oeis.py`, and `test_oeis_byFormula.py`; supporting behavior has its own tests in `mapFolding/tests`.
+The tests compare algorithm variants with known OEIS values and exercise generated jobs. When adding a counting implementation, add its `flow` to the parametrization of the relevant test in [`test_basecamp.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/test_basecamp.py). Triangle conversions, OEIS updates, and sequence formulas have dedicated checks in `test_dataStructures.py`, `test_oeis.py`, and `test_byFormula.py`; supporting behavior has its own tests in `mapFolding/tests`.
+
+### Test your own algorithms with the mapFolding tests
+
+A package that counts with `mapFolding`, or generates its own modules with `mapFolding.kitAST`, can use the fixtures of `mapFolding.tests` as an ordinary pytest plugin. Add `mapFolding[testing]` to its testing dependencies, then register the plugin in the root `conftest.py` of its tests:
+
+```python
+pytest_plugins = ('mapFolding.tests.conftest',)
+```
+
+Each test receives the fixtures by name. `expected` is a(n) of the test's `oeisID` and `n` parameters, read from the b-file that `mapFolding.oeis` stores, and `identifiers` gives a module generator a `pathRoot` that one test owns:
+
+```python
+from itertools import product as CartesianProduct
+from hunterMakesPy.tests import assertEqualTo
+from mapFolding.dataBaskets import StateMapFolding
+from mapFolding.oeis import makeMapShape
+from yourPackage import counting
+import pytest
+
+@pytest.mark.parametrize('oeisID, n', tuple(CartesianProduct(('A001417',), range(3, 7))))
+def test_doTheNeedful(oeisID: str, n: int, expected: int) -> None:
+	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
+	assertEqualTo(counting.doTheNeedful(StateMapFolding(mapShape)).totalFolds, expected, counting.doTheNeedful.__name__, mapShape)
+```
+
+Each fixture in [`mapFolding/tests/conftest.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/conftest.py) documents what it yields, and [`mapFolding/tests/__init__.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/__init__.py) describes the samples that the distribution includes.
 
 ## The supplemental guides explain the notation and how to type it
 

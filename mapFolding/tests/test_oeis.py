@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 import pytest
 import re as regex
+import sys
 
 if TYPE_CHECKING:
 	from _pytest.capture import CaptureResult
@@ -156,9 +157,10 @@ def test_getOEISids(capsys: pytest.CaptureFixture[str], oeisID: OEISid) -> None:
 	, pytest.param(('OEIS_for_n', 'A001415', '6'), 10512, id='A001415-6')
 	, pytest.param(('OEIS_for_n', 'A000560', '3'), 2, id='A000560-3')
 	, pytest.param(('OEIS_for_n', 'A001418', '1'), 1, id='A001418-1')
-), indirect=['argv'])
-def test_OEIS_for_n(capsys: pytest.CaptureFixture[str], argv: list[str], expected: int) -> None:
+))
+def test_OEIS_for_n(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, argv: tuple[str, ...], expected: int) -> None:
 	"""Reference: A000136(3), A001415(3), the documented example A001415(6), A000560(3), and A001418(1) in the OEIS b-files."""
+	monkeypatch.setattr(sys, 'argv', list(argv))
 	OEIS_for_n()
 	printed: CaptureResult[str] = capsys.readouterr()
 	assertEqualTo(printed.err, '', OEIS_for_n.__name__, argv)
@@ -172,11 +174,13 @@ def test_OEIS_for_n(capsys: pytest.CaptureFixture[str], argv: list[str], expecte
 	, pytest.param(('OEIS_for_n', 'A001415', 'NE'), 2, '', r'(?s).*invalid int value.*', id='stringNE')
 	, pytest.param(('OEIS_for_n', 'A001418', '0'), 1, '', r'(?s)Error: .*not defined.*offset.*', id='belowOffset')
 	, pytest.param(('OEIS_for_n', '--help'), 0, r'(?s).*Available OEIS sequences:.*Usage examples:.*', '', id='help')
-), indirect=['argv'])
-def test_OEIS_for_nError(capsys: pytest.CaptureFixture[str], argv: list[str], exitCode: int, patternOut: str, patternErr: str) -> None:
+))
+def test_OEIS_for_nError(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, argv: tuple[str, ...], exitCode: int, patternOut: str
+	, patternErr: str) -> None:
 	"""Reference: `argparse` exits with code 2 and its usage error, or with code 0 after `--help`; `OEIS_for_n` exits with code 1 and its
 	message.
 	"""
+	monkeypatch.setattr(sys, 'argv', list(argv))
 	with pytest.raises(SystemExit) as exitInformation:
 		OEIS_for_n()
 	printed: CaptureResult[str] = capsys.readouterr()
