@@ -14,6 +14,8 @@ Functions
 		Rename a function definition in `node` when the function name matches `identifier`.
 	renameName
 		Rename matching name nodes in the supplied syntax tree.
+	resolvePathFilenameModule
+		Resolve the filename of a generated module from the caller's `**override` and `identifiers`.
 	setDatatypeViaImport
 		Replace datatype import aliases in generated function and module containers.
 	toDisk
@@ -188,9 +190,20 @@ def toDisk(ingredientsModule: IngredientsModule, identifiers: Default, override:
 		toDisk(ingredientsModule, identifiers, override, 名Module)
 		```
 	"""
+	return ingredientsModule.write_astModule(resolvePathFilenameModule(identifiers, override, 名Module)
+		, override.get('名Package') or identifiers['module']['package'])
+
+def resolvePathFilenameModule(identifiers: Default, override: DefaultOverride, 名Module: str) -> PurePath:
+	"""Resolve the filename of a generated module from the caller's `**override` and `identifiers`.
+
+	(AI generated docstring)
+
+	An explicit truthy `pathFilename` in `override` is the filename. Otherwise, truthy values of `logicalPathInfix`,
+	`pathRoot`, and `fileExtension` in `override` precede `identifiers['logicalPath']['synthetic']`,
+	`identifiers['filesystem']['pathRoot']`, and `settingsPackage.fileExtension`, and
+	`mapFolding.kitAST.paths.makePathFilenameModule` constructs the filename with the stem `名Module`.
+	"""
 	logicalPathInfix: identifierDotAttribute = override.get('logicalPathInfix') or identifiers['logicalPath']['synthetic']
 	pathRoot: PathLike[str] = override.get('pathRoot') or identifiers['filesystem']['pathRoot']
-	名Package: str = override.get('名Package') or identifiers['module']['package']
 	fileExtension: str = override.get('fileExtension') or settingsPackage.fileExtension
-	pathFilename: PurePath = override.get('pathFilename') or makePathFilenameModule(pathRoot, logicalPathInfix, 名Module, fileExtension)
-	return ingredientsModule.write_astModule(pathFilename, 名Package)
+	return override.get('pathFilename') or makePathFilenameModule(pathRoot, logicalPathInfix, 名Module, fileExtension)

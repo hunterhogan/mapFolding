@@ -60,4 +60,4 @@ from mapFolding.kitAST._containers import (
 # isort: split
 from mapFolding.kitAST._beDRY import (
 	removeFunctionDef as removeFunctionDef, renameFunctionDef as renameFunctionDef, renameName as renameName,
-	setDatatypeViaImport as setDatatypeViaImport, toDisk as toDisk)
+	resolvePathFilenameModule as resolvePathFilenameModule, setDatatypeViaImport as setDatatypeViaImport, toDisk as toDisk)

@@ -17,6 +17,8 @@ Variables
 		Access identifier and output defaults for symmetric folding modules.
 	defaultMatrixMeanders
 		Access identifier and output defaults for matrix-meander modules.
+	defaultOEIS
+		Access identifier and output defaults for the OEIS formula module, its tests, and their samples.
 	lookupMapFoldingEstimates
 		Look up selected fold-count estimates for expensive map shapes.
 """
@@ -185,6 +187,33 @@ defaultMatrixMeanders['variable'].update({
 })
 defaultMatrixMeanders['logicalPath']['default'] = defaultMatrixMeanders['logicalPath']['algorithm']
 defaultMatrixMeanders['module']['default'] = defaultMatrixMeanders['module']['algorithm']
+
+defaultOEIS: Default = deepcopy(default)
+"""Access identifier and output defaults for the OEIS formula module, its tests, and their samples.
+
+(AI generated docstring)
+
+The label `byFormula` names the formula module, `samples` the module and variable of the stored values that the tests
+read, `testsByFormula` the tests of the formulas, and `testsTriangle` the tests of the triangle relations.
+"""
+defaultOEIS['function'].update({
+	'testsByFormula': 'test_byFormula'
+	, 'testsTriangle': 'test_relationsTriangle'
+})
+defaultOEIS['logicalPath'].update({
+	'byFormula': 'oeis'
+	, 'samples': 'tests.dataSamples'
+	, 'tests': 'tests'
+})
+defaultOEIS['module'].update({
+	'byFormula': 'byFormula'
+	, 'samples': 'oeis'
+	, 'testsByFormula': 'test_byFormula'
+	, 'testsTriangle': 'test_relationsTriangle'
+})
+defaultOEIS['variable'].update({
+	'samples': 'lookupValues'
+})
 
 lookupMapFoldingEstimates: Final[dict[tuple[int, ...], int]] = {
 	(2, 2, 2, 2, 2, 2, 2, 2): 798148657152000

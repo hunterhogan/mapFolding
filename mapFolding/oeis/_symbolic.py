@@ -403,9 +403,6 @@ def callStored吗(call: AppliedUndef) -> bool:
 			pass
 	return stored
 
-def expressionStored吗(expression: Basic) -> bool:
-	return all(map(callStored吗, expression.doit().atoms(AppliedUndef)))
-
 def makeIndicesCall(domain: Range, call: AppliedUndef) -> frozenset[int]:
 	oeisID: OEISid = getOEISid(call)
 	boxOfIndices: dict[int, int] | dict[int, list[int]] = getValuesKnown(oeisID)
@@ -426,19 +423,32 @@ def makeIndicesCall(domain: Range, call: AppliedUndef) -> frozenset[int]:
 			pass
 	return frozenset(boxOf_n)
 
-def makeIndicesRelation(relation: 形Relation) -> tuple[int, ...]:
+def instantiateSide(nInstance: int, side: Expr) -> Expr:
+	return side.xreplace({n: Integer(nInstance)}).doit()
+
+def instantiateEquation(lhs: Expr, rhs: Expr, nInstance: int) -> tuple[int, Expr, Expr]:
+	return (nInstance, instantiateSide(nInstance, lhs), instantiateSide(nInstance, rhs))
+
+def instanceStored吗(instance: tuple[int, Expr, Expr]) -> bool:
+	_nInstance, lhs, rhs = instance
+	return all(map(callStored吗, lhs.atoms(AppliedUndef) | rhs.atoms(AppliedUndef)))
+
+def makeInstanceFlat(instance: tuple[int, Expr, Expr]) -> tuple[int, Expr, Expr]:
+	nInstance, lhs, rhs = instance
+	return (nInstance, makeEquationFlat(lhs), makeEquationFlat(rhs))
+
+def makeInstancesRelation(relation: 形Relation) -> tuple[tuple[int, Expr, Expr], ...]:
 	equation, domain = relation
-	boxOf_n: tuple[int, ...] = ()
+	boxOfInstances: tuple[tuple[int, Expr, Expr], ...] = ()
 	match equation:
-		case Equality():
-			boxOfCalls: tuple[AppliedUndef, ...] = tuple(filter(
-				compose_left(getOEISid, dictionaryTriangle.__contains__)
-				, equation.replace(Sum, makeTermLast).atoms(AppliedUndef)))
-			boxOfIndices: set[int] = set[int]().union(*map(partial(makeIndicesCall, domain), boxOfCalls))
-			boxOf_n = tuple(filter(compose_left(partial(equation.subs, n), expressionStored吗), sorted(boxOfIndices)))
+		case Equality(lhs=Expr() as lhs, rhs=Expr() as rhs):
+			boxOfCalls: Iterator[AppliedUndef] = filter(compose_left(getOEISid, dictionaryTriangle.__contains__)
+				, equation.replace(Sum, makeTermLast).atoms(AppliedUndef))
+			boxOf_n: list[int] = sorted(set[int]().union(*map(partial(makeIndicesCall, domain), boxOfCalls)))
+			boxOfInstances = tuple(map(makeInstanceFlat, filter(instanceStored吗, map(partial(instantiateEquation, lhs, rhs), boxOf_n))))
 		case _:
 			pass
-	return boxOf_n
+	return boxOfInstances
 
 def valueInitial吗(solution: tuple[OEISid, Expr, Boolean]) -> bool:
 	_oeisID, formula, condition = solution
