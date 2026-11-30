@@ -121,9 +121,9 @@ type = "protected"
 protected_modules = ["mapFolding.oeis.*"]
 allowed_importers = ["mapFolding.oeis", "mapFolding.tests"]
 ignore_imports = [
-  "mapFolding.kitAST.oeis.oeisModules -> mapFolding.oeis._symbolic",
-  "mapFolding.kitAST.oeis.oeisTests -> mapFolding.oeis._symbolic",
-  "mapFolding.kitAST.oeis.oeisTests -> mapFolding.oeis._symbolicRelations",
+  "mapFolding.kitAST.oeis._byFormula -> mapFolding.oeis._symbolic",
+  "mapFolding.kitAST.oeis._parametersTest -> mapFolding.oeis._symbolic",
+  "mapFolding.kitAST.oeis._parametersTest -> mapFolding.oeis._symbolicRelations",
 ]
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===

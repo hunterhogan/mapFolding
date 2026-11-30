@@ -582,8 +582,9 @@ class IngredientsModule:
 	"""
 	Summary and description of the generated module.
 
-	The generated module opens with this text and a `Contents` section. The `Contents` section lists each public
-	function of the generated module with the summary line of the docstring of that function.
+	The generated module opens with this text and, when the module has a public function, a `Contents` section. The
+	`Contents` section lists each public function of the generated module with the summary line of the docstring of that
+	function.
 	"""
 
 	settings_autoflake: dict[str, Any] | None = dataclasses.field(default_factory=settings_autoflakeDEFAULT.copy)
@@ -793,8 +794,10 @@ class IngredientsModule:
 		"""I use this method to append the `Contents` section to `docstring` from the public functions in `list_stmt`."""
 		boxOfFunctionDefPublic: list[ast.FunctionDef] = sorted(filterfalse(Be.FunctionDef.nameIs(methodcaller('startswith', '_'))
 			, filter(Be.FunctionDef, list_stmt)), key=attrgetter('name'))
-		return '\n'.join([raiseIfNone(self.docstring).rstrip(), '', 'Contents', '--------', 'Functions'
-			, *map(_makeEntryContents, boxOfFunctionDefPublic), ''])
+		listLines: list[str] = [raiseIfNone(self.docstring).rstrip(), '']
+		if boxOfFunctionDefPublic:
+			listLines.extend(['Contents', '--------', 'Functions', *map(_makeEntryContents, boxOfFunctionDefPublic), ''])
+		return '\n'.join(listLines)
 
 	@property
 	def type_ignores(self) -> list[ast.TypeIgnore]:
@@ -883,8 +886,12 @@ def astModuleToIngredientsFunction(astAST: ast.AST, identifier: str) -> Ingredie
 	return IngredientsFunction(astFunctionDef, LedgerOfImports(astAST))
 
 def _makeEntryContents(astFunctionDef: ast.FunctionDef) -> str:
-	"""I use this function to list `astFunctionDef` in the `Contents` section of a generated module docstring."""
-	return f'\t{astFunctionDef.name}\n\t\t{(ast.get_docstring(astFunctionDef) or "").partition("\n")[0]}'
+	"""I use this function to list `astFunctionDef` and its summary line, if any, in the `Contents` section of a generated module docstring."""
+	listLines: list[str] = [f'\t{astFunctionDef.name}']
+	summary: str = (ast.get_docstring(astFunctionDef) or '').partition('\n')[0]
+	if summary:
+		listLines.append(f'\t\t{summary}')
+	return '\n'.join(listLines)
 
 def getBodySansDocstring(astModule: ast.Module) -> list[ast.stmt]:
 	"""Get the statements of `astModule` without its module docstring.

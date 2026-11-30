@@ -6,7 +6,7 @@ from mapFolding.kitAST.mapFoldingSymmetric.makeModules import makeModulesFoldsSy
 from mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous import makeModulesFoldsSymmetricAsynchronous
 from mapFolding.kitAST.matrixMeanders.makeModules import makeModulesMeanders
 from mapFolding.kitAST.matrixMeanders.makeModulesAxis import makeModulesAxis
-from mapFolding.kitAST.oeis.oeisModules import makeModulesOEIS
+from mapFolding.kitAST.oeis.makeModules import makeModulesOEIS
 from mapFolding.oeis import update_oeisdata
 
 print("update_oeisdata")

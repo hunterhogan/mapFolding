@@ -8,12 +8,14 @@ Python syntax.
 
 Modules
 -------
-oeisIDByFormula
-	Generate sequence-formula source from the symbolic relations.
-oeisModules
-	Write the formula module, its tests, and its reference samples.
-oeisTests
-	Generate the tests of the formulas and of the triangle relations, and their reference samples.
+makeModules
+	Regenerate the formula module, its tests, and their samples.
+_byFormula
+	Generate the functions of `mapFolding.oeis.byFormula` from the solved relations.
+_parametersTest
+	Select the parameters of the tests of the formulas and of the triangle relations.
+_tests
+	Generate the test modules and the samples that they read.
 """
 
 from __future__ import annotations

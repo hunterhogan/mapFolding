@@ -1,6 +1,138 @@
 """Compute a(n) for an OEIS ID by computing other OEIS IDs.
 
 This is a generated file; edit `mapFolding.oeis._symbolicRelations.boxOfRelations` and run `easyRun/synthesizeModules.py`.
+
+Contents
+--------
+Functions
+    A000108
+        Compute A000108(n) as a function of A000108 or A001246 or A001263 or A053121 or A053121_2 or A014137 or A014137 and A401693 or A014137 and A401693_2 or A000108 and A401693 or A000108 and A401693_2 or A000108_2 or A001405 or A287548 or A331499 or A331499_2 or A331499_3 or A008828 or A000108 and A002057.
+    A000136
+        Compute A000136(n) as a function of A000682.
+    A000560
+        Compute A000560(n) as a function of A000682 or A259701 or A259703.
+    A000682
+        Compute A000682(n) as a function of A060206 or A000136 or A000560 or A001010 or A001010 and A001011 or A005316 and A223093 or A000682 and A223094 or A227167 or A223094 or A000682 and A301620 or A000682 and A333971 or A000682 and A334615 or A337581 or A301620 or A339179 or A339179_2 or A339179_3 or A287548 or A331499 or A000682 and A259702 or A259689 or A259698 or A259703 or A259689_2 or A400429.
+    A001010
+        Compute A001010(n) as a function of A000682 and A007822 or A000682 and A001011.
+    A001011
+        Compute A001011(n) as a function of A000682 and A001010.
+    A001246
+        Compute A001246(n) as a function of A000108 or A001246 or A008828.
+    A001405
+        Compute A001405(n) as a function of A053121 or A000108 or A001405 or A001405_2.
+    A002057
+        Compute A002057(n) as a function of A000108 or A006659.
+    A002415
+        Compute A002415(n) as a function of A001263 or A060972 or A060972_2.
+    A002694
+        Compute A002694(n) as a function of A006659.
+    A004148
+        Compute A004148(n) as a function of A004148 or A001263 or A004148_2.
+    A005315
+        Compute A005315(n) as a function of A005316 or A077054 and A085973 or A005316, A060206, and A077460 or A078591 or A208357 or A400429 or A400429_2 or A005316 and A400429 or A008828 or A060972.
+    A005316
+        Compute A005316(n) as a function of A005315 or A077054 or A077014 or A005315, A060206, and A077460 or A005316 and A078592 or A005316 and A077055 or A077055 and A223096 or A000682 and A223093 or A217310, A217318, and A227167 or A005315 and A400429 or A400429 or A259974 or A259974_2 or A006661 and A076876 or A380367.
+    A006657
+        Compute A006657(n) as a function of A008828.
+    A006658
+        Compute A006658(n) as a function of A008828.
+    A006659
+        Compute A006659(n) as a function of A008828 or A002057 or A002694.
+    A006660
+        Compute A006660(n) as a function of A259974 or A380369.
+    A006661
+        Compute A006661(n) as a function of A400429 or A259974 or A005316 and A076876.
+    A006662
+        Compute A006662(n) as a function of A259974.
+    A007746
+        Compute A007746(n) as a function of A008828.
+    A007822
+        Compute A007822(n) as a function of A001010.
+    A014137
+        Compute A014137(n) as a function of A000108 or A000108 and A014137 or A014140 or A000108, A014137, and A401693 or A000108, A014137, and A401693_2 or A401693 and A401694 or A401693 and A401694_2 or A014137.
+    A014140
+        Compute A014140(n) as a function of A000108 or A014137 and A014140 or A014140 and A401693 or A014140 and A401693_2 or A014140 and A401694 or A014140 and A401694_2.
+    A045445
+        Compute A045445(n) as a function of A045445.
+    A060206
+        Compute A060206(n) as a function of A000682 or A005315, A005316, and A077460.
+    A068253
+        Compute A068253(n) as a function of A078099.
+    A076876
+        Compute A076876(n) as a function of A400429 or A005316 and A006661 or A380367.
+    A077014
+        Compute A077014(n) as a function of A005316.
+    A077054
+        Compute A077054(n) as a function of A005316 or A005315 and A085973 or A400429 or A380369.
+    A077055
+        Compute A077055(n) as a function of A078592 or A005316 or A005316 and A223096 or A223096 and A400429 or A400429.
+    A077056
+        Compute A077056(n) as a function of A380369.
+    A077460
+        Compute A077460(n) as a function of A005315, A005316, and A060206.
+    A078591
+        Compute A078591(n) as a function of A005315.
+    A078592
+        Compute A078592(n) as a function of A005316 or A077055.
+    A085973
+        Compute A085973(n) as a function of A005315 and A077054.
+    A204352
+        Compute A204352(n) as a function of A380367.
+    A208357
+        Compute A208357(n) as a function of A005315.
+    A217310
+        Compute A217310(n) as a function of A223093 or A005316, A217318, and A227167.
+    A217318
+        Compute A217318(n) as a function of A223095 or A005316, A217310, and A227167.
+    A223093
+        Compute A223093(n) as a function of A217310 or A000682 and A005316 or A223094 and A223095.
+    A223094
+        Compute A223094(n) as a function of A000682 or A223093 and A223095.
+    A223095
+        Compute A223095(n) as a function of A217318 or A223093 and A223094.
+    A223096
+        Compute A223096(n) as a function of A005316 and A077055 or A077055 and A400429.
+    A227167
+        Compute A227167(n) as a function of A000682 or A005316, A217310, and A217318.
+    A259700
+        Compute A259700(n) as a function of A259698.
+    A259702
+        Compute A259702(n) as a function of A000682 or A301620 or A259701.
+    A260785
+        Compute A260785(n) as a function of A259689.
+    A301620
+        Compute A301620(n) as a function of A000682 or A301620 and A334615 or A339179 or A259702 or A259689 or A259689 and A322507.
+    A322507
+        Compute A322507(n) as a function of A259689 and A301620.
+    A333971
+        Compute A333971(n) as a function of A000682.
+    A334615
+        Compute A334615(n) as a function of A000682 or A301620.
+    A337581
+        Compute A337581(n) as a function of A000682.
+    A400630
+        Compute A400630(n) as a function of A400429 or A400630.
+    A400631
+        Compute A400631(n) as a function of A400429.
+    A400632
+        Compute A400632(n) as a function of A400429.
+    A400633
+        Compute A400633(n) as a function of A400429.
+    A400634
+        Compute A400634(n) as a function of A400429.
+    A400635
+        Compute A400635(n) as a function of A400429.
+    A400636
+        Compute A400636(n) as a function of A400429.
+    A400637
+        Compute A400637(n) as a function of A400429.
+    A400638
+        Compute A400638(n) as a function of A400429.
+    A401693
+        Compute A401693(n) as a function of A014140 or A014140_2 or A000108, A014137, and A401693 or A000108, A014137, and A401693_2 or A000108 and A401693 or A000108 and A401693_2 or A014137, A401693, and A401694 or A014137, A401693, and A401694_2.
+    A401694
+        Compute A401694(n) as a function of A014140 or A014140_2 or A014137 and A401693 or A014137 and A401693_2.
 """
 from __future__ import annotations
 
