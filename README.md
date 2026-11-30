@@ -282,13 +282,15 @@ The tests compare algorithm variants with known OEIS values and exercise generat
 
 ### Test your own algorithms with the mapFolding tests
 
-A package that counts with `mapFolding`, or generates its own modules with `mapFolding.kitAST`, can use the fixtures of `mapFolding.tests` as an ordinary pytest plugin. Add `mapFolding[testing]` to its testing dependencies, then register the plugin in the root `conftest.py` of its tests:
+A package that counts with `mapFolding`, or generates its own modules with `mapFolding.kitAST`, can use the fixtures of `mapFolding.tests` as an ordinary pytest plugin. Add `mapFolding[testing]` to its testing dependencies, then register the plugin in the `conftest.py` of the tests directory that `testpaths` names, or in the `conftest.py` at the root of the repository:
 
 ```python
 pytest_plugins = ('mapFolding.tests.conftest',)
 ```
 
-Each test receives the fixtures by name. `expected` is a(n) of the test's `oeisID` and `n` parameters, read from the b-file that `mapFolding.oeis` stores, and `identifiers` gives a module generator a `pathRoot` that one test owns:
+pytest accepts `pytest_plugins` only in a `conftest.py` that it loads at startup. The tests directory's `conftest.py` travels with a tests package in the wheel, and it works for `pytest`, `pytest yourPackage`, a path inside the tests directory, and `pytest --pyargs yourPackage.tests`; `pytest .` fails with "Defining 'pytest_plugins' in a non-top-level conftest". A root `conftest.py` works for every run inside the repository, but not for an installed tests package.
+
+Each test receives the fixtures by name. `expected` is a(n) of the test's `oeisID` and `n` parameters, and `cellsKnown` is row n of the triangle `oeisID`, each read from the b-file that `mapFolding.oeis` stores. `identifiers` gives a module generator a `pathRoot` that one test owns. A fixture of the same name in your own `conftest.py` hides the plugin's, and a parameter that a test parametrizes directly overrides a fixture of the same name; a parameter named `triangle` that a test does not parametrize receives the A400429 triangle.
 
 ```python
 from itertools import product as CartesianProduct

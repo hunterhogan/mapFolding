@@ -1,7 +1,8 @@
 """Fixtures that own temporary files, package state, the processor total, a command, and expensive immutable objects.
 
-Another package that counts with `mapFolding` receives these fixtures by registering this module as a plugin in its root
-`conftest.py`: `pytest_plugins = ('mapFolding.tests.conftest',)`.
+Another package that counts with `mapFolding` receives these fixtures by registering this module as a plugin in a `conftest.py`
+that pytest loads at startup, such as the one in the tests directory that its `testpaths` names:
+`pytest_plugins = ('mapFolding.tests.conftest',)`.
 """
 from __future__ import annotations
 
