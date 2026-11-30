@@ -3089,7 +3089,7 @@ def A400632(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
     template system?
 
     The domain of A400632 starts at 8, therefore for values of `n` < 8,
-    a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 401.
+    a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 301.
 
     Parameters
     ----------
@@ -3130,7 +3130,7 @@ def A400633(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
     template system?
 
     The domain of A400633 starts at 10, therefore for values of `n` < 10,
-    a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 401.
+    a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 301.
 
     Parameters
     ----------
