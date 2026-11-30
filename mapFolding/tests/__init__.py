@@ -38,9 +38,13 @@ from `mapFolding.tests.dataSamples`, and receives the fixtures in `conftest.py` 
 
 Another package that counts or generates with `mapFolding` tests its own algorithms with this infrastructure:
 - Its testing dependencies include `mapFolding[testing]`, which installs everything that this package's tests import.
-- Its root `conftest.py` registers this suite's fixtures as a plugin: `pytest_plugins = ('mapFolding.tests.conftest',)`.
+- The `conftest.py` of its tests directory, which `testpaths` names, registers this suite's fixtures as a plugin:
+	`pytest_plugins = ('mapFolding.tests.conftest',)`. pytest accepts `pytest_plugins` only in a conftest that it loads at startup,
+	so `pytest .` at the repository root fails, and `pytest`, `pytest <package>`, a path inside the tests directory, and `--pyargs`
+	work. A root `conftest.py` works for every run inside the repository, but an installed tests package lacks it.
 - Its `tests/__init__.py` re-exports the assertion helpers of `hunterMakesPy.tests`, and the helpers here that it uses.
-- Its tests receive the fixtures by name. `expected` is a(n) of the `oeisID` and `n` parameters, from the stored b-file;
+- Its tests receive the fixtures by name, and its own fixtures take other names, because a local fixture hides the plugin's.
+	`expected` is a(n) of the `oeisID` and `n` parameters, and `cellsKnown` is row n of the triangle `oeisID`, from the stored b-file;
 	`identifiers` gives a generator a `pathRoot` that one test owns; `albumKnown`, `arrayFoldings`, and `pathAlbum` read the
 	albums and enumerated foldings in `dataSamples`, which the distribution includes.
 """
