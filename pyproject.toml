@@ -342,6 +342,10 @@ skip-magic-trailing-comma = true
 package-data = { "*" = ["py.typed"], mapFolding = ["_semiotics.md", "_symbols.md", "oeis/oeisdata/**/*", "oeis/terms/**/*", "tests/dataSamples/*.album", "tests/dataSamples/*.pkl"] }
 packages = { find = { include = ["mapFolding*"] } }
 
+# To fill `typings/` with these stubs, run this in this folder: uv run https://raw.githubusercontent.com/hunterhogan/stubFileNotFound/main/stubFileNotFound/installStubs.py
+[tool.stubFileNotFound]
+stubs = ["llvmlite", "numba_progress", "platformdirs"]
+
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.tombi.format.rules]
 line-ending = "lf"
