@@ -66,7 +66,9 @@ optional-dependencies = { codon = [
 ], pandas = [
   "pandas",
   "pyarrow",
-], polars = ["polars>=1.44.2"], testing = [
+], polars = [
+  "polars>=1.44.2",
+], testing = [
   "hypothesis",
   "packaging",
   "pandas",
@@ -85,7 +87,7 @@ Issues = "https://github.com/hunterhogan/mapFolding/issues"
 Repository = "https://github.com/hunterhogan/mapFolding.git"
 
 [dependency-groups]
-development = ["gmpy2-stubs", "google-api-python-client-stubs>=1.35.0", "ipykernel", "ipywidgets", "matplotlib", "memray; sys_platform == 'linux'", "mpmath>=1.4.0", "networkx", "pandas-stubs", "py-spy", "pyarrow-stubs", "pytest-cov", "setuptools", "types-networkx", "types-tqdm"]
+development = ["gmpy2-stubs", "google-api-python-client-stubs>=1.35.0", "ipykernel", "ipywidgets", "matplotlib", "memray; sys_platform == 'linux'", "mpmath>=1.4.0", "networkx", "pandas-stubs", "polars-mcp", "py-spy", "pyarrow-stubs", "pytest-cov", "setuptools", "types-networkx", "types-tqdm"]
 testing = ["dulwich", "mapFolding[testing]", "ortools", "polars>=1.44.2", "pytest-env"]
 
 [build-system]
@@ -263,7 +265,7 @@ ignore = [
 preview = true
 select = ["ALL"]
 extend-select = ["missing-terminal-punctuation", "undocumented-param", "undocumented-public-init"]
-task-tags = ["DEVELOPMENT", "FailEarly", "NOTE", "SEMIOTICS", "TODO"]
+task-tags = ["DEVELOPMENT", "NOTE", "SEMIOTICS", "TODO"]
 # === OK_EDIT: path-sync hunterhogan ===
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
