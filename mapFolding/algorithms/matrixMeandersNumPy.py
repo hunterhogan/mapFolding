@@ -58,7 +58,7 @@ from numpy import (
 	array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight, bitwise_xor as Xxor,
 	bool as numpy_bool, greater as moreThan, less_equal as lessThanEqual, memmap, multiply, subtract)
 from tqdm.auto import tqdm
-from typing import cast, TYPE_CHECKING
+from typing import TYPE_CHECKING
 import numpy
 
 if TYPE_CHECKING:
@@ -78,48 +78,6 @@ indexesWorkbench: int = 3
 slicerPrepArea: ShapeSlicer = ShapeSlicer(length=..., at=次PrepArea)
 slicerAlfa: ShapeSlicer = ShapeSlicer(length=..., at=次Alfa)
 slicerZulu: ShapeSlicer = ShapeSlicer(length=..., at=次Zulu)
-
-def pruneArray(state: StateMeanders, arrayMeanders: 形ArrayArcCode) -> tuple[StateMeanders, 形ArrayArcCode]:
-    """Move the counts of arc codes with a known formula into `state.countAddend`.
-
-    (AI generated docstring)
-
-    With b = `state.boundary + 1`, for each diagonal d ≤ b / 2 with a formula in
-    `mapFolding.oeis.boxOfDiagonals`, the arc code 2^(2(b − 2d) + 2) − 1 contributes the formula at b
-    times its count. The function then removes every arc code with count zero.
-
-    Parameters
-    ----------
-    state : StateMeanders
-        Transfer state. `state.boundary` selects the diagonals.
-    arrayMeanders : 形ArrayArcCode
-        Arc codes in ascending order with their counts.
-
-    Returns
-    -------
-    state : StateMeanders
-        The same state with the contributions in `state.countAddend`. `state.boundary` is 0 when no
-        arc code remains.
-    arrayMeanders : 形ArrayArcCode
-        The arc codes that remain, with their counts.
-    """
-    boundary: int = state.boundary + 1
-    次diagonal: int = 1
-    while 次diagonal <= min(boundary // 2, len(boxOfDiagonals)):
-        arcCode: int = (1 << (2 * (boundary - 2 * 次diagonal) + 2)) - 1
-        次Known: int = int(numpy.searchsorted(arrayMeanders[slicerArcCode], arcCode))
-        if 次Known < len(arrayMeanders[slicerArcCode]) and int(arrayMeanders[slicerArcCode][次Known]) == arcCode:
-            state.countAddend += boxOfDiagonals[次diagonal - 1](boundary) * int(arrayMeanders[slicerMeanders][次Known])
-            arrayMeanders[slicerMeanders][次Known] = 0
-        次diagonal += 1
-
-    selectorRemaining: 形ArraySelector1D = numpy.flatnonzero(arrayMeanders[slicerMeanders])
-    arrayMeanders[slicerArcCode][0:len(selectorRemaining)] = arrayMeanders[slicerArcCode][selectorRemaining]
-    arrayMeanders[slicerMeanders][0:len(selectorRemaining)] = arrayMeanders[slicerMeanders][selectorRemaining]
-    arrayMeanders = arrayMeanders[0:len(selectorRemaining)]
-    if not len(selectorRemaining):
-        state.boundary = 0
-    return state, arrayMeanders
 
 def count(state: StateMeanders) -> StateMeanders:
     """Count meanders with transfer matrix algorithm implemented in NumPy (*Num*erical *Py*thon).
@@ -172,7 +130,7 @@ def count(state: StateMeanders) -> StateMeanders:
         Xand(bitsZulu, state.bitsLocator, out=bitsZulu)
 
         if isinstance(arrayMeanders, memmap) and 2**32 < arrayMeanders.nbytes:
-            cast('memmap', arrayWorkbench).flush()
+            arrayMeanders.flush()
 
         state.次Target = 0
 
@@ -180,16 +138,17 @@ def count(state: StateMeanders) -> StateMeanders:
         tqdmBoundary.set_postfix(boundary=state.boundary)
         state.set_arcCodeMaximum()
 
-#================ analyze aligned ===== if 1 < bitsAlfa and 1 < bitsZulu =============================================
-        #=EndNotes##analyzeArcCodesAligned=
-#-------- < * < 1 bitsAlfa < 1 bitsZulu --------------------
+		#========== Join arcs #=EndNotes##joinArcs ================================================
+        # TODO double check that the prefix notation and the code match
+        # TODO make the documentation about prefix notation more accessible (in ./research?)
+		#---------- < * < 1 bitsAlfa < 1 bitsZulu --------------------
         moreThan(bitsAlfa, 1, out=toPrepArea)
 
         multiply(bitsZulu, toPrepArea, out=toPrepArea)
         selectorGreaterThan1: 形ArrayBoolean1D = numpy.empty_like(toPrepArea, dtype=numpy_bool)
         moreThan(toPrepArea, 1, out=selectorGreaterThan1)
 
-#-------- if bitsAlfaIsEven and not bitsZuluIsEven ------ #-------- ^ & | ^ & bitsZulu 1 1 bitsAlfa 1 1 ------------
+		#---------- ^ & | ^ & bitsZulu 1 1 bitsAlfa 1 1 ------------
         Xand(bitsZulu, 1, out=toPrepArea)
 
         Xxor(toPrepArea, 1, out=toPrepArea)
@@ -204,7 +163,7 @@ def count(state: StateMeanders) -> StateMeanders:
         bitsAlfaStack[arraySelectors] = flipDyckEndpoint(bitsAlfaStack[arraySelectors])
         del arraySelectors
 
-#-------- if bitsZuluIsEven and not bitsAlfaIsEven ------ #-------- ^ & | ^ & bitsAlfa 1 1 bitsZulu 1 1 ------------
+		#---------- ^ & | ^ & bitsAlfa 1 1 bitsZulu 1 1 ------------
         Xand(bitsAlfa, 1, out=toPrepArea)
         Xxor(toPrepArea, 1, out=toPrepArea)
         X_or(bitsZulu, toPrepArea, out=toPrepArea)
@@ -213,7 +172,7 @@ def count(state: StateMeanders) -> StateMeanders:
         Xand(selectorGreaterThan1, toPrepArea, out=toPrepArea)
         arraySelectors: 形ArraySelector1D = numpy.flatnonzero(toPrepArea)
 
-#-------- bitsAlfaIsEven or bitsZuluIsEven -------------- #-------- ^ & & bitsAlfa 1 bitsZulu 1 --------------------
+		#---------- ^ & & bitsAlfa 1 bitsZulu 1 --------------------
         Xand(bitsZulu, bitsAlfa, out=toPrepArea)
         Xxor(toPrepArea, 1, out=toPrepArea)
 
@@ -227,8 +186,7 @@ def count(state: StateMeanders) -> StateMeanders:
         del arraySelectors
         XshiftRight(toPrepArea, 2, out=toPrepArea)
 
-#-------- (bitsZulu >> 2 << 3 | bitsAlfa) >> 2 ---------- #-------- >> | << >> bitsZulu 2 3 bitsAlfa 2 ------------
-
+		#---------- >> | << >> bitsZulu 2 3 bitsAlfa 2 ------------
         XshiftLeft(toPrepArea, 3, out=toPrepArea)
         X_or(bitsAlfaStack, toPrepArea, out=toPrepArea)
         del bitsAlfaStack
@@ -239,9 +197,10 @@ def count(state: StateMeanders) -> StateMeanders:
 
         arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
 
-#================== analyze bitsAlfa ====== (1 - (bitsAlfa & 1)) << 1 | bitsAlfa >> 2 | bitsZulu << 3 ========
+		#========== Drag an end down ==============================================================
         bitsAlfaStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
-#-------- >> | << | (<< - 1 & bitsAlfa 1 1) << bitsZulu 3 2 bitsAlfa 2 ----------
+		#---------- >> | << | (<< - 1 & bitsAlfa 1 1) << bitsZulu 3 2 bitsAlfa 2 ----------
+        #In prefix notation, `bitsAlfa` ^^^^ appears twice, so a stack is held in memory.
         Xand(bitsAlfa, 1, out=bitsAlfaStack)
         subtract(1, bitsAlfaStack, out=bitsAlfaStack)
         XshiftLeft(bitsAlfaStack, 1, out=bitsAlfaStack)
@@ -254,7 +213,7 @@ def count(state: StateMeanders) -> StateMeanders:
         X_or(bitsAlfa, toPrepArea, out=toPrepArea)
         XshiftRight(toPrepArea, 2, out=toPrepArea)
 
-#-------- if 1 < bitsAlfa ------------ < 1 bitsAlfa -----
+		#---------- < 1 bitsAlfa ----------------------
         bitsAlfaStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
         lessThanEqual(bitsAlfa, 1, out=bitsAlfaStack)
         arraySelectors: 形ArraySelector1D = numpy.flatnonzero(bitsAlfaStack)
@@ -264,9 +223,10 @@ def count(state: StateMeanders) -> StateMeanders:
 
         arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
 
-#================== analyze bitsZulu ========== (1 - (bitsZulu & 1)) | bitsAlfa << 2 | bitsZulu >> 1 ============
+		#================== Drag an end up ========================================================
         bitsZuluStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
-#-------- >> | << | (- 1 & bitsZulu 1) << bitsAlfa 2 1 bitsZulu 1 ----------
+		#---------- >> | << | (- 1 & bitsZulu 1) << bitsAlfa 2 1 bitsZulu 1 ----------
+        #If every variable is only named once in prefix notation, there is no stack, reducing memory usage.
         Xand(bitsZulu, 1, out=bitsZuluStack)
         subtract(1, bitsZuluStack, out=bitsZuluStack)
 
@@ -279,7 +239,7 @@ def count(state: StateMeanders) -> StateMeanders:
         X_or(bitsZulu, toPrepArea, out=toPrepArea)
         XshiftRight(toPrepArea, 1, out=toPrepArea)
 
-#-------- if 1 < bitsZulu ------------- < 1 bitsZulu ------
+		#---------- < 1 bitsZulu ----------------------
         bitsZuluStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
         lessThanEqual(bitsZulu, 1, out=bitsZuluStack)
         arraySelectors: 形ArraySelector1D = numpy.flatnonzero(bitsZuluStack)
@@ -289,8 +249,8 @@ def count(state: StateMeanders) -> StateMeanders:
 
         arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
 
-#================== analyze simple ======================= (bitsZulu << 1 | bitsAlfa) << 2 | 3 =======================
-#-------- | << | bitsAlfa << bitsZulu 1 2 3 --------------
+		#========== Add a loop ====================================================================
+		#---------- | << | bitsAlfa << bitsZulu 1 2 3 --------------
         XshiftLeft(bitsZulu, 1, out=toPrepArea)
         X_or(bitsAlfa, toPrepArea, out=toPrepArea)
         XshiftLeft(toPrepArea, 2, out=toPrepArea)
@@ -299,8 +259,8 @@ def count(state: StateMeanders) -> StateMeanders:
         arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
 
         del bitsAlfa, bitsZulu, toPrepArea, arrayWorkbench
-#================================================ aggregation ========================================================-
 
+		#========== aggregation ===================================================================
         del arrayMeanders
         if 2**32 < arrayAnalyzed.nbytes:
             goByeBye()
@@ -344,6 +304,48 @@ def makeDataContainer(shape: tuple[Any, ...], datatype: type[形NumPyInteger]) -
 
     """
     return make_memmap(shape, datatype)
+
+def pruneArray(state: StateMeanders, arrayMeanders: 形ArrayArcCode) -> tuple[StateMeanders, 形ArrayArcCode]:
+    """Move the counts of arc codes with a known formula into `state.countAddend`.
+
+    (AI generated docstring)
+
+    With b = `state.boundary + 1`, for each diagonal d ≤ b / 2 with a formula in
+    `mapFolding.oeis.boxOfDiagonals`, the arc code 2^(2(b − 2d) + 2) − 1 contributes the formula at b
+    times its count. The function then removes every arc code with count zero.
+
+    Parameters
+    ----------
+    state : StateMeanders
+        Transfer state. `state.boundary` selects the diagonals.
+    arrayMeanders : 形ArrayArcCode
+        Arc codes in ascending order with their counts.
+
+    Returns
+    -------
+    state : StateMeanders
+        The same state with the contributions in `state.countAddend`. `state.boundary` is 0 when no
+        arc code remains.
+    arrayMeanders : 形ArrayArcCode
+        The arc codes that remain, with their counts.
+    """
+    boundary: int = state.boundary + 1
+    次diagonal: int = 1
+    while 次diagonal <= min(boundary // 2, len(boxOfDiagonals)):
+        arcCode: int = (1 << (2 * (boundary - 2 * 次diagonal) + 2)) - 1
+        次Known: int = int(numpy.searchsorted(arrayMeanders[slicerArcCode], arcCode))
+        if 次Known < len(arrayMeanders[slicerArcCode]) and int(arrayMeanders[slicerArcCode][次Known]) == arcCode:
+            state.countAddend += boxOfDiagonals[次diagonal - 1](boundary) * int(arrayMeanders[slicerMeanders][次Known])
+            arrayMeanders[slicerMeanders][次Known] = 0
+        次diagonal += 1
+
+    selectorRemaining: 形ArraySelector1D = numpy.flatnonzero(arrayMeanders[slicerMeanders])
+    arrayMeanders[slicerArcCode][0:len(selectorRemaining)] = arrayMeanders[slicerArcCode][selectorRemaining]
+    arrayMeanders[slicerMeanders][0:len(selectorRemaining)] = arrayMeanders[slicerMeanders][selectorRemaining]
+    arrayMeanders = arrayMeanders[0:len(selectorRemaining)]
+    if not len(selectorRemaining):
+        state.boundary = 0
+    return state, arrayMeanders
 
 def recordAnalysis(arrayAnalyzed: 形ArrayArcCode, 次start: int, arcCodeAnalysis: 形ArrayArcCode1D, arrayMeanders: 形ArrayArcCode, arcCodeMaximum: int) -> tuple[形ArrayArcCode, int]:
     """Record retained `arcCodeAnalysis` values and their counts in a possibly extended `arrayAnalyzed`.

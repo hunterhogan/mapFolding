@@ -4,14 +4,9 @@
 
 `getTotalLeaves`: this check is one-degree short of absurd, but three lines of early absurdity is better than invalid output later. I'd add more checks if I could think of more. Fail early.
 
-## analyzeArcCodesAligned
-
-Implementations that filter or mutate shared input during this analysis must run it last, so later
-analyses still receive every original arc code. This implementation preserves `arrayMeanders`,
-`bitsAlfa`, and `bitsZulu`, performing its transformations in `bitsAlfaStack` and `toPrepArea`.
-Running the aligned analysis first is therefore intentional.
-
 ## arrayWorkbench
+
+(AI generated "explanation")
 
 `arrayWorkbench` is one disk-backed allocation partitioned into named views for `bitsAlfa`,
 `bitsZulu`, and reusable scratch space, `toPrepArea`. Most NumPy operations target these views with
@@ -20,6 +15,13 @@ writes through a view; assigning a new object to a view name would merely rebind
 
 `ShapeArray` and `ShapeSlicer` centralize the physical layout, so axes or scratch lanes can be
 rearranged without changing the analysis's semantic access names.
+
+## joinArcs
+
+Most implementations perform the "join arcs" part by destroying or modifying data, so it must be the
+last of the four analyses. After each analysis, the valid arcCodes are recorded: one per "bucket". In
+my crude measurements, join arcs used fewer buckets than the other three analyses. Therefore, for
+reasons that don't matter anymore, the NumPy version doesn't destroy the data and it runs first.
 
 ## pinning
 
