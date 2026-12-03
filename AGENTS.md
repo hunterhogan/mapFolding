@@ -26,6 +26,16 @@ These instructions cover the mapFolding package. Top-level `Z0Z_*` folders are a
 - Everything about OEIS goes in `mapFolding/oeis`, and nothing else does.
 - `mapFolding.oeis` is a meta-dictionary for the rest of the package: a caller passes an OEIS ID and gets what it needs without knowing file formats, paths, or row layouts. Its lookups take fewer parameters than their main-package counterparts (`getTriangle(oeisID)` versus `makeTriangle(values, rowLength, rowStart)`). Outside tests, modules import only the public API; when a caller needs a private `mapFolding.oeis._*` object, improve the public API, as `getTriangleCells`, `substituteValuesKnown`, and `boxOfOEISidTriangle` were added. `settingsOEIS` holds settings of the oeis package; a setting for one consumer lives beside that consumer.
 - OEIS data comes from git: a read-only sparse clone of oeis/oeisdata (`settingsOEIS.pathRepository_oeisdata`), the tracked snapshot `mapFolding/oeis/oeisdata/` that imports and CI read, and `mapFolding/oeis/terms/` for computed terms that OEIS lacks. `settingsOEIS.boxOfIDs` is the registry; `update_oeisdata` refreshes the snapshot and removes from `terms/` each term that the snapshot now has.
+- At application startup, call the public `configureStorage(pathTerms, boxOfPathsTerms=...)`
+  to configure computed-term storage for that process. `pathTerms` is the write destination and
+  is also read. `boxOfPathsTerms` lists additional read sources in precedence order; omitting it
+  retains the current sources, initially the bundled terms. The OEIS snapshot takes precedence,
+  then the additional sources, then the destination. Configuration reloads values and
+  `valueUnknown` in place, preserving existing metadata and known-value references. Repeat the
+  configuration in each fresh process. Reconfiguration removes values from sources no longer
+  configured. Writers and `update_oeisdata` resolve the default destination at call time; a
+  writer's explicit `pathTerms` affects only that write. Ordinary lookups take only the requested
+  sequence information.
 - With the git command line on the clone, `git lfs pull` hangs, because each LFS pointer fetches a blob lazily. Set `lfs.fetchexclude=` in the clone's local config; then `git sparse-checkout add` downloads only the added b-files.
 - Many sequences have no uploaded b-file; their terms come from the entry's `%S`, `%T`, and `%U` lines, numbered from the first `%O` offset.
 - "oeisdata" is a proper noun and keeps its lowercase in identifiers (`path_oeisdata`). The "b" of b-file stays lowercase (`contents_bFile`).

@@ -290,7 +290,7 @@ pytest_plugins = ('mapFolding.tests.conftest',)
 
 pytest accepts `pytest_plugins` only in a `conftest.py` that it loads at startup. The tests directory's `conftest.py` travels with a tests package in the wheel, and it works for `pytest`, `pytest yourPackage`, a path inside the tests directory, and `pytest --pyargs yourPackage.tests`; `pytest .` fails with "Defining 'pytest_plugins' in a non-top-level conftest". A root `conftest.py` works for every run inside the repository, but not for an installed tests package.
 
-Each test receives the fixtures by name. `expected` is a(n) of the test's `oeisID` and `n` parameters, and `cellsKnown` is row n of the triangle `oeisID`, each read from the b-file that `mapFolding.oeis` stores. `identifiers` gives a module generator a `pathRoot` that one test owns. A fixture of the same name in your own `conftest.py` hides the plugin's, and a parameter that a test parametrizes directly overrides a fixture of the same name; a parameter named `triangle` that a test does not parametrize receives the A400429 triangle.
+Each test receives the fixtures by name. `expected` is a(n) of the test's `oeisID` and `n` parameters, and `cellsKnown` is row n of the triangle `oeisID`, each read from the b-file that `mapFolding.oeis` stores. `semiMeandersByWinding` supplies the A400429 counts by crossings and winding number, each row followed by one zero cell. `identifiers` gives a module generator a `pathRoot` that one test owns. A fixture of the same name in your own `conftest.py` hides the plugin's, and a parameter that a test parametrizes directly overrides a fixture of the same name.
 
 ```python
 from itertools import product as CartesianProduct
