@@ -9,17 +9,11 @@ from mapFolding.kitAST.matrixMeanders.makeModulesAxis import makeModulesAxis
 from mapFolding.kitAST.oeis.makeModules import makeModulesOEIS
 from mapFolding.oeis import update_oeisdata
 
-print("update_oeisdata")
 update_oeisdata()
-print("makeModulesMapFolding")
 makeModulesMapFolding()
-print("makeModulesFoldsSymmetric")
 makeModulesFoldsSymmetric()
-print("makeModulesFoldsSymmetricAsynchronous")
 makeModulesFoldsSymmetricAsynchronous()
-print("makeModulesMeanders")
 makeModulesMeanders()
-print("makeModulesAxis")
 makeModulesAxis()
 print("makeModulesOEIS")
 makeModulesOEIS()
