@@ -10,6 +10,8 @@ lookups, and the `OEIS_for_n` and `getOEISids` console entry points.
 Contents
 --------
 Functions
+	configureStorage
+		Configure computed-term read sources and the write destination, then refresh known values.
 	format_bFile
 		Serialize sequence indices and values as b-file text.
 	getMetadata
@@ -73,9 +75,9 @@ from mapFolding.oeis._theTypes import OEISid as OEISid
 
 # isort: split
 from mapFolding.oeis._metadata import (
-	boxOfOEISidTriangle as boxOfOEISidTriangle, getMetadata as getMetadata, getTriangle as getTriangle, getTriangleCells as getTriangleCells,
-	getTriangleDiagonal as getTriangleDiagonal, getValuesKnown as getValuesKnown, updateTriangle as updateTriangle,
-	updateValuesKnown as updateValuesKnown, Z0Z_oeisName as Z0Z_oeisName)
+	boxOfOEISidTriangle as boxOfOEISidTriangle, configureStorage as configureStorage, getMetadata as getMetadata, getTriangle as getTriangle,
+	getTriangleCells as getTriangleCells, getTriangleDiagonal as getTriangleDiagonal, getValuesKnown as getValuesKnown,
+	updateTriangle as updateTriangle, updateValuesKnown as updateValuesKnown, Z0Z_oeisName as Z0Z_oeisName)
 
 # isort: split
 from mapFolding.oeis._benchmark import printEasyRunBenchmark as printEasyRunBenchmark, printEasyRunTriangle as printEasyRunTriangle

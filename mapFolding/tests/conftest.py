@@ -53,7 +53,7 @@ def cellsKnown(oeisID: OEISid, n: int) -> list[int]:
 	return getTriangle(oeisID)[n]
 
 @pytest.fixture(scope='session')
-def triangle() -> 形Triangle:
+def semiMeandersByWinding() -> 形Triangle:
 	"""The A400429 triangle, each row followed by one zero cell.
 
 	Row n has floor(n/2) cells because no semi-meander with n crossings has a winding number above n - 2. The zero cell supplies

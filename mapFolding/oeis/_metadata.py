@@ -8,8 +8,10 @@ from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, makeT
 from mapFolding.kitFilesystem import readText, writeText
 from mapFolding.oeis._beDRY import format_bFile, formatOEISid, formatOEISname, parse_bFile, parseEntry, parseOffset
 from mapFolding.oeis._dataBaskets import MetadataOEISid, MetadataOEISidTriangle
-from mapFolding.oeis._kitFilesystem import filterEntryAbsent, makePathFilename_bFile, makePathFilenameEntry, readValuesPublished
+from mapFolding.oeis._kitFilesystem import (
+	filterEntryAbsent, makePathFilename_bFile, makePathFilenameEntry, readValuesComputed, readValuesPublished)
 from mapFolding.oeis._theSSOT import settingsOEIS
+from more_itertools import consume
 from operator import add, methodcaller
 from typing import TYPE_CHECKING
 import sys
@@ -51,8 +53,8 @@ def getMetadata(oeisID: OEISid) -> MetadataOEISid:
 
 	Caching
 	-------
-	Metadata is loaded during module import. `functools.cache` retains lookup results for each
-	argument; this function does not refresh cached files or request new sequence data.
+	Metadata is loaded during module import and refreshed in place by `configureStorage`.
+	`functools.cache` retains lookup results for each argument; this function does not read files.
 	"""
 	return dictionaryOEIS[formatOEISid(oeisID)]
 
@@ -62,7 +64,7 @@ def getValuesKnown(oeisID: OEISid) -> dict[int, int]:
 
 	(AI generated docstring)
 
-	You can use this function to look up the values loaded for `oeisID` during module import. This
+	You can use this function to look up the values loaded for `oeisID` during import or configuration. This
 	function normalizes `oeisID` with `mapFolding.oeis._beDRY.formatOEISid` and accesses
 	`dictionaryOEIS` without fetching new data.
 
@@ -205,7 +207,20 @@ def getTriangleCells(oeisID: OEISid) -> dict[tuple[int, int], int]:
 			, max(metadata['valuesKnown']) + 1 - metadata['offset'])))
 	return dict(zip(map(lookupCoordinates.__getitem__, metadata['valuesKnown']), metadata['valuesKnown'].values(), strict=True))
 
-def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Path = settingsOEIS.pathTerms) -> Path:
+def configureStorage(pathTerms: Path, *, boxOfPathsTerms: tuple[Path, ...] | None = None) -> None:
+	settingsOEIS.pathTerms = pathTerms
+	if boxOfPathsTerms is not None:
+		settingsOEIS.boxOfPathsTerms = boxOfPathsTerms
+	consume(map(_reloadValuesKnown, dictionaryOEIS))
+
+def _reloadValuesKnown(oeisID: OEISid) -> None:
+	metadata: MetadataOEISid = getMetadata(oeisID)
+	valuesKnown: dict[int, int] = _getMetadataOEISid(oeisID)['valuesKnown']
+	metadata['valuesKnown'].clear()
+	metadata['valuesKnown'].update(valuesKnown)
+	metadata['valueUnknown'] = max(valuesKnown, default=metadata['offset'] - 1) + 1
+
+def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Path | None = None) -> Path:
 	"""Add terms absent from the known values of `oeisID` to the terms b-file and update shared known values.
 
 	(AI generated docstring)
@@ -222,8 +237,8 @@ def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Pa
 		Computed values keyed by flat sequence index. Known values and existing terms-file values take
 		precedence over supplied values.
 	pathTerms : Path = `mapFolding.oeis.settingsOEIS.pathTerms`
-		Directory in the oeisdata directory layout. Supply a directory outside the package for terms
-		that must remain private.
+		Directory in the oeisdata directory layout. Omitted values use the setting at call time.
+		An override applies only to this write; `configureStorage` configures subsequent reads.
 
 	Returns
 	-------
@@ -249,6 +264,7 @@ def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Pa
 			updateValuesKnown('A400429', {nT: aOFn下k})
 		```
 	"""
+	pathTerms = pathTerms or settingsOEIS.pathTerms
 	oeisID = formatOEISid(oeisID)
 	metadata: MetadataOEISid = getMetadata(oeisID)
 	pathFilename: Path = makePathFilename_bFile(oeisID, pathTerms)
@@ -265,7 +281,7 @@ def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Pa
 	metadata['valueUnknown'] = max(metadata['valuesKnown'], default=metadata['offset'] - 1) + 1
 	return pathFilename
 
-def updateTriangle(oeisID: OEISid, triangle: 形Triangle, pathTerms: Path = settingsOEIS.pathTerms) -> Path:
+def updateTriangle(oeisID: OEISid, triangle: 形Triangle, pathTerms: Path | None = None) -> Path:
 	"""Add the cells of `triangle` to the local b-file for the triangle `oeisID`.
 
 	(AI generated docstring)
@@ -282,7 +298,8 @@ def updateTriangle(oeisID: OEISid, triangle: 形Triangle, pathTerms: Path = sett
 		Row numbers mapped to the cells of each row, starting with the first cell. A row can be a
 		prefix of the complete row.
 	pathTerms : Path = `mapFolding.oeis.settingsOEIS.pathTerms`
-		Directory in the oeisdata directory layout, passed to `updateValuesKnown`.
+		Directory in the oeisdata directory layout, passed to `updateValuesKnown`. Omitted values
+		use the setting at call time.
 
 	Returns
 	-------
@@ -324,9 +341,7 @@ def _makeCoordinatesRow(metadata: MetadataOEISidTriangle, row: int) -> Iterator[
 def _getMetadataOEISid(oeisID: OEISid) -> MetadataOEISid:
 	lookupField: dict[str, list[str]] = parseEntry(readText(makePathFilenameEntry(oeisID, settingsOEIS.path_oeisdata)))
 	valuesKnown: dict[int, int] = readValuesPublished(oeisID, settingsOEIS.path_oeisdata)
-	contents: str = readText(makePathFilename_bFile(oeisID, settingsOEIS.pathTerms), default='')
-	if contents:
-		valuesKnown.update(dissoc(parse_bFile(contents), *valuesKnown))
+	valuesKnown.update(dissoc(readValuesComputed(oeisID, dict.fromkeys((*settingsOEIS.boxOfPathsTerms, settingsOEIS.pathTerms))), *valuesKnown))
 	return MetadataOEISid(boxOfCommonNames=lookupCommonNames.get(oeisID, ()), description=' '.join(lookupField['%N']), offset=parseOffset(lookupField), valuesKnown=valuesKnown, valueUnknown=max(valuesKnown) + 1)
 
 def _makeMetadataOEISidTriangle(oeisID: OEISid, rowLength: Callable[[int], int], rowStart: int, columnStart: int) -> MetadataOEISidTriangle:

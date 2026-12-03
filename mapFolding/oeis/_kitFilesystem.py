@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from functools import partial
-from humpy_cytoolz import juxt
+from humpy_cytoolz import compose_left, first, juxt, merge_with
 from itertools import chain, filterfalse, repeat
 from mapFolding.kitFilesystem import filterPathAbsent, makePathFilename, readText, writeText
 from mapFolding.oeis._beDRY import format_bFile, makeValuesKnown, parse_bFile, parseEntry
@@ -35,6 +35,10 @@ def readValuesPublished(oeisID: OEISid, path_oeisdata: Path) -> dict[int, int]:
 	else:
 		valuesPublished = makeValuesKnown(parseEntry(readText(makePathFilenameEntry(oeisID, path_oeisdata))))
 	return valuesPublished
+
+def readValuesComputed(oeisID: OEISid, boxOfPathsTerms: Iterable[Path]) -> dict[int, int]:
+	return merge_with(first, *map(parse_bFile, filter(None, map(compose_left(
+		partial(makePathFilename_bFile, oeisID), partial(readText, default='')), boxOfPathsTerms))))
 
 def removeTermsPublished(oeisID: OEISid, path_oeisdata: Path, pathTerms: Path) -> Path:
 	pathFilename: Path = makePathFilename_bFile(oeisID, pathTerms)

@@ -53,12 +53,12 @@ def test_diagonal(diagonal: CallableFunction[[int], int], oeisID: OEISid, n: int
 	, CartesianProduct((diagonal10,), (10,), range(20, 46))
 	, CartesianProduct((diagonal11,), (11,), range(22, 46))
 )))
-def test_diagonalTriangle(triangle: 形Triangle, diagonal: CallableFunction[[int], int], 次diagonal: int, n: int) -> None:
+def test_diagonalTriangle(semiMeandersByWinding: 形Triangle, diagonal: CallableFunction[[int], int], 次diagonal: int, n: int) -> None:
 	"""The diagonal D_j(n) is the cell T(n, floor(n/2) - j + 1), at zero-based column floor(n/2) - j of row n.
 
 	The triangle is the only reference for every n of D_1, D_10, and D_11 beyond the A005315 anchors.
 	"""
-	assertEqualTo(diagonal(n), triangle[n][n // 2 - 次diagonal], diagonal.__name__, n)
+	assertEqualTo(diagonal(n), semiMeandersByWinding[n][n // 2 - 次diagonal], diagonal.__name__, n)
 
 @pytest.mark.parametrize('次coefficient, numerator, denominator, expected', (
 	pytest.param(0, (1,), (1, -1), 1, id='geometricFirst')

@@ -27,11 +27,12 @@ def checkout_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepositor
 	return copyTexts(makeBoxOfPathFilename(boxOfOEISid, PurePosixPath()), pathRepository_oeisdata, path_oeisdata)
 
 def update_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None
-		, pathTerms: Path = settingsOEIS.pathTerms) -> Path:
+		, pathTerms: Path | None = None) -> Path:
 	#=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
 	# ruff: ignore[import-outside-top-level]
 	from mapFolding.kitGit import updateRepo, 工repo
 
+	pathTerms = pathTerms or settingsOEIS.pathTerms
 	if boxOfOEISid is None:
 		boxOfOEISid = settingsOEIS.boxOfIDs
 	with 工repo(pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata, settingsOEIS.urlRepository) as repo:

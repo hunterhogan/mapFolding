@@ -31,6 +31,7 @@ class PackageSettingsOEIS(PackageSettings):
 	"""Copy, in the oeisdata directory layout, of the files of `pathRepository_oeisdata` for `boxOfIDs`, distributed with the package."""
 	pathTerms: Path = dataclasses.field(init=False)
 	"""B-files, in the oeisdata directory layout, of terms computed by this package that oeisdata lacks."""
+	boxOfPathsTerms: tuple[Path, ...] = dataclasses.field(init=False)
 
 	boxOfIDsMapFolding: tuple[LiteralString, ...] = ('A000136', 'A001415', 'A001416', 'A001417', 'A195646', 'A001418')
 	"""OEIS IDs of multidimensional map-folding algorithms."""
@@ -54,6 +55,7 @@ class PackageSettingsOEIS(PackageSettings):
 				self.pathRepository_oeisdata = self.pathPackage.parents[2] / 'oeisdata'
 		self.path_oeisdata = self.pathPackage / 'oeisdata'
 		self.pathTerms = self.pathPackage / 'terms'
+		self.boxOfPathsTerms = (self.pathTerms,)
 		self.boxOfIDsCounting = (*self.boxOfIDsMapFolding, 'A000682', 'A005316', 'A007822', 'A223096')
 		self.boxOfIDs = (*self.boxOfIDsMapFolding
 			, 'A000108', 'A000560', 'A000682', 'A001010', 'A001011', 'A001246', 'A001263', 'A001405', 'A002057', 'A002415', 'A002694'

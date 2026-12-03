@@ -300,7 +300,7 @@ def valueNext吗(term: tuple[OEISid, int, int]) -> bool:
 def updateValueSolved(oeisID: OEISid, index: int, value: int, pathTerms: Path) -> Path:
 	return updateValuesKnown(oeisID, {index: value}, pathTerms)
 
-def updateValuesSolved(pathTerms: Path = settingsOEIS.pathTerms) -> None:
+def updateValuesSolved(pathTerms: Path | None = None) -> None:
 	"""Add each term that the symbolic relations determine to the terms b-files.
 
 	(AI generated docstring)
@@ -314,13 +314,15 @@ def updateValuesSolved(pathTerms: Path = settingsOEIS.pathTerms) -> None:
 	Parameters
 	----------
 	pathTerms : Path = `mapFolding.oeis.settingsOEIS.pathTerms`
-		Directory in the oeisdata directory layout that receives the terms b-files.
+		Directory in the oeisdata directory layout that receives the terms b-files. Omitted values
+		use the setting at call time.
 
 	See Also
 	--------
 	`mapFolding.oeis.updateValuesKnown`
 		Add computed terms of one sequence to its terms b-file.
 	"""
+	pathTerms = pathTerms or settingsOEIS.pathTerms
 	while tuple(starmap(partial(updateValueSolved, pathTerms=pathTerms), filter(valueNext吗, sorted(solveValuesUnknown(), key=itemgetter(1))))):
 		pass
 
