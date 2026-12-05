@@ -8,8 +8,7 @@ from mapFolding.oeis._symbolic import getValueSymbolic
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from mapFolding.oeis._dataBaskets import MetadataOEISid
-	from mapFolding.oeis._theTypes import OEISid
+	from mapFolding.oeis import MetadataOEISid, OEISid
 	from mapFolding.theTypes import 形KeywordArgumentsCount
 	from typing import LiteralString, Unpack
 

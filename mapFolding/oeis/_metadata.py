@@ -6,11 +6,11 @@ from hunterMakesPy import errorL33T
 from itertools import chain, count, filterfalse, islice, repeat, takewhile
 from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, makeTriangle
 from mapFolding.kitFilesystem import readText, writeText
-from mapFolding.oeis._beDRY import format_bFile, formatOEISid, formatOEISname, parse_bFile, parseEntry, parseOffset
-from mapFolding.oeis._dataBaskets import MetadataOEISid, MetadataOEISidTriangle
+from mapFolding.oeis import format_bFile, MetadataOEISid, settingsOEIS
+from mapFolding.oeis._beDRY import formatOEISid, formatOEISname, parse_bFile, parseEntry, parseOffset
+from mapFolding.oeis._dataBaskets import MetadataOEISidTriangle
 from mapFolding.oeis._kitFilesystem import (
 	filterEntryAbsent, makePathFilename_bFile, makePathFilenameEntry, readValuesComputed, readValuesPublished)
-from mapFolding.oeis._theSSOT import settingsOEIS
 from more_itertools import consume
 from operator import add, methodcaller
 from typing import TYPE_CHECKING
@@ -18,7 +18,7 @@ import sys
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterator, Mapping
-	from mapFolding.oeis._theTypes import OEISid
+	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import 形Triangle
 	from pathlib import Path
 	from typing import LiteralString

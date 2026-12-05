@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from mapFolding.oeis._theSSOT import settingsOEIS
+from mapFolding.oeis import settingsOEIS
 from sympy import ceiling, Eq, factorial, floor, Mod, oo, Piecewise, Range, Sum
 from typing import TYPE_CHECKING
 

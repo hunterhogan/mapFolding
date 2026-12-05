@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from mapFolding.oeis._byID import oeisIDfor_n
+from mapFolding.oeis import oeisIDfor_n
 from mapFolding.oeis._metadata import dictionaryOEIS
 import argparse
 import sys

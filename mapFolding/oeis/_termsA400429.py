@@ -4,8 +4,8 @@ from hunterMakesPy import oneIndexed
 from mapFolding.algorithms.matrixMeanders import doTheNeedful
 from mapFolding.dataBaskets import StateMeanders
 from mapFolding.dataStructures import locateIndex, locateRow
-from mapFolding.oeis._metadata import getMetadataTriangle, getValuesKnown, updateValuesKnown
-from mapFolding.oeis.A400429 import boxOfDiagonals
+from mapFolding.oeis import boxOfDiagonals, getValuesKnown, updateValuesKnown
+from mapFolding.oeis._metadata import getMetadataTriangle
 from more_itertools import consume
 from tqdm.auto import tqdm
 from typing import TYPE_CHECKING

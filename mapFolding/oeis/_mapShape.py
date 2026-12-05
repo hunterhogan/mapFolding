@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from functools import partial
 from humpy_cytoolz import keymap, merge
-from mapFolding.oeis._metadata import dictionaryOEIS, getValuesKnown
-from mapFolding.oeis._theSSOT import settingsOEIS
+from mapFolding.oeis import getValuesKnown, settingsOEIS
+from mapFolding.oeis._metadata import dictionaryOEIS
 from more_itertools import loops
 from typing import TYPE_CHECKING
 

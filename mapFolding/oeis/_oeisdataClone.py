@@ -3,8 +3,8 @@ from __future__ import annotations
 from functools import partial
 from itertools import filterfalse
 from mapFolding.kitFilesystem import copyTexts, removeDirectoriesEmpty
+from mapFolding.oeis import settingsOEIS
 from mapFolding.oeis._kitFilesystem import filterEntryAbsent, makeBoxOfPathFilename, removeTermsPublished
-from mapFolding.oeis._theSSOT import settingsOEIS
 from more_itertools import consume
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING

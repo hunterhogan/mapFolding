@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from hunterMakesPy import errorL33T
 from mapFolding.kitTerminal import printBenchmark, printBenchmarkTriangle
-from mapFolding.oeis._metadata import getTriangle, getValuesKnown
+from mapFolding.oeis import getTriangle, getValuesKnown
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
-	from mapFolding.oeis._theTypes import OEISid
+	from mapFolding.oeis import OEISid
 
 def printEasyRunBenchmark(oeisID: str, n: int, computed: int, timeStart: float, *, ratio: int = 0) -> None:
 	"""Print a benchmark comparison line for an OEIS sequence value.

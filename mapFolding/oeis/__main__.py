@@ -7,7 +7,7 @@ Executing the package displays sequence identifiers, descriptions, and usage exa
 """
 from __future__ import annotations
 
-from mapFolding.oeis._commandLine import getOEISids
+from mapFolding.oeis import getOEISids
 
 if __name__ == "__main__":
 	getOEISids()
