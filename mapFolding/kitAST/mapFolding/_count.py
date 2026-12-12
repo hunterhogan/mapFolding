@@ -531,19 +531,19 @@ def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None =
 		, doThat=Then.replaceWith(Make.Assign([astTuple], value=Make.Call(Make.Name(名CallableTarget), astTuple.elts)))
 	)
 	changeAssignCallToTarget.visit(unRepackDataclass.astFunctionDef)
-
+	ImaIndent: str = '    '
 	ingredientsDoTheNeedful: IngredientsFunction = IngredientsFunction(
 		astFunctionDef=Make.FunctionDef(名CallableDispatcher
 			, argumentSpecification=Make.arguments(list_arg=[Make.arg(名DataclassInstance, annotation=Make.Name(名DataclassParallel)), Make.arg('concurrencyLimit', annotation=Make.Name('int'))])
 			, body=[Make.Expr(Make.Constant(f'Count the foldings of the map in `{名DataclassInstance}` in concurrent processes.\n\n'
-					'\t(AI generated docstring)\n\n'
-					f'\tEach of the `{名DataclassInstance}.taskDivisions` tasks counts part of the groups of foldings in its own process.\n\n'
-					'\tParameters\n\t----------\n'
-					f'\t{名DataclassInstance} : {名DataclassParallel}\n\t\tAn initialized insertion search.\n'
-					'\tconcurrencyLimit : int\n\t\tMaximum number of worker processes.\n\n'
-					'\tReturns\n\t-------\n'
-					'\ttotalFolds : int\n\t\tNumber of foldings of the map.\n'
-					f'\tboxOfStatesParallel : list[{名DataclassParallel}]\n\t\tCompleted insertion search of each task.\n\t'))
+					f'{ImaIndent}(AI generated docstring)\n\n'
+					f'{ImaIndent}Each of the `{名DataclassInstance}.taskDivisions` tasks counts part of the groups of foldings in its own process.\n\n'
+					f'{ImaIndent}Parameters\n{ImaIndent}----------\n'
+					f'{ImaIndent}{名DataclassInstance} : {名DataclassParallel}\n{ImaIndent}{ImaIndent}An initialized insertion search.\n'
+					f'{ImaIndent}concurrencyLimit : int\n{ImaIndent}{ImaIndent}Maximum number of worker processes.\n\n'
+					f'{ImaIndent}Returns\n{ImaIndent}-------\n'
+					f'{ImaIndent}totalFolds : int\n{ImaIndent}{ImaIndent}Number of foldings of the map.\n'
+					f'{ImaIndent}boxOfStatesParallel : list[{名DataclassParallel}]\n{ImaIndent}{ImaIndent}Completed insertion search of each task.\n{ImaIndent}'))
 				, Make.Assign([Make.Name('stateParallel', Make.Store())], value=Make.Call(Make.Name('deepcopy'), listParameters=[Make.Name(名DataclassInstance)]))
 				, Make.AnnAssign(Make.Name('boxOfStatesParallel', Make.Store()), annotation=Make.Subscript(value=Make.Name('list'), slice=Make.Name(名DataclassParallel))
 					, value=Make.Mult.join([Make.List([Make.Name('stateParallel')]), Make.Attribute(Make.Name('stateParallel'), 'taskDivisions')]))

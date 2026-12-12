@@ -10,8 +10,8 @@ Regenerate the module instead of editing it.
 Contents
 --------
 Functions
-    transitionOnGroupsOfFolds
-        Count the groups of foldings by inserting and removing leaves.
+	transitionOnGroupsOfFolds
+		Count the groups of foldings by inserting and removing leaves.
 """
 from __future__ import annotations
 

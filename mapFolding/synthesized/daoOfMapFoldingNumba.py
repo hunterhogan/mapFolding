@@ -8,60 +8,60 @@ Regenerate the module instead of editing it.
 Contents
 --------
 Functions
-    activeLeafGreaterThan0
-        Test whether the search still has a leaf to insert or remove.
-    activeLeafGreaterThanTotalLeaves
-        Test whether every leaf is in the folding.
-    activeLeafIsTheFirstLeaf
-        Test whether the active leaf is the first leaf.
-    activeLeafIsUnconstrainedInAllDimensions
-        Test whether no dimension constrains the gaps of the active leaf.
-    activeLeafUnconstrainedInThisDimension
-        Record that the current dimension does not constrain the active leaf.
-    count
-        Count the groups of foldings by inserting and removing leaves.
-    doTheNeedful
-        Count the groups of foldings of the map in `state`.
-    filterCommonGaps
-        Keep a candidate gap when every constraining dimension admits the gap.
-    gapAvailable
-        Test whether the active leaf has a gap for insertion.
-    incrementActiveGap
-        Advance the cursor of kept gaps.
-    incrementGap1ndexCeiling
-        Advance the upper bound of candidate gaps.
-    incrementIndexMiniGap
-        Advance the cursor within the candidate gaps.
-    initializeIndexMiniGap
-        Start the cursor within the candidate gaps at the cursor of kept gaps.
-    initializeVariablesToFindGaps
-        Prepare the counters and cursors for finding the gaps of the active leaf.
-    insertActiveLeaf
-        Record every position below the active leaf as a candidate gap.
-    insertActiveLeafAtGap
-        Insert the active leaf at the last kept gap and select the next leaf.
-    leafBelowSentinelIs1
-        Test whether leaf 1 is directly below the sentinel.
-    leafConnecteeIsActiveLeaf
-        Test whether the connection graph connects the active leaf to itself.
-    lookForGaps
-        Record the selected connectee as a candidate gap in the current dimension.
-    lookupLeafConnecteeInConnectionGraph
-        Select the first connectee of the active leaf in the current dimension.
-    loopingLeavesConnectedToActiveLeaf
-        Test whether the selected connectee differs from the active leaf.
-    loopingThroughTheDimensions
-        Test whether the dimension cursor has dimensions remaining.
-    loopingToActiveGapCeiling
-        Test whether the cursor within the candidate gaps has candidates remaining.
-    noGapsHere
-        Test whether the active leaf has no kept gaps remaining.
-    tryAnotherLeafConnectee
-        Select the next connectee of the active leaf in the current dimension.
-    tryNextDimension
-        Advance the dimension cursor.
-    undoLastLeafPlacement
-        Remove the most recently inserted leaf from the folding.
+	activeLeafGreaterThan0
+		Test whether the search still has a leaf to insert or remove.
+	activeLeafGreaterThanTotalLeaves
+		Test whether every leaf is in the folding.
+	activeLeafIsTheFirstLeaf
+		Test whether the active leaf is the first leaf.
+	activeLeafIsUnconstrainedInAllDimensions
+		Test whether no dimension constrains the gaps of the active leaf.
+	activeLeafUnconstrainedInThisDimension
+		Record that the current dimension does not constrain the active leaf.
+	count
+		Count the groups of foldings by inserting and removing leaves.
+	doTheNeedful
+		Count the groups of foldings of the map in `state`.
+	filterCommonGaps
+		Keep a candidate gap when every constraining dimension admits the gap.
+	gapAvailable
+		Test whether the active leaf has a gap for insertion.
+	incrementActiveGap
+		Advance the cursor of kept gaps.
+	incrementGap1ndexCeiling
+		Advance the upper bound of candidate gaps.
+	incrementIndexMiniGap
+		Advance the cursor within the candidate gaps.
+	initializeIndexMiniGap
+		Start the cursor within the candidate gaps at the cursor of kept gaps.
+	initializeVariablesToFindGaps
+		Prepare the counters and cursors for finding the gaps of the active leaf.
+	insertActiveLeaf
+		Record every position below the active leaf as a candidate gap.
+	insertActiveLeafAtGap
+		Insert the active leaf at the last kept gap and select the next leaf.
+	leafBelowSentinelIs1
+		Test whether leaf 1 is directly below the sentinel.
+	leafConnecteeIsActiveLeaf
+		Test whether the connection graph connects the active leaf to itself.
+	lookForGaps
+		Record the selected connectee as a candidate gap in the current dimension.
+	lookupLeafConnecteeInConnectionGraph
+		Select the first connectee of the active leaf in the current dimension.
+	loopingLeavesConnectedToActiveLeaf
+		Test whether the selected connectee differs from the active leaf.
+	loopingThroughTheDimensions
+		Test whether the dimension cursor has dimensions remaining.
+	loopingToActiveGapCeiling
+		Test whether the cursor within the candidate gaps has candidates remaining.
+	noGapsHere
+		Test whether the active leaf has no kept gaps remaining.
+	tryAnotherLeafConnectee
+		Select the next connectee of the active leaf in the current dimension.
+	tryNextDimension
+		Advance the dimension cursor.
+	undoLastLeafPlacement
+		Remove the most recently inserted leaf from the folding.
 """
 from __future__ import annotations
 

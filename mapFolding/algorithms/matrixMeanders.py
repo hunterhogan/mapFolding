@@ -8,12 +8,12 @@ crossings. Each transfer combines counts for identical arch states in `state.loo
 Contents
 --------
 Functions
-	count
-		Advance the transfer until no boundary crossings remain.
-	doTheNeedful
-		Run the dictionary transfer for a prepared meander state.
-	walkDyckPath
-		Locate the endpoint bit needed to join two arches.
+    count
+        Advance the transfer until no boundary crossings remain.
+    doTheNeedful
+        Run the dictionary transfer for a prepared meander state.
+    walkDyckPath
+        Locate the endpoint bit needed to join two arches.
 """
 from __future__ import annotations
 

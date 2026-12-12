@@ -9,10 +9,10 @@ returns a dictionary-backed `mapFolding.dataBaskets.StateMeanders`.
 Contents
 --------
 Functions
-	count
-		Advance transfers while the pandas integer capacity permits.
-	doTheNeedful
-		Complete a count with pandas transfers and Python-integer transfers as needed.
+    count
+        Advance transfers while the pandas integer capacity permits.
+    doTheNeedful
+        Complete a count with pandas transfers and Python-integer transfers as needed.
 """
 from __future__ import annotations
 

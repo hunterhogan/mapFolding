@@ -9,42 +9,42 @@ integers cannot hold the next step. The entry point accepts and returns a dictio
 Contents
 --------
 Functions
-	count
-		Advance transfers while the NumPy integer capacity permits.
-	doTheNeedful
-		Complete a count with NumPy transfers and Python-integer transfers as needed.
-	makeDataContainer
-		Allocate a file-backed array for transfer records.
-	pruneArray
-		Replace selected array records with their known completion counts.
-	recordAnalysis
-		Append allowed successor records to an output array.
+    count
+        Advance transfers while the NumPy integer capacity permits.
+    doTheNeedful
+        Complete a count with NumPy transfers and Python-integer transfers as needed.
+    makeDataContainer
+        Allocate a file-backed array for transfer records.
+    pruneArray
+        Replace selected array records with their known completion counts.
+    recordAnalysis
+        Append allowed successor records to an output array.
 
 Array Layout
-	indexesAnalyzed
-		Number of columns in an array of arch codes and counts.
-	indexesWorkbench
-		Number of columns in the transfer workbench.
-	slicerAlfa
-		Select the workbench column for one side of the road.
-	slicerArcCode
-		Select the arch-code column of transfer records.
-	slicerMeanders
-		Select the count column of transfer records.
-	slicerPrepArea
-		Select the workbench column for intermediate results.
-	slicerZulu
-		Select the workbench column for the other side of the road.
-	次Alfa
-		Column index for one side of the road in the workbench.
-	次ArcCode
-		Column index for arch codes in transfer records.
-	次Meanders
-		Column index for counts in transfer records.
-	次PrepArea
-		Column index for intermediate results in the workbench.
-	次Zulu
-		Column index for the other side of the road in the workbench.
+    indexesAnalyzed
+        Number of columns in an array of arch codes and counts.
+    indexesWorkbench
+        Number of columns in the transfer workbench.
+    slicerAlfa
+        Select the workbench column for one side of the road.
+    slicerArcCode
+        Select the arch-code column of transfer records.
+    slicerMeanders
+        Select the count column of transfer records.
+    slicerPrepArea
+        Select the workbench column for intermediate results.
+    slicerZulu
+        Select the workbench column for the other side of the road.
+    次Alfa
+        Column index for one side of the road in the workbench.
+    次ArcCode
+        Column index for arch codes in transfer records.
+    次Meanders
+        Column index for counts in transfer records.
+    次PrepArea
+        Column index for intermediate results in the workbench.
+    次Zulu
+        Column index for the other side of the road in the workbench.
 """
 from __future__ import annotations
 
@@ -138,17 +138,17 @@ def count(state: StateMeanders) -> StateMeanders:
         tqdmBoundary.set_postfix(boundary=state.boundary)
         state.set_arcCodeMaximum()
 
-		#========== Join arcs #=EndNotes##joinArcs ================================================
+        #========== Join arcs #=EndNotes##joinArcs ================================================
         # TODO double check that the prefix notation and the code match
         # TODO make the documentation about prefix notation more accessible (in ./research?)
-		#---------- < * < 1 bitsAlfa < 1 bitsZulu --------------------
+        #---------- < * < 1 bitsAlfa < 1 bitsZulu --------------------
         moreThan(bitsAlfa, 1, out=toPrepArea)
 
         multiply(bitsZulu, toPrepArea, out=toPrepArea)
         selectorGreaterThan1: 形ArrayBoolean1D = numpy.empty_like(toPrepArea, dtype=numpy_bool)
         moreThan(toPrepArea, 1, out=selectorGreaterThan1)
 
-		#---------- ^ & | ^ & bitsZulu 1 1 bitsAlfa 1 1 ------------
+        #---------- ^ & | ^ & bitsZulu 1 1 bitsAlfa 1 1 ------------
         Xand(bitsZulu, 1, out=toPrepArea)
 
         Xxor(toPrepArea, 1, out=toPrepArea)
@@ -163,7 +163,7 @@ def count(state: StateMeanders) -> StateMeanders:
         bitsAlfaStack[arraySelectors] = flipDyckEndpoint(bitsAlfaStack[arraySelectors])
         del arraySelectors
 
-		#---------- ^ & | ^ & bitsAlfa 1 1 bitsZulu 1 1 ------------
+        #---------- ^ & | ^ & bitsAlfa 1 1 bitsZulu 1 1 ------------
         Xand(bitsAlfa, 1, out=toPrepArea)
         Xxor(toPrepArea, 1, out=toPrepArea)
         X_or(bitsZulu, toPrepArea, out=toPrepArea)
@@ -172,7 +172,7 @@ def count(state: StateMeanders) -> StateMeanders:
         Xand(selectorGreaterThan1, toPrepArea, out=toPrepArea)
         arraySelectors: 形ArraySelector1D = numpy.flatnonzero(toPrepArea)
 
-		#---------- ^ & & bitsAlfa 1 bitsZulu 1 --------------------
+        #---------- ^ & & bitsAlfa 1 bitsZulu 1 --------------------
         Xand(bitsZulu, bitsAlfa, out=toPrepArea)
         Xxor(toPrepArea, 1, out=toPrepArea)
 
@@ -186,7 +186,7 @@ def count(state: StateMeanders) -> StateMeanders:
         del arraySelectors
         XshiftRight(toPrepArea, 2, out=toPrepArea)
 
-		#---------- >> | << >> bitsZulu 2 3 bitsAlfa 2 ------------
+        #---------- >> | << >> bitsZulu 2 3 bitsAlfa 2 ------------
         XshiftLeft(toPrepArea, 3, out=toPrepArea)
         X_or(bitsAlfaStack, toPrepArea, out=toPrepArea)
         del bitsAlfaStack
@@ -197,9 +197,9 @@ def count(state: StateMeanders) -> StateMeanders:
 
         arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
 
-		#========== Drag an end down ==============================================================
+        #========== Drag an end down ==============================================================
         bitsAlfaStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
-		#---------- >> | << | (<< - 1 & bitsAlfa 1 1) << bitsZulu 3 2 bitsAlfa 2 ----------
+        #---------- >> | << | (<< - 1 & bitsAlfa 1 1) << bitsZulu 3 2 bitsAlfa 2 ----------
         #In prefix notation, `bitsAlfa` ^^^^ appears twice, so a stack is held in memory.
         Xand(bitsAlfa, 1, out=bitsAlfaStack)
         subtract(1, bitsAlfaStack, out=bitsAlfaStack)
@@ -213,7 +213,7 @@ def count(state: StateMeanders) -> StateMeanders:
         X_or(bitsAlfa, toPrepArea, out=toPrepArea)
         XshiftRight(toPrepArea, 2, out=toPrepArea)
 
-		#---------- < 1 bitsAlfa ----------------------
+        #---------- < 1 bitsAlfa ----------------------
         bitsAlfaStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
         lessThanEqual(bitsAlfa, 1, out=bitsAlfaStack)
         arraySelectors: 形ArraySelector1D = numpy.flatnonzero(bitsAlfaStack)
@@ -223,9 +223,9 @@ def count(state: StateMeanders) -> StateMeanders:
 
         arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
 
-		#================== Drag an end up ========================================================
+        #================== Drag an end up ========================================================
         bitsZuluStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
-		#---------- >> | << | (- 1 & bitsZulu 1) << bitsAlfa 2 1 bitsZulu 1 ----------
+        #---------- >> | << | (- 1 & bitsZulu 1) << bitsAlfa 2 1 bitsZulu 1 ----------
         #If every variable is only named once in prefix notation, there is no stack, reducing memory usage.
         Xand(bitsZulu, 1, out=bitsZuluStack)
         subtract(1, bitsZuluStack, out=bitsZuluStack)
@@ -239,7 +239,7 @@ def count(state: StateMeanders) -> StateMeanders:
         X_or(bitsZulu, toPrepArea, out=toPrepArea)
         XshiftRight(toPrepArea, 1, out=toPrepArea)
 
-		#---------- < 1 bitsZulu ----------------------
+        #---------- < 1 bitsZulu ----------------------
         bitsZuluStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
         lessThanEqual(bitsZulu, 1, out=bitsZuluStack)
         arraySelectors: 形ArraySelector1D = numpy.flatnonzero(bitsZuluStack)
@@ -249,8 +249,8 @@ def count(state: StateMeanders) -> StateMeanders:
 
         arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
 
-		#========== Add a loop ====================================================================
-		#---------- | << | bitsAlfa << bitsZulu 1 2 3 --------------
+        #========== Add a loop ====================================================================
+        #---------- | << | bitsAlfa << bitsZulu 1 2 3 --------------
         XshiftLeft(bitsZulu, 1, out=toPrepArea)
         X_or(bitsAlfa, toPrepArea, out=toPrepArea)
         XshiftLeft(toPrepArea, 2, out=toPrepArea)
@@ -260,7 +260,7 @@ def count(state: StateMeanders) -> StateMeanders:
 
         del bitsAlfa, bitsZulu, toPrepArea, arrayWorkbench
 
-		#========== aggregation ===================================================================
+        #========== aggregation ===================================================================
         del arrayMeanders
         if 2**32 < arrayAnalyzed.nbytes:
             goByeBye()
