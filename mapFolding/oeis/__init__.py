@@ -95,7 +95,7 @@ from mapFolding.oeis.A400429 import (
 	diagonal11 as diagonal11)
 
 # isort: split
-from mapFolding.oeis._oeisdataClone import update_oeisdata as update_oeisdata
+from mapFolding.oeis._oeisdata import update_oeisdata as update_oeisdata
 
 # isort: split
 from mapFolding.oeis._commandLine import getOEISids as getOEISids, OEIS_for_n as OEIS_for_n

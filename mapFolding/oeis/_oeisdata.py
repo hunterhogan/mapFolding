@@ -14,8 +14,7 @@ if TYPE_CHECKING:
 	from mapFolding.oeis import OEISid
 
 def checkout_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None) -> Path:
-	#=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
-	# ruff: ignore[import-outside-top-level]
+	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
 	from mapFolding.kitGit import checkoutPaths, 工repo
 
 	if boxOfOEISid is None:
@@ -28,8 +27,7 @@ def checkout_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepositor
 
 def update_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None
 		, pathTerms: Path | None = None) -> Path:
-	#=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
-	# ruff: ignore[import-outside-top-level]
+	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
 	from mapFolding.kitGit import updateRepo, 工repo
 
 	pathTerms = pathTerms or settingsOEIS.pathTerms
@@ -42,3 +40,6 @@ def update_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_
 		, filterfalse(filterEntryAbsent(boxOfOEISid, path_oeisdata).__contains__, boxOfOEISid)))
 	removeDirectoriesEmpty(pathTerms)
 	return path_oeisdata
+
+if __name__ == "__main__":
+	update_oeisdata()
