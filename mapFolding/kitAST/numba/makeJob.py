@@ -121,7 +121,7 @@ def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **o
 		, logicalPathNumba=override.get('logicalPathNumba', identifiers['logicalPath']['numba'])
 		, 名CallableDecorator=override.get('名CallableDecorator', identifiers['function']['numbaDecorator']))
 	ingredientsModule.appendIngredientsFunction(ingredientsFunction)
-	return ingredientsModule.write_astModule(job.pathFilenameModule, identifierPackage=job.identifierPackage or '')
+	return ingredientsModule.write_astModule(job.pathFilenameModule)
 
 if __name__ == '__main__':
 	mapShape: tuple[形TotalLeaves, ...] = (3, 15)

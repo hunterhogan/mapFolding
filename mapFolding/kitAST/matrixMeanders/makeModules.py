@@ -15,7 +15,6 @@ from mapFolding.kitAST.numba.kitNumba import makeNumbaCall
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMatrixMeanders
 from mapFolding.theTypes import 形ArcCode, 形ArrayArcCode
-from operator import methodcaller
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -584,12 +583,6 @@ def makeModulesMeanders() -> None:
 	pathFilenamePandas: PurePath = makePathFilenameModule(pathRoot, logicalPathAlgorithm, identifiers['module']['pandas'])
 	astModule: ast.Module = parsePathFilename2astModule(pathFilenameCommon)
 	astModuleCommon: ast.Module = parsePathFilename2astModule(pathFilenameCommon)
-	expandDocstringTabs = NodeChanger(Be.FunctionDef, Grab.bodyAttribute(Grab.index(0,
-		NodeChanger(Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))
-			, NodeChanger(Be.Constant, Grab.valueAttribute(methodcaller('expandtabs', 4))).visit
-	).visit))).visit
-	expandDocstringTabs(astModule)
-	expandDocstringTabs(astModuleCommon)
 	ingredientsModule: IngredientsModule = makeCommonNumPy(
 		astModule, parsePathFilename2astModule(pathFilenameDyck), identifiers)
 	ingredientsModule.appendPrologue(astModuleCommon)

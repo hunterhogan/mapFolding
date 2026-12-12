@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable, Sequence
-	from typing import Any
 	import pandas
 
 def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
@@ -40,7 +39,7 @@ def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
 	consume(map(partial(downloadPathAbsent, pathRepository=settingsPackage.pathAlbum, repo_id=settingsPackage.repo_idAlbum), boxOfRelativePath))
 	return copyTexts(boxOfRelativePath, settingsPackage.pathAlbum, settingsPackage.pathDataSamples)
 
-def makeVerificationDataLeavesDomain(sequenceTotalDimensions: Sequence[int], boxOfLeaves: Sequence[int | Callable[[int], int]], pathFilename: PurePath | None = None, settings: dict[str, dict[str, Any]] | None = None) -> PurePath:
+def makeVerificationDataLeavesDomain(sequenceTotalDimensions: Sequence[int], boxOfLeaves: Sequence[int | Callable[[int], int]], pathFilename: PurePath | None = None) -> PurePath:
 	"""Create a Python module containing combined domain data for multiple leaves across multiple map shapes.
 
 	This function extracts the actual combined domain (the set of valid pile index tuples) for a group of leaves from pickled
@@ -60,8 +59,6 @@ def makeVerificationDataLeavesDomain(sequenceTotalDimensions: Sequence[int], box
 		- Callables that take `totalDimensions` and return a leaf index (e.g., `首二`, `首零二`)
 	pathFilename : PurePath | None = None
 		The output file path. If `None`, defaults to `tests/dataSamples/p2上nDimensionalDomain{leafNames}.py`.
-	settings : dict[str, dict[str, Any]] | None = None
-		Settings for `writePython` formatter. If `None`, uses defaults.
 
 	Returns
 	-------
@@ -123,6 +120,6 @@ def makeVerificationDataLeavesDomain(sequenceTotalDimensions: Sequence[int], box
 		boxOfPythonSource.extend((f'{variableName}: list[tuple[int, ...]] = {dictionaryDomainsByDimensions[totalDimensions]!r}', ''))
 
 	pythonSource: str = '\n'.join(boxOfPythonSource)
-	writePython(pythonSource, pathFilename, settings)
+	writePython(pythonSource, pathFilename)
 
 	return pathFilename

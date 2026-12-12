@@ -32,7 +32,6 @@ from __future__ import annotations
 from astToolkit import Be, IfThis, Make, NodeTourist, Then
 from functools import partial, reduce
 from humpy_cytoolz import compose, groupby as toolz_groupby, valmap
-from hunterMakesPy.kitFilesystem import settings_autoflakeDEFAULT
 from itertools import filterfalse, repeat, starmap
 from mapFolding.kitAST import IngredientsFunction, IngredientsModule, toDisk
 from mapFolding.kitAST.theSSOT import defaultOEIS
@@ -479,8 +478,7 @@ def makeByFormula(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], identi
 	名Module: str = override.get('名Module') or identifiers['module']['byFormula']
 	ingredientsModule = IngredientsModule(list(starmap(makeIngredientsOEISid, lookupSolutions.items())), docstring=(
 		'Compute a(n) for an OEIS ID by computing other OEIS IDs.\n\n'
-		'This is a generated file; edit `mapFolding.oeis._symbolicRelations.boxOfRelations` and run `easyRun/synthesizeModules.py`.')
-		, settings_autoflake={**settings_autoflakeDEFAULT, 'ignore_pass_statements': True})
+		'This is a generated file; edit `mapFolding.oeis._symbolicRelations.boxOfRelations` and run `easyRun/synthesizeModules.py`.'))
 	return toDisk(ingredientsModule, identifiers, {**override, 'logicalPathInfix': logicalPathInfix}, 名Module)
 
 def make_f(expression: Basic) -> str:

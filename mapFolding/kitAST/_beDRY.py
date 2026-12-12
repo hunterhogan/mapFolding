@@ -170,9 +170,9 @@ def toDisk(ingredientsModule: IngredientsModule, identifiers: Default, override:
 	ingredientsModule : IngredientsModule
 		Assembled source container to write.
 	identifiers : Default
-		Default package, physical root, and generated logical path.
+		Default physical root and generated logical path.
 	override : DefaultOverride
-		The caller's `**override`: `logicalPathInfix`, `pathRoot`, `名Package`, `fileExtension`, and
+		The caller's `**override`: `logicalPathInfix`, `pathRoot`, `fileExtension`, and
 		`pathFilename` precede the defaults.
 	名Module : str
 		Module filename stem used unless an explicit destination path is supplied.
@@ -190,8 +190,7 @@ def toDisk(ingredientsModule: IngredientsModule, identifiers: Default, override:
 		toDisk(ingredientsModule, identifiers, override, 名Module)
 		```
 	"""
-	return ingredientsModule.write_astModule(resolvePathFilenameModule(identifiers, override, 名Module)
-		, override.get('名Package') or identifiers['module']['package'])
+	return ingredientsModule.write_astModule(resolvePathFilenameModule(identifiers, override, 名Module))
 
 def resolvePathFilenameModule(identifiers: Default, override: DefaultOverride, 名Module: str) -> PurePath:
 	"""Resolve the filename of a generated module from the caller's `**override` and `identifiers`.

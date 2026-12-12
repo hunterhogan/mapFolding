@@ -44,7 +44,6 @@ from collections.abc import Iterable
 from humpy_cytoolz.functoolz import compose, curry
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.dataStructures import updateExtendPolishDictionaryLists
-from hunterMakesPy.kitFilesystem import settings_autoflakeDEFAULT, settings_isortDEFAULT
 from itertools import chain, filterfalse, starmap
 from more_itertools import consume, partition
 from operator import attrgetter, itemgetter, methodcaller, ne, not_
@@ -587,9 +586,6 @@ class IngredientsModule:
 	function.
 	"""
 
-	settings_autoflake: dict[str, Any] | None = dataclasses.field(default_factory=settings_autoflakeDEFAULT.copy)
-	settings_isort: dict[str, Any] | None = dataclasses.field(default_factory=settings_isortDEFAULT.copy)
-
 	_supplemental_type_ignores: list[ast.TypeIgnore] = dataclasses.field(default_factory=list[ast.TypeIgnore])
 	"""Internal: Additional type ignore directives."""
 
@@ -824,10 +820,10 @@ class IngredientsModule:
 		return listTypeIgnore
 
 	@overload
-	def write_astModule(self, pathFilename: PathLike[Any] | PurePath, identifierPackage: str = '') -> Path: ...
+	def write_astModule(self, pathFilename: PathLike[Any] | PurePath) -> Path: ...
 	@overload
-	def write_astModule(self, pathFilename: io.TextIOBase, identifierPackage: str = '') ->  io.TextIOBase: ...
-	def write_astModule(self, pathFilename: PathLike[Any] | PurePath | io.TextIOBase, identifierPackage: str = '') -> Path | io.TextIOBase:
+	def write_astModule(self, pathFilename: io.TextIOBase) -> io.TextIOBase: ...
+	def write_astModule(self, pathFilename: PathLike[Any] | PurePath | io.TextIOBase) -> Path | io.TextIOBase:
 		"""
 		Convert this module to Python source code and write it to a file.
 
@@ -837,30 +833,19 @@ class IngredientsModule:
 		converts it to formatted source code, and writes it to the specified file. The generated code
 		includes properly organized imports, function definitions, and all supporting code sections.
 
-		The method automatically applies code formatting and optimization through `autoflake` and `isort`,
-		ensuring clean, properly organized output. Import statements are consolidated and deduplicated,
-		and the final code follows Python style conventions.
+		`astToolkit.filesystem.write_astModule` removes unused imports, formats the source with `ruff`, and sorts imports with `isort`.
 
 		Parameters
 		----------
 		pathFilename : PathLike[Any] | PurePath | io.TextIOBase
 			The file path where the generated Python module should be written.
-		identifierPackage : str = ''
-			Optional package identifier to add to the autoflake additional imports list, ensuring
-			the specified package is preserved during import optimization.
 
 		Returns
 		-------
 		pathFilenameWrite : Path | io.TextIOBase
 			The path to the written file or the provided text stream after writing.
 		"""
-		settings: dict[str, dict[str, Any]] = {'autoflake': self.settings_autoflake or {}, 'isort': self.settings_isort or {}}
-		if identifierPackage:
-			settings['autoflake']['additional_imports'].append(identifierPackage)
-		astModule: ast.Module = Make.Module(self.body, self.type_ignores)
-		NodeChanger(Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))
-			, NodeChanger(Be.Constant, Grab.valueAttribute(methodcaller('expandtabs', 4))).visit).visit(astModule)
-		return write_astModule(astModule, pathFilename, settings)
+		return write_astModule(Make.Module(self.body, self.type_ignores), pathFilename)
 
 def astModuleToIngredientsFunction(astAST: ast.AST, identifier: str) -> IngredientsFunction:
 	"""

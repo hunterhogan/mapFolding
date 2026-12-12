@@ -219,7 +219,7 @@ def solveRelationValue(wanted: AppliedUndef, boxOfOEISidBasis: frozenset[OEISid]
 	return value
 
 def deriveValue(boxOfOEISidBasis: frozenset[OEISid], boxOfOEISidDeriving: frozenset[OEISid], oeisIDfor_n: Callable[[OEISid, int], int]
-	, wanted: AppliedUndef) -> int | None:
+	, wanted: Expr) -> int | None:
 	"""Derive a sequence value by chaining relations until every other value comes from a basis sequence.
 
 	(AI generated docstring)
@@ -227,8 +227,8 @@ def deriveValue(boxOfOEISidBasis: frozenset[OEISid], boxOfOEISidDeriving: frozen
 	Relations with fewer values to derive are attempted first.
 	"""
 	value: int | None = None
-	match wanted.args:
-		case (Integer(p=index),):
+	match wanted:
+		case AppliedUndef(args=(Integer(p=index),)):
 			call: Expr = getSequenceCall(getOEISid(wanted), index)
 			boxOfEquations: Iterator[Boolean] = filter(flip(Basic.has, wanted), chain.from_iterable(map(partial(bindRelation, call), boxOfRelations)))
 			boxOfValues: Iterator[int | None] = map(partial(solveRelationValue, wanted, boxOfOEISidBasis, boxOfOEISidDeriving, oeisIDfor_n)

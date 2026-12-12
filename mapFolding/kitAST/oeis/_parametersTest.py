@@ -127,10 +127,10 @@ def formulaApplies吗(n: int, solution: 形Solution) -> bool:
 	Returns
 	-------
 	applies : bool
-		Whether the substituted condition equals SymPy's `true`.
+		Whether the substituted condition is SymPy's `true`.
 	"""
 	_f, _formula, condition = solution
-	return condition.xreplace({settingsOEIS.n: Integer(n)}) == true
+	return condition.xreplace({settingsOEIS.n: Integer(n)}) is true
 
 def formulaTriangle吗(formula: Basic) -> bool:
 	"""Check whether a symbolic expression contains a registered triangle function.

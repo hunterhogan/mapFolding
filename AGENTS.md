@@ -39,7 +39,6 @@
 ## Synthesized modules
 
 - `mapFolding/oeis/byFormula.py`, `tests/test_byFormula.py`, `tests/test_relationsTriangle.py`, and `tests/dataSamples/oeis.py` are synthesized by `mapFolding.kitAST.oeis.makeModules.makeModulesOEIS`. Tests and test data for `_symbolicRelations.py` come only from these synthesizers: when a kind of relation has no test, extend the synthesizer. Derive limits from stored terms and metadata, and propose to Hunter any limit that cannot be derived.
-- After regenerating, run `easyRun\synthesizeModules.cmd`. It runs Ruff on `byFormula.py` to restore the formatting that regeneration changes, and it is safe to run at any time.
 
 ## AST generation in `mapFolding.kitAST`
 

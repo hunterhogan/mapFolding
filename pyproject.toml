@@ -42,10 +42,10 @@ scripts = { OEIS_for_n = "mapFolding.oeis:OEIS_for_n", getOEISids = "mapFolding.
 dependencies = [
   "Z0Z_tools>=4.1.2",
   "anyascii>=0.3.3",
-  "astToolkit>=0.14.3",
+  "astToolkit>=0.16.0",
   "gmpy2>=2.2.2",
   "huggingface_hub>=1.2.1",
-  "hunterMakesPy>=0.10.3",
+  "hunterMakesPy>=0.12.0",
   "more_itertools>=11.0.1",
   "numba>=0.63",
   "numba_progress>=1.1",
@@ -88,6 +88,7 @@ Repository = "https://github.com/hunterhogan/mapFolding.git"
 
 [dependency-groups]
 development = ["gmpy2-stubs", "google-api-python-client-stubs>=1.35.0", "ipykernel", "ipywidgets", "matplotlib", "memray; sys_platform == 'linux'", "mpmath>=1.4.0", "networkx", "pandas-stubs", "polars-mcp", "py-spy", "pyarrow-stubs", "pytest-cov", "setuptools", "types-networkx", "types-tqdm"]
+sympy = ["mpmath>=1.4.0", "sympy @ git+https://github.com/hunterhogan/sympy@integration"]
 testing = ["dulwich", "mapFolding[testing]", "ortools", "polars>=1.44.2", "pytest-env"]
 
 [build-system]
@@ -156,6 +157,7 @@ enabled-ignores = ["pyrefly"]
 infer-with-first-use = false
 preset = "strict"
 python-platform = "all"
+site-packages-path = ["typings/"]  # https://github.com/pyrefly-org/pyrefly/issues/5939
 # === OK_EDIT: path-sync hunterhogan ===
 
 project-excludes = ["archive/**"]
@@ -164,8 +166,8 @@ project-excludes = ["archive/**"]
 [tool.pyrefly.errors]
 bad-return = "warn"
 invalid-yield = "warn"
-# === OK_EDIT: path-sync hunterhogan ===
 unnecessary-type-conversion = false
+# === OK_EDIT: path-sync hunterhogan ===
 
 [tool.pytest]
 addopts = ["--color=yes", "-n", "3"]
@@ -204,17 +206,17 @@ ignore = [
   "explicit-f-string-type-conversion",
   "non-pep695-type-alias",
   "redundant-numeric-union",
-  "static-join-to-f-string",
+  "unnecessary-str-join",
   "unnecessary-literal-dict",
   "useless-import-alias",
   # ====== correctness =======
   "unused-variable",
   # ====== formatting ========
   "bad-quotes-inline-string",
-  "blank-lines-after-function-or-class",
-  "blank-lines-top-level",
+  "missing-blank-lines-after-top-level-definition",
+  "missing-blank-lines-before-top-level-definition",
   "docstring-tab-indentation",
-  "incorrect-blank-line-after-class",
+  "incorrect-blank-line-after-class-docstring",
   "line-too-long",
   "missing-newline-at-end-of-file",
   "missing-trailing-comma",
@@ -225,28 +227,28 @@ ignore = [
   "any-type",
   "blanket-noqa",
   "docstring-in-stub",
-  "docstring-missing-exception",
-  "docstring-missing-returns",
-  "docstring-missing-yields",
-  "if-else-block-instead-of-if-exp",
-  "incorrect-section-order",
+  "undocumented-raised-exception",
+  "missing-docstring-returns-section",
+  "missing-docstring-yields-section",
+  "if-else-assignment-to-same-variable",
+  "incorrect-docstring-section-order",
   "magic-value-comparison",
   "missing-copyright-notice",
-  "missing-trailing-period",
+  "docstring-summary-without-period",
   "non-ascii-import-name",
   "non-ascii-name",
-  "non-imperative-mood",
-  "redefined-loop-name",
-  "superfluous-else-continue",
-  "superfluous-else-return",
-  "too-many-arguments",
+  "non-imperative-docstring-summary",
+  "redefined-for-or-with-target",
+  "unnecessary-else-after-continue",
+  "unnecessary-else-after-return",
+  "too-many-parameters",
   "too-many-branches",
   "too-many-locals",
   "too-many-nested-blocks",
-  "too-many-positional-arguments",
+  "too-many-positional-parameters",
   "too-many-public-methods",
   "too-many-statements",
-  "typed-argument-default-in-stub",
+  "complex-default-for-annotated-parameter-in-stub",
   "yoda-conditions",
   # ====== restriction =======
   "complex-structure",
@@ -264,7 +266,7 @@ ignore = [
 ]
 preview = true
 select = ["ALL"]
-extend-select = ["missing-terminal-punctuation", "undocumented-param", "undocumented-public-init"]
+extend-select = ["docstring-summary-without-terminal-punctuation", "undocumented-parameter", "undocumented-public-init"]
 task-tags = ["DEVELOPMENT", "NOTE", "SEMIOTICS", "TODO"]
 # === OK_EDIT: path-sync hunterhogan ===
 
