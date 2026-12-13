@@ -88,6 +88,39 @@ jobs:
       - if: hashFiles('**/test_*.py') != ''
         run: pytest
 
+  # A commit by `GITHUB_TOKEN` starts no workflow, so the job starts this one again to test the new minimums.
+  raise-minimums:
+    needs: minimum-versions
+    if: failure() && needs.minimum-versions.result == 'failure' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    concurrency: raise-minimums-${{ github.ref }}
+    permissions:
+      actions: write
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '>=3.13'
+      - run: pip install packaging tomlkit urllib3 uv
+      - id: raise
+        continue-on-error: true
+        run: python .github/scripts/raiseMinimums.py
+      # The `sha` of the file makes GitHub refuse the commit if `pyproject.toml` changed during the search.
+      - name: Commit the new minimums
+        run: |
+          git diff --quiet pyproject.toml && exit 0
+          pipx run tombi format pyproject.toml
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/pyproject.toml" --silent -f branch="$GITHUB_REF_NAME" \
+            -f sha="$(git rev-parse HEAD:pyproject.toml)" -f content="$(base64 --wrap=0 pyproject.toml)" \
+            -f message="$(printf 'Raise the minimum versions that fail the dependency tests\n\n'; git diff --unified=0 pyproject.toml | grep '^[-+] ')"
+          gh workflow run dependencyTests.yml --ref "$GITHUB_REF_NAME"
+      - if: steps.raise.outcome == 'failure'
+        run: exit 1
+
   audit:
     runs-on: ubuntu-latest
     steps:
