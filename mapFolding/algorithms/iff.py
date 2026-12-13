@@ -39,21 +39,21 @@ forbidden orderings with the pile-position predicate `creaseViolation吗`.
 Forbidden inequalities
 ----------------------
 Eight forbidden inequalities of matching parity k and r *à la* Koehler (1968), indices of:
-    [k < r < k+1 < r+1] [r < k+1 < r+1 < k] [k+1 < r+1 < k < r] [r+1 < k < r < k+1]
-    [r < k < r+1 < k+1] [k < r+1 < k+1 < r] [r+1 < k+1 < r < k] [k+1 < r < k < r+1]
+	[k < r < k+1 < r+1] [r < k+1 < r+1 < k] [k+1 < r+1 < k < r] [r+1 < k < r < k+1]
+	[r < k < r+1 < k+1] [k < r+1 < k+1 < r] [r+1 < k+1 < r < k] [k+1 < r < k < r+1]
 
 Four forbidden inequalities of matching parity k and r *à la* Legendre (2014), indices of:
-    [k < r < k+1 < r+1] [k+1 < r+1 < k < r] [r+1 < k < r < k+1] [k < r+1 < k+1 < r]
+	[k < r < k+1 < r+1] [k+1 < r+1 < k < r] [r+1 < k < r < k+1] [k < r+1 < k+1 < r]
 
 References
 ----------
 [1] John E. Koehler (1968). Folding a strip of stamps. Journal of Combinatorial Theory, 5(2), 135–152.
-    https://doi.org/10.1016/S0021-9800(68)80048-1
+	https://doi.org/10.1016/S0021-9800(68)80048-1
 [2] Stéphane Legendre (2014). Foldings and meanders. The Australasian Journal of Combinatorics, 58(2),
-    275–291.
-    https://ajc.maths.uq.edu.au/pdf/58/ajc_v58_p275.pdf
+	275–291.
+	https://ajc.maths.uq.edu.au/pdf/58/ajc_v58_p275.pdf
 [3] W. F. Lunnon (1971). Multi-dimensional map-folding. The Computer Journal, 14(1), 75–80.
-    https://doi.org/10.1093/comjnl/14.1.75
+	https://doi.org/10.1093/comjnl/14.1.75
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ from math import prod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from mapFolding.theTypes import Folding, Leaf, Pile, PinnedLeaves
+	from mapFolding.theTypes import Folding, Leaf, Pile, PinnedLeaves
 
 # DEVELOPMENT This module must be efficient. Imagine computing mapShape(3, 14), for example, which we
 # know has 98,420,246,759,688 valid foldings. With mathamagic, we only have to find one-half of them,
@@ -86,296 +86,296 @@ if TYPE_CHECKING:
 
 @cache
 def creaseViolation吗(pile: Pile, pileComparand: Pile, pileCrease: Pile, pileComparandCrease: Pile) -> bool:
-    """Detect crossings between two creases from their pile positions.
+	"""Detect crossings between two creases from their pile positions.
 
-    Returns
-    -------
-    isViolation : bool
-        `True` when the two creases cross, `False` otherwise.
+	Returns
+	-------
+	isViolation : bool
+		`True` when the two creases cross, `False` otherwise.
 
-    Mathematics
-    -----------
-    Let creases (k, k+1) and (r, r+1) have pile positions π(k), π(k+1), π(r), π(r+1) respectively. The
-    creases cross when the four pile positions violate one of the eight forbidden orderings enumerated
-    by Koehler (1968). This function evaluates the four simplified orderings given the pile positions
-    of both creases.
+	Mathematics
+	-----------
+	Let creases (k, k+1) and (r, r+1) have pile positions π(k), π(k+1), π(r), π(r+1) respectively. The
+	creases cross when the four pile positions violate one of the eight forbidden orderings enumerated
+	by Koehler (1968). This function evaluates the four simplified orderings given the pile positions
+	of both creases.
 
-    Mathematical reasons for the design of this function
-    ----------------------------------------------------
+	Mathematical reasons for the design of this function
+	----------------------------------------------------
 
-        1. To confirm that a multidimensional folding is valid, confirm that each of the constituent
-            one-dimensional¹ foldings is valid.
-        2. To confirm that a one-dimensional folding is valid, check that all creases that might cross
-            do not cross.
+		1. To confirm that a multidimensional folding is valid, confirm that each of the constituent
+			one-dimensional¹ foldings is valid.
+		2. To confirm that a one-dimensional folding is valid, check that all creases that might cross
+			do not cross.
 
-    A "crease" is a convenient lie: it is a shorthand description of two leaves that are physically
-    connected to each other. Leaves in a one-dimensional folding are physically connected to at most
-    two other leaves: the leaf before and the leaf after. When talking about a one-dimensional section
-    of a multidimensional folding, we ignore the other dimensions and still reference the leaves
-    before and after. To check whether two creases cross, we must compare the four leaves of the two
-    creases.
+	A "crease" is a convenient lie: it is a shorthand description of two leaves that are physically
+	connected to each other. Leaves in a one-dimensional folding are physically connected to at most
+	two other leaves: the leaf before and the leaf after. When talking about a one-dimensional section
+	of a multidimensional folding, we ignore the other dimensions and still reference the leaves
+	before and after. To check whether two creases cross, we must compare the four leaves of the two
+	creases.
 
-    ¹ A so-called one-dimensional folding, map, or strip of stamps has two dimensions, but one of the
-    dimensions has a width of 1.
+	¹ A so-called one-dimensional folding, map, or strip of stamps has two dimensions, but one of the
+	dimensions has a width of 1.
 
-    Idiosyncratic reasons for the design of this function
-    -----------------------------------------------------
+	Idiosyncratic reasons for the design of this function
+	-----------------------------------------------------
 
-    I name the first `Leaf` of the first crease "`leaf`". I name the `Leaf` to which I am comparing
-    `leaf` "`comparand`". A crease² is a connection between a `Leaf` and the `Leaf` after it,
-    therefore, the crease of "`leaf`" connects it to "`leafCrease`". The crease of "`comparand`"
-    connects it to "`comparandCrease`".
+	I name the first `Leaf` of the first crease "`leaf`". I name the `Leaf` to which I am comparing
+	`leaf` "`comparand`". A crease² is a connection between a `Leaf` and the `Leaf` after it,
+	therefore, the crease of "`leaf`" connects it to "`leafCrease`". The crease of "`comparand`"
+	connects it to "`comparandCrease`".
 
-    I name the `Pile` of `leaf` as "`pile`". I name the `Pile` of `comparand` as "`pileComparand`".
+	I name the `Pile` of `leaf` as "`pile`". I name the `Pile` of `comparand` as "`pileComparand`".
 
-    Nearly everyone else names the leaves with letters, such as k, k+1, r, and r+1. (Which stand for
-    Kahlo and Rivera, of course.)
+	Nearly everyone else names the leaves with letters, such as k, k+1, r, and r+1. (Which stand for
+	Kahlo and Rivera, of course.)
 
-    ² "increase" from Latin *in-* "in" + *crescere* "to grow" (from PIE root ⋆ker- "to grow").
-    """
-    if pile < pileComparand:
-        if pileComparandCrease < pile:
-            if pileCrease < pileComparandCrease:							# [k+1 < r+1 < k < r]
-                return True
-            return pileComparand < pileCrease								# [r+1 < k < r < k+1]
-        if pileComparand < pileCrease:
-            return pileCrease < pileComparandCrease							# [k < r < k+1 < r+1]
-        else:
-            return pile < pileComparandCrease < pileCrease < pileComparand  # [k < r+1 < k+1 < r]
-    return False
+	² "increase" from Latin *in-* "in" + *crescere* "to grow" (from PIE root ⋆ker- "to grow").
+	"""
+	if pile < pileComparand:
+		if pileComparandCrease < pile:
+			if pileCrease < pileComparandCrease:							# [k+1 < r+1 < k < r]
+				return True
+			return pileComparand < pileCrease								# [r+1 < k < r < k+1]
+		if pileComparand < pileCrease:
+			return pileCrease < pileComparandCrease							# [k < r < k+1 < r+1]
+		else:
+			return pile < pileComparandCrease < pileCrease < pileComparand  # [k < r+1 < k+1 < r]
+	return False
 
 #======== Functions for a `Folding` =============================
 
 def foldingValid吗(folding: Folding, mapShape: tuple[int, ...]) -> bool:
-    """Validate a concrete `Folding` by checking for crease crossings in every dimension.
+	"""Validate a concrete `Folding` by checking for crease crossings in every dimension.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    You can validate a constructed `Folding` at the leaf level, including complete arrangements
-    produced by `mapFolding.algorithms.eliminationCrease`. The function converts the supplied
-    pile order to a pinned-leaf mapping and checks it with `leavesPinnedValid吗`.
+	You can validate a constructed `Folding` at the leaf level, including complete arrangements
+	produced by `mapFolding.algorithms.eliminationCrease`. The function converts the supplied
+	pile order to a pinned-leaf mapping and checks it with `leavesPinnedValid吗`.
 
-    Mathematics
-    -----------
-    You can apply Lunnon's Theorem 1. A pile is a folding if and only if all its one-dimensional sections
-    are proper foldings. For a p₁ × p₂ × ⋯ × pₐ map, you check d one-dimensional sections, one per
-    dimension, for crease pairs that violate the forbidden inequalities. You obtain a valid
-    multidimensional folding when all d sections are valid.
+	Mathematics
+	-----------
+	You can apply Lunnon's Theorem 1. A pile is a folding if and only if all its one-dimensional sections
+	are proper foldings. For a p₁ × p₂ × ⋯ × pₐ map, you check d one-dimensional sections, one per
+	dimension, for crease pairs that violate the forbidden inequalities. You obtain a valid
+	multidimensional folding when all d sections are valid.
 
-    Crease Comparisons
-    ------------------
-    You can treat each dimension of `mapShape` as a one-dimensional strip projection and check that no
-    pair of potentially crossing creases violates the forbidden inequalities encoded by
-    `creaseViolation吗`.
+	Crease Comparisons
+	------------------
+	You can treat each dimension of `mapShape` as a one-dimensional strip projection and check that no
+	pair of potentially crossing creases violates the forbidden inequalities encoded by
+	`creaseViolation吗`.
 
-    For each dimension, `leavesPinnedValid吗` obtains connected leaf pairs, groups their pile positions
-    by leaf parity, and compares crease pairs within each group. It stops at the first crossing.
+	For each dimension, `leavesPinnedValid吗` obtains connected leaf pairs, groups their pile positions
+	by leaf parity, and compares crease pairs within each group. It stops at the first crossing.
 
-    Parameters
-    ----------
-    folding : Folding
-        A `Folding` represented as an order of `Leaf` values by `Pile` index.
-    mapShape : tuple[int, ...]
-        A shape tuple that defines the mixed-radix leaf indexing scheme.
+	Parameters
+	----------
+	folding : Folding
+		A `Folding` represented as an order of `Leaf` values by `Pile` index.
+	mapShape : tuple[int, ...]
+		A shape tuple that defines the mixed-radix leaf indexing scheme.
 
-    Returns
-    -------
-    isValid : bool
-        `True` when `folding` contains no crease crossing in any `dimension`.
+	Returns
+	-------
+	isValid : bool
+		`True` when `folding` contains no crease crossing in any `dimension`.
 
-    See Also
-    --------
-    `leavesPinnedValid吗`
-        Check leaf assignments supplied as a pile-to-leaf mapping.
-    """
-    return leavesPinnedValid吗(dict(enumerate(folding)), mapShape)
+	See Also
+	--------
+	`leavesPinnedValid吗`
+		Check leaf assignments supplied as a pile-to-leaf mapping.
+	"""
+	return leavesPinnedValid吗(dict(enumerate(folding)), mapShape)
 
 def leaf_kBeforeLeaf_r吗(leaf_k: Leaf, leaf_r: Leaf, folding: Folding) -> bool:
-    """Test whether `leaf_k` is in an earlier pile than `leaf_r` in `folding`.
+	"""Test whether `leaf_k` is in an earlier pile than `leaf_r` in `folding`.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    You can use this predicate to select one folding from each group of equivalent foldings. The
-    comparison does not depend on whether the first leaf label is zero or one.
+	You can use this predicate to select one folding from each group of equivalent foldings. The
+	comparison does not depend on whether the first leaf label is zero or one.
 
-    Parameters
-    ----------
-    leaf_k : Leaf
-        Leaf in `folding`.
-    leaf_r : Leaf
-        Leaf in `folding`.
-    folding : Folding
-        Complete or partial leaf order.
+	Parameters
+	----------
+	leaf_k : Leaf
+		Leaf in `folding`.
+	leaf_r : Leaf
+		Leaf in `folding`.
+	folding : Folding
+		Complete or partial leaf order.
 
-    Returns
-    -------
-    before : bool
-        `True` when `leaf_k` precedes `leaf_r`, or when `leaf_k` and `leaf_r` are the same leaf.
+	Returns
+	-------
+	before : bool
+		`True` when `leaf_k` precedes `leaf_r`, or when `leaf_k` and `leaf_r` are the same leaf.
 
-    Examples
-    --------
-    The module `mapFolding.algorithms.insertion` discards equivalent diagrams after inserting a leaf.
+	Examples
+	--------
+	The module `mapFolding.algorithms.insertion` discards equivalent diagrams after inserting a leaf.
 
-        ```python
-        diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
-        ```
-    """
-    return folding.index(leaf_k) <= folding.index(leaf_r)
+		```python
+		diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
+		```
+	"""
+	return folding.index(leaf_k) <= folding.index(leaf_r)
 
 def leavesPinnedValid吗(leavesPinned: PinnedLeaves, mapShape: tuple[int, ...]) -> bool:
-    """Validate a concrete `Folding` by checking for crease crossings in every dimension.
+	"""Validate a concrete `Folding` by checking for crease crossings in every dimension.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    Parameters
-    ----------
-    leavesPinned : PinnedLeaves
-        A `PinnedLeaves` represented as a mapping from `Pile` to `Leaf`.
-    mapShape : tuple[int, ...]
-        A shape tuple that defines the mixed-radix leaf indexing scheme.
+	Parameters
+	----------
+	leavesPinned : PinnedLeaves
+		A `PinnedLeaves` represented as a mapping from `Pile` to `Leaf`.
+	mapShape : tuple[int, ...]
+		A shape tuple that defines the mixed-radix leaf indexing scheme.
 
-    Returns
-    -------
-    isValid : bool
-        `True` when no tested crease pair crosses.
+	Returns
+	-------
+	isValid : bool
+		`True` when no tested crease pair crosses.
 
-    See Also
-    --------
-    `foldingValid吗`
-        Check a complete arrangement supplied as a tuple in pile order.
-    """
-    lookupPile: dict[Leaf, Pile] = dict(zip(leavesPinned.values(), leavesPinned, strict=True))
+	See Also
+	--------
+	`foldingValid吗`
+		Check a complete arrangement supplied as a tuple in pile order.
+	"""
+	lookupPile: dict[Leaf, Pile] = dict(zip(leavesPinned.values(), leavesPinned, strict=True))
 
-    for dimension in range(_totalDimensions(mapShape)):
-        boxOfPilePileCreaseByParity: list[list[tuple[Pile, Pile]]] = [[], []]
-        for pile, leaf in leavesPinned.items():
-            crease: int | None = getCreasePost(mapShape, leaf, dimension)
-            if crease is not None:
-                boxOfPilePileCreaseByParity[oddLeaf吗(mapShape, leaf, dimension)].append((pile, lookupPile[crease]))
-        for groupedParity in boxOfPilePileCreaseByParity:
-            if any(creaseViolation吗(pile, pileComparand, pileCrease, pileComparandCrease)
-                for (pile, pileCrease), (pileComparand, pileComparandCrease) in combinations(sorted(groupedParity), 2)):
-                    return False
-                    #=SIN= Early return.
-    return True
+	for dimension in range(_totalDimensions(mapShape)):
+		boxOfPilePileCreaseByParity: list[list[tuple[Pile, Pile]]] = [[], []]
+		for pile, leaf in leavesPinned.items():
+			crease: int | None = getCreasePost(mapShape, leaf, dimension)
+			if crease is not None:
+				boxOfPilePileCreaseByParity[oddLeaf吗(mapShape, leaf, dimension)].append((pile, lookupPile[crease]))
+		for groupedParity in boxOfPilePileCreaseByParity:
+			if any(creaseViolation吗(pile, pileComparand, pileCrease, pileComparandCrease)
+				for (pile, pileCrease), (pileComparand, pileComparandCrease) in combinations(sorted(groupedParity), 2)):
+					return False
+					#=SIN= Early return.
+	return True
 
 @cache
 def _totalDimensions(mapShape: tuple[int, ...]) -> int:
-    """Compute the number of dimensions encoded by `mapShape`.
+	"""Compute the number of dimensions encoded by `mapShape`.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    You can obtain the dimension count for code that iterates over each dimension of `mapShape`.
+	You can obtain the dimension count for code that iterates over each dimension of `mapShape`.
 
-    Parameters
-    ----------
-    mapShape : tuple[int, ...]
-        A shape tuple.
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		A shape tuple.
 
-    Returns
-    -------
-    totalDimensions : int
-        The number of dimensions in `mapShape`.
+	Returns
+	-------
+	totalDimensions : int
+		The number of dimensions in `mapShape`.
 
-    """
-    return len(mapShape)
+	"""
+	return len(mapShape)
 
 @cache
 def _totalLeaves(mapShape: tuple[int, ...]) -> int:
-    """Compute and memoize the total number of leaves for `mapShape`.
+	"""Compute and memoize the total number of leaves for `mapShape`.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    You can reuse leaf counts in frequent validation paths such as `foldingValid吗`. With
-    `functools.cache`, you receive a result memoized per `mapShape` value from
-    `mapFolding.beDRY.getTotalLeaves`.
+	You can reuse leaf counts in frequent validation paths such as `foldingValid吗`. With
+	`functools.cache`, you receive a result memoized per `mapShape` value from
+	`mapFolding.beDRY.getTotalLeaves`.
 
-    Parameters
-    ----------
-    mapShape : tuple[int, ...]
-        A shape tuple used to derive the total number of leaves.
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		A shape tuple used to derive the total number of leaves.
 
-    Returns
-    -------
-    totalLeaves : int
-        The total number of leaves for `mapShape`.
+	Returns
+	-------
+	totalLeaves : int
+		The total number of leaves for `mapShape`.
 
-    """
-    return getTotalLeaves(mapShape)
+	"""
+	return getTotalLeaves(mapShape)
 
 @cache
 def getCreasePost(mapShape: tuple[int, ...], leaf: Leaf, dimension: int) -> Leaf | None:
-    """Compute the `Leaf`, if any, attached by the crease "after" (post) `leaf` in `dimension`.
+	"""Compute the `Leaf`, if any, attached by the crease "after" (post) `leaf` in `dimension`.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    Parameters
-    ----------
-    mapShape : tuple[int, ...]
-        A shape tuple.
-    leaf : Leaf
-        Valid leaf index.
-    dimension : int
-        Valid zero-based dimension index into `mapShape`.
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		A shape tuple.
+	leaf : Leaf
+		Valid leaf index.
+	dimension : int
+		Valid zero-based dimension index into `mapShape`.
 
-    Returns
-    -------
-    leafCreasePost : Leaf | None
-        The crease-post `Leaf` index, or `None` when the crease-post `Leaf` does not exist.
-    """
-    leafCrease: Leaf | None = None
-    if ((leaf // productOfDimensions(mapShape, dimension)) % mapShape[dimension]) + 1 < mapShape[dimension]:
-        leafCrease = leaf + productOfDimensions(mapShape, dimension)
-    return leafCrease
+	Returns
+	-------
+	leafCreasePost : Leaf | None
+		The crease-post `Leaf` index, or `None` when the crease-post `Leaf` does not exist.
+	"""
+	leafCrease: Leaf | None = None
+	if ((leaf // productOfDimensions(mapShape, dimension)) % mapShape[dimension]) + 1 < mapShape[dimension]:
+		leafCrease = leaf + productOfDimensions(mapShape, dimension)
+	return leafCrease
 
 @cache
 def oddLeaf吗(mapShape: tuple[int, ...], leaf: Leaf, dimension: int) -> int:
-    """Compute the parity of a leaf's coordinate in a selected dimension.
+	"""Compute the parity of a leaf's coordinate in a selected dimension.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    Mathematics
-    -----------
-    coordinate parity : equation
-    ```math
-        Let ℓ ≜ `leaf`, j ≜ `dimension`, p ≜ `mapShape`
-        sⱼ = ∏ᵢ₌₀ʲ⁻¹ pᵢ
-        xⱼ = ⌊ℓ ÷ sⱼ⌋ mod pⱼ
-        parityBit = xⱼ mod 2
-    ```
+	Mathematics
+	-----------
+	coordinate parity : equation
+	```math
+		Let ℓ ≜ `leaf`, j ≜ `dimension`, p ≜ `mapShape`
+		sⱼ = ∏ᵢ₌₀ʲ⁻¹ pᵢ
+		xⱼ = ⌊ℓ ÷ sⱼ⌋ mod pⱼ
+		parityBit = xⱼ mod 2
+	```
 
-    Parameters
-    ----------
-    mapShape : tuple[int, ...]
-        Positive dimension lengths in the leaf-coordinate order.
-    leaf : Leaf
-        A leaf index.
-    dimension : int
-        A dimension index into `mapShape`.
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		Positive dimension lengths in the leaf-coordinate order.
+	leaf : Leaf
+		A leaf index.
+	dimension : int
+		A dimension index into `mapShape`.
 
-    Returns
-    -------
-    parityBit : int
-        `0` for an even coordinate and `1` for an odd coordinate.
-    """
-    return ((leaf // productOfDimensions(mapShape, dimension)) % mapShape[dimension]) & 1
+	Returns
+	-------
+	parityBit : int
+		`0` for an even coordinate and `1` for an odd coordinate.
+	"""
+	return ((leaf // productOfDimensions(mapShape, dimension)) % mapShape[dimension]) & 1
 
 @cache
 def productOfDimensions(mapShape: tuple[int, ...], dimension: int) -> int:
-    """Compute the leaf-index stride for a selected dimension.
+	"""Compute the leaf-index stride for a selected dimension.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    Parameters
-    ----------
-    mapShape : tuple[int, ...]
-        A shape tuple.
-    dimension : int
-        Dimension index selecting the exclusive prefix of `mapShape`.
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		A shape tuple.
+	dimension : int
+		Dimension index selecting the exclusive prefix of `mapShape`.
 
-    Returns
-    -------
-    stride : int
-        The product of the first `dimension` entries of `mapShape`.
-    """
-    return prod(mapShape[0:dimension], start=1)
+	Returns
+	-------
+	stride : int
+		The product of the first `dimension` entries of `mapShape`.
+	"""
+	return prod(mapShape[0:dimension], start=1)

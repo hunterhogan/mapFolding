@@ -531,7 +531,7 @@ def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None =
 		, doThat=Then.replaceWith(Make.Assign([astTuple], value=Make.Call(Make.Name(名CallableTarget), astTuple.elts)))
 	)
 	changeAssignCallToTarget.visit(unRepackDataclass.astFunctionDef)
-	ImaIndent: str = '    '
+	ImaIndent: str = '\t'
 	ingredientsDoTheNeedful: IngredientsFunction = IngredientsFunction(
 		astFunctionDef=Make.FunctionDef(名CallableDispatcher
 			, argumentSpecification=Make.arguments(list_arg=[Make.arg(名DataclassInstance, annotation=Make.Name(名DataclassParallel)), Make.arg('concurrencyLimit', annotation=Make.Name('int'))])
