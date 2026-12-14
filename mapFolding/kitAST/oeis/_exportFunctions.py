@@ -11,7 +11,6 @@ from mapFolding.kitAST import astModuleToIngredientsFunction, IngredientsModule,
 from mapFolding.kitAST.theSSOT import defaultOEIS
 from mapFolding.oeis import getMetadata
 from operator import attrgetter
-from pydantic.alias_generators import to_snake
 from rope.base.libutils import get_string_module
 from rope.base.project import get_no_project
 from rope.refactor.occurrences import Finder
@@ -262,6 +261,9 @@ def _rename吗(token: TokenInfo) -> bool:
 	return token.type == NAME and (token.string in lookupNames or (not token.string[0].isupper() and not token.string.islower()))
 
 def _renameIdentifier(source: str, identifier: str) -> str:
+	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `pydantic` is optional, but a required distribution can supply it, so without the `export` extra the module consistently lacks `rope`.
+	from pydantic.alias_generators import to_snake
+
 	return rename_in_module(Finder(get_no_project(), identifier, docs=True), lookupNames.get(identifier, to_snake(identifier))
 		, pymodule=get_string_module(get_no_project(), source)) or source
 
