@@ -207,6 +207,7 @@ defaultOEIS['logicalPath'].update({
 })
 defaultOEIS['module'].update({
 	'byFormula': 'byFormula'
+	, 'triangles': 'triangles'
 	, 'samples': 'oeis'
 	, 'testsByFormula': 'test_byFormula'
 	, 'testsTriangle': 'test_relationsTriangle'
