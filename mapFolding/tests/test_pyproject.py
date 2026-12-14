@@ -23,6 +23,7 @@ if TYPE_CHECKING:
 		'mapFolding.algorithms.constraintPropagation': 'ortools',
 		'mapFolding.algorithms.matrixMeandersPandas': 'pandas',
 		'mapFolding.kitAST.linux': 'lief',
+		'mapFolding.kitAST.oeis._exportFunctions': 'rope',
 		'mapFolding.kitGit': 'dulwich',
 		'mapFolding.synthesized.matrixMeanders.prunePandas': 'pandas',
 		'mapFolding.tests': 'pytest',
@@ -38,6 +39,7 @@ def test_dependencies(commandImport: list[str], extra: str, expected: Mapping[st
 		, 'import_module', extra=extra)
 
 @pytest.mark.parametrize('extra, boxOfModule', (
+	pytest.param('export', {'mapFolding.kitAST.oeis._exportFunctions'}, id='export'),
 	pytest.param('oeisdata', {'mapFolding.kitGit'}, id='oeisdata'),
 	pytest.param('ortools', {'mapFolding.algorithms.constraintPropagation'}, id='ortools'),
 	pytest.param('pandas', {'mapFolding.algorithms.matrixMeandersPandas', 'mapFolding.synthesized.matrixMeanders.prunePandas'}, id='pandas'),
