@@ -1,30 +1,3 @@
-"""Count by the pile cut with the dead-end start, with one key for each reflection orbit.
-
-(AI generated docstring)
-
-The module adapts `mapFolding.algorithms.matrixAxisPileDeadEnd`.
-`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeOrbit` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Advance the pile-cut transfer with the dead-end start to the symmetry axis.
-	doTheNeedful
-		Count the halves that join at the symmetry axis and add the count to `state.countAddend`.
-	endStrandAtDeadEnd
-		End the innermost strand of `bitsAlfa` at the dead end, and mark the start of the strand.
-	isHalfJoined吗
-		Decide whether the half that a placed state describes joins with its half-turn image.
-	isJoined吗
-		Decide whether `lookupPartner` and its half-turn image form one strand from the start.
-	makeLookupPartner
-		Pair each terminal of `word` with the other end of its arc, in circle order.
-	reflectArcCode
-		Reflect a state before or after the placement across the road.
-"""
-
 from __future__ import annotations
 
 from mapFolding.algorithms.matrixAxisPile import getBitsLocator, pairTerminals

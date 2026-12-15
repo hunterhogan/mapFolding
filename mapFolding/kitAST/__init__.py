@@ -53,11 +53,11 @@ from mapFolding.kitAST._toolIfThis import IfThis as IfThis
 
 # isort: split
 from mapFolding.kitAST._containers import (
-	astModuleToIngredientsFunction as astModuleToIngredientsFunction, getBodySansDocstring as getBodySansDocstring,
+	astModuleToIngredientsFunction as astModuleToIngredientsFunction,
 	IngredientsFunction as IngredientsFunction, IngredientsModule as IngredientsModule, LedgerOfImports as LedgerOfImports,
 	Settings形 as Settings形)
 
 # isort: split
 from mapFolding.kitAST._beDRY import (
-	removeFunctionDef as removeFunctionDef, renameFunctionDef as renameFunctionDef, renameName as renameName,
+	removeDocstringModule as removeDocstringModule, removeFunctionDef as removeFunctionDef, renameFunctionDef as renameFunctionDef, renameName as renameName,
 	resolvePathFilenameModule as resolvePathFilenameModule, setDatatypeViaImport as setDatatypeViaImport, toDisk as toDisk)

@@ -1,45 +1,3 @@
-"""Count meanders by the NumPy transfer, removing states whose counts have a known formula.
-
-(AI generated docstring)
-
-`mapFolding.kitAST.matrixMeanders.makeModules.makePruneNumPy` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Count meanders with transfer matrix algorithm implemented in NumPy (*Num*erical *Py*thon).
-	countBigInt
-		Advance one meander transfer-matrix computation until `state.boundary` reaches zero.
-	doTheNeedful
-		Compute `meanders` with a transfer matrix algorithm implemented in NumPy.
-	getTotalBuckets
-		Estimate the output allocation length for one transfer-matrix step.
-	integersWideNumPy吗
-		Determine whether the next transfer step exceeds the fixed-width integer capacity.
-	integersWidePandas吗
-		Determine whether the next transfer step exceeds the fixed-width integer capacity.
-	integersWide吗
-		Determine whether the next transfer step exceeds the fixed-width integer capacity.
-	makeDataContainer
-		Create a `numpy.ndarray` of `shape` with `datatype` for matrix-meander computation.
-	makeLookupMeanders
-		Create the starting `lookupMeanders` for a matrix meander count.
-	makeLookupMeandersDiagonal
-		Prepare a semi-meander state for counting diagonal `次diagonal` at row `n`.
-	prune
-		Accumulate final contributions for dictionary states with known completion counts.
-	pruneArray
-		Move the counts of arc codes with a known formula into `state.countAddend`.
-	pruneDataFrame
-		Accumulate known diagonal contributions and retain the remaining dataframe rows.
-	recordAnalysis
-		Record retained `arcCodeAnalysis` values and their counts in a possibly extended `arrayAnalyzed`.
-	walkDyckPath
-		Locate the first Dyck-balance failure bit in `intWithExtra_0b1`.
-"""
-
 from __future__ import annotations
 
 from functools import cache
@@ -62,6 +20,7 @@ if TYPE_CHECKING:
 	from numpy.lib._arraysetops_impl import UniqueInverseResult
 	from typing import Any, Literal, LiteralString, Never
 	import pandas
+'Matrix Meanders Goals:\n- Extreme abstraction.\n- Find operations with latent intermediate arrays and make the intermediate array explicit.\n- Reduce or eliminate intermediate arrays and selector arrays.\n- Write formulas in prefix notation.\n- For each formula, find an equivalent prefix notation formula that never uses the same variable as input more than once: that\n\twould allow the evaluation of the expression with only a single stack, which saves memory.\n- Standardize code as much as possible to create duplicate code.\n- Convert duplicate code to procedures.\n'
 
 def integersWide吗(state: StateMeanders) -> bool:
 	"""Determine whether the next transfer step exceeds the fixed-width integer capacity.

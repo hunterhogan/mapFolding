@@ -1,35 +1,3 @@
-"""Share the functions of the meander transfer modules, and count meanders with integers of any width.
-
-(AI generated docstring)
-
-`mapFolding.kitAST.matrixMeanders.makeModules.makeModulesMeanders` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	countBigInt
-		Advance one meander transfer-matrix computation until `state.boundary` reaches zero.
-	getTotalBuckets
-		Estimate the output allocation length for one transfer-matrix step.
-	integersWideNumPy吗
-		Determine whether the next transfer step exceeds the fixed-width integer capacity.
-	integersWidePandas吗
-		Determine whether the next transfer step exceeds the fixed-width integer capacity.
-	integersWide吗
-		Determine whether the next transfer step exceeds the fixed-width integer capacity.
-	makeLookupMeanders
-		Create the starting `lookupMeanders` for a matrix meander count.
-	makeLookupMeandersDiagonal
-		Prepare a semi-meander state for counting diagonal `次diagonal` at row `n`.
-	prune
-		Accumulate final contributions for dictionary states with known completion counts.
-	pruneDataFrame
-		Accumulate known diagonal contributions and retain the remaining dataframe rows.
-	walkDyckPath
-		Locate the first Dyck-balance failure bit in `intWithExtra_0b1`.
-"""
-
 from __future__ import annotations
 
 from functools import cache
@@ -43,6 +11,7 @@ if TYPE_CHECKING:
 	from numpy import ufunc
 	from typing import Literal, LiteralString
 	import pandas
+'Matrix Meanders Goals:\n- Extreme abstraction.\n- Find operations with latent intermediate arrays and make the intermediate array explicit.\n- Reduce or eliminate intermediate arrays and selector arrays.\n- Write formulas in prefix notation.\n- For each formula, find an equivalent prefix notation formula that never uses the same variable as input more than once: that\n\twould allow the evaluation of the expression with only a single stack, which saves memory.\n- Standardize code as much as possible to create duplicate code.\n- Convert duplicate code to procedures.\n'
 
 def integersWide吗(state: StateMeanders) -> bool:
 	"""Determine whether the next transfer step exceeds the fixed-width integer capacity.

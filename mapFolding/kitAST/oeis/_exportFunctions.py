@@ -204,12 +204,7 @@ def exportTriangles(identifiers: Default | None = None, **override: Unpack[Defau
 	astModuleMetadata: ast.Module = parseLogicalPath2astModule('mapFolding.oeis._metadata')
 	astModuleBaskets: ast.Module = parseLogicalPath2astModule('mapFolding.oeis._dataBaskets')
 	astModuleStructures: ast.Module = parseLogicalPath2astModule('mapFolding.dataStructures')
-	ingredientsModule = IngredientsModule(docstring="""Read OEIS b-files by row, diagonal, or cell.
-
-(AI generated docstring)
-
-The first lookup downloads the b-file. Later lookups reuse its terms.
-""")
+	ingredientsModule = IngredientsModule()
 	ingredientsModule.appendIngredientsFunction(
 		*map(partial(astModuleToIngredientsFunction, astModuleStructures), ('makeTriangle', 'makeLookupDiagonal'))
 		, *map(partial(astModuleToIngredientsFunction, astModuleMetadata)
@@ -312,10 +307,7 @@ def exportTestsTriangles(identifiers: Default | None = None, **override: Unpack[
 	ingredientsFixture.imports.addImportFrom_asStr('itertools', 'starmap')
 	ingredientsFixture.imports.addImportFrom_asStr('unittest.mock', 'Mock')
 
-	ingredientsModule = IngredientsModule(ingredientsFixture, docstring="""Test triangle helpers and lookups with offline b-files.
-
-(AI generated docstring)
-""")
+	ingredientsModule = IngredientsModule(ingredientsFixture)
 	ingredientsModule.appendIngredientsFunction(*map(partial(astModuleToIngredientsFunction, astModuleSource), (
 		'test_makeTriangle', 'test_makeLookupDiagonal', 'test_getTriangle', 'test_getTriangleDiagonal', 'test_getTriangleCells'
 		, 'test_getTriangleUnknown')))

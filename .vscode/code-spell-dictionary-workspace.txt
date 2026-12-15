@@ -412,6 +412,7 @@ ptount
 pushdown
 pyapi
 pyarrow
+pydantic
 pydocstyle
 pyflakes
 Pylance

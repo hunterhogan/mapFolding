@@ -1,35 +1,3 @@
-"""Count with `mapFolding.algorithms.pNxN` and Numba compilation of selected functions.
-
-(AI generated docstring)
-
-`mapFolding.kitAST.numba.kitNumba.makeNumbaModule` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Count the ways to insert the leaves from `leafStart` to the last leaf.
-	countBits
-		Count the set bits of `gaps`.
-	deduplicateFolds
-		Keep one partial folding from each orbit of the core, weighted by the size of the orbit.
-	doTheNeedful
-		Count the foldings of an n × n map.
-	generateFolds
-		Make each partial folding that inserts the leaves from `leafStart` to `leafStop`.
-	getGaps
-		Make the set of leaves below which `leaf` can be inserted.
-	makeEdges
-		Make the table of the leaf that each crease connects to each leaf.
-	makeLeafByCoordinate
-		Number the leaves of an n × n map in a spiral that ends at the center.
-	makeOrbit
-		Make the set of partial foldings equivalent to `leafBelow` under the symmetries of the core.
-	makePermutations
-		Make the permutation of the leaves for each of the eight symmetries of the square.
-"""
-
 from __future__ import annotations
 
 from itertools import repeat

@@ -100,10 +100,7 @@ def makeInlineNumba(astModule: ast.Module, identifiers: Default | None = None, *
 		, logicalPathNumba=override.get('logicalPathNumba', identifiers['logicalPath']['numba'])
 		, 名CallableDecorator=override.get('名CallableDecorator', identifiers['function']['numbaDecorator']))
 
-	ingredientsModule = IngredientsModule(ingredientsFunction, docstring=(
-		'Count with a Numba-compiled counting function whose parameters are the fields of the state.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.mapFolding._count.makeInlineNumba` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	ingredientsModule = IngredientsModule(ingredientsFunction)
 
 	if 名CallableDispatcherSource is not None:
 
@@ -226,10 +223,7 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	doThat = NodeChanger(Be.Compare.opsIs(Be.at(0, Be.LtE)), Then.removeIt).visit
 	NodeChanger(findThis, doThat).visit(ingredientsFunction.astFunctionDef)
 
-	ingredientsModule = IngredientsModule(ingredientsFunction, docstring=(
-		'Count with the counting function specialized by Theorem 2.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.mapFolding._count.makeTheorem2` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	ingredientsModule = IngredientsModule(ingredientsFunction)
 	del ingredientsFunction
 
 	logicalPathInfix: identifierDotAttribute = override.get('logicalPathInfix') or identifiers['logicalPath']['synthetic']
@@ -321,10 +315,7 @@ def makeTheorem2Numba(astModule: ast.Module, identifiers: Default | None = None,
 		, logicalPathNumba=override.get('logicalPathNumba', identifiers['logicalPath']['numba'])
 		, 名CallableDecorator=override.get('名CallableDecorator', identifiers['function']['numbaDecorator']))
 
-	ingredientsModule = IngredientsModule(ingredientsFunction, docstring=(
-		'Count with a Numba-compiled Theorem 2 counting function that takes the state fields as parameters.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.mapFolding._count.makeTheorem2Numba` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	ingredientsModule = IngredientsModule(ingredientsFunction)
 	ingredientsModule.removeImportFromModule('numpy')
 
 	if 名CallableDispatcherSource is not None:
@@ -401,10 +392,7 @@ def trimTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 		, doThat=Then.removeIt
 	).visit(ingredientsFunction.astFunctionDef)
 
-	ingredientsModule = IngredientsModule(ingredientsFunction, docstring=(
-		'Count with the Theorem 2 counting function without the branches for unconstrained dimensions.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.mapFolding._count.trimTheorem2` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	ingredientsModule = IngredientsModule(ingredientsFunction)
 	ingredientsModule.removeImportFromModule('numpy')
 
 	if 名CallableDispatcherSource is not None:
@@ -569,10 +557,6 @@ def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None =
 	)
 
 	ingredientsModule = IngredientsModule([ingredientsFunction, unRepackDataclass, ingredientsDoTheNeedful]
-						, docstring=('Count map foldings in concurrent processes with a Numba-compiled counting function.\n\n'
-							'(AI generated docstring)\n\n'
-							'`mapFolding.kitAST.mapFolding._count.makeInlineParallelNumba` generates this module.\n'
-							'Regenerate the module instead of editing it.\n')
 						, prologue=Make.Module([Make.If(test=Make.Compare(left=Make.Name('__name__'), ops=[Make.Eq()], comparators=[Make.Constant('__main__')]), body=[Make.Expr(Make.Call(Make.Name('multiprocessing_set_start_method'), listParameters=[Make.Constant('spawn')]))])])
 	)
 	ingredientsModule.removeImportFromModule('numpy')

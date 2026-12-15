@@ -8,6 +8,8 @@ and resolve output settings before writing source containers from `astToolkit`.
 Contents
 --------
 Functions
+	removeDocstringModule
+		Remove the module docstring from `astModule`.
 	removeFunctionDef
 		Remove a function definition from `node` when the function name matches `identifier`.
 	renameFunctionDef
@@ -69,6 +71,28 @@ def removeFunctionDef(identifier: str, node: ast.AST) -> None:
 		```
 	"""
 	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(identifier)), Then.removeIt).visit(node)
+
+def removeDocstringModule(astModule: ast.Module) -> None:
+	"""Remove the module docstring from `astModule`.
+
+	(AI generated docstring)
+
+	You can use this function before you put the statements of a source module into a generated module, so that the
+	docstring of the source module does not become a bare string statement in the generated module. The function
+	mutates `astModule` in place. Docstrings of the definitions in `astModule` stay.
+
+	Parameters
+	----------
+	astModule : ast.Module
+		The module to mutate. Its `body` has at least one statement.
+
+	See Also
+	--------
+	`removeFunctionDef`
+		Remove a matching `FunctionDef`.
+	"""
+	NodeChanger(Be.Module.bodyIs(Be.at(0, Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))))
+		, Grab.bodyAttribute(Grab.index(0, Then.removeIt))).visit(astModule)
 
 def renameFunctionDef(identifier: str, identifierNew: str, node: ast.AST) -> None:
 	"""Rename a function definition in `node` when the function name matches `identifier`.

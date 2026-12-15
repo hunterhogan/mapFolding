@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "mapFolding"
-version = "0.43.0"
+version = "0.44.0"
 description = "Map folding, meanders, stamp folding, semi-meanders. Experiment with algorithm transformations, and analyze computational states."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -42,7 +42,7 @@ scripts = { OEIS_for_n = "mapFolding.oeis:OEIS_for_n", getOEISids = "mapFolding.
 dependencies = [
   "Z0Z_tools>=4.1.2",
   "anyascii>=0.3.3",
-  "astToolkit>=0.16.1",
+  "astToolkit>=0.17.0",
   "gmpy2>=2.2.2",
   "huggingface_hub>=1.2.1",
   "hunterMakesPy>=0.12.0",

@@ -1,32 +1,3 @@
-"""Count symmetric foldings of a stamp strip by the strip cut, with one key per reflection orbit.
-
-(AI generated docstring)
-
-The module adapts `mapFolding.algorithms.matrixAxisStrip`.
-`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeOrbit` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Advance the strip-cut transfer from the first crossing to the symmetry axis.
-	doTheNeedful
-		Count the halves that join at the symmetry axis and add the count to `state.countAddend`.
-	isHalfJoined吗
-		Decide whether the half that a circle word describes joins with its half-turn image.
-	isJoined吗
-		Decide whether the arcs in `lookupPartner` and their half-turn image form one strand.
-	makeLookupPartner
-		Pair each terminal of a circle word with the terminal at the other end of its arc.
-	reflectArcCode
-		Reflect a circle word across the strip.
-	walkDyckPathAlfa
-		Locate the partner of position 0 in a circle word.
-	walkDyckPathZulu
-		Locate the partner of position N − 1 in a circle word.
-"""
-
 from __future__ import annotations
 
 from operator import add, mul, neg

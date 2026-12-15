@@ -78,11 +78,7 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 			, Grab.leftAttribute(Grab.attrAttribute(Then.replaceWith(名Counting)))]))
 	).visit(ingredientsFunction.astFunctionDef)
 
-	ingredientsModule = IngredientsModule(ingredientsFunction, docstring=(
-		'Advance a new insertion search to its first counted group of foldings.\n\n(AI generated docstring)\n\n'
-		'The Theorem 2 counting functions start from the state that this module returns.\n\n'
-		'`mapFolding.kitAST.mapFolding._doTheNeedful.makeInitializeState` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	ingredientsModule = IngredientsModule(ingredientsFunction)
 
 	名Module: str = override.get('名Module') or identifiers['module']['initializeState']
 

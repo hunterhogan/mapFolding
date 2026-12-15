@@ -1,19 +1,3 @@
-"""Count with the Theorem 2 counting function without the branches for unconstrained dimensions.
-
-(AI generated docstring)
-
-`mapFolding.kitAST.mapFolding._count.trimTheorem2` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Count the groups of foldings by inserting and removing leaves.
-	doTheNeedful
-		Count the groups of foldings of the map in `state`.
-"""
-
 from __future__ import annotations
 
 from mapFolding.synthesized.mapFoldingSymmetric.initializeState import transitionOnGroupsOfFolds

@@ -28,7 +28,7 @@ from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.filesystem import parsePathFilename2astModule
 from copy import deepcopy
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import getBodySansDocstring, IfThis, IngredientsModule, removeFunctionDef, toDisk
+from mapFolding.kitAST import IfThis, IngredientsModule, removeDocstringModule, removeFunctionDef, toDisk
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMatrixMeanders
 from typing import TYPE_CHECKING
@@ -139,8 +139,8 @@ def makeAxisPileOrbit(astModuleAxisPile: ast.Module, astModuleCounting: ast.Modu
 
 	Input Mutation
 	--------------
-	Both supplied syntax trees are modified. The counting dispatcher and the pile-axis counting
-	import are removed, and `makeOrbit` modifies the counting function. The returned module shares
+	Both supplied syntax trees are modified. The counting dispatcher, the pile-axis counting
+	import, and the pile-axis module docstring are removed, and `makeOrbit` modifies the counting function. The returned module shares
 	the retained nodes with the supplied modules.
 	"""
 	identifiers = identifiers or defaultMatrixAxis
@@ -152,7 +152,8 @@ def makeAxisPileOrbit(astModuleAxisPile: ast.Module, astModuleCounting: ast.Modu
 	NodeChanger(Be.ImportFrom.moduleIs(IfThis.isIdentifier(getLogicalPath(名Package, logicalPathAlgorithm, 名ModuleAlgorithm)))
 		, Then.removeIt).visit(astModuleAxisPile)
 	removeFunctionDef(名CallableDispatcher, astModuleCounting)
-	return Make.Module([*makeOrbit(astModuleCounting, identifiers, **override).body, *getBodySansDocstring(astModuleAxisPile)])
+	removeDocstringModule(astModuleAxisPile)
+	return Make.Module([*makeOrbit(astModuleCounting, identifiers, **override).body, *astModuleAxisPile.body])
 
 def makeAxisPileNumPy(astModuleAxisPile: ast.Module, astModuleNumPy: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]
 	) -> ast.Module:
@@ -186,8 +187,8 @@ def makeAxisPileNumPy(astModuleAxisPile: ast.Module, astModuleNumPy: ast.Module,
 
 	Input Mutation
 	--------------
-	Both supplied syntax trees are modified. The pile-axis counting import and dispatcher are
-	removed. The NumPy progress calls and dispatcher are modified. The returned module shares the
+	Both supplied syntax trees are modified. The pile-axis counting import and dispatcher, and both
+	module docstrings, are removed. The NumPy progress calls and dispatcher are modified. The returned module shares the
 	retained nodes with the supplied modules.
 	"""
 	identifiers = identifiers or defaultMatrixAxis
@@ -198,8 +199,11 @@ def makeAxisPileNumPy(astModuleAxisPile: ast.Module, astModuleNumPy: ast.Module,
 
 	NodeChanger(Be.ImportFrom.moduleIs(IfThis.isIdentifier(getLogicalPath(名Package, logicalPathAlgorithm, 名ModuleAlgorithm)))
 		, Then.removeIt).visit(astModuleAxisPile)
-	boxOfStatementsJoined: list[ast.stmt] = getBodySansDocstring(Make.Module(raiseIfNone(NodeTourist[ast.FunctionDef, list[ast.stmt]](
-		Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher)), Then.extractIt(DOT.body)).captureLastMatch(astModuleAxisPile))))[1:-1]
+	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher))
+		, NodeChanger(Be.FunctionDef.bodyIs(Be.at(0, Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))))
+			, Grab.bodyAttribute(Grab.index(0, Then.removeIt))).visit).visit(astModuleAxisPile)
+	boxOfStatementsJoined: list[ast.stmt] = raiseIfNone(NodeTourist[ast.FunctionDef, list[ast.stmt]](
+		Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher)), Then.extractIt(DOT.body)).captureLastMatch(astModuleAxisPile))[1:-1]
 	removeFunctionDef(名CallableDispatcher, astModuleAxisPile)
 
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
@@ -214,7 +218,9 @@ def makeAxisPileNumPy(astModuleAxisPile: ast.Module, astModuleNumPy: ast.Module,
 			, Make.Call(Make.Attribute(astAttributeLookup, 'items'))])]))
 	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher))
 		, NodeChanger(Be.Return, Then.insertThisAbove([astAssignStates, *boxOfStatementsJoined])).visit).visit(astModuleNumPy)
-	return Make.Module([Make.ImportFrom('operator', [Make.alias('itemgetter')]), *getBodySansDocstring(astModuleNumPy), *getBodySansDocstring(astModuleAxisPile)])
+	removeDocstringModule(astModuleNumPy)
+	removeDocstringModule(astModuleAxisPile)
+	return Make.Module([Make.ImportFrom('operator', [Make.alias('itemgetter')]), *astModuleNumPy.body, *astModuleAxisPile.body])
 
 def makeModulesAxis() -> None:
 	"""Write the axis-meander orbit modules and the pile-axis NumPy module.
@@ -248,52 +254,32 @@ def makeModulesAxis() -> None:
 	pathFilenameAxisStrip: PurePath = makePathFilenameModule(pathRoot, logicalPathAlgorithm, identifiers['module']['axisStrip'])
 
 	ingredientsModule = IngredientsModule(epilogue=makeOrbit(parsePathFilename2astModule(pathFilenameAxisStrip), identifiers))
+	removeDocstringModule(ingredientsModule.epilogue)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	ingredientsModule.docstring = (
-		'Count symmetric foldings of a stamp strip by the strip cut, with one key per reflection orbit.\n\n(AI generated docstring)\n\n'
-		'The module adapts `mapFolding.algorithms.matrixAxisStrip`.\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeOrbit` generates this module.\n'
-		'Regenerate the module instead of editing it.\n')
 	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisStripOrbit'])
 
 	ingredientsModule = IngredientsModule(epilogue=makeOrbit(parsePathFilename2astModule(makePathFilenameModule(
 		pathRoot, logicalPathAlgorithm, identifiers['module']['axisStripGap'])), identifiers))
+	removeDocstringModule(ingredientsModule.epilogue)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	ingredientsModule.docstring = (
-		'Count symmetric meander shapes by the strip cut with the gap mark and one key per reflection orbit.\n\n(AI generated docstring)\n\n'
-		'The module adapts `mapFolding.algorithms.matrixAxisStripGap`.\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeOrbit` generates this module.\n'
-		'Regenerate the module instead of editing it.\n')
 	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisStripGapOrbit'])
 
 	ingredientsModule = IngredientsModule(epilogue=makeOrbit(parsePathFilename2astModule(makePathFilenameModule(
 		pathRoot, logicalPathAlgorithm, identifiers['module']['axisPileDeadEnd'])), identifiers))
+	removeDocstringModule(ingredientsModule.epilogue)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	ingredientsModule.docstring = (
-		'Count by the pile cut with the dead-end start, with one key for each reflection orbit.\n\n(AI generated docstring)\n\n'
-		'The module adapts `mapFolding.algorithms.matrixAxisPileDeadEnd`.\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeOrbit` generates this module.\n'
-		'Regenerate the module instead of editing it.\n')
 	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisPileDeadEndOrbit'])
 
 	ingredientsModule = IngredientsModule(epilogue=makeAxisPileOrbit(parsePathFilename2astModule(pathFilenameAxisPile)
 		, parsePathFilename2astModule(makePathFilenameModule(pathRoot, logicalPathAlgorithm, identifiers['module']['algorithm'])), identifiers))
+	removeDocstringModule(ingredientsModule.epilogue)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	ingredientsModule.docstring = (
-		'Count symmetric meander shapes by the pile cut, with one key for each reflection orbit.\n\n(AI generated docstring)\n\n'
-		'The module adapts `mapFolding.algorithms.matrixAxisPile`.\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeAxisPileOrbit` generates this module.\n'
-		'Regenerate the module instead of editing it.\n')
 	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisPileOrbit'])
 
 	ingredientsModule = IngredientsModule(epilogue=makeAxisPileNumPy(parsePathFilename2astModule(pathFilenameAxisPile)
 		, parsePathFilename2astModule(makePathFilenameModule(pathRoot, logicalPathAlgorithm, identifiers['module']['numpy'])), identifiers))
+	removeDocstringModule(ingredientsModule.epilogue)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	ingredientsModule.docstring = (
-		'Count symmetric meander shapes by the pile cut with the NumPy transfer.\n\n(AI generated docstring)\n\n'
-		'The module adapts `mapFolding.algorithms.matrixAxisPile`.\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeAxisPileNumPy` generates this module.\n'
-		'Regenerate the module instead of editing it.\n')
 	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisPileNumPy'])
 
 if __name__ == '__main__':

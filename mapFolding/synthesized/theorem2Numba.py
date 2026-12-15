@@ -1,19 +1,3 @@
-"""Count with a Numba-compiled Theorem 2 counting function that takes the state fields as parameters.
-
-(AI generated docstring)
-
-`mapFolding.kitAST.mapFolding._count.makeTheorem2Numba` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Count the groups of foldings by inserting and removing leaves.
-	doTheNeedful
-		Count the groups of foldings of the map in `state`.
-"""
-
 from __future__ import annotations
 
 from mapFolding.dataBaskets import (

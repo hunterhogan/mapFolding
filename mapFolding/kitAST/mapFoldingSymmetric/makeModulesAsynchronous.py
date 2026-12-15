@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import IfThis, IngredientsModule, LedgerOfImports, toDisk
+from mapFolding.kitAST import IfThis, IngredientsModule, LedgerOfImports, removeDocstringModule, toDisk
 from mapFolding.kitAST.paths import getModule
 from mapFolding.kitAST.theSSOT import defaultMapFoldingSymmetric
 from typing import TYPE_CHECKING
@@ -225,10 +225,9 @@ def addSymmetryCheckAsynchronous(astModule: ast.Module, identifiers: Default | N
 			, Then.removeIt
 		).visit(astModuleAsynchronousAnnex)
 
-	ingredientsModule = IngredientsModule(imports=imports, docstring=(
-		'Count symmetric foldings while concurrent workers test each group of foldings for symmetry.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous.addSymmetryCheckAsynchronous`\n'
-		'generates this module. Regenerate the module instead of editing it.\n'))
+	removeDocstringModule(astModuleAsynchronousAnnex)
+	removeDocstringModule(astModule)
+	ingredientsModule = IngredientsModule(imports=imports)
 	ingredientsModule.appendPrologue(astModuleAsynchronousAnnex)
 	ingredientsModule.appendPrologue(astModule)
 

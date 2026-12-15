@@ -1,19 +1,3 @@
-"""Advance a new insertion search to its first counted group of foldings.
-
-(AI generated docstring)
-
-The Theorem 2 counting functions start from the state that this module returns.
-
-`mapFolding.kitAST.mapFolding._doTheNeedful.makeInitializeState` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	transitionOnGroupsOfFolds
-		Count the groups of foldings by inserting and removing leaves.
-"""
-
 from __future__ import annotations
 
 from typing import TYPE_CHECKING

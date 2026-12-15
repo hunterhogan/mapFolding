@@ -19,7 +19,7 @@ from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import extractFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import IfThis, IngredientsModule, LedgerOfImports, toDisk
+from mapFolding.kitAST import IfThis, IngredientsModule, LedgerOfImports, removeDocstringModule, toDisk
 from mapFolding.kitAST.mapFolding._count import makeTheorem2, makeTheorem2Numba, trimTheorem2
 from mapFolding.kitAST.mapFolding._doTheNeedful import makeInitializeState
 from mapFolding.kitAST.numba.kitNumba import make_jit_module
@@ -169,10 +169,8 @@ def addSymmetryCheck(astModule: ast.Module, identifiers: Default | None = None, 
 	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(名IndicesFilterSource))
 			, Grab.attrAttribute(Then.replaceWith(名Indices))
 		).visit(FunctionDef_filterAsymmetricFolds)
-	ingredientsModule = IngredientsModule(imports=imports, prologue=Make.Module([FunctionDef_filterAsymmetricFolds]), docstring=(
-		'Count symmetric foldings by testing each group of foldings for symmetry.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.mapFoldingSymmetric.makeModules.addSymmetryCheck` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	ingredientsModule = IngredientsModule(imports=imports, prologue=Make.Module([FunctionDef_filterAsymmetricFolds]))
+	removeDocstringModule(astModule)
 	ingredientsModule.appendPrologue(astModule)
 
 	return toDisk(ingredientsModule, identifiers, override, 名Module)

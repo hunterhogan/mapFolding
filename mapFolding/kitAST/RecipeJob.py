@@ -533,7 +533,7 @@ def addLauncher(ingredientsModule: IngredientsModule, ingredientsFunction: Ingre
 				, Make.keyword('update_interval', Make.Constant(2))])
 				, Make.Name(identifierStatusUpdate, Make.Store()))]
 				, [Make.Expr(Make.Call(Make.Name(job.identifierCallable), [Make.Name(identifierStatusUpdate)]))])
-			, Make.Assign([Make.Name('totalFolds', Make.Store())], Make.Mult().join([
+			, Make.Assign([Make.Name('totalFolds', Make.Store())], Make.Mult.join([
 				Make.Attribute(Make.Name(identifierStatusUpdate), 'n'), Make.Constant(job.totalFoldsMultiplier)]))])
 	else:
 		NodeChanger(Be.Return, Then.replaceWith(Make.Return(Make.Name(
@@ -541,14 +541,14 @@ def addLauncher(ingredientsModule: IngredientsModule, ingredientsFunction: Ingre
 		NodeChanger(Be.FunctionDef, Grab.returnsAttribute(Then.replaceWith(
 			raiseIfNone(job.shatteredDataclass).countingVariableAnnotation))).visit(ingredientsFunction.astFunctionDef)
 		boxOfLauncherBody.append(Make.Assign([Make.Name('totalFolds', Make.Store())]
-			, Make.Mult().join([Make.Call(Make.Name(job.identifierCallable))
+			, Make.Mult.join([Make.Call(Make.Name(job.identifierCallable))
 				, Make.Call(raiseIfNone(job.shatteredDataclass).countingVariableAnnotation, [Make.Constant(job.totalFoldsMultiplier)])
 			])
 		))
 
 	boxOfLauncherBody.extend([
 		Make.Expr(Make.Call(Make.Name('print'), [
-			Make.Sub().join([Make.Call(Make.Attribute(Make.Name('time'), 'perf_counter')), Make.Name('timeStart')])]))
+			Make.Sub.join([Make.Call(Make.Attribute(Make.Name('time'), 'perf_counter')), Make.Name('timeStart')])]))
 		, Make.Expr(Make.Call(Make.Name('print'), [Make.Constant(f'\n{job.state.mapShape} ='), Make.Name('totalFolds')]))
 		, Make.Assign([Make.Name('writeStream', Make.Store())], Make.Call(Make.Name('open')
 			, [Make.Constant(raiseIfNone(job.pathFilenameTotalFolds).as_posix()), Make.Constant('w')]

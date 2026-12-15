@@ -1,24 +1,3 @@
-"""Count symmetric meander shapes by the strip cut with the gap mark and one key per reflection orbit.
-
-(AI generated docstring)
-
-The module adapts `mapFolding.algorithms.matrixAxisStripGap`.
-`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeOrbit` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Advance the strip-cut transfer with the gap mark to the symmetry axis.
-	doTheNeedful
-		Count the halves that join at the symmetry axis and add the count to `state.countAddend`.
-	isHalfJoined吗
-		Decide whether the half that a marked circle word describes joins with its half-turn image.
-	reflectArcCode
-		Reflect a marked circle word across the strip.
-"""
-
 from __future__ import annotations
 
 from mapFolding.algorithms.matrixAxisStrip import isJoined吗, makeLookupPartner, walkDyckPathAlfa, walkDyckPathZulu

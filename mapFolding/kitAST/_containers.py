@@ -46,7 +46,7 @@ from hunterMakesPy import raiseIfNone
 from hunterMakesPy.dataStructures import updateExtendPolishDictionaryLists
 from itertools import chain, filterfalse, starmap
 from more_itertools import consume, partition
-from operator import attrgetter, itemgetter, methodcaller, ne, not_
+from operator import attrgetter, itemgetter, ne, not_
 from typing import NamedTuple, overload, TYPE_CHECKING
 import ast
 import dataclasses
@@ -577,15 +577,6 @@ class IngredientsModule:
 
 	Add statements using appendLauncher().
 	"""
-	docstring: str | None = None
-	"""
-	Summary and description of the generated module.
-
-	The generated module opens with this text and, when the module has a public function, a `Contents` section. The
-	`Contents` section lists each public function of the generated module with the summary line of the docstring of that
-	function.
-	"""
-
 	_supplemental_type_ignores: list[ast.TypeIgnore] = dataclasses.field(default_factory=list[ast.TypeIgnore])
 	"""Internal: Additional type ignore directives."""
 
@@ -601,7 +592,7 @@ class IngredientsModule:
 		list_body: list[ast.stmt] = []
 		listTypeIgnore: list[ast.TypeIgnore] = []
 		if astModule is not None and isinstance(astModule, ast.Module):
-			list_body.extend(getBodySansDocstring(astModule))
+			list_body.extend(astModule.body)
 			listTypeIgnore.extend(astModule.type_ignores)
 		if type_ignores is not None:
 			listTypeIgnore.extend(type_ignores)
@@ -774,26 +765,15 @@ class IngredientsModule:
 		"""
 		list_stmt: list[ast.stmt] = []
 		list_stmt.extend(self._list_astImportImportFrom)
-		list_stmt.extend(getBodySansDocstring(self.prologue))
+		list_stmt.extend(self.prologue.body)
 		list_stmt.extend(ingredientsFunction.astFunctionDef for ingredientsFunction in self.listIngredientsFunctions)
-		list_stmt.extend(getBodySansDocstring(self.epilogue))
+		list_stmt.extend(self.epilogue.body)
 		if self.launcher.body:
 			astCompare: ast.Compare = Make.Compare(Make.Name('__name__'), [Make.Eq()], [Make.Constant('__main__')])
 			astModule: ast.Module = Make.Module(self.launcher.body)
 			NodeChanger(IfThis.isAllOf(Be.If.testIs(IfThis.astIs(astCompare)), self.launcher.body.__contains__), DOT.body).visit(astModule)
 			list_stmt.append(Make.If(astCompare, astModule.body))
-		if self.docstring:
-			list_stmt.insert(0, Make.Expr(Make.Constant(self._makeDocstringModule(list_stmt))))
 		return list_stmt
-
-	def _makeDocstringModule(self, list_stmt: list[ast.stmt]) -> str:
-		"""I use this method to append the `Contents` section to `docstring` from the public functions in `list_stmt`."""
-		boxOfFunctionDefPublic: list[ast.FunctionDef] = sorted(filterfalse(Be.FunctionDef.nameIs(methodcaller('startswith', '_'))
-			, filter(Be.FunctionDef, list_stmt)), key=attrgetter('name'))
-		listLines: list[str] = [raiseIfNone(self.docstring).rstrip(), '']
-		if boxOfFunctionDefPublic:
-			listLines.extend(['Contents', '--------', 'Functions', *map(_makeEntryContents, boxOfFunctionDefPublic), ''])
-		return '\n'.join(listLines)
 
 	@property
 	def type_ignores(self) -> list[ast.TypeIgnore]:
@@ -869,34 +849,3 @@ def astModuleToIngredientsFunction(astAST: ast.AST, identifier: str) -> Ingredie
 	"""
 	astFunctionDef: ast.FunctionDef = raiseIfNone(extractFunctionDef(astAST, identifier))
 	return IngredientsFunction(astFunctionDef, LedgerOfImports(astAST))
-
-def _makeEntryContents(astFunctionDef: ast.FunctionDef) -> str:
-	"""I use this function to list `astFunctionDef` and its summary line, if any, in the `Contents` section of a generated module docstring."""
-	listLines: list[str] = [f'\t{astFunctionDef.name}']
-	summary: str = (ast.get_docstring(astFunctionDef) or '').partition('\n')[0]
-	if summary:
-		listLines.append(f'\t\t{summary}')
-	return '\n'.join(listLines)
-
-def getBodySansDocstring(astModule: ast.Module) -> list[ast.stmt]:
-	"""Get the statements of `astModule` without its module docstring.
-
-	(AI generated docstring)
-
-	You can use this function to place the statements of a source module in a generated module. The docstring of a
-	source module describes the source module, not the generated module.
-
-	Parameters
-	----------
-	astModule : ast.Module
-		Source module.
-
-	Returns
-	-------
-	body : list[ast.stmt]
-		Statements of `astModule` after its docstring, or every statement when `astModule` has no docstring.
-	"""
-	body: list[ast.stmt] = astModule.body
-	if ast.get_docstring(astModule, clean=False) is not None:
-		body = body[1:]
-	return body

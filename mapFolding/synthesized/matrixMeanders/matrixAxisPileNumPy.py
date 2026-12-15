@@ -1,38 +1,3 @@
-"""Count symmetric meander shapes by the pile cut with the NumPy transfer.
-
-(AI generated docstring)
-
-The module adapts `mapFolding.algorithms.matrixAxisPile`.
-`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeAxisPileNumPy` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Count meanders with transfer matrix algorithm implemented in NumPy (*Num*erical *Py*thon).
-	doTheNeedful
-		Compute `meanders` with a transfer matrix algorithm implemented in NumPy.
-	getBitsLocator
-		Make the mask that selects the bits of one side of the road in an `arcCode`.
-	isAxisMirrored吗
-		Decide whether the symmetry axis can match the strands of the two sides of an `arcCode`.
-	isHalfJoined吗
-		Decide whether the half that an `arcCode` describes joins with its half-turn image.
-	makeDataContainer
-		Create a `numpy.ndarray` of `shape` with `datatype` for matrix-meander computation.
-	makeLookupPartner
-		Pair each terminal on the cut with the other end of its arc, in circle order.
-	pairTerminals
-		Pair the terminals of one side that share an arc, and collect the crossing terminals.
-	pruneArray
-		Move the counts of arc codes with a known formula into `state.countAddend`.
-	recordAnalysis
-		Record retained `arcCodeAnalysis` values and their counts in a possibly extended `arrayAnalyzed`.
-	reflectArcCode
-		Reflect an `arcCode` across the road.
-"""
-
 from __future__ import annotations
 
 from gc import collect as goByeBye

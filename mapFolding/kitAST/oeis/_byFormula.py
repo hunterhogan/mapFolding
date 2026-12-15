@@ -476,9 +476,7 @@ def makeByFormula(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], identi
 	identifiers = identifiers or defaultOEIS
 	logicalPathInfix: identifierDotAttribute = override.get('logicalPathInfix') or identifiers['logicalPath']['byFormula']
 	名Module: str = override.get('名Module') or identifiers['module']['byFormula']
-	ingredientsModule = IngredientsModule(list(starmap(makeIngredientsOEISid, lookupSolutions.items())), docstring=(
-		'Compute a(n) for an OEIS ID by computing other OEIS IDs.\n\n'
-		'This is a generated file; edit `mapFolding.oeis._symbolicRelations.boxOfRelations` and run `easyRun/synthesizeModules.py`.'))
+	ingredientsModule = IngredientsModule(list(starmap(makeIngredientsOEISid, lookupSolutions.items())))
 	return toDisk(ingredientsModule, identifiers, {**override, 'logicalPathInfix': logicalPathInfix}, 名Module)
 
 def make_f(expression: Basic) -> str:

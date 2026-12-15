@@ -1,34 +1,3 @@
-"""Count symmetric meander shapes by the pile cut, with one key for each reflection orbit.
-
-(AI generated docstring)
-
-The module adapts `mapFolding.algorithms.matrixAxisPile`.
-`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeAxisPileOrbit` generates this module.
-Regenerate the module instead of editing it.
-
-Contents
---------
-Functions
-	count
-		Advance one meander transfer-matrix computation until `state.boundary` reaches zero.
-	doTheNeedful
-		Count the halves that join at the symmetry axis and add the count to `state.countAddend`.
-	getBitsLocator
-		Make the mask that selects the bits of one side of the road in an `arcCode`.
-	isAxisMirrored吗
-		Decide whether the symmetry axis can match the strands of the two sides of an `arcCode`.
-	isHalfJoined吗
-		Decide whether the half that an `arcCode` describes joins with its half-turn image.
-	makeLookupPartner
-		Pair each terminal on the cut with the other end of its arc, in circle order.
-	pairTerminals
-		Pair the terminals of one side that share an arc, and collect the crossing terminals.
-	reflectArcCode
-		Reflect an `arcCode` across the road.
-	walkDyckPath
-		Locate the first Dyck-balance failure bit in `intWithExtra_0b1`.
-"""
-
 from __future__ import annotations
 
 from functools import cache

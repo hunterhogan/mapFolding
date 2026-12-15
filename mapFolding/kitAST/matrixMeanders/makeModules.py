@@ -10,7 +10,8 @@ from astToolkit.filesystem import parsePathFilename2astModule
 from hunterMakesPy import raiseIfNone
 from itertools import filterfalse
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, removeFunctionDef, renameFunctionDef, toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, removeDocstringModule, removeFunctionDef, renameFunctionDef,
+	toDisk)
 from mapFolding.kitAST.numba.kitNumba import makeNumbaCall
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMatrixMeanders
@@ -223,6 +224,8 @@ def makeCountBigInt(astModule: ast.Module, identifiers: Default | None = None, *
 	astModuleShare: ast.Module = parsePathFilename2astModule(makePathFilenameModule(
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModuleShare))
 	removeFunctionDef(名Callable, astModuleShare)
+	removeDocstringModule(astModuleShare)
+	removeDocstringModule(astModule)
 	ingredientsModule = IngredientsModule(epilogue=astModuleShare)
 	ingredientsModule.appendEpilogue(astModule)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
@@ -275,10 +278,9 @@ def makePrune(astModule: ast.Module, identifiers: Default | None = None, **overr
 	astModuleShare: ast.Module = parsePathFilename2astModule(makePathFilenameModule(
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModuleShare))
 	removeFunctionDef(override.get('名CallableDyck') or identifiers['function']['Dyck'], astModuleShare)
-	ingredientsModule = IngredientsModule(epilogue=astModuleShare, docstring=(
-		'Count meanders by the dictionary transfer, removing states whose counts have a known formula.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModules.makePrune` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	removeDocstringModule(astModuleShare)
+	removeDocstringModule(astModule)
+	ingredientsModule = IngredientsModule(epilogue=astModuleShare)
 	ingredientsModule.appendEpilogue(astModule)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
 
@@ -389,10 +391,9 @@ def makePruneNumPy(astModule: ast.Module, identifiers: Default | None = None, **
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModulePrune))
 	removeFunctionDef(名CallableCounting, astModulePrune)
 	removeFunctionDef(名CallableDispatcher, astModulePrune)
-	ingredientsModule = IngredientsModule(epilogue=astModulePrune, docstring=(
-		'Count meanders by the NumPy transfer, removing states whose counts have a known formula.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModules.makePruneNumPy` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	removeDocstringModule(astModulePrune)
+	removeDocstringModule(astModule)
+	ingredientsModule = IngredientsModule(epilogue=astModulePrune)
 	ingredientsModule.appendEpilogue(astModule)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
 	return toDisk(ingredientsModule, identifiers, override, 名Module)
@@ -491,10 +492,9 @@ def makePrunePandas(astModule: ast.Module, identifiers: Default | None = None, *
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModulePrune))
 	removeFunctionDef(名CallableCounting, astModulePrune)
 	removeFunctionDef(名CallableDispatcher, astModulePrune)
-	ingredientsModule = IngredientsModule(epilogue=astModulePrune, docstring=(
-		'Count meanders by the pandas transfer, removing states whose counts have a known formula.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModules.makePrunePandas` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	removeDocstringModule(astModulePrune)
+	removeDocstringModule(astModule)
+	ingredientsModule = IngredientsModule(epilogue=astModulePrune)
 	ingredientsModule.appendEpilogue(astModule)
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
 	return toDisk(ingredientsModule, identifiers, override, 名Module)
@@ -585,19 +585,17 @@ def makeModulesMeanders() -> None:
 	astModuleCommon: ast.Module = parsePathFilename2astModule(pathFilenameCommon)
 	ingredientsModule: IngredientsModule = makeCommonNumPy(
 		astModule, parsePathFilename2astModule(pathFilenameDyck), identifiers)
+	removeDocstringModule(astModuleCommon)
 	ingredientsModule.appendPrologue(astModuleCommon)
 	ingredientsModule.imports.extractImports(ingredientsModule.prologue)
 	toDisk(ingredientsModule, identifiers, {}, 名ModuleShare)
 	pathFilenameShare: PurePath = makeCountBigInt(parsePathFilename2astModule(pathFilenameDyck), identifiers)
 	ingredientsModule = makeCommonPandas(parsePathFilename2astModule(pathFilenameCommon)
 		, parsePathFilename2astModule(pathFilenameShare), identifiers)
-	ingredientsModule.appendPrologue(parsePathFilename2astModule(pathFilenameShare))
+	astModuleShare: ast.Module = parsePathFilename2astModule(pathFilenameShare)
+	removeDocstringModule(astModuleShare)
+	ingredientsModule.appendPrologue(astModuleShare)
 	ingredientsModule.imports.extractImports(ingredientsModule.prologue)
-	ingredientsModule.docstring = (
-		'Share the functions of the meander transfer modules, and count meanders with integers of any width.'
-		'\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.matrixMeanders.makeModules.makeModulesMeanders` generates this module.\n'
-		'Regenerate the module instead of editing it.\n')
 	toDisk(ingredientsModule, identifiers, {}, 名ModuleShare)
 	makePrune(parsePathFilename2astModule(pathFilenameDyck), identifiers)
 	makePruneNumPy(parsePathFilename2astModule(pathFilenameNumPy), identifiers)

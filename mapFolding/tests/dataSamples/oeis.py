@@ -1,7 +1,3 @@
-"""Reference: values copied from the stored OEIS b-files by makeModulesOEIS.
-Existing values are preserved; only missing sequence indices are added.
-"""
-
 from __future__ import annotations
 
 lookupValues: dict[tuple[str, int], int] = {

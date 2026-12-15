@@ -27,8 +27,7 @@ from __future__ import annotations
 from astToolkit import Be, Grab, IfThis, Make, NodeChanger, Then
 from collections.abc import Mapping
 from itertools import filterfalse, takewhile
-from mapFolding.kitAST import IngredientsModule, toDisk
-from mapFolding.kitAST.paths import getLogicalPath
+from mapFolding.kitAST import IngredientsModule, removeDocstringModule, toDisk
 from mapFolding.kitAST.theSSOT import default
 from typing import TYPE_CHECKING
 from typing_extensions import TypedDict
@@ -211,14 +210,14 @@ def makeNumbaModule(astModule: ast.Module, boxOfCallable: Container[str], identi
 
 	You can select functions by name and retain the complete source module with its import scope.
 	Each selected function receives a compiler decorator before its existing decorators, including
-	any existing compiler decorator. The compiler import follows the module docstring and any
+	any existing compiler decorator. The module docstring is removed. The compiler import follows any
 	`__future__` imports. The compiler decorators take effect when the generated source executes.
 
 	Parameters
 	----------
 	astModule : ast.Module
-		Complete source module. Selected function definitions are modified in place.
-		The writer may fill in missing AST source locations.
+		Complete source module. Its docstring is removed and selected function definitions are
+		modified in place. The writer may fill in missing AST source locations.
 	boxOfCallable : Container[str]
 		Names of synchronous functions to decorate. Nested definitions inside a selected function
 		are excluded, even when their names are included.
@@ -273,18 +272,12 @@ def makeNumbaModule(astModule: ast.Module, boxOfCallable: Container[str], identi
 	NodeChanger(Be.FunctionDef.nameIs(boxOfCallable.__contains__)
 		, Grab.decorator_listAttribute(boxOfDecorator.__add__)).visit(astModule)
 
-	findThis = IfThis.isAnyOf(
-		Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))
-		, Be.ImportFrom.moduleIs('__future__'.__eq__))
-	次Import: int = len(tuple(takewhile(findThis, astModule.body)))
+	removeDocstringModule(astModule)
+	次Import: int = len(tuple(takewhile(Be.ImportFrom.moduleIs('__future__'.__eq__), astModule.body)))
 	astImport: ast.ImportFrom = Make.ImportFrom(logicalPathNumba, [Make.alias(名CallableDecorator)])
 	ingredientsModule = IngredientsModule(epilogue=Make.Module([
 		*astModule.body[:次Import], astImport, *astModule.body[次Import:]
-	], astModule.type_ignores), docstring=(
-		f'Count with `{getLogicalPath(identifiers['module']['package'], identifiers['logicalPath']['default'], identifiers['module']['default'])}`'
-		' and Numba compilation of selected functions.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.numba.kitNumba.makeNumbaModule` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	], astModule.type_ignores))
 
 	名Module: str = override.get('名Module') or identifiers['module']['algorithmNumba']
 	return toDisk(ingredientsModule, identifiers, override, 名Module)
@@ -295,14 +288,15 @@ def make_jit_module(astModule: ast.Module, identifiers: Default | None = None, *
 	(AI generated docstring)
 
 	You can retain the complete source module and request compilation with `jit_module`.
-	Source imports retain their scope. The compiler import follows the module docstring and
+	Source imports retain their scope. The module docstring is removed. The compiler import follows
 	any `__future__` imports; the compiler call follows all source statements.
 	The compiler call takes effect when the generated source executes.
 
 	Parameters
 	----------
 	astModule : ast.Module
-		Complete source module. The writer may fill in missing AST source locations.
+		Complete source module. Its docstring is removed in place. The writer may fill in missing AST
+		source locations.
 	identifiers : Default = mapFolding.kitAST.theSSOT.default
 		Compiler and destination identifiers. Omitted values, `None`, and an empty mapping use
 		the shared defaults.
@@ -351,19 +345,13 @@ def make_jit_module(astModule: ast.Module, identifiers: Default | None = None, *
 	logicalPathNumba: identifierDotAttribute = override.get('logicalPathNumba', identifiers['logicalPath']['numba'])
 	名CallableModule: str = override.get('名CallableModule', identifiers['function']['numbaModule'])
 
-	findThis = IfThis.isAnyOf(
-		Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))
-		, Be.ImportFrom.moduleIs('__future__'.__eq__))
-	次Import: int = len(tuple(takewhile(findThis, astModule.body)))
+	removeDocstringModule(astModule)
+	次Import: int = len(tuple(takewhile(Be.ImportFrom.moduleIs('__future__'.__eq__), astModule.body)))
 	astImport: ast.ImportFrom = Make.ImportFrom(logicalPathNumba, [Make.alias(名CallableModule)])
 	ingredientsModule = IngredientsModule(epilogue=Make.Module([
 		*astModule.body[:次Import], astImport, *astModule.body[次Import:]
 		, Make.Expr(makeNumbaCall(名CallableModule, parametersNumba))
-	], astModule.type_ignores), docstring=(
-		f'Count with `{getLogicalPath(identifiers['module']['package'], identifiers['logicalPath']['default'], identifiers['module']['default'])}`'
-		' compiled as one module by Numba.\n\n(AI generated docstring)\n\n'
-		'`mapFolding.kitAST.numba.kitNumba.make_jit_module` generates this module.\n'
-		'Regenerate the module instead of editing it.\n'))
+	], astModule.type_ignores))
 
 	名Module: str = override.get('名Module') or identifiers['module']['algorithmNumba']
 	return toDisk(ingredientsModule, identifiers, override, 名Module)
