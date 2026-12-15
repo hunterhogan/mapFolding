@@ -194,7 +194,9 @@ defaultOEIS: Default = deepcopy(default)
 (AI generated docstring)
 
 The label `byFormula` names the formula module, `samples` the module and variable of the stored values that the tests
-read, `testsByFormula` the tests of the formulas, and `testsTriangle` the tests of the triangle relations.
+read, `testsByFormula` the tests of the formulas, and `testsTriangle` the tests of the triangle relations. The label
+`export` names the package that receives the exported triangle functions, `triangles` their module, and `exportTests`
+the module of their tests.
 """
 defaultOEIS['function'].update({
 	'testsByFormula': 'test_byFormula'
@@ -202,11 +204,13 @@ defaultOEIS['function'].update({
 })
 defaultOEIS['logicalPath'].update({
 	'byFormula': 'oeis'
+	, 'export': 'oeis_tools'
 	, 'samples': 'tests.dataSamples'
 	, 'tests': 'tests'
 })
 defaultOEIS['module'].update({
 	'byFormula': 'byFormula'
+	, 'exportTests': 'test_triangles'
 	, 'triangles': 'triangles'
 	, 'samples': 'oeis'
 	, 'testsByFormula': 'test_byFormula'

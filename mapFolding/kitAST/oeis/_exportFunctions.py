@@ -4,13 +4,16 @@ from astToolkit import Be, DOT, Grab, IfThis, Make, NodeChanger, NodeTourist, Th
 from astToolkit.changeDef import extractClassDef, extractFunctionDef, inlineFunctionDef
 from astToolkit.filesystem import parseLogicalPath2astModule
 from functools import partial, reduce
+from humpy_cytoolz import compose_left
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.kitFilesystem import writeStringToHere
 from io import StringIO
 from mapFolding.kitAST import astModuleToIngredientsFunction, IngredientsModule, toDisk
 from mapFolding.kitAST.theSSOT import defaultOEIS
 from mapFolding.oeis import getMetadata
-from operator import attrgetter
+from mapFolding.theSSOT import settingsPackage
+from operator import attrgetter, methodcaller
+from pathlib import Path
 from rope.base.libutils import get_string_module
 from rope.base.project import get_no_project
 from rope.refactor.occurrences import Finder
@@ -22,6 +25,8 @@ from typing import TYPE_CHECKING
 import subprocess
 
 if TYPE_CHECKING:
+	from hunterMakesPy import identifierDotAttribute
+	from mapFolding.kitAST import IngredientsFunction
 	from mapFolding.theTypes import Default, DefaultOverride
 	from pathlib import PurePath
 	from typing import Unpack
@@ -77,6 +82,17 @@ def _loadBFileTerms(astReturn: ast.Return) -> list[ast.stmt]:
 		])
 		, Make.Return(Make.Name('metadata'))
 	]
+
+def _makeAssertEqual(astCall: ast.Call) -> ast.Assert:
+	return Make.Assert(Make.Compare(astCall.args[0], [Make.Eq()], [astCall.args[1]]))
+
+def _substituteTypes(astAST: ast.AST) -> None:
+	NodeChanger(IfThis.isNameIdentifier('OEISid'), Then.replaceWith(Make.Name('str'))).visit(astAST)
+	boxOfTypes: list[ast.TypeAlias] = []
+	NodeTourist(Be.TypeAlias.nameIs(IfThis.isNameIdentifier('形Triangle')), boxOfTypes.append).visit(
+		parseLogicalPath2astModule('mapFolding.theTypes'))
+	astTypeAlias, = boxOfTypes
+	NodeChanger(IfThis.isNameIdentifier('形Triangle'), Then.replaceWith(DOT.value(astTypeAlias))).visit(astAST)
 
 def _setDocstring(astModule: ast.Module, identifier: str, docstring: str) -> None:
 	NodeChanger(IfThis.isFunctionDefIdentifier(identifier)
@@ -201,7 +217,7 @@ The first lookup downloads the b-file. Later lookups reuse its terms.
 	)
 	ingredientsModule.removeImportFromModule('mapFolding.dataStructures')
 	ingredientsModule.removeImportFromModule('mapFolding.oeis._dataBaskets')
-	ingredientsModule.imports.addImportFrom_asStr('oeis_tools', 'BFile')
+	ingredientsModule.imports.addImportFrom_asStr(identifiers['logicalPath']['export'], 'BFile')
 	ingredientsModule.imports.addImportFrom_asStr('typing', 'TypedDict')
 	ingredientsModule.imports.typeChecking.addImportFrom_asStr('collections.abc', 'Sequence')
 
@@ -229,12 +245,7 @@ The first lookup downloads the b-file. Later lookups reuse its terms.
 
 	astModule: ast.Module = Make.Module(ingredientsModule.body)
 	_documentTriangles(astModule)
-	NodeChanger(IfThis.isNameIdentifier('OEISid'), Then.replaceWith(Make.Name('str'))).visit(astModule)
-	boxOfTypes: list[ast.TypeAlias] = []
-	NodeTourist(Be.TypeAlias.nameIs(IfThis.isNameIdentifier('形Triangle')), boxOfTypes.append).visit(
-		parseLogicalPath2astModule('mapFolding.theTypes'))
-	astTypeAlias, = boxOfTypes
-	NodeChanger(IfThis.isNameIdentifier('形Triangle'), Then.replaceWith(DOT.value(astTypeAlias))).visit(astModule)
+	_substituteTypes(astModule)
 	NodeChanger(IfThis.isCallIdentifier('split_into'), _splitRows).visit(astModule)
 	NodeChanger(Be.FunctionDef.nameIs({'makeTriangle', 'getTriangle'}.__contains__)
 		, NodeChanger(Be.Return, _annotateTakewhile).visit).visit(astModule)
@@ -254,6 +265,65 @@ The first lookup downloads the b-file. Later lookups reuse its terms.
 			Make.keyword('default', Make.Sub.join([Make.Subscript(Make.Name('metadata'), Make.Constant('offset')), Make.Constant(1)]))
 		]))).visit).visit(astModule)
 	return toDisk(ingredientsModule, identifiers, override, override.get('名Module') or identifiers['module']['triangles'])
+
+def exportTestsTriangles(identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
+	identifiers = identifiers or defaultOEIS
+	logicalPathTriangles: identifierDotAttribute = f"{identifiers['logicalPath']['export']}.{identifiers['module']['triangles']}"
+	astModuleSource: ast.Module = Make.Module([
+		*parseLogicalPath2astModule('mapFolding.tests.conftest').body
+		, *parseLogicalPath2astModule('mapFolding.tests.test_dataStructures').body
+		, *parseLogicalPath2astModule('mapFolding.tests.test_oeis').body
+	])
+	NodeChanger(Be.ImportFrom.moduleIs({'mapFolding.dataStructures', 'mapFolding.oeis'}.__contains__)
+		, Grab.moduleAttribute(Then.replaceWith(logicalPathTriangles))).visit(astModuleSource)
+	NodeChanger(Be.ImportFrom.moduleIs(methodcaller('startswith', settingsPackage.identifierPackage)), Then.removeIt).visit(astModuleSource)
+
+	lookupSamples: dict[str, ast.expr | None] = {}
+	NodeTourist(Be.AnnAssign.targetIs(Be.Name), Then.updateKeyValueIn(attrgetter('target.id'), DOT.value, lookupSamples)).visit(
+		parseLogicalPath2astModule('mapFolding.tests.dataSamples.triangles'))
+	NodeChanger(Be.Name.idIs(lookupSamples.__contains__), compose_left(DOT.id, lookupSamples.__getitem__)).visit(astModuleSource)
+	NodeChanger(Be.Expr.valueIs(IfThis.isCallIdentifier('assertEqualTo')), compose_left(DOT.value, _makeAssertEqual)).visit(astModuleSource)
+	_substituteTypes(astModuleSource)
+
+	ingredientsFixture: IngredientsFunction = astModuleToIngredientsFunction(astModuleSource, 'valuesKnown')
+	requestParam: ast.Attribute = Make.Attribute(Make.Name('request'), 'param')
+	NodeChanger(Be.arguments, Grab.argsAttribute([Make.arg('monkeypatch', Make.Attribute(Make.Name('pytest'), 'MonkeyPatch'))].__add__)
+		).visit(ingredientsFixture.astFunctionDef)
+	NodeChanger(Be.FunctionDef, Grab.andDoAllOf([
+		Grab.returnsAttribute(attrgetter('slice'))
+		, Grab.bodyAttribute(Then.replaceWith([
+			Make.Expr(Make.Constant("""Serve `request.param` as the b-file of `oeisID` with no cached terms.
+
+	(AI generated docstring)
+	"""))
+			, Make.Expr(Make.Call(Make.Attribute(Make.Name('monkeypatch'), 'setitem'), [
+				Make.Subscript(Make.Name('dictionaryTriangle'), Make.Name('oeisID')), Make.Constant('valuesKnown'), Make.Dict()]))
+			, Make.Expr(Make.Call(Make.Attribute(Make.Name('monkeypatch'), 'setattr'), [Make.Constant('requests.get')
+				, Make.Call(Make.Name('Mock'), list_keyword=[Make.keyword('return_value', Make.Call(Make.Name('Mock'), list_keyword=[
+					Make.keyword('text', Make.Call(Make.Attribute(Make.Constant('\n'), 'join'), [Make.Call(Make.Name('starmap'), [
+						Make.Attribute(Make.Constant('{} {}'), 'format'), Make.Call(Make.Attribute(requestParam, 'items'))
+					])]))
+				]))])
+			]))
+			, Make.Return(requestParam)
+		]))
+	])).visit(ingredientsFixture.astFunctionDef)
+	ingredientsFixture.imports.addImportFrom_asStr(logicalPathTriangles, 'dictionaryTriangle')
+	ingredientsFixture.imports.addImportFrom_asStr('itertools', 'starmap')
+	ingredientsFixture.imports.addImportFrom_asStr('unittest.mock', 'Mock')
+
+	ingredientsModule = IngredientsModule(ingredientsFixture, docstring="""Test triangle helpers and lookups with offline b-files.
+
+(AI generated docstring)
+""")
+	ingredientsModule.appendIngredientsFunction(*map(partial(astModuleToIngredientsFunction, astModuleSource), (
+		'test_makeTriangle', 'test_makeLookupDiagonal', 'test_getTriangle', 'test_getTriangleDiagonal', 'test_getTriangleCells'
+		, 'test_getTriangleUnknown')))
+	ingredientsModule.imports.typeChecking.addImportFrom_asStr('collections.abc', 'Mapping')
+	ingredientsModule.imports.typeChecking.addImportFrom_asStr('collections.abc', 'Sequence')
+	return toDisk(ingredientsModule, identifiers, override, override.get('名Module') or identifiers['module']['exportTests'])
+
+#================== Steps 2 and 3===================================================
 
 lookupNames: dict[str, str] = {'次diagonal': 'diagonal_index', 'hasCell吗': 'has_cell', 'MetadataOEISidTriangle': 'TriangleMetadata'}
 
@@ -277,3 +347,13 @@ def formatTriangles(pathFilename: PurePath, pathFilenameRuff: PurePath) -> None:
 	subprocess.run([ruff, 'check', '--fix-only', '--config', pathFilenameRuff, pathFilename], check=True)
 	subprocess.run([ruff, 'format', '--config', pathFilenameRuff, pathFilename], check=True)
 	subprocess.run([ruff, 'check', '--no-fix', '--config', pathFilenameRuff, pathFilename], check=True)
+
+if __name__ == '__main__':
+	pathRepository = Path('/clones/oeis-tools')
+	pathFilenameRuff: Path = pathRepository / 'pyproject.toml'
+	pathFilenameTriangles: PurePath = exportTriangles(pathFilename=pathRepository / 'src' / 'oeis_tools' / 'triangles.py')
+	renameTriangles(pathFilenameTriangles)
+	formatTriangles(pathFilenameTriangles, pathFilenameRuff)
+	pathFilenameTests: PurePath = exportTestsTriangles(pathFilename=pathRepository / 'tests' / 'test_triangles.py')
+	renameTriangles(pathFilenameTests)
+	formatTriangles(pathFilenameTests, pathFilenameRuff)

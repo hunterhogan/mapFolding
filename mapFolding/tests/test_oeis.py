@@ -8,7 +8,8 @@ from __future__ import annotations
 from itertools import chain, product as CartesianProduct
 from mapFolding.kitFilesystem import readText
 from mapFolding.oeis import (
-	getMetadata, getOEISids, getTotalFoldsKnown, getTriangle, getTriangleDiagonal, OEIS_for_n, oeisIDfor_n, updateTriangle, updateValuesKnown)
+	getMetadata, getOEISids, getTotalFoldsKnown, getTriangle, getTriangleCells, getTriangleDiagonal, OEIS_for_n, oeisIDfor_n, updateTriangle,
+	updateValuesKnown)
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.triangles import sequenceHalf, triangleHalf
@@ -222,8 +223,12 @@ def test_updateTriangle(pathTerms: Path, valuesKnown: dict[int, int], oeisID: OE
 	, pytest.param({2: 11, 5: 19}, {2: [11]}, id='gapAfterFirst')
 ), indirect=['valuesKnown'])
 def test_getTriangle(valuesKnown: dict[int, int], oeisID: OEISid, expected: 形Triangle) -> None:
-	"""Reference: hand-derived from the A400429 layout: consecutive values fill rows of floor(n/2) cells from n = 2; the last row may be
-	partial; a gap in n ends the triangle.
+	"""Fill rows from A400429's offset through the first gap.
+
+	(AI generated docstring)
+
+	Row n has floor(n/2) cells and the first row is n = 2. The last
+	row retains any terms available before the first missing index.
 	"""
 	assertEqualTo(getTriangle(oeisID), expected, getTriangle.__name__, oeisID)
 
@@ -231,5 +236,34 @@ def test_getTriangle(valuesKnown: dict[int, int], oeisID: OEISid, expected: 形T
 @pytest.mark.parametrize('valuesKnown', (sequenceHalf,), indirect=True, ids=['sequenceHalf'])
 @pytest.mark.parametrize('次diagonal, expected', (pytest.param(1, {2: 601, 3: 607, 4: 617}, id='1'), pytest.param(2, {4: 613, 5: 619}, id='2')))
 def test_getTriangleDiagonal(valuesKnown: dict[int, int], oeisID: OEISid, 次diagonal: int, expected: dict[int, int]) -> None:
-	"""Reference: hand-derived from `sequenceHalf` and the definition D_j(n) = T(n, floor(n/2) - j + 1), for each row that has the cell."""
+	"""Select A400429's diagonal j from the known cells.
+
+	(AI generated docstring)
+
+	The one-based column is floor(n/2) - j + 1. Row 5 has only column 1,
+	which belongs to diagonal 2.
+	"""
 	assertEqualTo(getTriangleDiagonal(oeisID, 次diagonal), expected, getTriangleDiagonal.__name__, oeisID, 次diagonal)
+
+@pytest.mark.parametrize('oeisID', ('A400429',))
+@pytest.mark.parametrize('valuesKnown, expected', (
+	pytest.param(sequenceHalf, {(2, 1): 601, (3, 1): 607, (4, 1): 613, (4, 2): 617, (5, 1): 619}, id='sequenceHalf')
+	, pytest.param({2: 11, 5: 19}, {(2, 1): 11, (4, 2): 19}, id='gapAfterFirst')
+), indirect=['valuesKnown'])
+def test_getTriangleCells(valuesKnown: dict[int, int], oeisID: OEISid, expected: dict[tuple[int, int], int]) -> None:
+	"""Keep cell coordinates across missing b-file indices.
+
+	(AI generated docstring)
+
+	A400429 starts at index 2 and column 1. Its row lengths are
+	1, 1, 2, 2, so index 5 is row 4, column 2 even with missing terms.
+	"""
+	assertEqualTo(getTriangleCells(oeisID), expected, getTriangleCells.__name__, oeisID)
+
+def test_getTriangleUnknown() -> None:
+	"""Report the unregistered triangle ID in a KeyError.
+
+	(AI generated docstring)
+	"""
+	with pytest.raises(KeyError, match=r"^'A000045'$"):
+		getTriangle('A000045')

@@ -1,7 +1,7 @@
 """Triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code."""
 from __future__ import annotations
 
-from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, ShapeSlicer
+from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, makeTriangle, ShapeSlicer
 from mapFolding.tests import assert_array_equal, assertEqualTo
 from mapFolding.tests.dataSamples.callables import assignShapeSlicersNumba
 from mapFolding.tests.dataSamples.triangles import triangleBeyondInt64, triangleDense, triangleInt64Edges
@@ -10,7 +10,7 @@ import numpy
 import pytest
 
 if TYPE_CHECKING:
-	from collections.abc import Callable
+	from collections.abc import Callable, Iterable
 	from mapFolding.theTypes import 形Array2Dint64, 形Triangle
 
 @pytest.mark.parametrize('triangle, 次diagonal, rowLength, expected', (
@@ -22,10 +22,28 @@ if TYPE_CHECKING:
 	, pytest.param(triangleBeyondInt64, 1, int, {2: 9223372036854775808, 3: 2 ** 100}, id='triangleBeyondInt64-1')
 ))
 def test_makeLookupDiagonal(triangle: 形Triangle, 次diagonal: int, rowLength: Callable[[int], int], expected: dict[int, int]) -> None:
-	"""Reference: hand-derived from the docstring: diagonal j selects column `rowLength(n) - j` of each row that has the column. `int` is
-	the row length of a triangle whose row n has n cells.
+	"""Select the cell at column `rowLength(n) - j`.
+
+	(AI generated docstring)
+
+	The samples have n cells in a complete row n, so `int` supplies
+	the complete row length. Row 5 has only its first cell.
 	"""
 	assertEqualTo(makeLookupDiagonal(triangle, 次diagonal, rowLength), expected, makeLookupDiagonal.__name__, triangle, 次diagonal, rowLength)
+
+@pytest.mark.parametrize('boxOfIntegers, expected', (
+	pytest.param((), {}, id='empty')
+	, pytest.param((11, 13, 17, 19, 23), {2: [11, 13], 3: [17, 19, 23]}, id='completeRows')
+	, pytest.param((11, 13, 17, 19), {2: [11, 13], 3: [17, 19]}, id='partialLastRow')
+))
+def test_makeTriangle(boxOfIntegers: Iterable[int], expected: dict[int, list[int]]) -> None:
+	"""Allow the last row to contain fewer terms.
+
+	(AI generated docstring)
+
+	Row 2 takes two terms, then row 3 takes up to three terms.
+	"""
+	assertEqualTo(makeTriangle(iter(boxOfIntegers), int, 2), expected, makeTriangle.__name__, boxOfIntegers, int, 2)
 
 @pytest.mark.parametrize('triangle, rowLength, rowStart, offset, expected', (
 	pytest.param(triangleDense, int, 2, 1, {1: 11, 2: 13, 3: 17, 4: 19, 5: 23, 10: 29}, id='triangleDense')
