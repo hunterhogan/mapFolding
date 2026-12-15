@@ -636,6 +636,7 @@ if TYPE_CHECKING:
 		pytest.param('A000682', 41, 'A287548', lookupValues['A000682', 41], id='A000682-41-A287548'),
 		pytest.param('A000682', 9, 'A331499', lookupValues['A000682', 9], id='A000682-9-A331499'),
 		pytest.param('A000682', 10, 'A331499', lookupValues['A000682', 10], id='A000682-10-A331499'),
+		pytest.param('A000682', 11, 'A331499', lookupValues['A000682', 11], id='A000682-11-A331499'),
 		pytest.param('A000682', 9, 'A259689', lookupValues['A000682', 9], id='A000682-9-A259689'),
 		pytest.param('A000682', 10, 'A259689', lookupValues['A000682', 10], id='A000682-10-A259689'),
 		pytest.param('A000682', 11, 'A259689', lookupValues['A000682', 11], id='A000682-11-A259689'),

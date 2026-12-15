@@ -47202,6 +47202,7 @@ if TYPE_CHECKING:
 		pytest.param('A000682_and_A331499_1', 8, lookupValues['A000682', 8], lookupValues['A331499', 29], id='A000682_and_A331499_1-8'),
 		pytest.param('A000682_and_A331499_1', 9, lookupValues['A000682', 9], lookupValues['A331499', 37], id='A000682_and_A331499_1-9'),
 		pytest.param('A000682_and_A331499_1', 10, lookupValues['A000682', 10], lookupValues['A331499', 46], id='A000682_and_A331499_1-10'),
+		pytest.param('A000682_and_A331499_1', 11, lookupValues['A000682', 11], lookupValues['A331499', 56], id='A000682_and_A331499_1-11'),
 		pytest.param('A000108_and_A331499_1', 1, lookupValues['A000108', 0], lookupValues['A331499', 1], id='A000108_and_A331499_1-1'),
 		pytest.param('A000108_and_A331499_1', 2, lookupValues['A000108', 1], lookupValues['A331499', 3], id='A000108_and_A331499_1-2'),
 		pytest.param('A000108_and_A331499_1', 3, lookupValues['A000108', 2], lookupValues['A331499', 6], id='A000108_and_A331499_1-3'),

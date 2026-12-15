@@ -81,7 +81,7 @@ def binomial(top: int, degree: int) -> int:
 
 		b = 0                           for d < 0
 		b = 1                           for d = 0
-		b = (∏ⱼ₌₀ᵈ⁻¹ (t − j)) / d!     for d > 0
+		b = (∏ⱼ₌₀ᵈ⁻¹ (t − j)) / d!      for d > 0
 	```
 
 	Parameters

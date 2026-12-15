@@ -73,9 +73,9 @@ def makeCommonNumPy(astModule: ast.Module, astModuleDyck: ast.Module, identifier
 	])))).visit(ingredients.astFunctionDef)
 	NodeChanger(Be.FunctionDef, Grab.bodyAttribute(Grab.index(0, Then.replaceWith(Make.Expr(Make.Constant(
 		'Flip the matched endpoint in each unbalanced Dyck path.\n\n'
-		'    (AI generated docstring)\n\n'
-		'    Every input must contain a matching endpoint. The NumPy ufunc accepts signed and unsigned\n'
-		'    64-bit scalars and arrays, including pandas columns.\n    ')))))).visit(ingredients.astFunctionDef)
+		'\t(AI generated docstring)\n\n'
+		'\tEvery input must contain a matching endpoint. The NumPy ufunc accepts signed and unsigned\n'
+		'\t64-bit scalars and arrays, including pandas columns.\n\t')))))).visit(ingredients.astFunctionDef)
 	ingredientsModule.appendIngredientsFunction(ingredients)
 	ast_exprUfunc: ast.expr = Make.Call(makeNumbaCall(名CallableDecorator, parametersNumba), [Make.Name(名CallableScalar)])
 	if parametersNumba.get('target', 'cpu') == 'cpu':
@@ -146,11 +146,11 @@ def makeCommonPandas(astModule: ast.Module, astModuleNumPy: ast.Module, identifi
 		Make.Attribute(Make.Name(名DataframeAnalyzed), 'reset_index'), list_keyword=[Make.keyword('drop', Make.Constant(value=True))])])))).visit(ingredients.astFunctionDef)
 	NodeChanger(Be.FunctionDef, Grab.bodyAttribute(Grab.index(0, Then.replaceWith(Make.Expr(Make.Constant(
 		'Accumulate known diagonal contributions and retain the remaining dataframe rows.\n\n'
-		'    (AI generated docstring)\n\n'
-		'    Repeated arc codes contribute all their counts, summed as Python integers.\n'
-		'    The returned dataframe preserves row order and has a fresh consecutive index.\n'
-		'    The state retains completed contributions in `countAddend`; an empty dataframe\n'
-		'    sets `boundary` to zero. Retain both returned objects.\n    ')))))).visit(ingredients.astFunctionDef)
+		'\t(AI generated docstring)\n\n'
+		'\tRepeated arc codes contribute all their counts, summed as Python integers.\n'
+		'\tThe returned dataframe preserves row order and has a fresh consecutive index.\n'
+		'\tThe state retains completed contributions in `countAddend`; an empty dataframe\n'
+		'\tsets `boundary` to zero. Retain both returned objects.\n\t')))))).visit(ingredients.astFunctionDef)
 	ingredientsModule.appendIngredientsFunction(ingredients)
 	return ingredientsModule
 

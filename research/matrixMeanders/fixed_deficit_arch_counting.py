@@ -54,8 +54,8 @@ def successors(x: int, state: State) -> list[State | None]:
 	return out
 
 def record(out: list[State | None], nl: int, nr: int, p: dict[int, int], order: tuple[int, ...], len_left: int) -> None:
-    index: dict[int, int] = {v: i for i, v in enumerate(order)}
-    out.append((nl, nr, len_left, tuple(index[p[v]] for v in order)))
+	index: dict[int, int] = {v: i for i, v in enumerate(order)}
+	out.append((nl, nr, len_left, tuple(index[p[v]] for v in order)))
 
 def count(x: int) -> int:
 	nxt: dict[State, int] = {(0, 0, 0, ()): 1}

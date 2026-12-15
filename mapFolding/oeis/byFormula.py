@@ -183,19 +183,19 @@ def A000108(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Catalan numbers: C(n) = binomial(2n,n)/(n+1) = (2n)!/(n!(n+1)!).
+		Catalan numbers: C(n) = binomial(2n,n)/(n+1) = (2n)!/(n!(n+1)!).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A000108
+		https://oeis.org/A000108
 	"""
 	countTotal: int
 	match f:
@@ -336,19 +336,19 @@ def A000136(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways of folding a strip of n labeled stamps.
+		Number of ways of folding a strip of n labeled stamps.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A000136
+		https://oeis.org/A000136
 	"""
 	countTotal: int
 	match f:
@@ -374,19 +374,19 @@ def A000560(n: int, f: Literal['A000682', 'A259701', 'A259703'] | LiteralString 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of symmetric ways of folding a strip of n labeled stamps.
+		Number of symmetric ways of folding a strip of n labeled stamps.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A000560
+		https://oeis.org/A000560
 	"""
 	countTotal: int
 	match f:
@@ -447,19 +447,19 @@ def A000682(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Semi-meanders: number of ways a semi-infinite directed curve can cross a straight line n times.
+		Semi-meanders: number of ways a semi-infinite directed curve can cross a straight line n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A000682
+		https://oeis.org/A000682
 	"""
 	countTotal: int
 	match f:
@@ -675,19 +675,19 @@ def A001010(n: int, f: Literal['A000682 and A007822', 'A000682 and A001011'] | L
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of symmetric foldings of a strip of n labeled stamps.
+		Number of symmetric foldings of a strip of n labeled stamps.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A001010
+		https://oeis.org/A001010
 	"""
 	countTotal: int
 	match f:
@@ -731,19 +731,19 @@ def A001011(n: int, f: Literal['A000682 and A001010'] | LiteralString | None = N
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways to fold a strip of n blank stamps.
+		Number of ways to fold a strip of n blank stamps.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A001011
+		https://oeis.org/A001011
 	"""
 	countTotal: int
 	match f:
@@ -777,19 +777,19 @@ def A001246(n: int, f: Literal['A000108', 'A001246', 'A008828'] | LiteralString 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Squares of Catalan numbers.
+		Squares of Catalan numbers.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A001246
+		https://oeis.org/A001246
 	"""
 	countTotal: int
 	match f:
@@ -827,19 +827,19 @@ def A001405(n: int, f: Literal['A053121', 'A000108', 'A001405', 'A001405_2'] | L
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    a(n) = binomial(n, floor(n/2)).
+		a(n) = binomial(n, floor(n/2)).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A001405
+		https://oeis.org/A001405
 	"""
 	countTotal: int
 	match f:
@@ -889,19 +889,19 @@ def A002057(n: int, f: Literal['A000108', 'A006659'] | LiteralString | None = No
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Fourth convolution of Catalan numbers: a(n) = 4*binomial(2*n+3,n)/(n+4).
+		Fourth convolution of Catalan numbers: a(n) = 4*binomial(2*n+3,n)/(n+4).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A002057
+		https://oeis.org/A002057
 	"""
 	countTotal: int
 	match f:
@@ -932,19 +932,19 @@ def A002415(n: int, f: Literal['A001263', 'A060972', 'A060972_2'] | LiteralStrin
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    4-dimensional pyramidal numbers: a(n) = n^2*(n^2-1)/12.
+		4-dimensional pyramidal numbers: a(n) = n^2*(n^2-1)/12.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A002415
+		https://oeis.org/A002415
 	"""
 	countTotal: int
 	match f:
@@ -992,19 +992,19 @@ def A002694(n: int, f: Literal['A006659'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Binomial coefficients C(2n, n-2).
+		Binomial coefficients C(2n, n-2).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A002694
+		https://oeis.org/A002694
 	"""
 	countTotal: int
 	match f:
@@ -1033,19 +1033,19 @@ def A004148(n: int, f: Literal['A004148', 'A001263', 'A004148_2'] | LiteralStrin
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Generalized Catalan numbers: a(n+1) = a(n) + Sum_{k=1..n-1} a(k)*a(n-1-k).
+		Generalized Catalan numbers: a(n+1) = a(n) + Sum_{k=1..n-1} a(k)*a(n-1-k).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A004148
+		https://oeis.org/A004148
 	"""
 	countTotal: int
 	match f:
@@ -1292,24 +1292,24 @@ def A005315(
 	template system?
 
 	The domain of A005315 starts at 0, therefore for values of `n` < 0,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 39.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 40.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Closed meandric numbers (or meanders): number of ways a loop can cross a road 2n times.
+		Closed meandric numbers (or meanders): number of ways a loop can cross a road 2n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A005315
+		https://oeis.org/A005315
 	"""
 	countTotal: int
 	match f:
@@ -1432,19 +1432,19 @@ def A005316(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Meandric numbers: number of ways a river can cross a road n times.
+		Meandric numbers: number of ways a river can cross a road n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A005316
+		https://oeis.org/A005316
 	"""
 	countTotal: int
 	match f:
@@ -1568,19 +1568,19 @@ def A006657(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of closed meanders with 2 components and 2n bridges.
+		Number of closed meanders with 2 components and 2n bridges.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A006657
+		https://oeis.org/A006657
 	"""
 	countTotal: int
 	match f:
@@ -1606,19 +1606,19 @@ def A006658(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Closed meanders with 3 components and 2n bridges.
+		Closed meanders with 3 components and 2n bridges.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A006658
+		https://oeis.org/A006658
 	"""
 	countTotal: int
 	match f:
@@ -1644,19 +1644,19 @@ def A006659(n: int, f: Literal['A008828', 'A002057', 'A002694'] | LiteralString 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of closed meander systems of order n+1 with n components.
+		Number of closed meander systems of order n+1 with n components.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A006659
+		https://oeis.org/A006659
 	"""
 	countTotal: int
 	match f:
@@ -1689,19 +1689,19 @@ def A006660(n: int, f: Literal['A259974', 'A380369'] | LiteralString | None = No
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of meanders in which first bridge is 3.
+		Number of meanders in which first bridge is 3.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A006660
+		https://oeis.org/A006660
 	"""
 	countTotal: int
 	match f:
@@ -1732,19 +1732,19 @@ def A006661(n: int, f: Literal['A400429', 'A259974', 'A005316 and A076876'] | Li
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of meanders in which first bridge is 5.
+		Number of meanders in which first bridge is 5.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A006661
+		https://oeis.org/A006661
 	"""
 	countTotal: int
 	match f:
@@ -1786,19 +1786,19 @@ def A006662(n: int, f: Literal['A259974'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of meanders in which first bridge is 7.
+		Number of meanders in which first bridge is 7.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A006662
+		https://oeis.org/A006662
 	"""
 	countTotal: int
 	match f:
@@ -1824,19 +1824,19 @@ def A007746(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways for n-3 nonintersecting loops to cross a line 2n times.
+		Number of ways for n-3 nonintersecting loops to cross a line 2n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A007746
+		https://oeis.org/A007746
 	"""
 	countTotal: int
 	match f:
@@ -1867,19 +1867,19 @@ def A007822(n: int, f: Literal['A001010'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of symmetric foldings of 2n+1 stamps.
+		Number of symmetric foldings of 2n+1 stamps.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A007822
+		https://oeis.org/A007822
 	"""
 	countTotal: int
 	match f:
@@ -1927,19 +1927,19 @@ def A014137(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Partial sums of Catalan numbers (A000108).
+		Partial sums of Catalan numbers (A000108).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A014137
+		https://oeis.org/A014137
 	"""
 	countTotal: int
 	match f:
@@ -2007,19 +2007,19 @@ def A014140(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Apply partial sum operator twice to Catalan numbers.
+		Apply partial sum operator twice to Catalan numbers.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A014140
+		https://oeis.org/A014140
 	"""
 	countTotal: int
 	match f:
@@ -2077,19 +2077,19 @@ def A045445(n: int, f: Literal['A045445'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of nonisomorphic systems of catafusenes for the unsymmetrical schemes (group C_s) with two appendages (see references for precise definition).
+		Number of nonisomorphic systems of catafusenes for the unsymmetrical schemes (group C_s) with two appendages (see references for precise definition).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A045445
+		https://oeis.org/A045445
 	"""
 	countTotal: int
 	match f:
@@ -2118,19 +2118,19 @@ def A060206(n: int, f: Literal['A000682', 'A005315, A005316, and A077460'] | Lit
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of rotationally symmetric closed meanders of length 4n+2.
+		Number of rotationally symmetric closed meanders of length 4n+2.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A060206
+		https://oeis.org/A060206
 	"""
 	countTotal: int
 	match f:
@@ -2161,19 +2161,19 @@ def A068253(n: int, f: Literal['A078099'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    1/3 of the number of colorings of an n X n square array with 3 colors.
+		1/3 of the number of colorings of an n X n square array with 3 colors.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A068253
+		https://oeis.org/A068253
 	"""
 	countTotal: int
 	match f:
@@ -2199,19 +2199,19 @@ def A076876(n: int, f: Literal['A400429', 'A005316 and A006661', 'A380367'] | Li
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Meandric numbers for a river crossing two parallel roads at n points.
+		Meandric numbers for a river crossing two parallel roads at n points.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A076876
+		https://oeis.org/A076876
 	"""
 	countTotal: int
 	match f:
@@ -2248,24 +2248,24 @@ def A077014(n: int, f: Literal['A005316'] | LiteralString | None = None) -> int:
 	template system?
 
 	The domain of A077014 starts at 0, therefore for values of `n` < 0,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 66.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 78.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways that a directed line (or river) that starts in the south can cross an east-west road n times.
+		Number of ways that a directed line (or river) that starts in the south can cross an east-west road n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A077014
+		https://oeis.org/A077014
 	"""
 	countTotal: int
 	match f:
@@ -2286,24 +2286,24 @@ def A077054(n: int, f: Literal['A005316', 'A005315 and A085973', 'A400429', 'A38
 	template system?
 
 	The domain of A077054 starts at 0, therefore for values of `n` < 0,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 33.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 39.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways a river can cross a road 2n times.
+		Number of ways a river can cross a road 2n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A077054
+		https://oeis.org/A077054
 	"""
 	countTotal: int
 	match f:
@@ -2338,24 +2338,24 @@ def A077055(
 	template system?
 
 	The domain of A077055 starts at 1, therefore for values of `n` < 1,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 66.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 78.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of distinct meander shapes with n crossings of a line.
+		Number of distinct meander shapes with n crossings of a line.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A077055
+		https://oeis.org/A077055
 	"""
 	countTotal: int
 	match f:
@@ -2422,19 +2422,19 @@ def A077056(n: int, f: Literal['A380369'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Total number of "humps" in all A005316(2n) open meanders with 2n crossings.
+		Total number of "humps" in all A005316(2n) open meanders with 2n crossings.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A077056
+		https://oeis.org/A077056
 	"""
 	countTotal: int
 	match f:
@@ -2470,24 +2470,24 @@ def A077460(n: int, f: Literal['A005315, A005316, and A060206'] | LiteralString 
 	template system?
 
 	The domain of A077460 starts at 0, therefore for values of `n` < 0,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 39.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 40.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of closed meanders (loops crossing a road 2n times) that are nonisomorphic under reflection and rotation.
+		Number of closed meanders (loops crossing a road 2n times) that are nonisomorphic under reflection and rotation.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A077460
+		https://oeis.org/A077460
 	"""
 	countTotal: int
 	match f:
@@ -2519,24 +2519,24 @@ def A078591(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	template system?
 
 	The domain of A078591 starts at 0, therefore for values of `n` < 0,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 39.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 40.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of nonisomorphic ways a loop can cross a road (running East-West) 2n times.
+		Number of nonisomorphic ways a loop can cross a road (running East-West) 2n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A078591
+		https://oeis.org/A078591
 	"""
 	countTotal: int
 	match f:
@@ -2565,24 +2565,24 @@ def A078592(n: int, f: Literal['A005316', 'A077055'] | LiteralString | None = No
 	template system?
 
 	The domain of A078592 starts at 0, therefore for values of `n` < 0,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 33.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 39.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Call two meanders from A005316 with 2n crossings equivalent if they differ by reflections in the X or Y axes. Sequence gives number of inequivalent meanders.
+		Call two meanders from A005316 with 2n crossings equivalent if they differ by reflections in the X or Y axes. Sequence gives number of inequivalent meanders.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A078592
+		https://oeis.org/A078592
 	"""
 	countTotal: int
 	match f:
@@ -2608,24 +2608,24 @@ def A085973(n: int, f: Literal['A005315 and A077054'] | LiteralString | None = N
 	template system?
 
 	The domain of A085973 starts at 0, therefore for values of `n` < 0,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 33.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 39.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways a loop can cross two parallel roads 2n times.
+		Number of ways a loop can cross two parallel roads 2n times.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A085973
+		https://oeis.org/A085973
 	"""
 	countTotal: int
 	match f:
@@ -2659,19 +2659,19 @@ def A204352(n: int, f: Literal['A380367'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Meandric numbers for a river crossing up to 3 parallel roads at n points.
+		Meandric numbers for a river crossing up to 3 parallel roads at n points.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A204352
+		https://oeis.org/A204352
 	"""
 	countTotal: int
 	match f:
@@ -2692,24 +2692,24 @@ def A208357(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	template system?
 
 	The domain of A208357 starts at 1, therefore for values of `n` < 1,
-	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 38.
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is 39.
 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of meanders of order 2n+1 (4*n+2 crossings of the infinite line) with central 1-1 cut.
+		Number of meanders of order 2n+1 (4*n+2 crossings of the infinite line) with central 1-1 cut.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A208357
+		https://oeis.org/A208357
 	"""
 	countTotal: int
 	match f:
@@ -2735,19 +2735,19 @@ def A217310(n: int, f: Literal['A223093', 'A005316, A217318, and A227167'] | Lit
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    The number of meandering curves of order n with only one extremity covered by their arcs.
+		The number of meandering curves of order n with only one extremity covered by their arcs.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A217310
+		https://oeis.org/A217310
 	"""
 	countTotal: int
 	match f:
@@ -2775,19 +2775,19 @@ def A217318(n: int, f: Literal['A223095', 'A005316, A217310, and A227167'] | Lit
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    The number of meandering curves of order n with both extremities covered by their arcs.
+		The number of meandering curves of order n with both extremities covered by their arcs.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A217318
+		https://oeis.org/A217318
 	"""
 	countTotal: int
 	match f:
@@ -2815,19 +2815,19 @@ def A223093(n: int, f: Literal['A217310', 'A000682 and A005316', 'A223094 and A2
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of foldings of n labeled stamps in which leaf 1 is inwards and leaf n outwards (or leaf 1 outwards and leaf n inwards).
+		Number of foldings of n labeled stamps in which leaf 1 is inwards and leaf n outwards (or leaf 1 outwards and leaf n inwards).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A223093
+		https://oeis.org/A223093
 	"""
 	countTotal: int
 	match f:
@@ -2857,19 +2857,19 @@ def A223094(n: int, f: Literal['A000682', 'A223093 and A223095'] | LiteralString
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of foldings of n labeled stamps in which leaf n is inwards.
+		Number of foldings of n labeled stamps in which leaf n is inwards.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A223094
+		https://oeis.org/A223094
 	"""
 	countTotal: int
 	match f:
@@ -2897,19 +2897,19 @@ def A223095(n: int, f: Literal['A217318', 'A223093 and A223094'] | LiteralString
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of foldings of n labeled stamps in which both end leaves are inwards.
+		Number of foldings of n labeled stamps in which both end leaves are inwards.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A223095
+		https://oeis.org/A223095
 	"""
 	countTotal: int
 	match f:
@@ -2937,19 +2937,19 @@ def A223096(n: int, f: Literal['A005316 and A077055', 'A077055 and A400429'] | L
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of symmetric meander shapes with 2n+1 crossings.
+		Number of symmetric meander shapes with 2n+1 crossings.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A223096
+		https://oeis.org/A223096
 	"""
 	countTotal: int
 	match f:
@@ -2983,19 +2983,19 @@ def A227167(n: int, f: Literal['A000682', 'A005316, A217310, and A217318'] | Lit
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    The number of meandering curves of order n.
+		The number of meandering curves of order n.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A227167
+		https://oeis.org/A227167
 	"""
 	countTotal: int
 	match f:
@@ -3023,19 +3023,19 @@ def A259700(n: int, f: Literal['A259698'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    a(n) = Sum_{k=2..n-1} k*A259698(n,k).
+		a(n) = Sum_{k=2..n-1} k*A259698(n,k).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A259700
+		https://oeis.org/A259700
 	"""
 	countTotal: int
 	match f:
@@ -3068,19 +3068,19 @@ def A259702(n: int, f: Literal['A000682', 'A301620', 'A259701'] | LiteralString 
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Row sums of A259701 except first column.
+		Row sums of A259701 except first column.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A259702
+		https://oeis.org/A259702
 	"""
 	countTotal: int
 	match f:
@@ -3123,19 +3123,19 @@ def A260785(n: int, f: Literal['A259689'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Leading diagonal of triangle in A259689: a(n)= number of permutations without overlaps that generate exactly 2 permutations without overlaps in a(n+1).
+		Leading diagonal of triangle in A259689: a(n)= number of permutations without overlaps that generate exactly 2 permutations without overlaps in a(n+1).
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A260785
+		https://oeis.org/A260785
 	"""
 	countTotal: int
 	match f:
@@ -3164,19 +3164,19 @@ def A301620(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    a(n) is the total number of top arches with exactly one covering arch for semi-meanders with n top arches.
+		a(n) is the total number of top arches with exactly one covering arch for semi-meanders with n top arches.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A301620
+		https://oeis.org/A301620
 	"""
 	countTotal: int
 	match f:
@@ -3246,19 +3246,19 @@ def A322507(n: int, f: Literal['A259689 and A301620'] | LiteralString | None = N
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    a(n) is the number of arches for semi-meanders with n top arches that have exactly two covering arches.
+		a(n) is the number of arches for semi-meanders with n top arches that have exactly two covering arches.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A322507
+		https://oeis.org/A322507
 	"""
 	countTotal: int
 	match f:
@@ -3299,19 +3299,19 @@ def A333971(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    a(n) is the number of semi-meanders with n top arches that have at least one arch with length 1 adjacent to the center of the top arch configuration or at either end of the arch configuration.
+		a(n) is the number of semi-meanders with n top arches that have at least one arch with length 1 adjacent to the center of the top arch configuration or at either end of the arch configuration.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A333971
+		https://oeis.org/A333971
 	"""
 	countTotal: int
 	match f:
@@ -3345,19 +3345,19 @@ def A334615(n: int, f: Literal['A000682', 'A301620'] | LiteralString | None = No
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    a(n) is the number of semi-meanders with n top arches that has no arch of length 1 at the ends of the top arch configuration and no arch of length 1 adjacent to the center of the top arch configuration.
+		a(n) is the number of semi-meanders with n top arches that has no arch of length 1 at the ends of the top arch configuration and no arch of length 1 adjacent to the center of the top arch configuration.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A334615
+		https://oeis.org/A334615
 	"""
 	countTotal: int
 	match f:
@@ -3398,19 +3398,19 @@ def A337581(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    a(n) is the number of semi-meanders with n top arches that have both an arch of length 1 adjacent to the center of the top arch configuration and an arch of length 1 starting or ending the top arch configuration.
+		a(n) is the number of semi-meanders with n top arches that have both an arch of length 1 adjacent to the center of the top arch configuration and an arch of length 1 starting or ending the top arch configuration.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A337581
+		https://oeis.org/A337581
 	"""
 	countTotal: int
 	match f:
@@ -3444,19 +3444,19 @@ def A400630(n: int, f: Literal['A400429', 'A400630'] | LiteralString | None = No
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-4, for n >= 4.
+		Number of semi-meanders with n crossings and winding number n-4, for n >= 4.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400630
+		https://oeis.org/A400630
 	"""
 	countTotal: int
 	match f:
@@ -3492,19 +3492,19 @@ def A400631(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-6, for n >= 6.
+		Number of semi-meanders with n crossings and winding number n-6, for n >= 6.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400631
+		https://oeis.org/A400631
 	"""
 	countTotal: int
 	match f:
@@ -3535,19 +3535,19 @@ def A400632(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-8, for n >= 8.
+		Number of semi-meanders with n crossings and winding number n-8, for n >= 8.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400632
+		https://oeis.org/A400632
 	"""
 	countTotal: int
 	match f:
@@ -3596,19 +3596,19 @@ def A400633(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-10, for n >= 10.
+		Number of semi-meanders with n crossings and winding number n-10, for n >= 10.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400633
+		https://oeis.org/A400633
 	"""
 	countTotal: int
 	match f:
@@ -3667,19 +3667,19 @@ def A400634(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-12, for n >= 12.
+		Number of semi-meanders with n crossings and winding number n-12, for n >= 12.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400634
+		https://oeis.org/A400634
 	"""
 	countTotal: int
 	match f:
@@ -3705,19 +3705,19 @@ def A400635(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-14, for n >= 14.
+		Number of semi-meanders with n crossings and winding number n-14, for n >= 14.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400635
+		https://oeis.org/A400635
 	"""
 	countTotal: int
 	match f:
@@ -3743,19 +3743,19 @@ def A400636(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-16, for n >= 16.
+		Number of semi-meanders with n crossings and winding number n-16, for n >= 16.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400636
+		https://oeis.org/A400636
 	"""
 	countTotal: int
 	match f:
@@ -3781,19 +3781,19 @@ def A400637(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-18, for n >= 18.
+		Number of semi-meanders with n crossings and winding number n-18, for n >= 18.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400637
+		https://oeis.org/A400637
 	"""
 	countTotal: int
 	match f:
@@ -3819,19 +3819,19 @@ def A400638(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of semi-meanders with n crossings and winding number n-20, for n >= 20.
+		Number of semi-meanders with n crossings and winding number n-20, for n >= 20.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A400638
+		https://oeis.org/A400638
 	"""
 	countTotal: int
 	match f:
@@ -3871,19 +3871,19 @@ def A401693(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways to cut a nonempty Dyck word into a prefix and a suffix with both lengths at most n and of the same parity as n.
+		Number of ways to cut a nonempty Dyck word into a prefix and a suffix with both lengths at most n and of the same parity as n.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A401693
+		https://oeis.org/A401693
 	"""
 	countTotal: int
 	match f:
@@ -3959,19 +3959,19 @@ def A401694(
 	Parameters
 	----------
 	n : int
-	    Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-	    The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
 	Returns
 	-------
 	a(n) : int
-	    Number of ways to apply one of four moves (see Comments) to a nonempty Dyck word with a cut, where both sides of the cut have lengths at most n+1 and of the same parity as n+1 before the move and at most n after the move.
+		Number of ways to apply one of four moves (see Comments) to a nonempty Dyck word with a cut, where both sides of the cut have lengths at most n+1 and of the same parity as n+1 before the move and at most n after the move.
 
 	Would You Like to Know More?
 	----------------------------
 	OEIS : webpage
-	    https://oeis.org/A401694
+		https://oeis.org/A401694
 	"""
 	countTotal: int
 	match f:

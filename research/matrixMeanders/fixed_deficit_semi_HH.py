@@ -2,16 +2,16 @@
 
 Contributed by Alper Ferudun (https://oeis.org/wiki/User:Alper_Ferudun), October 2026.
 
-Picture: fold the semi-meander along the ray.  Positions 1..n on the ray; each position joins its top
-half-edge to its bottom half-edge.  On each side (top, bottom) there is a noncrossing partial matching
+Picture: fold the semi-meander along the ray. Positions 1..n on the ray; each position joins its top
+half-edge to its bottom half-edge. On each side (top, bottom) there is a noncrossing partial matching
 with exactly h arches; the remaining "free" points lie at depth 0 and wind around the end of the ray:
 the j-th free top point (from the left) is joined to the j-th free bottom point. The winding number is
-the number of free points per side, n - 2h.  We count configurations that form a single loop.
+the number of free points per side, n - 2h. We count configurations that form a single loop.
 
 Why this is cheap: with h fixed, at most h arches are ever open on each side, and the free points only
-form a FIFO queue that is tagged with the side that is waiting.  So the transfer matrix has a bounded
+form a FIFO queue that is tagged with the side that is waiting. So the transfer matrix has a bounded
 number of states, independent of n: a(n) for h = 5 up to n = 4000 takes about 45 s in plain Python
-with 2685 states.  For the full semi-meander count (all h at once, i.e. A000682) there is no such cap,
+with 2685 states. For the full semi-meander count (all h at once, i.e. A000682) there is no such cap,
 and the state space grows exponentially.
 
 Checks: h = 3, 4, 5 reproduce the data of A400631, A400632, A400633 (offsets 6, 8, 10), and summing
@@ -72,11 +72,11 @@ def run(h: int, N: int) -> tuple[dict[int, int], int]:
 				elif ta == 'close':
 					Y = ts1.pop()
 				elif qs1 == 'B' and q1:
-					Y = q1.pop(0)      # meets the oldest waiting bottom free point
+					Y = q1.pop(0)		# meets the oldest waiting bottom free point
 				else:
 					qs1 = 'T'
 					q1.append(X)
-				if Y is not None:          # merge segment Y into the current one
+				if Y is not None:		# merge segment Y into the current one
 					ts1 = [X if v == Y else v for v in ts1]
 					bs1 = [X if v == Y else v for v in bs1]
 					q1 = [X if v == Y else v for v in q1]
@@ -111,8 +111,8 @@ def run(h: int, N: int) -> tuple[dict[int, int], int]:
 						if Y == X and (X not in ts2) and (X not in bs2) and (X not in q2):
 							# the current segment closed on itself: a loop
 							if not ts2 and not bs2 and not q2 and at1 == h and ab2 == h:
-								done += c   # single loop using everything: count it
-							continue        # otherwise a stray loop: discard
+								done += c 	# single loop using everything: count it
+							continue		# otherwise a stray loop: discard
 						ts2 = [X if v == Y else v for v in ts2]
 						bs2 = [X if v == Y else v for v in bs2]
 						q2 = [X if v == Y else v for v in q2]

@@ -379,34 +379,34 @@ def makeIngredientsOEISid(oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...
 		, Make.Assign([Make.Name('countTotal', Make.Store())], Make.Call(Make.Name('oeisIDfor_n'), [Make.Constant(oeisID), Make.Name('n')])))
 
 	docstring: str = f"""
-    Compute {oeisID}(n) as a function of {' or '.join(boxOf_fFormula) or 'n'}.
+	Compute {oeisID}(n) as a function of {' or '.join(boxOf_fFormula) or 'n'}.
 
-    *The On-Line Encyclopedia of Integer Sequences* (OEIS) description of {oeisID} is
-    "{metadata['description']}".
+	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of {oeisID} is
+	"{metadata['description']}".
 
-    I wish my template for these docstrings were better. Will you help me improve the template or
-    template system?
+	I wish my template for these docstrings were better. Will you help me improve the template or
+	template system?
 
-    The domain of {oeisID} starts at {metadata['offset']}, therefore for values of `n` < {metadata['offset']},
-    a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is {metadata['valueUnknown']}.
+	The domain of {oeisID} starts at {metadata['offset']}, therefore for values of `n` < {metadata['offset']},
+	a(n) is undefined. The smallest value of n for which a(n) has not yet been computed is {metadata['valueUnknown']}.
 
-    Parameters
-    ----------
-    n : int
-        Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
-    f : str | None = None
-        The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+	Parameters
+	----------
+	n : int
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
+	f : str | None = None
+		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
 
-    Returns
-    -------
-    a(n) : int
-        {metadata['description']}
+	Returns
+	-------
+	a(n) : int
+		{metadata['description']}
 
-    Would You Like to Know More?
-    ----------------------------
-    OEIS : webpage
-        https://oeis.org/{oeisID}
-    """
+	Would You Like to Know More?
+	----------------------------
+	OEIS : webpage
+		https://oeis.org/{oeisID}
+	"""
 
 	ingredientsFunction: IngredientsFunction = IngredientsFunction(Make.FunctionDef(oeisID
 		, Make.arguments(list_arg=[Make.arg('n', Make.Name('int'))

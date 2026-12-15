@@ -49,7 +49,7 @@ def count(state: StateMeanders) -> StateMeanders:
 
 	while 0 < state.boundary and not integersWidePandas吗(state, dataframeAnalyzed):
 
-		def aggregateArcCodes()  -> None:
+		def aggregateArcCodes() -> None:
 			"""Combine recorded successor counts for each distinct arch code.
 
 			(AI generated docstring)
@@ -82,16 +82,16 @@ def count(state: StateMeanders) -> StateMeanders:
 
 			bitsZulu: pandas.Series = dataframeMeanders['arcCode'].copy()
 			bitsZulu //= 2**1
-			bitsZulu &= state.bitsLocator 									# `bitsZulu`
+			bitsZulu &= state.bitsLocator															# `bitsZulu`
 
-			bitsZulu *= 2**1 												# (bitsZulu << 1)
+			bitsZulu *= 2**1																		# (bitsZulu << 1)
 
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsZulu 				# ((bitsAlfa | (bitsZulu ...))
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsZulu									# ((bitsAlfa | (bitsZulu ...))
 
 			del bitsZulu
 
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**2 					# (... << 2)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] += 3 						# (...) | 3
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**2										# (... << 2)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] += 3										# (...) | 3
 			dataframeMeanders.loc[state.arcCodeMaximum <= dataframeMeanders['arcCodeAnalysis'], 'arcCodeAnalysis'] = 0
 
 			return dataframeMeanders
@@ -114,41 +114,41 @@ def count(state: StateMeanders) -> StateMeanders:
 			"""
 			#--------- Step 1 drop unqualified rows ---------------------------
 			dataframeMeanders['arcCodeAnalysis'] = dataframeMeanders['arcCode'].copy()
-			dataframeMeanders['arcCodeAnalysis'] &= state.bitsLocator       				# `bitsAlfa`
+			dataframeMeanders['arcCodeAnalysis'] &= state.bitsLocator								# `bitsAlfa`
 
 			dataframeMeanders['arcCodeAnalysis'] = dataframeMeanders['arcCodeAnalysis'].gt(1)		# `if bitsAlfaHasArcs`
 
 			bitsZulu: pandas.Series = dataframeMeanders['arcCode'].copy()
 			bitsZulu //= 2**1
-			bitsZulu &= state.bitsLocator											# `bitsZulu`
+			bitsZulu &= state.bitsLocator															# `bitsZulu`
 
 			dataframeMeanders['arcCodeAnalysis'] *= bitsZulu
 			del bitsZulu
-			dataframeMeanders = dataframeMeanders.loc[(1 < dataframeMeanders['arcCodeAnalysis'])]  # `if (bitsAlfaHasArcs and bitsZuluHasArcs)`
+			dataframeMeanders = dataframeMeanders.loc[(1 < dataframeMeanders['arcCodeAnalysis'])] 	# `if (bitsAlfaHasArcs and bitsZuluHasArcs)`
 
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = dataframeMeanders['arcCode'].copy()
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= state.bitsLocator				# `bitsAlfa`
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= state.bitsLocator						# `bitsAlfa`
 
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1								# One step of `bitsAlfaIsEven`.
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1										# One step of `bitsAlfaIsEven`.
 
 			bitsZulu: pandas.Series = dataframeMeanders['arcCode'].copy()
 			bitsZulu //= 2**1
-			bitsZulu &= state.bitsLocator											# `bitsZulu`
+			bitsZulu &= state.bitsLocator															# `bitsZulu`
 
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= bitsZulu						# One step of `bitsZuluIsEven`.
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= bitsZulu									# One step of `bitsZuluIsEven`.
 			del bitsZulu
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] ^= 1								# Combined second step for `bitsAlfaIsEven` and `bitsZuluIsEven`.
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] ^= 1										# Combined second step for `bitsAlfaIsEven` and `bitsZuluIsEven`.
 
-			dataframeMeanders = dataframeMeanders.loc[(0 < dataframeMeanders['arcCodeAnalysis'])]  # `if (bitsAlfaIsEven or bitsZuluIsEven)`
+			dataframeMeanders = dataframeMeanders.loc[(0 < dataframeMeanders['arcCodeAnalysis'])] 	# `if (bitsAlfaIsEven or bitsZuluIsEven)`
 
 			#-------- Step 2 modify rows --------------------------------------
 			# Make a selector for bitsZuluAtOdd, so you can modify bitsAlfa
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = dataframeMeanders['arcCode'].copy()
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**1        					# Truncated conversion to `bitsZulu`
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1         						# `selectorBitsZuluAtOdd`
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**1									# Truncated conversion to `bitsZulu`
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1										# `selectorBitsZuluAtOdd`
 
 			bitsAlfa = dataframeMeanders['arcCode'].copy()
-			bitsAlfa &= state.bitsLocator            								# `bitsAlfa`
+			bitsAlfa &= state.bitsLocator															# `bitsAlfa`
 
 			# `if bitsAlfaIsEven and not bitsZuluIsEven`, modify `bitsAlfaPairedToOdd`
 			bitsAlfa.loc[(0 < dataframeMeanders['arcCodeAnalysis'])] = (
@@ -157,7 +157,7 @@ def count(state: StateMeanders) -> StateMeanders:
 
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = dataframeMeanders['arcCode'].copy()
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**1
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= state.bitsLocator     			# `bitsZulu`
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= state.bitsLocator						# `bitsZulu`
 
 			# `if bitsZuluIsEven and not bitsAlfaIsEven`, modify `bitsZuluPairedToOdd`
 			dataframeMeanders.loc[(0 < (dataframeMeanders.loc[:, 'arcCode'] & 1)), 'arcCodeAnalysis'] = (
@@ -165,11 +165,11 @@ def count(state: StateMeanders) -> StateMeanders:
 			)
 
 			#--------- Step 3 compute `arcCode` -------------------------------
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**2 							# (bitsZulu >> 2)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**3 							# (... << 3)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsAlfa						# (... | bitsAlfa)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**2									# (bitsZulu >> 2)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**3										# (... << 3)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsAlfa									# (... | bitsAlfa)
 			del bitsAlfa
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**2 							# ... >> 2
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**2									# ... >> 2
 
 			dataframeMeanders.loc[state.arcCodeMaximum <= dataframeMeanders['arcCodeAnalysis'], 'arcCodeAnalysis'] = 0
 
@@ -186,18 +186,18 @@ def count(state: StateMeanders) -> StateMeanders:
 				# `(1 - (bitsAlfa & 1)` is an evenness test.
 			```
 			"""
-			dataframeMeanders['arcCodeAnalysis'] = dataframeMeanders['arcCode']					# Truncated creation of `bitsAlfa`
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1 										# (bitsAlfa & 1)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = 1 - dataframeMeanders.loc[:, 'arcCodeAnalysis']  # (1 - (bitsAlfa ...))
+			dataframeMeanders['arcCodeAnalysis'] = dataframeMeanders['arcCode']						# Truncated creation of `bitsAlfa`
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1										# (bitsAlfa & 1)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = 1 - dataframeMeanders.loc[:, 'arcCodeAnalysis'] 	# (1 - (bitsAlfa ...))
 
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**1 									# ((bitsAlfa ...) << 1)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**1										# ((bitsAlfa ...) << 1)
 
 			bitsZulu: pandas.Series = dataframeMeanders['arcCode'].copy()
 			bitsZulu //= 2**1
-			bitsZulu &= state.bitsLocator 												# `bitsZulu`
+			bitsZulu &= state.bitsLocator															# `bitsZulu`
 
-			bitsZulu *= 2**3																# (bitsZulu << 3)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsZulu 								# ... | (bitsZulu ...)
+			bitsZulu *= 2**3																		# (bitsZulu << 3)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsZulu									# ... | (bitsZulu ...)
 
 			del bitsZulu
 			"""NOTE In this code block, I rearranged the "formula" to use `bitsAlfa` for two goals.
@@ -210,15 +210,15 @@ def count(state: StateMeanders) -> StateMeanders:
 			The "formula" calls for v1, but by using v2, `bitsAlfa` is not changed. Therefore,
 			I can use `bitsAlfa` for goal 2, `if 1 < bitsAlfa`.
 			"""
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**2									# ... | (bitsAlfa >> 2)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**2										# ... | (bitsAlfa >> 2)
 
 			bitsAlfa = dataframeMeanders['arcCode'].copy()
-			bitsAlfa &= state.bitsLocator 												# `bitsAlfa`
+			bitsAlfa &= state.bitsLocator															# `bitsAlfa`
 
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsAlfa 								# ... | (bitsAlfa)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**2 									# (... >> 2)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsAlfa									# ... | (bitsAlfa)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**2									# (... >> 2)
 
-			dataframeMeanders.loc[(bitsAlfa <= 1), 'arcCodeAnalysis'] = 0 						# if 1 < bitsAlfa
+			dataframeMeanders.loc[(bitsAlfa <= 1), 'arcCodeAnalysis'] = 0							# if 1 < bitsAlfa
 
 			del bitsAlfa
 
@@ -239,28 +239,28 @@ def count(state: StateMeanders) -> StateMeanders:
 			# `(1 - (bitsZulu & 1))` is an evenness test: we want a single bit as the answer.
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = dataframeMeanders['arcCode']
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**1
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1 										# Truncated creation of `bitsZulu`.
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1 										# (bitsZulu & 1)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = 1 - dataframeMeanders.loc[:, 'arcCodeAnalysis']  # (1 - (bitsZulu ...))
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1										# Truncated creation of `bitsZulu`.
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= 1										# (bitsZulu & 1)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = 1 - dataframeMeanders.loc[:, 'arcCodeAnalysis'] 	# (1 - (bitsZulu ...))
 
 			bitsAlfa: pandas.Series = dataframeMeanders['arcCode'].copy()
-			bitsAlfa &= state.bitsLocator 												# `bitsAlfa`
+			bitsAlfa &= state.bitsLocator															# `bitsAlfa`
 
-			bitsAlfa *= 2**2 																# (bitsAlfa << 2)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsAlfa 								# ... | (bitsAlfa ...)
+			bitsAlfa *= 2**2																		# (bitsAlfa << 2)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsAlfa									# ... | (bitsAlfa ...)
 			del bitsAlfa
 
 			# Same trick as in `analyzeBitsAlfa`.
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**1 									# (... << 1)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**1										# (... << 1)
 
 			bitsZulu = dataframeMeanders['arcCode'].copy()
 			bitsZulu //= 2**1
-			bitsZulu &= state.bitsLocator 												# `bitsZulu`
+			bitsZulu &= state.bitsLocator															# `bitsZulu`
 
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsZulu 								# ... | (bitsZulu)
-			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**1 									# (... >> 1)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsZulu									# ... | (bitsZulu)
+			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**1									# (... >> 1)
 
-			dataframeMeanders.loc[bitsZulu <= 1, 'arcCodeAnalysis'] = 0 							# if 1 < bitsZulu
+			dataframeMeanders.loc[bitsZulu <= 1, 'arcCodeAnalysis'] = 0								# if 1 < bitsZulu
 			del bitsZulu
 
 			dataframeMeanders.loc[state.arcCodeMaximum <= dataframeMeanders['arcCodeAnalysis'], 'arcCodeAnalysis'] = 0
