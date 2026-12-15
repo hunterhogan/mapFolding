@@ -463,7 +463,7 @@ def replaceStaticScalars(job: RecipeJobTheorem2, ingredientsCount: IngredientsFu
 	"""
 	for identifier in raiseIfNone(job.shatteredDataclass).boxOfStaticScalars:
 		NodeChanger(IfThis.isNameIdentifier(identifier)
-			, Then.replaceWith(Make.Constant(int(eval(f"job.state.{identifier}"))))
+			, Then.replaceWith(Make.Constant(int(getattr(job.state, identifier))))
 		).visit(ingredientsCount.astFunctionDef)
 
 #================== Launchers =======================================================================

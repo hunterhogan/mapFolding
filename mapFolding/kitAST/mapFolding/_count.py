@@ -182,7 +182,7 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	findThisWhile0 = IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名dataclassInstance, 'leaf1ndex')
 	findThisIf0 = IfThis.isIfAttributeNamespaceIdentifierGreaterThan0(名dataclassInstance, 'leaf1ndex')
 
-	findThis = Be.While.orelseIs(lambda ImaList: ImaList)
+	findThis = Be.While.orelseIs(bool)
 	doThat = Grab.orelseAttribute(Grab.index(0, Then.insertThisBelow([doubleTheCount])))
 	changer = NodeChanger(findThis, doThat).visit
 	findThis = findThisWhile0

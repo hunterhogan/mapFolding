@@ -13,18 +13,18 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Grab, NodeChanger, Then
+from astToolkit import Grab, Make, NodeChanger, Then
 from astToolkit.changeDef import inlineFunctionDef
 from mapFolding.kitAST import IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, toDisk
 from mapFolding.kitAST.theSSOT import default
 from typing import TYPE_CHECKING
-import ast
 
 if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
 	from mapFolding.theTypes import Default, DefaultOverride
 	from pathlib import PurePath
 	from typing import Unpack
+	import ast
 
 def makeInitializeState(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Write a state initializer that stops after the first counted fold group.
@@ -74,7 +74,7 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 
 	NodeChanger(findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
 		, doThat=Grab.testAttribute(Grab.andDoAllOf([
-			Grab.opsAttribute(Then.replaceWith([ast.Eq()]))
+			Grab.opsAttribute(Then.replaceWith([Make.Eq()]))
 			, Grab.leftAttribute(Grab.attrAttribute(Then.replaceWith(名Counting)))]))
 	).visit(ingredientsFunction.astFunctionDef)
 

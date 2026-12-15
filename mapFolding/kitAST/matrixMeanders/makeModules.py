@@ -10,8 +10,8 @@ from astToolkit.filesystem import parsePathFilename2astModule
 from hunterMakesPy import raiseIfNone
 from itertools import filterfalse
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, removeDocstringModule, removeFunctionDef, renameFunctionDef,
-	toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, removeDocstringModule, removeFunctionDef,
+	renameFunctionDef, toDisk)
 from mapFolding.kitAST.numba.kitNumba import makeNumbaCall
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMatrixMeanders
@@ -41,17 +41,17 @@ def makeCommonNumPy(astModule: ast.Module, astModuleDyck: ast.Module, identifier
 	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstance))
 		, Then.insertThisBelow([Make.arg(名ArrayMeanders, Make.Name(形ArrayArcCode.__name__))])
 	).visit(ingredients.astFunctionDef.args)
-	astCall: ast.Call = Make.Call(Make.Name('max'), [Make.Attribute(Make.Name(名DataclassInstance), 'lookupMeanders')]
-		, list_keyword=[Make.keyword('default', Make.Constant(0))])
+	findThisLookupMeanders = IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 'lookupMeanders')
 	astSubscript: ast.Subscript = Make.Subscript(Make.Name(名ArrayMeanders), Make.Tuple([Make.Constant(Ellipsis), Make.Constant(0)]))
 	astCallMaximum: ast.Call = Make.Call(Make.Name('int'), [Make.Call(Make.Attribute(astSubscript, 'max')
 		, list_keyword=[Make.keyword('initial', Make.Constant(0))])])
-	NodeChanger(IfThis.astIs(astCall), Then.replaceWith(astCallMaximum)).visit(ingredients.astFunctionDef)
-	astCall = Make.Call(Make.Name('sum'), [Make.Call(Make.Attribute(Make.Attribute(Make.Name(名DataclassInstance), 'lookupMeanders'), 'values'))])
+	NodeChanger(IfThis.isAllOf(IfThis.isCallIdentifier('max'), Be.Call.argsIs(Be.at(0, findThisLookupMeanders)))
+		, Then.replaceWith(astCallMaximum)).visit(ingredients.astFunctionDef)
 	astSubscript = Make.Subscript(Make.Name(名ArrayMeanders), Make.Tuple([Make.Constant(Ellipsis), Make.Constant(1)]))
 	astCallTotal: ast.Call = Make.Call(Make.Name('int'), [Make.Call(Make.Attribute(astSubscript, 'sum')
 		, list_keyword=[Make.keyword('dtype', Make.Name('object'))])])
-	NodeChanger(IfThis.astIs(astCall), Then.replaceWith(astCallTotal)).visit(ingredients.astFunctionDef)
+	NodeChanger(IfThis.isAllOf(IfThis.isCallIdentifier('sum'), Be.Call.argsIs(Be.at(0, Be.Call.funcIs(Be.Attribute.valueIs(findThisLookupMeanders)))))
+		, Then.replaceWith(astCallTotal)).visit(ingredients.astFunctionDef)
 	ingredients.imports.typeChecking.addImportFrom_asStr('mapFolding.theTypes', 形ArrayArcCode.__name__)
 	ingredientsModule = IngredientsModule(ingredients)
 
@@ -129,19 +129,18 @@ def makeCommonPandas(astModule: ast.Module, astModuleNumPy: ast.Module, identifi
 	NodeChanger(Be.FunctionDef, Grab.returnsAttribute(Then.replaceWith(Make.Subscript(Make.Name('tuple'), Make.Tuple([
 		raiseIfNone(ingredients.astFunctionDef.returns), Make.Attribute(Make.Name('pandas'), 'DataFrame')
 	]))))).visit(ingredients.astFunctionDef)
-	astCall: ast.Call = Make.Call(Make.Attribute(Make.Attribute(Make.Name(名DataclassInstance), 'lookupMeanders'), 'pop')
-		, [Make.Name('arcCode'), Make.Constant(0)])
 	astCompare: ast.Compare = Make.Compare(Make.Subscript(Make.Name(名DataframeAnalyzed), Make.Constant('arcCodeAnalysis')), [Make.Eq()], [Make.Name('arcCode')])
 	astSubscript: ast.Subscript = Make.Subscript(Make.Attribute(Make.Name(名DataframeAnalyzed), 'loc')
 		, Make.Tuple([astCompare, Make.Constant('meanders')]))
 	astCallTotal: ast.Call = Make.Call(Make.Name('int'), [Make.Call(Make.Attribute(Make.Call(Make.Attribute(astSubscript, 'to_numpy')), 'sum')
 		, list_keyword=[Make.keyword('dtype', Make.Name('object'))])])
-	NodeChanger(IfThis.astIs(astCall), Then.replaceWith(astCallTotal)).visit(ingredients.astFunctionDef)
+	findThisSubtotal = Be.AnnAssign.targetIs(IfThis.isNameIdentifier('subtotalMeanders'))
+	NodeChanger(findThisSubtotal, Grab.valueAttribute(Then.replaceWith(astCallTotal))).visit(ingredients.astFunctionDef)
 	astAssign: ast.Assign = Make.Assign([Make.Name(名DataframeAnalyzed, Make.Store())], Make.Subscript(
 		Make.Attribute(Make.Name(名DataframeAnalyzed), 'loc'), Make.Compare(
 			Make.Subscript(Make.Name(名DataframeAnalyzed), Make.Constant('arcCodeAnalysis')), [Make.NotEq()], [Make.Name('arcCode')])))
-	NodeChanger(Be.AnnAssign.targetIs(IfThis.isNameIdentifier('subtotalMeanders')), Then.insertThisBelow([astAssign])).visit(ingredients.astFunctionDef)
-	NodeChanger(IfThis.astIs(Make.Attribute(Make.Name(名DataclassInstance), 'lookupMeanders')), Then.replaceWith(
+	NodeChanger(findThisSubtotal, Then.insertThisBelow([astAssign])).visit(ingredients.astFunctionDef)
+	NodeChanger(IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 'lookupMeanders'), Then.replaceWith(
 		Make.Call(Make.Name('len'), [Make.Attribute(Make.Name(名DataframeAnalyzed), 'index')]))).visit(ingredients.astFunctionDef)
 	NodeChanger(Be.Return, Then.replaceWith(Make.Return(Make.Tuple([Make.Name(名DataclassInstance), Make.Call(
 		Make.Attribute(Make.Name(名DataframeAnalyzed), 'reset_index'), list_keyword=[Make.keyword('drop', Make.Constant(value=True))])])))).visit(ingredients.astFunctionDef)
