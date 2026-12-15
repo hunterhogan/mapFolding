@@ -31,6 +31,37 @@ class IfThis(astToolkit_IfThis):
 	"""
 
 	@staticmethod
+	def isStrContaining(substring: str) -> Callable[[object], TypeGuard[str]]:
+		"""Build a predicate for a `str` that contains `substring`.
+
+		(AI generated docstring)
+
+		You can use this method inside a field predicate, such as `Be.Constant.valueIs`, to find the
+		string constants that mention an identifier. A value that is not a `str` does not match.
+
+		Parameters
+		----------
+		substring : str
+			Text that the value must contain.
+
+		Returns
+		-------
+		predicate : Callable[[object], TypeGuard[str]]
+			Callable returning `True` when the inspected value is a `str` that contains `substring`.
+
+		Examples
+		--------
+		The module `mapFolding.kitAST.oeis._exportFunctions` uses this call.
+
+			```python
+			Be.Constant.valueIs(IfThis.isStrContaining(identifier))
+			```
+		"""
+		def workhorse(node: object) -> TypeGuard[str]:
+			return isinstance(node, str) and substring in node
+		return workhorse
+
+	@staticmethod
 	def is0LessThanAttributeNamespaceIdentifier(namespace: str, identifier: str) -> Callable[[ast.AST], TypeGuard[ast.Compare]]:
 		"""Build a predicate for `0 < namespace.identifier` syntax.
 

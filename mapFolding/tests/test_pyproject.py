@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 		'mapFolding.algorithms.constraintPropagation': 'ortools',
 		'mapFolding.algorithms.matrixMeandersPandas': 'pandas',
 		'mapFolding.kitAST.linux': 'lief',
-		'mapFolding.kitAST.oeis._exportFunctions': 'rope',
+		'mapFolding.kitAST.oeis._exportFunctions': 'pydantic',
 		'mapFolding.kitGit': 'dulwich',
 		'mapFolding.synthesized.matrixMeanders.prunePandas': 'pandas',
 		'mapFolding.tests': 'pytest',

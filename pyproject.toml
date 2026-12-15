@@ -60,7 +60,6 @@ optional-dependencies = { codon = [
   "lief>=0.17.0; sys_platform == 'linux'",
 ], export = [
   "pydantic>=2.12.0",
-  "rope>=1.16.0",
   "ruff>=0.17.7",
 ], oeisdata = [
   "dulwich>=1.2.21",
@@ -387,4 +386,4 @@ filenameCitationDOTcff = "CITATION.cff"
 pathFilenameCitationSSOT = "citations/CITATION.cff"
 
 [tool.wheelTest]
-modulesOptional = { "mapFolding.algorithms.constraintPropagation" = "ortools", "mapFolding.algorithms.matrixMeandersPandas" = "pandas", "mapFolding.kitAST.linux" = "lief", "mapFolding.kitAST.oeis._exportFunctions" = "rope", "mapFolding.kitGit" = "dulwich", "mapFolding.synthesized.matrixMeanders.prunePandas" = "pandas" }
+modulesOptional = { "mapFolding.algorithms.constraintPropagation" = "ortools", "mapFolding.algorithms.matrixMeandersPandas" = "pandas", "mapFolding.kitAST.linux" = "lief", "mapFolding.kitAST.oeis._exportFunctions" = "pydantic", "mapFolding.kitGit" = "dulwich", "mapFolding.synthesized.matrixMeanders.prunePandas" = "pandas" }
