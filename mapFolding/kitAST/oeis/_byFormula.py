@@ -131,27 +131,19 @@ def _makeMapInteger(ast_expr: ast.expr, k: Symbol, astCallRange: ast.Call) -> as
 	elif NodeTourist(IfThis.isNameIdentifier(k.name), Then.extractIt).captureLastMatch(ast_expr) is None:
 		astCall = Make.Call(Make.Name('repeat'), [ast_expr])
 	elif Be.BinOp(ast_expr):
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 		boxOfIterables: list[ast.Call] = list(map(_makeMapInteger, [ast_expr.left, ast_expr.right], repeat(k), repeat(astCallRange)))
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 		astCall = Make.Call(Make.Name('map'), [Make.Name(lookupOperator[type(ast_expr.op).__name__]), *boxOfIterables]
 			, _makeKeywordStrict(boxOfIterables))
 	elif Be.UnaryOp(ast_expr):
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 		astCall = Make.Call(Make.Name('map'), [Make.Name(lookupOperator[type(ast_expr.op).__name__])
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 			, _makeMapInteger(ast_expr.operand, k, astCallRange)])
 	elif Be.Subscript(ast_expr):
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 		boxOfIterables = list(map(_makeMapInteger, [ast_expr.value, ast_expr.slice], repeat(k), repeat(astCallRange)))
 		astCall = Make.Call(Make.Name('map'), [Make.Name('getitem'), *boxOfIterables], _makeKeywordStrict(boxOfIterables))
 	elif Be.Call(ast_expr):
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 		boxOfIterables = list(map(_makeMapInteger, ast_expr.args, repeat(k), repeat(astCallRange)))
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 		astCall = Make.Call(Make.Name('map'), [ast_expr.func, *boxOfIterables], _makeKeywordStrict(boxOfIterables))
 	elif Be.Tuple(ast_expr):
-		# pyrefly: ignore[missing-attribute] https://github.com/pyrefly-org/pyrefly/issues/5809
 		boxOfIterables = list(map(_makeMapInteger, ast_expr.elts, repeat(k), repeat(astCallRange)))
 		astCall = Make.Call(Make.Name('zip'), boxOfIterables, _makeKeywordStrict(boxOfIterables))
 	else:
