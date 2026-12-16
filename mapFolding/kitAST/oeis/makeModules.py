@@ -34,7 +34,7 @@ def makeModulesOEIS() -> None:
 
 	See Also
 	--------
-	`mapFolding.oeis._symbolic.makeSolutionsSymbolic`
+	`mapFolding.oeis.makeSolutionsSymbolic`
 		Obtain the sequence formulas and their applicability conditions.
 	"""
 	lookupSolutions: dict[OEISid, tuple[形Solution, ...]] = makeLookupSolutions()

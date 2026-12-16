@@ -15,10 +15,10 @@ from __future__ import annotations
 
 from astToolkit import Be, IfThis as astToolkit_IfThis
 from typing import TYPE_CHECKING, TypeGuard, TypeIs
+import ast
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
-	import ast
 
 class IfThis(astToolkit_IfThis):
 	"""Build predicates for state comparisons and control-flow syntax.
@@ -59,6 +59,12 @@ class IfThis(astToolkit_IfThis):
 		"""
 		def workhorse(node: object) -> TypeGuard[str]:
 			return isinstance(node, str) and substring in node
+		return workhorse
+
+	@staticmethod
+	def matchesNeitherMeNorAnyDescendant(predicate: Callable[[ast.AST], bool]) -> Callable[[ast.AST], bool]:
+		def workhorse(node: ast.AST) -> bool:
+			return not any(map(predicate, ast.walk(node)))
 		return workhorse
 
 	@staticmethod

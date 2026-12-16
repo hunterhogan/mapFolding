@@ -10,12 +10,16 @@ lookups, and the `OEIS_for_n` and `getOEISids` console entry points.
 Contents
 --------
 Functions
+	callStored吗
+		Check whether a symbolic sequence call refers to a stored term.
 	configureStorage
 		Configure computed-term read sources and the write destination, then refresh known values.
 	format_bFile
 		Serialize sequence indices and values as b-file text.
 	getMetadata
 		Retrieve a registered sequence's shared metadata dictionary.
+	getOEISid
+		Identify the sequence named by a symbolic call.
 	getOEISids
 		Print registered sequence descriptions and usage examples.
 	getTotalFoldsKnown
@@ -28,8 +32,16 @@ Functions
 		Select a diagonal of a triangle using the metadata row layout.
 	getValuesKnown
 		Retrieve shared known values or a sentinel dictionary for an unknown identifier.
+	makeIndicesCall
+		Find indices in a domain that reach known sequence indices or triangle rows.
+	makeInstancesRelation
+		Instantiate a triangle relation at indices where its terms are stored.
 	makeMapShape
 		Convert a supported sequence identifier and index to map dimensions.
+	makeSolutionsSymbolic
+		Solve the relations for one-index sequences and give the conditions on each solution.
+	makeTermLast
+		Substitute each summation index's upper bound into the summand.
 	OEIS_for_n
 		Calculate a sequence term from command-line arguments.
 	oeisIDfor_n
@@ -52,6 +64,8 @@ Functions
 Variables
 	boxOfOEISidTriangle
 		Identify every implemented triangle.
+	boxOfRelations
+		Access the symbolic equations and index domains used to derive sequence values.
 	settingsOEIS
 		Access OEIS package settings, paths, sequence identifiers, and symbolic configuration.
 
@@ -60,6 +74,8 @@ Types
 		Describe the metadata that `getMetadata` returns.
 	OEISid
 		Identify an integer sequence with an OEIS label.
+	形Relation
+		Pair a symbolic equation with its index domain.
 
 Modules
 -------
@@ -82,10 +98,14 @@ from mapFolding.oeis._metadata import (
 # isort: split
 from mapFolding.oeis._benchmark import printEasyRunBenchmark as printEasyRunBenchmark, printEasyRunTriangle as printEasyRunTriangle
 from mapFolding.oeis._mapShape import getTotalFoldsKnown as getTotalFoldsKnown, makeMapShape as makeMapShape
+from mapFolding.oeis._symbolicRelations import boxOfRelations as boxOfRelations, 形Relation as 形Relation
 
 # isort: split
 from mapFolding.oeis._byID import oeisIDfor_n as oeisIDfor_n
-from mapFolding.oeis._symbolic import substituteValuesKnown as substituteValuesKnown, updateValuesSolved as updateValuesSolved
+from mapFolding.oeis._symbolic import (
+	callStored吗 as callStored吗, getOEISid as getOEISid, makeIndicesCall as makeIndicesCall, makeInstancesRelation as makeInstancesRelation,
+	makeSolutionsSymbolic as makeSolutionsSymbolic, makeTermLast as makeTermLast, substituteValuesKnown as substituteValuesKnown,
+	updateValuesSolved as updateValuesSolved)
 from mapFolding.oeis.A400429 import (
 	A005315of0 as A005315of0, A005315of1 as A005315of1, A005315of2 as A005315of2, A005315of3 as A005315of3, A005315of4 as A005315of4,
 	A005315of5 as A005315of5, A005315of6 as A005315of6, A005315of7 as A005315of7, A005315of8 as A005315of8, A005315of9 as A005315of9,

@@ -15,6 +15,7 @@ Variables
 		Access identifier and output defaults for multidimensional folding modules.
 	defaultMapFoldingSymmetric
 		Access identifier and output defaults for symmetric folding modules.
+	defaultMatrixAxis
 	defaultMatrixMeanders
 		Access identifier and output defaults for matrix-meander modules.
 	defaultOEIS
@@ -187,6 +188,57 @@ defaultMatrixMeanders['variable'].update({
 })
 defaultMatrixMeanders['logicalPath']['default'] = defaultMatrixMeanders['logicalPath']['algorithm']
 defaultMatrixMeanders['module']['default'] = defaultMatrixMeanders['module']['algorithm']
+
+defaultMatrixAxis: Default = deepcopy(defaultMatrixMeanders)
+defaultMatrixAxis['function'].update({
+	'bitsLocator': 'getBitsLocator'
+	, 'DyckAlfa': 'walkDyckPathAlfa'
+	, 'DyckZulu': 'walkDyckPathZulu'
+	, 'endStrand': 'endStrandAtDeadEnd'
+	, 'isHalfJoinedPile': 'isHalfJoinedPile吗'
+	, 'isHalfJoinedPileDeadEnd': 'isHalfJoinedPileDeadEnd吗'
+	, 'isHalfJoinedStrip': 'isHalfJoinedStrip吗'
+	, 'isHalfJoinedStripGap': 'isHalfJoinedStripGap吗'
+	, 'isJoined': 'isJoined吗'
+	, 'lookupPartner': 'makeLookupPartner'
+	, 'lookupPartnerStrip': 'makeLookupPartnerStrip'
+	, 'pairTerminals': 'pairTerminals'
+	, 'reflect': 'reflectArcCode'
+	, 'reflectPile': 'reflectArcCodePile'
+	, 'reflectPileDeadEnd': 'reflectArcCodePileDeadEnd'
+	, 'reflectStrip': 'reflectArcCodeStrip'
+	, 'reflectStripGap': 'reflectArcCodeStripGap'
+})
+defaultMatrixAxis['module'].update({
+	'axisPile': 'matrixAxisPile'
+	, 'axisPileNumPy': 'matrixAxisPileNumPy'
+	, 'axisPileOrbit': 'matrixAxisPileOrbit'
+	, 'axisPileDeadEnd': 'matrixAxisPileDeadEnd'
+	, 'axisPileDeadEndOrbit': 'matrixAxisPileDeadEndOrbit'
+	, 'axisSource': 'matrixAxis'
+	, 'axisStrip': 'matrixAxisStrip'
+	, 'axisStripOrbit': 'matrixAxisStripOrbit'
+	, 'axisStripGap': 'matrixAxisStripGap'
+	, 'axisStripGapOrbit': 'matrixAxisStripGapOrbit'
+})
+defaultMatrixAxis['variable'].update({
+	'arcCode': 'arcCode'
+	, 'arcCodeAnalysis': 'arcCodeAnalysis'
+	, 'bitGap': 'bitGap'
+	, 'bitsAlfa': 'bitsAlfa'
+	, 'bitsAlfaHasArcs': 'bitsAlfaHasArcs'
+	, 'bitStart': 'bitStart'
+	, 'bitStartAlfa': 'bitStartAlfa'
+	, 'bitStartZulu': 'bitStartZulu'
+	, 'bitsZulu': 'bitsZulu'
+	, 'bitsZuluHasArcs': 'bitsZuluHasArcs'
+	, 'flipAlfa': 'flipAlfa'
+	, 'flipZulu': 'flipZulu'
+	, 'kindPileDeadEnd': 'pileDeadEnd'
+	, 'stateDataclass': 'StateMeanders'
+	, 'stateDataclassAxis': 'StateMeandersAxis'
+	, 'terminals': 'terminals'
+})
 
 defaultOEIS: Default = deepcopy(default)
 """Access identifier and output defaults for the OEIS formula module, its tests, and their samples.

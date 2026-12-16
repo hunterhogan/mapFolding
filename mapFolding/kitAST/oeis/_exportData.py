@@ -16,6 +16,8 @@ Variables
 	lookupTypesExport
 		Type in the receiving package of each source type that the receiving package lacks.
 """
+from __future__ import annotations
+
 from typing import Final
 
 lookupDocstringsExport: Final[dict[str, str]] = {
@@ -121,12 +123,57 @@ lookupDocstringsExport: Final[dict[str, str]] = {
 	triangle : dict[int, list[int]]
 		Nonempty rows up to the first empty row.
 	"""
-	, 'valuesKnown': """Serve `request.param` as the b-file of `oeisID` with no cached terms.
+	, 'valuesKnown': """Serve `request.param` as `oeisID`'s uncached b-file.
 
 	(AI generated docstring)
 	"""
+	, 'triangles': """Read OEIS b-files by row, diagonal, or cell.
+
+	(AI generated docstring)
+
+	The first lookup downloads the b-file. Later lookups reuse its terms.
+
+	Contents
+	--------
+	Functions
+		get_metadata_triangle
+			Get a triangle's layout and indexed b-file terms.
+		get_triangle
+			Group consecutive b-file terms into triangle rows.
+		get_triangle_cells
+			Index known b-file terms by row and column.
+		get_triangle_diagonal
+			Select a diagonal from the triangle's known rows.
+		make_lookup_diagonal
+			Select diagonal cells using complete row lengths.
+		make_triangle
+			Group integers into numbered rows.
+	"""
+	, 'test_triangles': """Test triangle helpers and lookups with offline b-files.
+
+	(AI generated docstring)
+
+	Contents
+	--------
+	Functions
+		test_get_triangle
+			Fill rows from A400429's offset through the first gap.
+		test_get_triangle_cells
+			Keep cell coordinates across missing b-file indices.
+		test_get_triangle_diagonal
+			Select A400429's diagonal j from the known cells.
+		test_get_triangle_unknown
+			Report the unregistered triangle ID in a KeyError.
+		test_make_lookup_diagonal
+			Select the cell at column `row_length(n) - j`.
+		test_make_triangle
+			Allow the last row to contain fewer terms.
+		values_known
+			Serve `request.param` as `oeis_id`'s uncached b-file.
+	"""
 }
-"""Docstring in the receiving package of each definition, by its identifier in the source."""
+"""Docstring in the receiving package of each definition, by its identifier in the source, and of each exported module, by its
+identifier in `defaultOEIS['module']`, in the receiving package's spelling."""
 
 lookupIdentifiersExport: Final[dict[str, str]] = {'MetadataOEISidTriangle': 'TriangleMetadata', 'hasCell吗': 'has_cell', '次diagonal': 'diagonal_index'}
 """Identifier in the receiving package of each source identifier that snake case does not translate."""

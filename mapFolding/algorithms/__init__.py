@@ -18,6 +18,8 @@ insertion
 	Generate and save arch-diagram representatives by inserting leaves.
 insertion2上nDimensional
 	Expand smaller-map albums into constrained higher-dimensional search spaces.
+matrixAxis
+	Supply the novel functions from which the axis-meander modules are synthesized.
 matrixMeanders
 	Count meanders with dictionary-based transfer states.
 matrixMeandersNumPy

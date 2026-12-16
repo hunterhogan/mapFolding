@@ -263,13 +263,13 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 
 		totalFolds = doTheNeedful(StateMapFoldingSymmetric(mapShape), defineProcessorLimit(CPUlimit)).symmetricFolds
 	elif flow == 'matrixAxisStrip':
-		from mapFolding.algorithms.matrixAxisStrip import doTheNeedful
+		from mapFolding.synthesized.matrixMeanders.matrixAxisStrip import doTheNeedful
 		totalFolds = doTheNeedful(StateMeandersAxis(mapShape[-1] // 2 - 1, 'strip')).totalMeanders
 	elif flow == 'matrixAxisStripOrbit':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisStripOrbit import doTheNeedful
 		totalFolds = doTheNeedful(StateMeandersAxis(mapShape[-1] // 2 - 1, 'strip')).totalMeanders
 	elif flow == 'matrixAxisPileDeadEnd':
-		from mapFolding.algorithms.matrixAxisPileDeadEnd import doTheNeedful
+		from mapFolding.synthesized.matrixMeanders.matrixAxisPileDeadEnd import doTheNeedful
 		totalFolds = doTheNeedful(StateMeandersAxis(mapShape[-1] // 2 - 1, 'pileDeadEnd')).totalMeanders
 	elif flow == 'matrixAxisPileDeadEndOrbit':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisPileDeadEndOrbit import doTheNeedful
@@ -413,7 +413,7 @@ def countMeanders(
 	if isinstance(state, StateMeandersAxis):
 		match flow:
 			case 'matrixAxisPileDeadEnd':
-				from mapFolding.algorithms.matrixAxisPileDeadEnd import doTheNeedful
+				from mapFolding.synthesized.matrixMeanders.matrixAxisPileDeadEnd import doTheNeedful
 			case 'matrixAxisPileDeadEndOrbit':
 				from mapFolding.synthesized.matrixMeanders.matrixAxisPileDeadEndOrbit import doTheNeedful
 			case 'matrixAxisPileNumPy':
@@ -421,11 +421,11 @@ def countMeanders(
 			case 'matrixAxisPileOrbit':
 				from mapFolding.synthesized.matrixMeanders.matrixAxisPileOrbit import doTheNeedful
 			case 'matrixAxisStripGap':
-				from mapFolding.algorithms.matrixAxisStripGap import doTheNeedful
+				from mapFolding.synthesized.matrixMeanders.matrixAxisStripGap import doTheNeedful
 			case 'matrixAxisStripGapOrbit':
 				from mapFolding.synthesized.matrixMeanders.matrixAxisStripGapOrbit import doTheNeedful
 			case 'matrixAxisPile' | _:
-				from mapFolding.algorithms.matrixAxisPile import doTheNeedful
+				from mapFolding.synthesized.matrixMeanders.matrixAxisPile import doTheNeedful
 
 		state = doTheNeedful(state)
 	elif kind == 'meander shapes':

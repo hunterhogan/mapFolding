@@ -80,9 +80,9 @@ from humpy_cytoolz import compose_left, first, groupby as toolz_groupby, unique
 from hunterMakesPy import raiseIfNone
 from itertools import chain, count, filterfalse, product as CartesianProduct, repeat, starmap
 from mapFolding.kitAST.oeis._byFormula import make_f
-from mapFolding.oeis import boxOfOEISidTriangle, getMetadata, getValuesKnown, settingsOEIS
-from mapFolding.oeis._symbolic import callStored吗, getOEISid, makeIndicesCall, makeInstancesRelation, makeTermLast
-from mapFolding.oeis._symbolicRelations import boxOfRelations
+from mapFolding.oeis import (
+	boxOfOEISidTriangle, boxOfRelations, callStored吗, getMetadata, getOEISid, getValuesKnown, makeIndicesCall, makeInstancesRelation,
+	makeTermLast, settingsOEIS)
 from operator import eq, itemgetter
 from sympy import Equality, Expr, Integer, oo, Range, Sum, true
 from sympy.core.function import AppliedUndef
@@ -92,8 +92,7 @@ import re as regex
 if TYPE_CHECKING:
 	from collections.abc import Iterator
 	from mapFolding.kitAST.oeis._byFormula import 形Solution
-	from mapFolding.oeis import OEISid
-	from mapFolding.oeis._symbolicRelations import 形Relation
+	from mapFolding.oeis import OEISid, 形Relation
 	from sympy import Basic
 
 type 形ParameterFormula = tuple[OEISid, int, str | None]
@@ -469,7 +468,7 @@ def instantiateRelation(identifierRelation: str, relation: 形Relation) -> Itera
 
 	See Also
 	--------
-	`mapFolding.oeis._symbolic.makeInstancesRelation`
+	`mapFolding.oeis.makeInstancesRelation`
 		Instantiate both sides of an equation at each index whose values are stored.
 	"""
 	return map(partial(makeParameterRelation, identifierRelation), makeInstancesRelation(relation))

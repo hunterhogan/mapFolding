@@ -42,7 +42,7 @@ scripts = { OEIS_for_n = "mapFolding.oeis:OEIS_for_n", getOEISids = "mapFolding.
 dependencies = [
   "Z0Z_tools>=4.1.2",
   "anyascii>=0.3.3",
-  "astToolkit>=0.17.0",
+  "astToolkit>=0.17.1",
   "gmpy2>=2.2.2",
   "huggingface_hub>=1.16.4",
   "hunterMakesPy>=0.12.1",
@@ -50,7 +50,7 @@ dependencies = [
   "numba>=0.63",
   "numba_progress>=1.1",
   "numpy>=2.3.2",
-  "oeis-tools>=0.2",
+  "oeis-tools>=0.2.1",
   "platformdirs>=4.5",
   "sympy>=1.14",
   "tqdm>=4.67",
@@ -125,11 +125,6 @@ name = "Modules outside mapFolding.oeis import only its public API"
 type = "protected"
 protected_modules = ["mapFolding.oeis.*"]
 allowed_importers = ["mapFolding.oeis", "mapFolding.tests"]
-ignore_imports = [
-  "mapFolding.kitAST.oeis._byFormula -> mapFolding.oeis._symbolic",
-  "mapFolding.kitAST.oeis._parametersTest -> mapFolding.oeis._symbolic",
-  "mapFolding.kitAST.oeis._parametersTest -> mapFolding.oeis._symbolicRelations",
-]
 
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.isort]

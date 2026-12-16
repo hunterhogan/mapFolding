@@ -1,103 +1,68 @@
 from __future__ import annotations
 
-from mapFolding.algorithms.matrixAxisStrip import isJoined吗, makeLookupPartner, walkDyckPathAlfa, walkDyckPathZulu
-from operator import add, mul
+from operator import add, mul, neg
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+	from collections.abc import Sequence
 	from mapFolding.dataBaskets import StateMeandersAxis
 
-def reflectArcCode(arcCode: int) -> int:
-	"""Reflect a marked circle word across the strip.
+def walkDyckPathAlfa(intWithExtra_0b1: int) -> int:
+	findTheExtra_0b1: int = 0
+	flipExtra_0b1_Here: int = 1
+	while 0 <= findTheExtra_0b1:
+		flipExtra_0b1_Here <<= 1
+		if intWithExtra_0b1 & flipExtra_0b1_Here == 0:
+			findTheExtra_0b1 += 1
+		else:
+			findTheExtra_0b1 += neg(1)
+	return flipExtra_0b1_Here
 
-	(AI generated docstring)
+def walkDyckPathZulu(intWithExtra_0b1: int) -> int:
+	findTheExtra_0b1: int = 0
+	flipExtra_0b1_Here: int = 1 << intWithExtra_0b1.bit_length() - 2
+	while 0 <= findTheExtra_0b1:
+		flipExtra_0b1_Here >>= 1
+		if intWithExtra_0b1 & flipExtra_0b1_Here == 0:
+			findTheExtra_0b1 += neg(1)
+		else:
+			findTheExtra_0b1 += 1
+	return flipExtra_0b1_Here
 
-	The reflection σ reflects the circle word as
-	`mapFolding.algorithms.matrixAxisStrip.reflectArcCode` does and moves the gap mark from
-	position g to position N − g.
+def reflectArcCodeStrip(arcCode: int) -> int:
+	return int(format(arcCode, 'b')[:0:-1], 2) ^ (1 << arcCode.bit_length()) - 1
 
-	Parameters
-	----------
-	arcCode : int
-		Marked circle word, `word << (N + 1) | 1 << g`.
-
-	Returns
-	-------
-	arcCodeReflected : int
-		Marked circle word of the reflected half.
-	"""
-	terminals: int = (arcCode.bit_length() >> 1) - 1
-	bitGap: int = arcCode & (1 << terminals + 1) - 1
-	arcCode >>= terminals + 1
-	return (int(format(arcCode, 'b')[:0:-1], 2) ^ (1 << terminals + 1) - 1) << terminals + 1 | (1 << terminals) // bitGap
-
-def count(state: StateMeandersAxis) -> StateMeandersAxis:
-	"""Advance the strip-cut transfer with the gap mark to the symmetry axis.
-
-	(AI generated docstring)
-
-	You can use this function to obtain, for each marked circle word at the symmetry axis, the number
-	of halves that end with that word. The four moves are the moves of
-	`mapFolding.algorithms.matrixAxisStrip.count`, and the gap mark shifts with the word. A move
-	cannot remove the terminal at the gap: the move that brings in the terminal of bank 0 requires g ≠
-	0, the move that brings in the terminal of bank 1 requires g ≠ N, and the move that brings in both
-	terminals requires both conditions.
-
-	Parameters
-	----------
-	state : StateMeandersAxis
-		Transfer state of kind `'stripGap'`. `state.lookupMeanders` maps each marked circle word to
-		its count.
-
-	Returns
-	-------
-	state : StateMeandersAxis
-		The same state. `state.lookupMeanders` holds the counts at the symmetry axis.
-	"""
+def count[形StateMeanders: StateMeandersAxis](state: 形StateMeanders) -> 形StateMeanders:
 	while 0 < state.boundary:
 
 		def analyzeArcCode(arcCode: int, meanders: int, state: StateMeandersAxis = state) -> None:
-			"""Accumulate one marked circle word's successors while preserving the road gap.
-
-			(AI generated docstring)
-
-			Input Mutation
-			--------------
-			`state.lookupMeanders` receives `meanders` for each allowed successor below
-			`state.arcCodeMaximum`. Moves that remove a terminal at the gap are excluded.
-
-			Parameters
-			----------
-			arcCode : int
-				Packed circle word and one-bit gap mark for the strip cut.
-			meanders : int
-				Number of halves represented by `arcCode`.
-			state : StateMeandersAxis
-				Enclosing marked strip-cut state by default, with the boundary already reduced.
-			"""
-			terminals: int = (arcCode.bit_length() >> 1) - 1
-			bitGap: int = arcCode & (1 << terminals + 1) - 1
-			arcCode >>= terminals + 1
-			arcCodeAnalysis: int = (arcCode << 1 | 1 << terminals + 2) << terminals + 3 | bitGap << 1
+			bitGap: int = arcCode & (1 << (arcCode.bit_length() >> 1)) - 1
+			arcCode >>= arcCode.bit_length() >> 1
+			terminals: int = arcCode.bit_length() - 1
+			arcCodeAnalysis: int = arcCode << 1 | 1 << terminals + 2
+			arcCodeAnalysis = arcCodeAnalysis << arcCodeAnalysis.bit_length() | bitGap << 1
 			if arcCodeAnalysis < state.arcCodeMaximum:
-				arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
+				arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodeStripGap(arcCodeAnalysis))
 				state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 			flipAlfa: int = walkDyckPathAlfa(arcCode)
 			if 1 < bitGap:
-				arcCodeAnalysis = (arcCode ^ flipAlfa | 1 << terminals + 1) >> 1 << terminals + 1 | bitGap >> 1
+				arcCodeAnalysis = (arcCode ^ flipAlfa | 1 << terminals + 1) >> 1
+				arcCodeAnalysis = arcCodeAnalysis << arcCodeAnalysis.bit_length() | bitGap >> 1
 				if arcCodeAnalysis < state.arcCodeMaximum:
-					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
+					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodeStripGap(arcCodeAnalysis))
 					state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 			flipZulu: int = walkDyckPathZulu(arcCode)
 			if bitGap < 1 << terminals:
-				arcCodeAnalysis = (arcCode ^ flipZulu ^ 1 << terminals) << terminals + 2 | bitGap << 1
+				arcCodeAnalysis = (arcCode ^ flipZulu ^ 1 << terminals) << 1
+				arcCodeAnalysis = arcCodeAnalysis << arcCodeAnalysis.bit_length() | bitGap << 1
 				if arcCodeAnalysis < state.arcCodeMaximum:
-					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
+					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodeStripGap(arcCodeAnalysis))
 					state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 			if 1 < flipZulu and 1 < bitGap < 1 << terminals:
-				arcCodeAnalysis = ((arcCode ^ flipAlfa ^ flipZulu) >> 1 ^ 1 << terminals - 1) << terminals - 1 | bitGap >> 1
+				arcCodeAnalysis = (arcCode ^ flipAlfa ^ flipZulu) >> 1 ^ 1 << terminals - 1
+				arcCodeAnalysis = arcCodeAnalysis << arcCodeAnalysis.bit_length() | bitGap >> 1
 				if arcCodeAnalysis < state.arcCodeMaximum:
-					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
+					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodeStripGap(arcCodeAnalysis))
 					state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 
 		state.reduceBoundary()
@@ -106,47 +71,41 @@ def count(state: StateMeandersAxis) -> StateMeandersAxis:
 		tuple(map(analyzeArcCode, lookupArcCodeMeanders.keys(), lookupArcCodeMeanders.values(), strict=True))
 	return state
 
-def isHalfJoined吗(arcCode: int) -> bool:
-	"""Decide whether the half that a marked circle word describes joins with its half-turn image.
+def makeLookupPartnerStrip(arcCode: int) -> list[int]:
+	lookupPartner: list[int] = list(range(arcCode.bit_length() - 1))
+	boxOfOpen: list[int] = []
+	terminal: int = 0
+	while terminal < len(lookupPartner):
+		if arcCode >> terminal & 1:
+			lookupPartner[terminal] = boxOfOpen.pop()
+			lookupPartner[lookupPartner[terminal]] = terminal
+		else:
+			boxOfOpen.append(terminal)
+		terminal += 1
+	return lookupPartner
 
-	(AI generated docstring)
+def isJoined吗(lookupPartner: Sequence[int]) -> bool:
+	terminal: int = lookupPartner[0]
+	strands: int = 1
+	while lookupPartner[terminal] != terminal and terminal << 1 != len(lookupPartner):
+		terminal = lookupPartner[len(lookupPartner) - terminal]
+		strands += 1
+	return strands == len(lookupPartner) + 1 >> 1
 
-	The half joins when the gap mark is at position N / 2 or N / 2 + 1 and the circle word passes
-	`mapFolding.algorithms.matrixAxisStrip.isJoined吗`.
+def isHalfJoinedStrip吗(arcCode: int) -> bool:
+	return isJoined吗(makeLookupPartnerStrip(arcCode))
 
-	Parameters
-	----------
-	arcCode : int
-		Marked circle word at the symmetry axis.
+def reflectArcCodeStripGap(arcCode: int) -> int:
+	bitGap: int = arcCode & (1 << (arcCode.bit_length() >> 1)) - 1
+	arcCode >>= arcCode.bit_length() >> 1
+	return reflectArcCodeStrip(arcCode) << arcCode.bit_length() | (1 << arcCode.bit_length() - 1) // bitGap
 
-	Returns
-	-------
-	isHalfJoined : bool
-		`True` when the half and its half-turn image form one symmetric meander shape.
-	"""
-	terminals: int = (arcCode.bit_length() >> 1) - 1
-	return 0 < arcCode & 3 << (terminals >> 1) and isJoined吗(makeLookupPartner(arcCode >> terminals + 1))
+def isHalfJoinedStripGap吗(arcCode: int) -> bool:
+	bitGap: int = arcCode & (1 << (arcCode.bit_length() >> 1)) - 1
+	arcCode >>= arcCode.bit_length() >> 1
+	return 0 < bitGap & 3 << (arcCode.bit_length() - 1 >> 1) and isHalfJoinedStrip吗(arcCode)
 
 def doTheNeedful(state: StateMeandersAxis) -> StateMeandersAxis:
-	"""Count the halves that join at the symmetry axis and add the count to `state.countAddend`.
-
-	(AI generated docstring)
-
-	You can use this function to complete a term of A223096. With D(w) the count of marked circle word
-	w at the symmetry axis, J the test `isHalfJoined吗`, and σ the reflection `reflectArcCode`, the
-	term is Σ_w D(w)·(J(w) + J(σw)) / 2.
-
-	Parameters
-	----------
-	state : StateMeandersAxis
-		Transfer state of kind `'stripGap'` before the transfer.
-
-	Returns
-	-------
-	state : StateMeandersAxis
-		The same state with the term in `state.countAddend` and an empty `state.lookupMeanders`. Read
-		the term from `state.totalMeanders`.
-	"""
 	state = count(state)
 	state.countAddend += (
 		sum(
@@ -155,8 +114,8 @@ def doTheNeedful(state: StateMeandersAxis) -> StateMeandersAxis:
 				state.lookupMeanders.values(),
 				map(
 					add,
-					map(isHalfJoined吗, state.lookupMeanders.keys()),
-					map(isHalfJoined吗, map(reflectArcCode, state.lookupMeanders.keys())),
+					map(isHalfJoinedStripGap吗, state.lookupMeanders.keys()),
+					map(isHalfJoinedStripGap吗, map(reflectArcCodeStripGap, state.lookupMeanders.keys())),
 					strict=True,
 				),
 				strict=True,

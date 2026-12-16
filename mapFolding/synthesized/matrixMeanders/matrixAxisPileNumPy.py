@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from gc import collect as goByeBye
-from mapFolding.algorithms.matrixAxisStrip import isJoined吗
+from itertools import filterfalse
 from mapFolding.algorithms.matrixMeandersShare import getTotalBuckets, integersWide吗
 from mapFolding.dataStructures import extendArray, make_memmap, ShapeArray, ShapeSlicer
 from mapFolding.oeis import boxOfDiagonals
@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 import numpy
 
 if TYPE_CHECKING:
-	from collections.abc import Iterator
+	from collections.abc import Iterator, Sequence
 	from mapFolding.dataBaskets import StateMeanders
 	from mapFolding.theTypes import 形ArrayArcCode, 形ArrayArcCode1D, 形ArrayBoolean1D, 形ArraySelector1D, 形NumPyInteger
 	from numpy import dtype, ndarray
@@ -315,8 +315,8 @@ def doTheNeedful(state: StateMeanders) -> StateMeanders:
 				state.lookupMeanders.values(),
 				map(
 					add,
-					map(isHalfJoined吗, state.lookupMeanders.keys()),
-					map(isHalfJoined吗, map(reflectArcCode, state.lookupMeanders.keys())),
+					map(isHalfJoinedPile吗, state.lookupMeanders.keys()),
+					map(isHalfJoinedPile吗, map(reflectArcCodePile, state.lookupMeanders.keys())),
 					strict=True,
 				),
 				strict=True,
@@ -328,71 +328,13 @@ def doTheNeedful(state: StateMeanders) -> StateMeanders:
 	return state
 
 def getBitsLocator(arcCode: int) -> int:
-	"""Make the mask that selects the bits of one side of the road in an `arcCode`.
-
-	(AI generated docstring)
-
-	Parameters
-	----------
-	arcCode : int
-		State of the pile-cut transfer.
-
-	Returns
-	-------
-	bitsLocator : int
-		Mask `0b…010101` with a set bit at each even position up to the length of `arcCode`. `arcCode
-		& bitsLocator` is `bitsAlfa`, and `arcCode >> 1 & bitsLocator` is `bitsZulu`.
-	"""
 	return (1 << (arcCode.bit_length() | 1) + 1) // 3
 
-def reflectArcCode(arcCode: int) -> int:
-	"""Reflect an `arcCode` across the road.
-
-	(AI generated docstring)
-
-	The reflection σ exchanges `bitsAlfa` and `bitsZulu`.
-
-	Parameters
-	----------
-	arcCode : int
-		State of the pile-cut transfer.
-
-	Returns
-	-------
-	arcCodeReflected : int
-		State of the reflected half.
-	"""
+def reflectArcCodePile(arcCode: int) -> int:
 	bitsLocator: int = getBitsLocator(arcCode)
 	return (arcCode & bitsLocator) << 1 | arcCode >> 1 & bitsLocator
 
 def pairTerminals(bitsSide: int, boxOfTerminals: Iterator[int], lookupPartner: list[int]) -> list[int]:
-	"""Pair the terminals of one side that share an arc, and collect the crossing terminals.
-
-	(AI generated docstring)
-
-	Each terminal of the side takes the next circle position from `boxOfTerminals`. A `0` bit is the
-	inner end of an arc on the same side. A `1` bit is the outer end of that arc when an inner end is
-	unmatched, and otherwise the end of an arc that crosses the road.
-
-	Input Mutation
-	--------------
-	This function records each pair of the side in `lookupPartner`.
-
-	Parameters
-	----------
-	bitsSide : int
-		`bitsAlfa` or `bitsZulu` of an `arcCode`, read from the road outward in steps of two bits.
-	boxOfTerminals : Iterator[int]
-		Circle position of each terminal of the side, in the order of `bitsSide`.
-	lookupPartner : list[int]
-		Partner of each circle position.
-
-	Returns
-	-------
-	boxOfCross : list[int]
-		Circle positions of the terminals of the side whose arcs cross the road, in the order of
-		`bitsSide`.
-	"""
 	boxOfOpen: list[int] = []
 	boxOfCross: list[int] = []
 	while 1 < bitsSide:
@@ -407,76 +349,31 @@ def pairTerminals(bitsSide: int, boxOfTerminals: Iterator[int], lookupPartner: l
 		bitsSide >>= 2
 	return boxOfCross
 
-def makeLookupPartner(arcCode: int) -> list[int]:
-	"""Pair each terminal on the cut with the other end of its arc, in circle order.
-
-	(AI generated docstring)
-
-	The circle order lists the terminals of `bitsAlfa` from the road outward and then the terminals of
-	`bitsZulu` from the outside to the road. The k-th crossing terminal of `bitsAlfa` pairs with the
-	k-th crossing terminal of `bitsZulu`.
-
-	Parameters
-	----------
-	arcCode : int
-		State of the pile-cut transfer at the symmetry axis.
-
-	Returns
-	-------
-	lookupPartner : list[int]
-		List of N circle positions. `lookupPartner[terminal]` is the position of the terminal that
-		shares an arc with `terminal`.
-	"""
+def makeLookupPartner(arcCode: int, *terminalUnpaired: int) -> list[int]:
 	bitsLocator: int = getBitsLocator(arcCode)
 	bitsAlfa: int = arcCode & bitsLocator
 	bitsZulu: int = arcCode >> 1 & bitsLocator
-	lookupPartner: list[int] = list(range((bitsAlfa.bit_length() + bitsZulu.bit_length()) // 2 - 1))
-	boxOfCrossAlfa: list[int] = pairTerminals(bitsAlfa, iter(range(len(lookupPartner))), lookupPartner)
-	boxOfCrossZulu: list[int] = pairTerminals(bitsZulu, iter(range(len(lookupPartner) - 1, -1, -1)), lookupPartner)
+	lookupPartner: list[int] = list(range((bitsAlfa.bit_length() + bitsZulu.bit_length()) // 2 - 1 + len(terminalUnpaired)))
+	boxOfCrossAlfa: list[int] = pairTerminals(
+		bitsAlfa, filterfalse(terminalUnpaired.__contains__, range(len(lookupPartner))), lookupPartner
+	)
+	boxOfCrossZulu: list[int] = pairTerminals(
+		bitsZulu, filterfalse(terminalUnpaired.__contains__, reversed(range(len(lookupPartner)))), lookupPartner
+	)
 	tuple(map(lookupPartner.__setitem__, boxOfCrossAlfa, boxOfCrossZulu, strict=True))
 	tuple(map(lookupPartner.__setitem__, boxOfCrossZulu, boxOfCrossAlfa, strict=True))
 	return lookupPartner
 
-def isAxisMirrored吗(arcCode: int) -> bool:
-	"""Decide whether the symmetry axis can match the strands of the two sides of an `arcCode`.
+def isJoined吗(lookupPartner: Sequence[int]) -> bool:
+	terminal: int = lookupPartner[0]
+	strands: int = 1
+	while lookupPartner[terminal] != terminal and terminal << 1 != len(lookupPartner):
+		terminal = lookupPartner[len(lookupPartner) - terminal]
+		strands += 1
+	return strands == len(lookupPartner) + 1 >> 1
 
-	(AI generated docstring)
-
-	With L_alfa strands on the side of `bitsAlfa` and L_zulu strands on the side of `bitsZulu`, the
-	symmetry axis can match the sides when L_alfa − L_zulu ∈ {0, 2}.
-
-	Parameters
-	----------
-	arcCode : int
-		State of the pile-cut transfer at the symmetry axis.
-
-	Returns
-	-------
-	isAxisMirrored : bool
-		`True` when L_alfa − L_zulu ∈ {0, 2}.
-	"""
+def isHalfJoinedPile吗(arcCode: int) -> bool:
 	bitsLocator: int = getBitsLocator(arcCode)
-	return (
-		(arcCode >> 1 & bitsLocator).bit_length() <= (arcCode & bitsLocator).bit_length() <= (arcCode >> 1 & bitsLocator).bit_length() + 4
-	)
-
-def isHalfJoined吗(arcCode: int) -> bool:
-	"""Decide whether the half that an `arcCode` describes joins with its half-turn image.
-
-	(AI generated docstring)
-
-	The test takes the center terminal on the side of `bitsAlfa`. The half joins when
-	`isAxisMirrored吗` accepts the numbers of strands and
-	`mapFolding.algorithms.matrixAxisStrip.isJoined吗` accepts the circle order.
-
-	Parameters
-	----------
-	arcCode : int
-		State of the pile-cut transfer at the symmetry axis.
-
-	Returns
-	-------
-	isHalfJoined : bool
-		`True` when the half and its half-turn image form one symmetric meander shape.
-	"""
-	return isAxisMirrored吗(arcCode) and isJoined吗(makeLookupPartner(arcCode))
+	return (arcCode >> 1 & bitsLocator).bit_length() <= (arcCode & bitsLocator).bit_length() <= (
+		arcCode >> 1 & bitsLocator
+	).bit_length() + 4 and isJoined吗(makeLookupPartner(arcCode))

@@ -360,6 +360,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	`useNumbaProgressBar`, and `boxOfSettings形` replace generation settings that have no `Default` category.
 	"""
 
+	名ArcCode: str
 	名ArcCodeAnalysis: str
 	名ArrayMeanders: str
 	名Callable: str
@@ -373,6 +374,8 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableDispatcher: str
 	名CallableDispatcherSource: str
 	名CallableDyck: str
+	名CallableDyckAlfa: str
+	名CallableDyckZulu: str
 	名CallableFilterAsymmetricFolds: str
 	名CallableFilterAsymmetricFoldsAnnexSource: str
 	名CallableFilterAsymmetricFoldsPrivate: str
@@ -384,6 +387,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableInitializeConcurrencyManager: str
 	名CallableInitializeConcurrencyManagerAnnexSource: str
 	名CallableInitializeState: str
+	名CallableIsHalfJoined: str
 	名CallableModule: str
 	名CallablePrune: str
 	名CallablePruneArray: str

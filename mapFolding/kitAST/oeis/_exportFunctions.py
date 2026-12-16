@@ -211,6 +211,7 @@ def exportTriangles(identifiers: Default | None = None, **override: Unpack[Defau
 		]))).visit).visit(astModule)
 
 	renameIdentifiers(astModule, makeLookupSnakeCase(astModule, lookupIdentifiersExport))
+	astModule.body.insert(0, Make.Expr(Make.Constant(lookupDocstringsExport[identifiers['module']['triangles']])))
 	return toDisk(IngredientsModule(epilogue=astModule), identifiers, override, override.get('名Module') or identifiers['module']['triangles'])
 
 def exportTestsTriangles(identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
@@ -270,6 +271,7 @@ def exportTestsTriangles(identifiers: Default | None = None, **override: Unpack[
 
 	astModule: ast.Module = Make.Module(ingredientsModule.body)
 	renameIdentifiers(astModule, makeLookupSnakeCase(astModule, lookupIdentifiersExport))
+	astModule.body.insert(0, Make.Expr(Make.Constant(lookupDocstringsExport[identifiers['module']['exportTests']])))
 	return toDisk(IngredientsModule(epilogue=astModule), identifiers, override, override.get('名Module') or identifiers['module']['exportTests'])
 
 def formatModule(pathFilename: PurePath, pathFilenameRuff: PurePath) -> None:

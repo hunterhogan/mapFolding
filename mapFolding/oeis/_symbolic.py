@@ -5,9 +5,9 @@ from functools import cache, partial
 from humpy_cytoolz import compose_left, flip, juxt, pluck, unique
 from itertools import chain, compress, filterfalse, starmap
 from mapFolding.dataStructures import locateIndex, locateRow
-from mapFolding.oeis import getMetadata, getTriangle, getTriangleCells, getValuesKnown, OEISid, settingsOEIS, updateValuesKnown
+from mapFolding.oeis import (
+	boxOfRelations, getMetadata, getTriangle, getTriangleCells, getValuesKnown, OEISid, settingsOEIS, updateValuesKnown)
 from mapFolding.oeis._metadata import dictionaryTriangle, getMetadataTriangle
-from mapFolding.oeis._symbolicRelations import boxOfRelations
 from operator import attrgetter, is_not, itemgetter, methodcaller
 from sympy import (
 	And, Basic, ceiling, Dummy, Eq, Equality, Expr, FiniteSet, floor, fraction, Ge, Integer, Le, Mod, Piecewise, piecewise_fold, Poly, roots,
@@ -20,8 +20,8 @@ import re as regex
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterator
+	from mapFolding.oeis import 形Relation
 	from mapFolding.oeis._dataBaskets import MetadataOEISidTriangle
-	from mapFolding.oeis._symbolicRelations import 形Relation
 	from pathlib import Path
 	from sympy import Range, Symbol
 	from sympy.functions.elementary.piecewise import ExprCondPair

@@ -35,8 +35,7 @@ from humpy_cytoolz import compose, groupby as toolz_groupby, valmap
 from itertools import filterfalse, repeat, starmap
 from mapFolding.kitAST import IngredientsFunction, IngredientsModule, toDisk
 from mapFolding.kitAST.theSSOT import defaultOEIS
-from mapFolding.oeis import boxOfOEISidTriangle, getMetadata, settingsOEIS
-from mapFolding.oeis._symbolic import makeSolutionsSymbolic
+from mapFolding.oeis import boxOfOEISidTriangle, getMetadata, makeSolutionsSymbolic, settingsOEIS
 from operator import attrgetter, itemgetter, methodcaller
 from sympy import (
 	Add, And, ceiling, Equality, factorial, floor, fraction, GreaterThan, Integer, LessThan, Mod, Mul, Piecewise, Pow, Rational,
@@ -446,7 +445,7 @@ def makeLookupSolutions() -> dict[OEISid, tuple[形Solution, ...]]:
 
 	See Also
 	--------
-	`mapFolding.oeis._symbolic.makeSolutionsSymbolic`
+	`mapFolding.oeis.makeSolutionsSymbolic`
 		Obtain the sequence formulas and their applicability conditions.
 	"""
 	return valmap(_identifySolutions, dict(sorted(toolz_groupby(itemgetter(0), makeSolutionsSymbolic()).items())))
