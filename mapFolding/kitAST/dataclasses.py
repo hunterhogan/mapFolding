@@ -40,9 +40,6 @@ if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
 	from typing import Any, Literal
 
-# DEVELOPMENT Try to apply more of these concepts https://github.com/python/typing/discussions/2092.
-
-# TODO Figure out how to deconstruct dataclasses with `astToolkit`. It's your effing package, Hunter.
 @dataclasses.dataclass(slots=True)
 class ShatteredDataclass:
 	"""Store field syntax for removing and reconstructing a dataclass.

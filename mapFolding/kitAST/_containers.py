@@ -200,7 +200,7 @@ class LedgerOfImports:
 					ledger._dictionaryImportFrom[astImport____.module].append((alias.name, alias.asname))
 			case _:
 				pass
-		if type_ignores:
+		if type_ignores is not None:
 			self.type_ignores.extend(type_ignores)
 
 	def addImport_asStr(self, dotModule: identifierDotAttribute, asName: str | None = None, type_ignores: list[ast.TypeIgnore] | None = None) -> None:
@@ -220,7 +220,7 @@ class LedgerOfImports:
 			Additional type ignore directives associated with this import.
 		"""
 		self._listImport.append((dotModule, asName))
-		if type_ignores:
+		if type_ignores is not None:
 			self.type_ignores.extend(type_ignores)
 
 	def addImportFrom_asStr(self, dotModule: identifierDotAttribute, name: str, asName: str | None = None, type_ignores: list[ast.TypeIgnore] | None = None) -> None:
@@ -243,7 +243,7 @@ class LedgerOfImports:
 			Additional type ignore directives associated with this import.
 		"""
 		self._dictionaryImportFrom[dotModule].append((name, asName))
-		if type_ignores:
+		if type_ignores is not None:
 			self.type_ignores.extend(type_ignores)
 
 	def exportListModuleIdentifiers(self) -> list[identifierDotAttribute]:
@@ -421,7 +421,7 @@ class LedgerOfImports:
 			NodeTourist(Be.ImportFrom, self.typeChecking.addAst).visit(astModuleTyping)
 		NodeTourist(IfThis.isAllOf(Be.Import, compose(not_, boxOfTyping.__contains__)), self.addAst).visit(walkThis)
 		NodeTourist(IfThis.isAllOf(Be.ImportFrom, compose(not_, boxOfTyping.__contains__)), self.addAst).visit(walkThis)
-		if type_ignores:
+		if type_ignores is not None:
 			self.type_ignores.extend(type_ignores)
 
 	def _declaresImportsOnly吗(self, ast_stmt: ast.stmt) -> bool:
@@ -588,7 +588,7 @@ class IngredientsModule:
 			else:
 				self.appendIngredientsFunction(*ingredientsFunction)
 
-	def _append_astModule(self, self_astModule: ast.Module, astModule: ast.Module | None, statement: Iterable[ast.stmt] | ast.stmt | None, type_ignores: list[ast.TypeIgnore] | None) -> None:
+	def _append_astModule(self, self_astModule: ast.Module, astModule: ast.Module | None, statement: Iterable[ast.stmt] | ast.stmt | None, type_ignores: list[ast.TypeIgnore] | None) -> None:  # ruff: ignore[unused-self]
 		list_body: list[ast.stmt] = []
 		listTypeIgnore: list[ast.TypeIgnore] = []
 		if astModule is not None and isinstance(astModule, ast.Module):

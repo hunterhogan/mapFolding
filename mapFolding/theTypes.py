@@ -237,7 +237,7 @@ does not enforce axis lengths or validate values at runtime.
 形TotalLeaves: TypeAlias = int
 """Use on unsigned integers that will never exceed the magnitude of `totalLeaves`."""
 
-# TODO use lessons from mapFolding\reference\multiDimensionalMapFolding\elephinoIntegerWidthAnalysis.ipynb.
+# IMPROVEMENT use lessons from mapFolding\reference\multiDimensionalMapFolding\elephinoIntegerWidthAnalysis.ipynb.
 形Elephino: TypeAlias = int
 """Use on unsigned integers that will exceed the magnitude of `totalLeaves` but that are not "colossal."
 
@@ -258,7 +258,7 @@ Colossal values are found with the cross humpy inequality:
 形NumPyTotalLeaves: TypeAlias = numpy_uint8
 """Use in NumPy data structures whose elements are unsigned integers that will never exceed the magnitude of `totalLeaves`."""
 
-# TODO use lessons from mapFolding\reference\multiDimensionalMapFolding\elephinoIntegerWidthAnalysis.ipynb.
+# IMPROVEMENT use lessons from mapFolding\reference\multiDimensionalMapFolding\elephinoIntegerWidthAnalysis.ipynb.
 形NumPyElephino: TypeAlias = numpy_uint16
 """Use in NumPy data structures whose elements are unsigned integers that might exceed the magnitude of `totalLeaves` but that are not 'colossal.'"""
 

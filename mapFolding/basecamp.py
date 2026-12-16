@@ -128,7 +128,7 @@ def countFolds(mapShape: Sequence[int]
 
 	#================== task division instructions ================================================
 
-	if computationDivisions:
+	if computationDivisions:  # ty: ignore[truthiness-test-of-none-union]
 		concurrencyLimit: int = defineProcessorLimit(CPUlimit, settingsPackage.concurrencyPackage)
 		taskDivisions: int = getTaskDivisions(computationDivisions, concurrencyLimit, getTotalLeaves(mapShape))
 	else:
@@ -299,9 +299,6 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 
 	return totalFolds
 
-# TODO some algorithms have some concurrency in numba. And, I think some use stdlib. Some might use
-# both! At the very least, I have plans for viable implementations that use both.
-
 def countMeanders(
 	kind: Literal['closed', 'meander shapes', 'meanders', 'semi', 'symmetric'] | LiteralString | None = None
 	, n: int | None = None
@@ -383,9 +380,9 @@ def countMeanders(
 		if kind is None or n is None:
 			message: str = 'kind and n are required when state is None.'
 			raise TypeError(message)
-		from mapFolding.oeis import getMetadata, Z0Z_oeisName
+		from mapFolding.oeis import getMetadata, oeisName
 
-		oeisID: OEISid = Z0Z_oeisName(kind)
+		oeisID: OEISid = oeisName(kind)
 		(kind,) = set(getMetadata(oeisID)['boxOfCommonNames']).intersection({'closed', 'meander shapes', 'meanders', 'semi', 'symmetric'})
 
 		if kind == 'closed':
@@ -407,6 +404,8 @@ def countMeanders(
 		pathFilenameCountTotal: Path | None = None
 	else:
 		pathFilenameCountTotal = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, makePathFilename(PurePath(), kind, str(n), suffix=suffix)))
+
+	_concurrencyLimit: int = defineProcessorLimit(CPUlimit, 'numba')
 
 	#================== Algorithm selection and execution =========================================
 
@@ -531,7 +530,7 @@ def eliminateFolds(
 
 	"""
 	if not state:
-		if not mapShape:
+		if not mapShape:  # ty: ignore[truthiness-test-of-none-union]
 			message: str = f'I received `{mapShape = }` and `{state = }`, and I was unable to select a `mapShape`.'
 			raise ValueError(message)
 		state = StateElimination(mapShape)
@@ -645,11 +644,11 @@ def enumerateSequences(
 		```
 
 	"""
-	from mapFolding.oeis import getMetadata, Z0Z_oeisName
+	from mapFolding.oeis import getMetadata, oeisName
 
 	if kind is None:
 		kind = 'semi'
-	oeisID: OEISid = Z0Z_oeisName(kind)
+	oeisID: OEISid = oeisName(kind)
 	(kind,) = set(getMetadata(oeisID)['boxOfCommonNames']).intersection({'meanders', 'meander shapes', 'semi', 'semi-meanders symmetric', 'stamps', 'stamps blank'})
 	offset: int = getMetadata(oeisID)['offset']
 	if n < offset:

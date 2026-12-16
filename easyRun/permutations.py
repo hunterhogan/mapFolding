@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from mapFolding.basecamp import enumerateSequences
 from mapFolding.kitTerminal import printEasyRunHeader
-from mapFolding.oeis import printEasyRunBenchmark, Z0Z_oeisName
+from mapFolding.oeis import oeisName, printEasyRunBenchmark
 from pprint import pprint
 from typing import TYPE_CHECKING
 import time
@@ -36,7 +36,7 @@ if __name__ == '__main__':
 	ratio: int = 0
 
 	for kind in boxOfKind:
-		oeisID: OEISid = Z0Z_oeisName(kind)
+		oeisID: OEISid = oeisName(kind)
 		printEasyRunHeader(oeisID, flow)
 
 		for n in range(6, 7):

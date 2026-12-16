@@ -149,7 +149,7 @@ def renameName(identifier: str, identifierNew: str, node: ast.AST) -> None:
 	"""
 	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(identifier)), Grab.idAttribute(Then.replaceWith(identifierNew))).visit(node)
 
-# TODO Use this concept in general modules, not just custom jobs.
+# IMPROVEMENT Use this concept in general modules, not just custom jobs.
 def setDatatypeViaImport(ingredientsFunction: IngredientsFunction, ingredientsModule: IngredientsModule, boxOfSettings形: list[Settings形]) -> tuple[IngredientsFunction, IngredientsModule]:
 	"""Customize data types in the given ingredients by adjusting imports.
 

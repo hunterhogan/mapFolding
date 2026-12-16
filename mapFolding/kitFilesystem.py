@@ -125,7 +125,7 @@ def getPathRootJobDEFAULT() -> Path:
 	pathJobDEFAULT.mkdir(parents=True, exist_ok=True)
 	return pathJobDEFAULT
 
-# TODO "Filenames built from kind break your naming rules. 'semi-meanders symmetric' becomes
+# IMPROVEMENT "Filenames built from kind break your naming rules. 'semi-meanders symmetric' becomes
 # semi-meanders symmetric_9.album. That name contains a space, and its - also reads as your
 # key-dash-value separator."
 def makePathFilename[形PurePath: PurePath](path: 形PurePath, /, *underscore: str, suffix: str = '', **dash: str) -> 形PurePath:
@@ -494,7 +494,7 @@ def saveTotal(pathFilename: PathLike[str], countTotal: int) -> PurePosixPath:
 	try:
 		pathFilenameWritten: Path | str = writeStringToHere(str(countTotal), pathFilename)
 
-	#ruff: ignore[blind-except]  #=SIN= We want to recover from everything.
+	#ruff: ignore[catch-exception-or-base-exception]  #=SIN= We want to recover from everything.
 	except BaseException as ERRORmessage:
 
 		#ruff: ignore[too-many-statements-in-try-clause]  #=SIN= No, it's not.
@@ -506,7 +506,7 @@ def saveTotal(pathFilename: PathLike[str], countTotal: int) -> PurePosixPath:
 			#ruff: ignore[os-getcwd, os-path-join]  #=SIN= The point is to not use pathlib since it just failed.
 			pathFilenameWritten = os.path.join(os.getcwd(), 'countTotal' + ''.join(((countTotal % 3) + 2) * ['YO_']) + '.txt')
 
-			#ruff: ignore[open-file-with-context-handler]  #=SIN= The contextmanager failed.
+			#ruff: ignore[open-file-without-context-manager]  #=SIN= The contextmanager failed.
 			streamWriteFallback: TextIOWrapper = Path(pathFilenameWritten).open('w', encoding='utf-8')
 			streamWriteFallback.write(str(countTotal))
 			streamWriteFallback.close()
@@ -780,9 +780,9 @@ def readDataFrame(pathFilename: PathLike[str]) -> DataFrame:
 	`getDataFrameFoldings`
 		Load sample data using the dimension count in an elimination state.
 	"""
-	#=Sin= `pandas` is optional.
-
+	#ruff: ignore[import-outside-top-level] #=Sin= `pandas` is optional.
 	import pandas
+	#ruff: ignore[suspicious-pickle-usage]
 	return pandas.DataFrame(pandas.read_pickle(pathFilename))
 
 def readDiagonal(pathFilename: Path, 次diagonal: int) -> dict[int, int]:

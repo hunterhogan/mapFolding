@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 	from pathlib import Path
 	from typing import Unpack
 
-# TODO Dynamically calculate the bitwidth of each datatype. I delayed dynamic calculation because I
+# IMPROVEMENT Dynamically calculate the bitwidth of each datatype. I delayed dynamic calculation because I
 # didn't know how to calculate what 'elephino' needs. I now have a safe upper bound for that in a
 # notebook somewhere.
 boxOfSettings形: list[Settings形] = [

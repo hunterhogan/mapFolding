@@ -38,12 +38,8 @@ if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
 	from mapFolding.kitAST import IngredientsFunction
 	from mapFolding.theTypes import Default, DefaultOverride
-	from os import PathLike
 	from pathlib import PurePath
 	from typing import Final, Unpack
-
-	# TODO what?
-	type NumbaOption = bool | str | ast.expr | Mapping[str, ast.expr] | Sequence[str]
 
 class ParametersNumba(TypedDict, total=False, closed=True):
 	"""Describe compiler options accepted by generated Numba calls.
@@ -92,7 +88,7 @@ This mapping enables caching, selects `error_model='numpy'`, and requests inlini
 and automatic parallel transformations are disabled. Unspecified options use compiler defaults.
 """
 
-def _numbaExpression(parameterValue: NumbaOption) -> ast.expr:
+def _numbaExpression(parameterValue: bool | str | ast.expr | Mapping[str, ast.expr] | Sequence[str]) -> ast.expr:  # ruff: ignore[boolean-annotated-positional-parameter]
 	"""I use this function to represent a compiler option as an AST expression.
 
 	(AI generated docstring)
@@ -102,7 +98,7 @@ def _numbaExpression(parameterValue: NumbaOption) -> ast.expr:
 
 	Parameters
 	----------
-	parameterValue : NumbaOption
+	parameterValue : bool | str | ast.expr | Mapping[str, ast.expr] | Sequence[str]
 		Compiler option represented by a literal, an AST expression, a mapping of identifiers to
 		type expressions, or a sequence of signature strings.
 

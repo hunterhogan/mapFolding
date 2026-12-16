@@ -232,7 +232,7 @@ def makeChoicesLeaf(totalLeaves: int, leaves: Iterable[Leaf]) -> ChoicesLeaf:
 
 #======== getChoicesLeaf ======================================
 
-# TODO it's better than before, but it is still moronic.
+# IMPROVEMENT it's better than before, but it is still moronic.
 @cache
 def _getChoicesLeaf(pile: Pile, totalDimensions: int, mapShape: tuple[int, ...], totalLeaves: int) -> ChoicesLeaf:
 	pileOptions: ChoicesLeaf = bit_mask(totalLeaves + inclusive)

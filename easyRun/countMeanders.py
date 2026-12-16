@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from mapFolding.basecamp import countMeanders
 from mapFolding.kitTerminal import printEasyRunHeader
-from mapFolding.oeis import printEasyRunBenchmark, Z0Z_oeisName
+from mapFolding.oeis import oeisName, printEasyRunBenchmark
 from mapFolding.theSSOT import settingsPackage
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -38,7 +38,7 @@ if __name__ == '__main__':
 
 	boxOfKind: list[LiteralString] = ['meander shapes']
 	for kind in boxOfKind:
-		oeisID: OEISid = Z0Z_oeisName(kind)
+		oeisID: OEISid = oeisName(kind)
 		printEasyRunHeader(oeisID, flow)
 
 		boxOf_n: list[int] = []

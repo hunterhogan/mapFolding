@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 	from typing import Unpack
 	import ast
 
-# TODO figure out asynchronous + numba.
+# IMPROVEMENT figure out asynchronous + numba.
 
 def addSymmetryCheckAsynchronous(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Make the check for symmetry in each folding pattern in a group of folds asynchronous to the rest of the symmetric map folding algorithm.

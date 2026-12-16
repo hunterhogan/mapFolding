@@ -16,10 +16,10 @@ if TYPE_CHECKING:
 	from sympy.core.function import AppliedUndef
 	from typing import LiteralString
 
-# TODO Dynamic, but authoritative, discovery of OEIS IDs implemented in mapFolding.
-# TODO Dynamic, but authoritative, discovery of valid parameter values for `f` and `flow`: including for testing.
+# IMPROVEMENT Dynamic, but authoritative, discovery of OEIS IDs implemented in mapFolding.
+# IMPROVEMENT Dynamic, but authoritative, discovery of valid parameter values for `f` and `flow`: including for testing.
 
-# TODO This is a good first draft, but it needs refining.
+# IMPROVEMENT This is a good first draft, but it needs refining.
 
 @dataclasses.dataclass
 class PackageSettingsOEIS(PackageSettings):

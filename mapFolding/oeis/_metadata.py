@@ -309,7 +309,7 @@ def updateTriangle(oeisID: OEISid, triangle: 形Triangle, pathTerms: Path | None
 	metadata: MetadataOEISidTriangle = getMetadataTriangle(oeisID)
 	return updateValuesKnown(oeisID, flattenTriangle(triangle, metadata['rowLength'], metadata['rowStart'], metadata['offset']), pathTerms)
 
-def Z0Z_oeisName(name: str) -> OEISid:
+def oeisName(name: str) -> OEISid:
 	return lookupOEISid[formatOEISname(name)]
 
 #================== Meat grinders =================================================================

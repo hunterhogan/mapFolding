@@ -253,7 +253,7 @@ class RecipeJobTheorem2:
 		if self.identifierModule is None:
 			self.identifierModule = self.pathFilenameTotalFolds.stem
 
-		if self.shatteredDataclass is None and self.logicalPathModuleDataclass and self.identifierDataclass and self.identifierDataclassInstance:
+		if self.shatteredDataclass is None and self.logicalPathModuleDataclass is not None and self.identifierDataclass is not None and self.identifierDataclassInstance is not None:
 			self.shatteredDataclass = shatterDataclass(self.logicalPathModuleDataclass, self.identifierDataclass, self.identifierDataclassInstance)
 
 		if self.source_astModule is None:
@@ -513,7 +513,7 @@ def addLauncher(ingredientsModule: IngredientsModule, ingredientsFunction: Ingre
 		[Make.Name('timeStart', Make.Store())]
 		, Make.Call(Make.Attribute(Make.Name('time'), 'perf_counter')))]
 
-	if override.get('useNumbaProgressBar'):
+	if override.get('useNumbaProgressBar'):  # ty: ignore[truthiness-test-of-none-union]
 		名ProgressBar: str = override.get('名ProgressBar', identifiers['variable']['numbaProgressBar'])
 		identifierStatusUpdate: str = 'statusUpdate'
 		ingredientsModule.imports.addImportFrom_asStr('numba_progress', 'ProgressBar')

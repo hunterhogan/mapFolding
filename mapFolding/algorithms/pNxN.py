@@ -99,7 +99,6 @@ def count(leafBelow: 形Array1Dint64, leafStart: int, edges: 形Array2Dint64) ->
 				leafBelow[leafAbove[leaf]] = leafBelow[leaf]
 	return total
 
-# TODO remake `countBits` from scratch.
 def countBits(gaps: numpy.uint64) -> int:
 	"""Count the set bits of `gaps`.
 
@@ -121,7 +120,6 @@ def countBits(gaps: numpy.uint64) -> int:
 		total += 1
 	return total
 
-# TODO remake `deduplicateFolds` from scratch.
 def deduplicateFolds(boxOfFolds: list[形Array1Dint64], n: int) -> list[tuple[形Array1Dint64, int]]:
 	"""Keep one partial folding from each orbit of the core, weighted by the size of the orbit.
 
@@ -152,7 +150,6 @@ def deduplicateFolds(boxOfFolds: list[形Array1Dint64], n: int) -> list[tuple[�
 		次Folding += 1
 	return boxOfFoldsWeighted
 
-# TODO remake `generateFolds` from scratch.
 def generateFolds(leafBelow: 形Array1Dint64, leafStart: int, edges: 形Array2Dint64, leafStop: int) -> list[形Array1Dint64]:
 	"""Make each partial folding that inserts the leaves from `leafStart` to `leafStop`.
 
@@ -204,7 +201,6 @@ def generateFolds(leafBelow: 形Array1Dint64, leafStart: int, edges: 形Array2Di
 				leafBelow[leafAbove[leaf]] = leafBelow[leaf]
 	return boxOfFolds
 
-# TODO remake `getGaps` from scratch.
 def getGaps(leafBelow: 形Array1Dint64, leaf: int, edges: 形Array2Dint64) -> numpy.uint64:
 	"""Make the set of leaves below which `leaf` can be inserted.
 
@@ -244,7 +240,6 @@ def getGaps(leafBelow: 形Array1Dint64, leaf: int, edges: 形Array2Dint64) -> nu
 		次Crease += 1
 	return gaps
 
-# TODO remake `makeEdges` from scratch.
 def makeEdges(leafByCoordinate: 形Array2Dint64) -> 形Array2Dint64:
 	"""Make the table of the leaf that each crease connects to each leaf.
 
@@ -274,7 +269,6 @@ def makeEdges(leafByCoordinate: 形Array2Dint64) -> 形Array2Dint64:
 		次Dimension += 1
 	return edges
 
-# TODO remake `makeLeafByCoordinate` from scratch.
 def makeLeafByCoordinate(n: int) -> 形Array2Dint64:
 	"""Number the leaves of an n × n map in a spiral that ends at the center.
 
@@ -314,7 +308,6 @@ def makeLeafByCoordinate(n: int) -> 形Array2Dint64:
 		leaf -= 1
 	return leafByCoordinate
 
-# TODO remake `makeOrbit` from scratch.
 def makeOrbit(leafBelow: 形Array1Dint64, boxOfPermutations: 形Array2Dint64) -> set[tuple[int, ...]]:
 	"""Make the set of partial foldings equivalent to `leafBelow` under the symmetries of the core.
 
@@ -348,7 +341,6 @@ def makeOrbit(leafBelow: 形Array1Dint64, boxOfPermutations: 形Array2Dint64) ->
 		次Permutation += 1
 	return orbit
 
-# TODO remake `makePermutations` from scratch.
 def makePermutations(n: int) -> 形Array2Dint64:
 	"""Make the permutation of the leaves for each of the eight symmetries of the square.
 
