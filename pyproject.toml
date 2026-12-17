@@ -64,7 +64,7 @@ optional-dependencies = { codon = [
 ], oeisdata = [
   "dulwich>=1.2.21",
 ], ortools = [
-  "ortools>=9.15.6755",
+  "ortools>=10.0.0rc1",
 ], pandas = [
   "pandas>=2.3.3",
   "pyarrow>=22.0.0",
@@ -91,7 +91,7 @@ Repository = "https://github.com/hunterhogan/mapFolding.git"
 [dependency-groups]
 development = ["gmpy2-stubs>=2.2.1.5", "ipykernel>=6.30.1", "ipywidgets>=8.1.7", "matplotlib>=3.10.6", "memray>=1.18.0; sys_platform == 'linux'", "mpmath>=1.4.0", "networkx>=3.5", "pandas-stubs>=2.3.2.250926", "polars-mcp>=0.1.1", "py-spy>=0.4.1", "pyarrow-stubs>=20.0.0.20250928", "pytest-cov>=7.0.0", "setuptools>=80.9.0", "types-networkx>=3.5.0.20251001", "types-tqdm>=4.67.0.20250809"]
 sympy = ["mpmath>=1.4.0", "sympy @ git+https://github.com/hunterhogan/sympy@integration"]
-testing = ["dulwich>=1.2.21", "mapFolding[export,testing]", "ortools>=9.15.6755", "polars>=1.44.2", "pytest-env>=1.1.5"]
+testing = ["dulwich>=1.2.21", "mapFolding[export,testing]", "ortools>=10.0.0rc1", "polars>=1.44.2", "pytest-env>=1.1.5"]
 
 [build-system]
 requires = ["setuptools>=80.9.0"]

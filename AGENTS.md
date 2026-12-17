@@ -6,7 +6,7 @@
 - Do not add pytest hooks or application wrappers to reconfigure standard streams.
 - A sandbox `EPERM` while a project command reads a tool installed outside the repository is not a broken project environment. Rerun the same command with escalation so the tool can read its installation.
 - Check types with `pyrefly check`, not `pyright`. `pyrefly` may need escalation to read `C:\Users\hunte\AppData\Roaming\uv\tools\pyrefly`. Do not replace it with a path-based invocation or report that Pyrefly could not run before retrying the activated-environment command with escalation.
-- `.venv` is Python 3.15. PyPI has no OR-Tools wheel for 3.15, so `.venv` editable-installs a local build of Hunter's OR-Tools annotation fork (`C:\clones\ortools`). Fix CP-SAT annotations in the fork, following the OR-Tools knowledge base.
+- `.venv` is Python 3.15. Install OR-Tools from PyPI using the `ortools` extra.
 
 ## Computing terms
 

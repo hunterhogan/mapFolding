@@ -232,7 +232,7 @@ NumPy and Numba are included in the base dependencies. Optional extras add other
 | ------------- | --------------------------------------------------------------------------------- |
 | `pandas`      | Pandas and Arrow meander implementations                                          |
 | `codon`       | [Codon](https://docs.exaloop.io/)-compiled jobs on Linux                          |
-| `ortools`     | Experimental constraint propagation; installed only on Python versions below 3.15 |
+| `ortools`     | Experimental constraint propagation using OR-Tools                                |
 | `testing`     | Everything that `mapFolding.tests` imports, for testing your own algorithms       |
 | `development` | Profiling, notebooks, type stubs, and development tools                           |
 
