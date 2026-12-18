@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 	pytest.param('', {
 		'mapFolding.algorithms.constraintPropagation': 'ortools',
 		'mapFolding.algorithms.matrixMeandersPandas': 'pandas',
+		'mapFolding.algorithms.matrixMeandersPolars': 'polars',
 		'mapFolding.kitAST.linux': 'lief',
 		'mapFolding.kitAST.oeis._exportFunctions': 'pydantic',
 		'mapFolding.kitGit': 'dulwich',
@@ -43,6 +44,7 @@ def test_dependencies(commandImport: list[str], extra: str, expected: Mapping[st
 	pytest.param('oeisdata', {'mapFolding.kitGit'}, id='oeisdata'),
 	pytest.param('ortools', {'mapFolding.algorithms.constraintPropagation'}, id='ortools'),
 	pytest.param('pandas', {'mapFolding.algorithms.matrixMeandersPandas', 'mapFolding.synthesized.matrixMeanders.prunePandas'}, id='pandas'),
+	pytest.param('polars', {'mapFolding.algorithms.matrixMeandersPolars'}, id='polars'),
 	pytest.param('testing', {'mapFolding.tests', 'mapFolding.tests.conftest', 'mapFolding.tests.conftestAnnex'}, id='testing'),
 ))
 def test_optionalDependencies(commandImport: list[str], extra: str, boxOfModule: set[str]) -> None:

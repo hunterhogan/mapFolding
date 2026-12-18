@@ -48,7 +48,7 @@ from mapFolding.beDRY import getTotalLeaves, validateMapShape
 from mapFolding.dataStructures import makeConnectionGraph, makeDataContainer
 from mapFolding.filters import choicesLeaf吗, leafInChoicesLeaf吗, leaf吗, 是valid
 from mapFolding.theTypes import (
-	Folding, LeafSpace, Pile, 形ArcCode, 形ArrayElephino1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形Elephino, 形Meanders, 形TotalFolds,
+	Folding, LeafSpace, Pile, 形ArcCode, 形ArrayElephino1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形BoundaryValues, 形Elephino, 形Meanders, 形TotalFolds,
 	形TotalLeaves)
 from math import prod
 from operator import attrgetter, methodcaller
@@ -1453,6 +1453,9 @@ class StateMeanders:
 		Mutable target cursor whose interpretation depends on the algorithm.
 	countAddend : int = 0
 		Completed counting contributions removed from the active lookup.
+	lookupBoundaryValues : dict[int, 形BoundaryValues]
+		The size of each transfer, keyed by `boundary + 1` after the transfer, so the starting arch
+		codes have the key `n`. Only `mapFolding.algorithms.matrixMeandersPolars` records them.
 	totalMeanders : int
 		Sum of active counts and completed contributions; the sequence term after counting finishes.
 
@@ -1503,6 +1506,8 @@ class StateMeanders:
 	"""What is being indexed depends on the algorithm flavor."""
 	countAddend: int = 0
 	"""Retain completed counting contributions removed from the active computation."""
+	lookupBoundaryValues: dict[int, 形BoundaryValues] = dataclasses.field(default_factory=dict[int, 形BoundaryValues])
+	"""The size of each transfer, keyed by the boundary in `research/matrixMeanders/data/nBoundaryArc.csv`."""
 
 	def reduceBoundary(self) -> None:
 		"""Advance to the next transfer step by reducing the boundary.

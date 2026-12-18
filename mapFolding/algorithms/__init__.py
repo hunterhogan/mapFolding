@@ -26,6 +26,8 @@ matrixMeandersNumPy
 	Count meanders with NumPy array storage.
 matrixMeandersPandas
 	Count meanders with Pandas table storage.
+matrixMeandersPolars
+	Count meanders with Polars queries that stream Parquet storage.
 matrixMeandersShare
 	Initialize meander states, check integer capacity, and prune dictionary states.
 permutations
