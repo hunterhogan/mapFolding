@@ -30,7 +30,7 @@ You can use the package to calculate sequence terms, dissect an algorithm's stat
 | Inspect or change a computation      | [`dataBaskets.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/dataBaskets.py) describes the state containers; [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/) contains source implementations. |
 | Transform or specialize an algorithm | [`kitAST/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/kitAST/) generates variants and jobs, with derived implementations in [`synthesized/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/synthesized/).                |
 | Explore a different search strategy  | [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/) contains elimination, constraint propagation, and insertion; package modules provide search-space analysis.                                                        |
-| Validate a new implementation        | [`tests/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/tests/) compares implementations with known sequence values; [another package can use its fixtures](#test-your-own-algorithms-with-the-mapfolding-tests).                          |
+| Validate a new implementation        | [`tests/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/tests/) compares implementations with known sequence values; [another package can use its fixtures](#test-your-own-algorithms-with-the-mapfolding-tests).                            |
 
 The module, function, and class docstrings explain parameters, state layouts, mathematical relationships, and implementation details. Use them when choosing an experiment or following a computation through the package.
 
@@ -228,13 +228,13 @@ pip install mapFolding
 
 NumPy and Numba are included in the base dependencies. Optional extras add other implementations and development tools:
 
-| Extra         | Purpose                                                                           |
-| ------------- | --------------------------------------------------------------------------------- |
-| `pandas`      | Pandas and Arrow meander implementations                                          |
-| `codon`       | [Codon](https://docs.exaloop.io/)-compiled jobs on Linux                          |
-| `ortools`     | Experimental constraint propagation using OR-Tools                                |
-| `testing`     | Everything that `mapFolding.tests` imports, for testing your own algorithms       |
-| `development` | Profiling, notebooks, type stubs, and development tools                           |
+| Extra         | Purpose                                                                     |
+| ------------- | --------------------------------------------------------------------------- |
+| `pandas`      | Pandas and Arrow meander implementations                                    |
+| `codon`       | [Codon](https://docs.exaloop.io/)-compiled jobs on Linux                    |
+| `ortools`     | Experimental constraint propagation using OR-Tools                          |
+| `testing`     | Everything that `mapFolding.tests` imports, for testing your own algorithms |
+| `development` | Profiling, notebooks, type stubs, and development tools                     |
 
 For example:
 
@@ -302,8 +302,8 @@ import pytest
 
 @pytest.mark.parametrize('oeisID, n', tuple(CartesianProduct(('A001417',), range(3, 7))))
 def test_doTheNeedful(oeisID: str, n: int, expected: int) -> None:
-	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
-	assertEqualTo(counting.doTheNeedful(StateMapFolding(mapShape)).totalFolds, expected, counting.doTheNeedful.__name__, mapShape)
+    mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
+    assertEqualTo(counting.doTheNeedful(StateMapFolding(mapShape)).totalFolds, expected, counting.doTheNeedful.__name__, mapShape)
 ```
 
 Each fixture in [`mapFolding/tests/conftest.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/conftest.py) documents what it yields, and [`mapFolding/tests/__init__.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/__init__.py) describes the samples that the distribution includes.

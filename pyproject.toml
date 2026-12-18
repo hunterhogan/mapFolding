@@ -69,7 +69,7 @@ optional-dependencies = { codon = [
   "pandas>=2.3.3",
   "pyarrow>=22.0.0",
 ], polars = [
-  "polars>=1.44.2",
+  "polars>=2.0.0",
 ], testing = [
   "hypothesis>=6.140.3",
   "packaging>=25.0",
