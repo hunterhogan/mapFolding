@@ -95,8 +95,8 @@ def test_countFoldsSymmetric(oeisID: OEISid, n: int, flow: LiteralString, expect
 	assertEqualTo(countFoldsSymmetric(mapShape, flow), expected, countFoldsSymmetric.__name__, mapShape, flow)
 
 @pytest.mark.parametrize('flow, n, kind, oeisID', tuple(chain(
-	CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy'), (1, 2, 3, 11, 20, 30), ('semi',), ('A000682',))
-	, CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy'), (1, 2, 3, 11, 20, 30), ('meanders',), ('A005316',))
+	CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 30), ('semi',), ('A000682',))
+	, CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 30), ('meanders',), ('A005316',))
 	, CartesianProduct(('prune', 'pruneNumPy'), (1, 2, 3, 22, 23, 30), ('semi',), ('A000682',))
 	, CartesianProduct(('prunePandas',), (1, 2, 3, 22, 23), ('semi',), ('A000682',))
 	, (pytest.param('prunePandas', 30, 'semi', 'A000682', marks=pytest.mark.xfail(strict=True, raises=UserWarning

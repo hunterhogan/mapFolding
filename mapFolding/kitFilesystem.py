@@ -24,6 +24,8 @@ Functions
 		saveTotalFAILearly
 			Leave a test value at a new output path before counting.
 	Temporary files
+		makeDirectoryTemporary
+			Create a directory with automatic cleanup.
 		openFileTemporary
 			Open a binary file with automatic cleanup.
 	Write
@@ -81,7 +83,7 @@ from operator import itemgetter
 from pathlib import Path, PurePath, PurePosixPath
 from platformdirs import user_data_dir
 from sys import modules as sysModules, stdout
-from tempfile import TemporaryFile
+from tempfile import TemporaryDirectory, TemporaryFile
 from typing import TYPE_CHECKING
 import os
 
@@ -345,6 +347,33 @@ def saveTotalFAILearly[形PathLike: PathLike[str]](pathFilename: 形PathLike) ->
 	return pathFilename
 
 #======== Temporary files ==========================================================================
+
+def makeDirectoryTemporary(pathParent: PathLike[str] | None = None) -> TemporaryDirectory[str]:
+	"""Create a directory with automatic cleanup.
+
+	(AI generated docstring)
+
+	You can use the directory for temporary files that a consumer opens by name, such as Parquet
+	files that Polars writes and scans. Use the returned object as a context manager or call its
+	`cleanup` method: either removes the directory and everything in it.
+
+	Parameters
+	----------
+	pathParent : PathLike[str] | None = None
+		Existing directory that holds the new directory. `None` selects the temporary directory of
+		Python's `tempfile` module.
+
+	Returns
+	-------
+	directoryTemporary : TemporaryDirectory[str]
+		The new, empty directory; its `name` is the path.
+
+	See Also
+	--------
+	`openFileTemporary`
+		Open one binary file that a consumer uses through its file object.
+	"""
+	return TemporaryDirectory(dir=pathParent)
 
 def openFileTemporary() -> IO[bytes]:
 	"""Open a binary temporary file with automatic cleanup.

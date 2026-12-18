@@ -302,7 +302,7 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 def countMeanders(
 	kind: Literal['closed', 'meander shapes', 'meanders', 'semi', 'symmetric'] | LiteralString | None = None
 	, n: int | None = None
-	, flow: Literal['matrixMeanders', 'matrixNumPy', 'matrixPandas', 'prune', 'pruneNumPy', 'prunePandas'
+	, flow: Literal['matrixMeanders', 'matrixNumPy', 'matrixPandas', 'matrixPolars', 'prune', 'pruneNumPy', 'prunePandas'
 		, 'matrixAxisPile', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisPileNumPy', 'matrixAxisPileOrbit'
 		, 'matrixAxisStripGap', 'matrixAxisStripGapOrbit'] | LiteralString | None = None
 	, pathLikeWrite: PathLike[str] | None = None
@@ -339,7 +339,7 @@ def countMeanders(
 		implementation. The completed state holds the A077055 term in `countAddend`.
 	n : int | None = None
 		Sequence index when `state` is absent. This function does not validate the index range.
-	flow : Literal['matrixMeanders', 'matrixNumPy', 'matrixPandas', 'prune', 'pruneNumPy', 'prunePandas'] | LiteralString | None = None
+	flow : Literal['matrixMeanders', 'matrixNumPy', 'matrixPandas', 'matrixPolars', 'prune', 'pruneNumPy', 'prunePandas'] | LiteralString | None = None
 		Counting implementation. Pruning variants use known diagonal contributions. `None`,
 		`'matrixMeanders'`, and unrecognized values select the source transfer algorithm.
 	pathLikeWrite : PathLike[str] | None = None
@@ -451,6 +451,8 @@ def countMeanders(
 				from mapFolding.algorithms.matrixMeandersNumPy import doTheNeedful
 			case 'matrixPandas':
 				from mapFolding.algorithms.matrixMeandersPandas import doTheNeedful
+			case 'matrixPolars':
+				from mapFolding.algorithms.matrixMeandersPolars import doTheNeedful
 			case 'matrixMeanders' | _:
 				from mapFolding.algorithms.matrixMeanders import doTheNeedful
 

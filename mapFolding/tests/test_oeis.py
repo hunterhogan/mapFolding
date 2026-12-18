@@ -88,7 +88,7 @@ def test_oeisIDfor_n(oeisID: OEISid, n: int, f: LiteralString | None, expected: 
 	, CartesianProduct(('A001417', 'A195646'), (0,), boxOfFlowsMapFolding)
 	, CartesianProduct(('A001418',), (1,), boxOfFlowsMapFolding)
 	, CartesianProduct(('A000682',), (1, 3)
-		, (boxOfFlowsMeanders := ('matrixMeanders', 'matrixNumPy', 'matrixPandas', 'prune', 'pruneNumPy', 'prunePandas')))
+		, (boxOfFlowsMeanders := ('matrixMeanders', 'matrixNumPy', 'matrixPandas', 'matrixPolars', 'prune', 'pruneNumPy', 'prunePandas')))
 	, CartesianProduct(('A005316',), (0, 3), boxOfFlowsMeanders)
 	, CartesianProduct(('A007822',), (1, 3), (
 		'algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip'

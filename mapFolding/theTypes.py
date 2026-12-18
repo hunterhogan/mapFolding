@@ -51,6 +51,10 @@ Matrix meanders
 		Describe an arch-code array of unrestricted rank.
 	形ArrayArcCode1D
 		Describe a one-axis arch-code array.
+	形BoundaryValues
+		Record the size of the transfer that produced one boundary.
+	形DatatypePolars
+		Select unsigned Polars storage for arch codes and meander counts.
 	形Meanders
 		Select unsigned 64-bit storage for meander counts.
 Domain integer aliases
@@ -92,12 +96,13 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from gmpy2 import mpz
 from numpy import dtype, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16, uint64 as numpy_uint64
-from typing import TYPE_CHECKING, TypeVar
+from typing import NamedTuple, TYPE_CHECKING, TypeVar
 from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit, identifierDotAttribute
 	from mapFolding.kitAST import Settings形
+	import polars
 	from mapFolding.kitAST.numba.kitNumba import ParametersNumba
 	from numpy import bool as numpy_bool, intp as numpy_intp
 	from os import PathLike
@@ -231,6 +236,35 @@ This alias describes a NumPy array containing `形ArcCode`.
 The annotation
 does not enforce axis lengths or validate values at runtime.
 """
+
+class 形BoundaryValues(NamedTuple):
+	"""Record the size of the transfer that produced the arch codes of one boundary.
+
+	(AI generated docstring)
+
+	The fields have the names of the columns of `research/matrixMeanders/data/nBoundaryArc.csv`. The
+	record of the starting arch codes has zero `buckets`.
+
+	Attributes
+	----------
+	buckets : int
+		Successor arch codes, with repetition, that the transfer kept before it summed the counts of
+		each arch code.
+	arcCodes : int
+		Distinct arch codes after the transfer.
+	bitWidthArcCode : int
+		Bit length of the largest arch code.
+	bitWidthMeanders : int
+		Bit length of the largest count.
+	"""
+
+	buckets: int
+	arcCodes: int
+	bitWidthArcCode: int
+	bitWidthMeanders: int
+
+type 形DatatypePolars = type[polars.UInt64 | polars.UInt128]
+"""The unsigned Polars integer types that store `arcCode` and `meanders`."""
 
 #================== Flexible `TypeAlias` for granular control over fixed-width integers ===========
 
