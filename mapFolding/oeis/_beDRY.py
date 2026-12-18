@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+from configparser import ConfigParser, SectionProxy, UNNAMED_SECTION
 from functools import partial
-from humpy_cytoolz import compose, groupby as toolz_groupby, take, valmap
-from hunterMakesPy import errorL33T
-from itertools import chain, filterfalse, repeat
+from humpy_cytoolz import compose, groupby as toolz_groupby, valmap
+from itertools import chain, repeat, starmap
 from operator import itemgetter, methodcaller
 from typing import cast as ILiterallyPromiseLiteralLiterallyMeansLiteral, LiteralString, TYPE_CHECKING
+from Z0Z_tools import DOTitems
 
 if TYPE_CHECKING:
 	from collections.abc import Mapping, Sequence
@@ -29,52 +30,16 @@ def format_bFile(sequence: Mapping[int, int]) -> str:
 	contents : str
 		Sorted b-file records, or an empty string when no terms are supplied.
 	"""
-	return ''.join(map(lambda term: f"{term[0]} {term[1]}\n", sorted(sequence.items())))
+	#=SIN= sorted: b-file records must be written in ascending index order.
+	return ''.join(starmap('{} {}\n'.format, sorted(DOTitems(sequence))))
 
 def parse_bFile(oeisData: str) -> dict[int, int]:
-	"""Parse OEIS b-file text into a dictionary of sequence indices and values.
-
-	(AI generated docstring)
-
-	You can use this function to convert downloaded or cached OEIS b-file text into integer
-	index-value pairs. This function returns the parsed dictionary, with a sentinel entry when
-	`oeisData` is the empty string.
-
-	Line Parsing
-	------------
-	Each line is stripped before empty lines and lines starting with `'#'` are removed. Indented
-	comments and whitespace-only lines are therefore ignored.
-
-	Each remaining line is split on whitespace. Only the first two fields are converted to
-	integers; additional fields are ignored. Repeated indices keep the last value at the first
-	occurrence's dictionary position. The function does not sort indices or check that indices
-	are consecutive.
-
-	Parameters
-	----------
-	oeisData : str
-		Text containing integer index-value pairs, or the empty string when no text is available.
-
-	Returns
-	-------
-	sequence : dict[int, int]
-		Parsed integer pairs. The empty string returns `{-errorL33T: -errorL33T}`, using
-		`hunterMakesPy.errorL33T`. Nonempty text that leaves no data lines after filtering,
-		including whitespace-only input or recognized comment-only input, returns an empty
-		dictionary instead.
-
-	Malformed Lines
-	---------------
-	This function propagates `ValueError` from dictionary construction if a retained line has
-	fewer than two fields, or from integer conversion if either of the first two fields cannot
-	be converted to an integer.
-	"""
-	n_aOFn: dict[int, int] = {-errorL33T: -errorL33T}
-	if oeisData:
-		n_aOFn = dict(map(compose(tuple[int, int], partial(map, int), partial(take, 2))
-					, map(methodcaller('split'), filterfalse(methodcaller('startswith', '#'), filter(None, map(str.strip, oeisData.splitlines())))
-		)))
-	return n_aOFn
+	parser: ConfigParser = ConfigParser(allow_unnamed_section=True, delimiters=(' ', '\t'), comment_prefixes=('#',)
+		, inline_comment_prefixes=('#',), interpolation=None)
+	parser.add_section(UNNAMED_SECTION)
+	parser.read_file(map(str.strip, oeisData.splitlines()))
+	section: SectionProxy = parser[UNNAMED_SECTION]
+	return dict(zip(map(int, section), map(int, section.values()), strict=True))
 
 def parseEntry(entry: str) -> dict[str, list[str]]:
 	return valmap(compose(list, partial(map, itemgetter(2))), toolz_groupby(itemgetter(0), map(methodcaller('split', None, 2), entry.splitlines())))

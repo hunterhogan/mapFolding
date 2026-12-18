@@ -334,11 +334,10 @@ These are my computation plans and estimates for my hardware, including work wit
 
 Computation times assume:
 
-1. No power interruptions. (I don't have a UPS, and in the last two months the longest gap between power interruptions was 8 days 6 hours.)
-2. No system crashes.
-3. Single-core computations are given priority over other tasks.
-4. The core of single-core computations is regularly boosted.
-5. No heat issues.
+1. No system crashes.
+2. Single-core computations are given priority over other tasks.
+3. The core of single-core computations is regularly boosted.
+4. No heat issues.
 
 ## Maintainer's working notes
 
@@ -352,17 +351,14 @@ This is my ongoing to-do list across this package and related projects. It recor
 3. Symmetric 1xn
     1. Symmetry algorithm is too slow.
     2. Asynchronous + accelerated doesn't work yet.
-4. Matrix Meanders
-    1. Rebuild the Polars meander implementation because it's broken.
-    2. I hate `getTotalBuckets` but it _should_ be a brilliant function.
-5. Permutations
+4. Permutations
     1. The base algorithm is a dumpster fire.
     2. Bilateral concurrent can't produce a folding, but uses too much memory and is too slow to count folds.
-6. Reduce arches: slower than counting by hand.
-7. Constraint propagation or SAT
+5. Reduce arches: slower than counting by hand.
+6. Constraint propagation or SAT
     1. ortools won't apply concurrency, and I don't know how to think about divisions of the problem space that actually reduce computation time.
     2. Understanding other packages is harder than a self-enema with a firehouse.
-8. 2^n-dimensional (aka elimination by crease)
+7. 2^n-dimensional (aka elimination by crease)
     1. Computation algorithms needed for: conditional predecessors, conditional successors, DomainLeaf
      首零Plus零 in dimension零, the range of a pile (aka pile options, aka choices leaf), pinPile二
      ByCrease, pinPile二Ante首ByCrease, and pinPile零Ante首零AfterDepth4.
@@ -372,8 +368,8 @@ This is my ongoing to-do list across this package and related projects. It recor
     5. Fastest algorithm for 2^5. Can't complete 2^6. I mean, wtf?
     6. `PermutationSpace` and its OOP structure: I don't really know what I am doing.
     7. The reduce-it concept is strong: reorient more code around it. Resolve the tension with `PermutationSpace._solidifyLeafSpace()`.
-9. Elimination: atrophied.
-10. Insert leaves: But for the data storage, it would be powerful. IDK anything about data compression. I lost the code I wrote for the notation I created to store graphs, and it seems I am too stupid to recreate or reverse engineer my own code from my own files AND OTHER FUNCTIONS. fml. Ironically, LLMs can't figure it out either because I guess my idea was novel. F.M.L.
+8. Elimination: atrophied.
+9. Insert leaves: But for the data storage, it would be powerful. IDK anything about data compression. I lost the code I wrote for the notation I created to store graphs, and it seems I am too stupid to recreate or reverse engineer my own code from my own files AND OTHER FUNCTIONS. fml. Ironically, LLMs can't figure it out either because I guess my idea was novel. F.M.L.
 
 Hunter, this list is incomplete: you quit writing after you got upset. Resume at mapFolding.kitAST.
 
