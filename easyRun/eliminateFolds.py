@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from mapFolding.basecamp import eliminateFolds
 from mapFolding.kitTerminal import printEasyRunHeader
-from mapFolding.oeis import makeMapShape, printEasyRunBenchmark
+from mapFolding.oeis import makeMapShape, printEasyRunBenchmark, updateValuesKnown
 from typing import TYPE_CHECKING
 import time
 
@@ -28,3 +28,4 @@ if __name__ == "__main__":
 		computed: int = eliminateFolds(mapShape=mapShape, pathLikeWrite=pathLikeWrite, CPUlimit=CPUlimit, flow=flow)
 
 		printEasyRunBenchmark(oeisID, n, computed, timeStart, ratio=ratio)
+		updateValuesKnown(oeisID, {n: computed})
