@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from mapFolding.basecamp import countMeanders
 from mapFolding.kitTerminal import printEasyRunHeader
-from mapFolding.oeis import oeisName, printEasyRunBenchmark
+from mapFolding.oeis import oeisName, printEasyRunBenchmark, updateValuesKnown
 from mapFolding.theSSOT import settingsPackage
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -60,6 +60,7 @@ if __name__ == '__main__':
 			countTotal: int = state.totalMeanders
 
 			printEasyRunBenchmark(oeisID, n, countTotal, timeStart, ratio=ratio)
+			updateValuesKnown(oeisID, {n: countTotal})
 
 r"""
 

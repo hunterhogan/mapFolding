@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from mapFolding.basecamp import countMeanders
 from mapFolding.kitTerminal import printEasyRunHeader
-from mapFolding.oeis import oeisName, printEasyRunBenchmark
+from mapFolding.oeis import oeisName, printEasyRunBenchmark, updateValuesKnown
 from research.matrixMeanders.boundaryValues import writeBoundaryValues
 from typing import TYPE_CHECKING
 import time
@@ -30,6 +30,7 @@ if __name__ == '__main__':
 			writeBoundaryValues(state)
 
 			printEasyRunBenchmark(oeisID, n, state.totalMeanders, timeStart)
+			updateValuesKnown(oeisID, {n: state.totalMeanders})
 
 r"""
 
