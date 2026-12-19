@@ -17,44 +17,44 @@ Functions
 		Deconstruct piles until the permutation spaces are numerous enough to share among workers.
 	doTheNeedful
 		Count folding representatives across concurrently solved permutation spaces.
+	solvePermutationSpaces
+		Solve permutation spaces concurrently, and solve again the branches of each one that `count` deconstructs.
 
 """
 
 from __future__ import annotations
 
-from concurrent.futures import as_completed, ProcessPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from functools import cache
 from hashlib import blake2b
-from humpy_cytoolz import last
-from itertools import chain, pairwise, product as CartesianProduct
+from humpy_cytoolz import compose, identity, last
+from itertools import chain, filterfalse, pairwise, product as CartesianProduct
 from mapFolding import leafOrigin, pileOrigin
 from mapFolding.beDRY import defineProcessorLimit, mapShapeIs2上nDimensions, mapShapeLengthsAreEqual, validateMapShape
 from mapFolding.choicesLeaf import getIteratorOfLeaves, getLookupChoicesLeaf
 from mapFolding.creases import getLeavesCreaseAnte, getLeavesCreasePost
 from mapFolding.dataBaskets import PermutationSpace, StateElimination
-from mapFolding.kitFilesystem import filterPathAbsent, getPathRootJobDEFAULT, makePathFilename, makePathFilenameFolds, streamAlbum, writeAlbum
+from mapFolding.kitFilesystem import getPathRootJobDEFAULT, makePathFilename, makePathFilenameFolds, streamAlbum, writeAlbum
 from mapFolding.kitHuggingFace import locatePathFAILearly
 from mapFolding.leafDomains import getDomainLeaf
 from mapFolding.measure import 工dimensionTail, 工dimension首零
 from mapFolding.reduceIt import boxOfFunctionsReductionDEFAULT
 from mapFolding.theSSOT import settingsPackage
-from math import factorial, prod
-from more_itertools import first, locate
-from operator import methodcaller
+from math import factorial, inf, prod
+from more_itertools import first, locate, partition
+from operator import attrgetter, methodcaller
 from ortools.sat.python import cp_model
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from tqdm import tqdm
 from typing import TYPE_CHECKING
 from Z0Z_tools import DOTvalues
 
 if TYPE_CHECKING:
-	from collections.abc import Iterable
-	from concurrent.futures import Future
+	from collections.abc import Callable, Iterable, Iterator
 	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.theTypes import Folding, Leaf, Pile
-	from pathlib import Path
 
-def count(state: StateElimination) -> StateElimination:
+def count(state: StateElimination, secondsLimit: float = inf) -> StateElimination:
 	"""Solve one permutation space and collect its folding representatives.
 
 	(AI generated docstring)
@@ -77,18 +77,23 @@ def count(state: StateElimination) -> StateElimination:
 
 	Solver completion
 	-----------------
-	You can enumerate solutions without a configured time limit. The solver branches on the piles in
-	pile order. You receive no solver status, and no status check is performed.
+	The solver branches on the piles in pile order. If the solver enumerates every solution within
+	`secondsLimit`, you receive the solutions. Otherwise, you receive no solutions, and
+	`state.boxOfPermutationSpace` holds the branches of `state.permutationSpace` from
+	`deconstructPilesForTasks`, which together hold every solution.
 
 	Parameters
 	----------
 	state : StateElimination
 		Elimination state whose workbench permutation space supplies a leaf or leaf choices for every pile.
+	secondsLimit : float = inf
+		Time that the solver can spend before it stops and you receive branches instead of solutions.
 
 	Returns
 	-------
 	state : StateElimination
-		The same state with `groupsOfFolds`, `boxOfFolding`, and symmetry multipliers updated.
+		The same state with symmetry multipliers updated, and with either `groupsOfFolds` and
+		`boxOfFolding` or `boxOfPermutationSpace` updated.
 
 	"""
 	model = cp_model.CpModel()
@@ -301,6 +306,7 @@ def count(state: StateElimination) -> StateElimination:
 	solver.parameters.num_workers = 1
 	solver.parameters.search_branching = cp_model.FIXED_SEARCH
 	solver.parameters.linearization_level = 0
+	solver.parameters.max_time_in_seconds = secondsLimit
 
 	solver.parameters.log_search_progress = False
 
@@ -331,10 +337,11 @@ def count(state: StateElimination) -> StateElimination:
 			self.boxOfFolding.append([self.value(leaf) for leaf in self._listOfIndicesLeafInPilingsOrder])
 
 	foldingCollector = FoldingCollector(boxOfLeavesInPileOrder)
-	solver.solve(model, foldingCollector)
-
-	state.groupsOfFolds = len(foldingCollector.boxOfFolding)
-	state.boxOfFolding = list(map(tuple, foldingCollector.boxOfFolding))
+	if solver.solve(model, foldingCollector) in {cp_model.OPTIMAL, cp_model.INFEASIBLE}:
+		state.groupsOfFolds = len(foldingCollector.boxOfFolding)
+		state.boxOfFolding = list(map(tuple, foldingCollector.boxOfFolding))
+	else:
+		state.boxOfPermutationSpace = deconstructPilesForTasks(StateElimination(state.mapShape, boxOfPermutationSpace=[state.permutationSpace]), 2).boxOfPermutationSpace
 
 	return state
 
@@ -395,12 +402,57 @@ def _makeStateWithTasks(mapShape: tuple[int, ...], workersMaximum: int) -> State
 tasksPerWorker: int = 16
 """Number of permutation spaces for each worker process: more spaces balance the workers, and each space costs one model."""
 
+secondsPerTask: float = 900
+"""Time that a worker spends on one permutation space before `count` deconstructs it into more tasks."""
+
+def solvePermutationSpaces(mapShape: tuple[int, ...], boxOfPermutationSpace: Iterable[PermutationSpace], workersMaximum: int
+	, selectPermutationSpaces: Callable[[Iterable[PermutationSpace]], Iterable[PermutationSpace]] = identity) -> Iterator[StateElimination]:
+	"""Solve permutation spaces concurrently, and solve again the branches of each one that `count` deconstructs.
+
+	(AI generated docstring)
+
+	You can submit each permutation space to `count` with the time limit `secondsPerTask` in a separate
+	worker process. When `count` returns branches instead of solutions, you submit the branches. A few
+	permutation spaces can hold most of the solutions, and no measure of a permutation space predicts
+	which, so the time limit is what keeps every worker busy until the end.
+
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		Dimension lengths.
+	boxOfPermutationSpace : Iterable[PermutationSpace]
+		Disjoint permutation spaces to solve.
+	workersMaximum : int
+		Positive maximum number of worker processes.
+	selectPermutationSpaces : Callable[[Iterable[PermutationSpace]], Iterable[PermutationSpace]] = identity
+		Selects the permutation spaces to submit from each group: the supplied permutation spaces and the
+		branches of each deconstructed permutation space.
+
+	Yields
+	------
+	sherpa : StateElimination
+		The result of `count` for each submitted permutation space, in the order the workers finish, with
+		either solutions or branches.
+	"""
+	with ProcessPoolExecutor(workersMaximum) as concurrencyManager:
+
+		def submitTasks(boxOfPermutationSpace: Iterable[PermutationSpace]) -> set[Future[StateElimination]]:
+			return {concurrencyManager.submit(count, StateElimination(mapShape, permutationSpace=permutationSpace), secondsPerTask)
+				for permutationSpace in selectPermutationSpaces(boxOfPermutationSpace)}
+
+		claimTicketsPending: set[Future[StateElimination]] = submitTasks(boxOfPermutationSpace)
+		while claimTicketsPending:
+			claimTicketsDone, claimTicketsPending = wait(claimTicketsPending, return_when=FIRST_COMPLETED)
+			boxOfSherpa: list[StateElimination] = list(map(Future.result, claimTicketsDone))
+			claimTicketsPending |= submitTasks(chain.from_iterable(map(attrgetter('boxOfPermutationSpace'), boxOfSherpa)))
+			yield from boxOfSherpa
+
 def doTheNeedful(state: StateElimination, workersMaximum: int) -> StateElimination:
 	"""Count folding representatives across concurrently solved permutation spaces.
 
-	You can submit each active permutation space to `count` in a separate task and accumulate task
-	counts in `state.groupsOfFolds`. When you supply no active spaces, you start with origin pinning and
-	default reductions, and you deconstruct piles with `deconstructPilesForTasks`.
+	You can solve each active permutation space with `solvePermutationSpaces` and accumulate the counts
+	in `state.groupsOfFolds`. When you supply no active spaces, you start with origin pinning and default
+	reductions, and you deconstruct piles with `deconstructPilesForTasks`.
 
 	Result collection
 	-----------------
@@ -430,23 +482,15 @@ def doTheNeedful(state: StateElimination, workersMaximum: int) -> StateEliminati
 		state.boxOfPermutationSpace = _makeStateWithTasks(state.mapShape, workersMaximum).boxOfPermutationSpace
 
 	state.permutationSpace = PermutationSpace()
-	with ProcessPoolExecutor(workersMaximum) as concurrencyManager:
+	boxOfPermutationSpace: list[PermutationSpace] = state.boxOfPermutationSpace
+	state.boxOfPermutationSpace = []
 
-		boxOfClaimTickets: list[Future[StateElimination]] = [
-			concurrencyManager.submit(count, StateElimination(state.mapShape, permutationSpace=permutationSpace))
-				for permutationSpace in state.boxOfPermutationSpace
-		]
-
-		state.boxOfPermutationSpace = []
-
-		for claimTicket in tqdm(as_completed(boxOfClaimTickets), total=len(boxOfClaimTickets), disable=False, desc=f"PermutationSpace {len(boxOfClaimTickets)}"):
-			sherpa: StateElimination = claimTicket.result()
-
-			state.groupsOfFolds += sherpa.groupsOfFolds
-			state.Theorem2aMultiplier = sherpa.Theorem2aMultiplier
-			state.Theorem2Multiplier = sherpa.Theorem2Multiplier
-			state.Theorem3Multiplier = sherpa.Theorem3Multiplier
-			state.Theorem4Multiplier = sherpa.Theorem4Multiplier
+	for sherpa in tqdm(solvePermutationSpaces(state.mapShape, boxOfPermutationSpace, workersMaximum), desc='PermutationSpace'):
+		state.groupsOfFolds += sherpa.groupsOfFolds
+		state.Theorem2aMultiplier = sherpa.Theorem2aMultiplier
+		state.Theorem2Multiplier = sherpa.Theorem2Multiplier
+		state.Theorem3Multiplier = sherpa.Theorem3Multiplier
+		state.Theorem4Multiplier = sherpa.Theorem4Multiplier
 
 	return state
 
@@ -455,17 +499,19 @@ def collectAlbum(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	(AI generated docstring)
 
-	You can solve each permutation space from `deconstructPilesForTasks` with `count` in a separate worker
-	process and save the foldings in ascending order with `mapFolding.kitFilesystem.writeAlbum`. You use
-	the shared `settingsPackage.pathAlbum` as the output directory. You receive progress output.
+	You can solve the permutation spaces from `deconstructPilesForTasks` with `solvePermutationSpaces`
+	and save the foldings in ascending order with `mapFolding.kitFilesystem.writeAlbum`. You use the
+	shared `settingsPackage.pathAlbum` as the output directory. You receive progress output.
 
 	Resumable Collection
 	--------------------
-	Each permutation space writes its foldings to its own part album as soon as its worker finishes. The
-	part albums are in a directory of `mapFolding.kitFilesystem.getPathRootJobDEFAULT`, and the name of
-	each part album is a digest of the pinned leaves of its permutation space. If the computation stops,
-	the next call solves only the permutation spaces without a part album. The part albums remain after
-	the album is written.
+	Each permutation space whose solutions `count` enumerates writes them to its own part album as soon
+	as its worker finishes. The part albums are in a directory of
+	`mapFolding.kitFilesystem.getPathRootJobDEFAULT`, and the name of each part album is a digest of the
+	pinned leaves of its permutation space. If the computation stops, the next call solves only the
+	permutation spaces without a part album; a permutation space that `count` deconstructed has no part
+	album, so the next call deconstructs it again and solves only its branches without a part album. The
+	part albums remain after the album is written.
 
 	Parameters
 	----------
@@ -499,24 +545,25 @@ def collectAlbum(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	workersMaximum: int = defineProcessorLimit(CPUlimit)
 
 	pathParts: Path = getPathRootJobDEFAULT() / 'constraintPropagation' / relativePathAlbum.stem
+	boxOfPathFilenamePartExisting: list[Path] = []
 
 	def makePathFilenamePart(permutationSpace: PermutationSpace) -> Path:
 		#=SIN= `sorted`: the digest names a permutation space only if its pinned leaves are in one order.
 		return makePathFilename(pathParts, blake2b(repr(sorted(permutationSpace.pinnedLeaves().items())).encode(), digest_size=8).hexdigest(), suffix='.album')
 
-	boxOfPermutationSpace: list[PermutationSpace] = _makeStateWithTasks(mapShape, workersMaximum).boxOfPermutationSpace
-	boxOfPermutationSpaceAbsent: tuple[PermutationSpace, ...] = filterPathAbsent(boxOfPermutationSpace, makePathFilenamePart)
+	def selectPermutationSpacesAbsent(boxOfPermutationSpace: Iterable[PermutationSpace]) -> Iterable[PermutationSpace]:
+		boxOfPermutationSpaceAbsent, boxOfPermutationSpacePresent = partition(compose(Path.exists, makePathFilenamePart), boxOfPermutationSpace)
+		boxOfPathFilenamePartExisting.extend(map(makePathFilenamePart, boxOfPermutationSpacePresent))
+		return boxOfPermutationSpaceAbsent
 
-	with ProcessPoolExecutor(workersMaximum) as concurrencyManager:
-		lookupPathFilenamePart: dict[Future[StateElimination], Path] = {
-			concurrencyManager.submit(count, StateElimination(mapShape, permutationSpace=permutationSpace)): makePathFilenamePart(permutationSpace)
-				for permutationSpace in boxOfPermutationSpaceAbsent
-		}
-		for claimTicket in tqdm(as_completed(lookupPathFilenamePart), total=len(lookupPathFilenamePart), desc=f"of {len(boxOfPermutationSpace)} PermutationSpace"):
-			#=SIN= `sorted`: an album stores its foldings in ascending order.
-			writeAlbum(sorted(claimTicket.result().boxOfFolding), lookupPathFilenamePart[claimTicket])
+	def writeAlbumPart(sherpa: StateElimination) -> Path:
+		#=SIN= `sorted`: an album stores its foldings in ascending order.
+		return writeAlbum(sorted(sherpa.boxOfFolding), makePathFilenamePart(sherpa.permutationSpace))
 
-	boxOfPathFilenamePart: Iterable[Path] = map(makePathFilenamePart, boxOfPermutationSpace)
-	album: Iterable[Folding] = chain.from_iterable(map(streamAlbum, boxOfPathFilenamePart))
+	boxOfPathFilenamePartWritten: list[Path] = list(map(writeAlbumPart, filterfalse(attrgetter('boxOfPermutationSpace')
+		, tqdm(solvePermutationSpaces(mapShape, _makeStateWithTasks(mapShape, workersMaximum).boxOfPermutationSpace, workersMaximum
+			, selectPermutationSpacesAbsent), desc='PermutationSpace'))))
+
+	album: Iterable[Folding] = chain.from_iterable(map(streamAlbum, chain(boxOfPathFilenamePartExisting, boxOfPathFilenamePartWritten)))
 	#=SIN= `sorted`: an album stores its foldings in ascending order.
 	return writeAlbum(sorted(album), pathFilenameAlbum)
