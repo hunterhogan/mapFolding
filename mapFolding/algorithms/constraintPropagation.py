@@ -17,6 +17,8 @@ Functions
 		Deconstruct piles until the permutation spaces are numerous enough to share among workers.
 	doTheNeedful
 		Count folding representatives across concurrently solved permutation spaces.
+	deconstructFoldingsAfter
+		Deconstruct a permutation space into permutation spaces of the foldings after a folding.
 	solvePermutationSpaces
 		Solve permutation spaces concurrently, and solve again the branches of each one that `count` deconstructs.
 
@@ -28,7 +30,7 @@ from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wai
 from functools import cache
 from hashlib import blake2b
 from humpy_cytoolz import compose, identity, last
-from itertools import chain, filterfalse, pairwise, product as CartesianProduct
+from itertools import chain, pairwise, product as CartesianProduct
 from mapFolding import leafOrigin, pileOrigin
 from mapFolding.beDRY import defineProcessorLimit, mapShapeIs2上nDimensions, mapShapeLengthsAreEqual, validateMapShape
 from mapFolding.choicesLeaf import getIteratorOfLeaves, getLookupChoicesLeaf
@@ -77,10 +79,13 @@ def count(state: StateElimination, secondsLimit: float = inf) -> StateEliminatio
 
 	Solver completion
 	-----------------
-	The solver branches on the piles in pile order. If the solver enumerates every solution within
-	`secondsLimit`, you receive the solutions. Otherwise, you receive no solutions, and
-	`state.boxOfPermutationSpace` holds the branches of `state.permutationSpace` from
-	`deconstructPilesForTasks`, which together hold every solution.
+	The solver branches on the piles in pile order and tries the smaller leaf first, so it finds the
+	solutions in lexicographic order. If the solver enumerates every solution within `secondsLimit`, you
+	receive the solutions. Otherwise, you receive the solutions that the solver found, and
+	`state.boxOfPermutationSpace` holds permutation spaces of the solutions after the last one, from
+	`deconstructFoldingsAfter`. If the solver found no solution, or found solutions out of lexicographic
+	order, you receive no solutions, and `state.boxOfPermutationSpace` holds the branches of
+	`state.permutationSpace` from `deconstructPilesForTasks`.
 
 	Parameters
 	----------
@@ -92,8 +97,8 @@ def count(state: StateElimination, secondsLimit: float = inf) -> StateEliminatio
 	Returns
 	-------
 	state : StateElimination
-		The same state with symmetry multipliers updated, and with either `groupsOfFolds` and
-		`boxOfFolding` or `boxOfPermutationSpace` updated.
+		The same state with symmetry multipliers, `groupsOfFolds`, and `boxOfFolding` updated, and with
+		`boxOfPermutationSpace` holding the permutation spaces of any solutions that the solver did not reach.
 
 	"""
 	model = cp_model.CpModel()
@@ -337,13 +342,52 @@ def count(state: StateElimination, secondsLimit: float = inf) -> StateEliminatio
 			self.boxOfFolding.append([self.value(leaf) for leaf in self._listOfIndicesLeafInPilingsOrder])
 
 	foldingCollector = FoldingCollector(boxOfLeavesInPileOrder)
-	if solver.solve(model, foldingCollector) in {cp_model.OPTIMAL, cp_model.INFEASIBLE}:
-		state.groupsOfFolds = len(foldingCollector.boxOfFolding)
-		state.boxOfFolding = list(map(tuple, foldingCollector.boxOfFolding))
+	solverStatus: cp_model.CpSolverStatus = solver.solve(model, foldingCollector)
+	state.boxOfFolding = list(map(tuple, foldingCollector.boxOfFolding))
+
+	#=SIN= `sorted`: the foldings after the last folding are the unsolved foldings only if the solver found them in lexicographic order.
+	if (solverStatus in {cp_model.OPTIMAL, cp_model.INFEASIBLE}) or (state.boxOfFolding and (state.boxOfFolding == sorted(state.boxOfFolding))):
+		state.groupsOfFolds = len(state.boxOfFolding)
+		if solverStatus not in {cp_model.OPTIMAL, cp_model.INFEASIBLE}:
+			state = deconstructFoldingsAfter(state, state.boxOfFolding[-1])
 	else:
+		state.boxOfFolding = []
 		state.boxOfPermutationSpace = deconstructPilesForTasks(StateElimination(state.mapShape, boxOfPermutationSpace=[state.permutationSpace]), 2).boxOfPermutationSpace
 
 	return state
+
+def deconstructFoldingsAfter(state: StateElimination, folding: Folding) -> StateElimination:
+	"""Deconstruct `state.permutationSpace` into permutation spaces of the foldings after `folding` in lexicographic order.
+
+	(AI generated docstring)
+
+	A folding follows `folding` when, at the first pile where the two differ, its leaf is greater. So for each
+	undetermined pile of `state.permutationSpace`, in pile order, you add one permutation space with the leaves of
+	`folding` pinned at the preceding piles and only leaves greater than the leaf of `folding` at that pile. The
+	permutation spaces are disjoint, and together they hold every folding of `state.permutationSpace` after
+	`folding`. You then remove crease violations and apply `boxOfFunctionsReductionDEFAULT`.
+
+	Parameters
+	----------
+	state : StateElimination
+		Elimination state whose workbench permutation space holds `folding`.
+	folding : Folding
+		Folding in `state.permutationSpace`.
+
+	Returns
+	-------
+	state : StateElimination
+		The same state with the permutation spaces appended to `state.boxOfPermutationSpace`.
+	"""
+	permutationSpacePrefix: PermutationSpace = state.permutationSpace.copy()
+	#=SIN= `for` loop and `sorted`: each permutation space pins the piles before its pile, in pile order, to the leaves of `folding`.
+	for pile, choicesLeaf in sorted(state.permutationSpace.undeterminedPiles().items()):
+		permutationSpace: PermutationSpace = permutationSpacePrefix.copy()
+		for leaf in filter(folding[pile].__ge__, getIteratorOfLeaves(choicesLeaf)):
+			permutationSpace = permutationSpace.atPileExcludeLeaf(pile, leaf)
+		state.boxOfPermutationSpace.append(permutationSpace)
+		permutationSpacePrefix = permutationSpacePrefix.atPilePinLeaf(pile, folding[pile])
+	return state.removeCreaseViolations().reduceAllPermutationSpace(boxOfFunctionsReductionDEFAULT)
 
 def deconstructPilesForTasks(state: StateElimination, tasksMinimum: int) -> StateElimination:
 	"""Deconstruct piles until the permutation spaces are numerous enough to share among workers.
@@ -412,7 +456,8 @@ def solvePermutationSpaces(mapShape: tuple[int, ...], boxOfPermutationSpace: Ite
 	(AI generated docstring)
 
 	You can submit each permutation space to `count` with the time limit `secondsPerTask` in a separate
-	worker process. When `count` returns branches instead of solutions, you submit the branches. A few
+	worker process. When `count` returns permutation spaces of the solutions that it did not reach, you
+	submit those permutation spaces. A few
 	permutation spaces can hold most of the solutions, and no measure of a permutation space predicts
 	which, so the time limit is what keeps every worker busy until the end.
 
@@ -431,8 +476,7 @@ def solvePermutationSpaces(mapShape: tuple[int, ...], boxOfPermutationSpace: Ite
 	Yields
 	------
 	sherpa : StateElimination
-		The result of `count` for each submitted permutation space, in the order the workers finish, with
-		either solutions or branches.
+		The result of `count` for each submitted permutation space, in the order the workers finish.
 	"""
 	with ProcessPoolExecutor(workersMaximum) as concurrencyManager:
 
@@ -505,13 +549,13 @@ def collectAlbum(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	Resumable Collection
 	--------------------
-	Each permutation space whose solutions `count` enumerates writes them to its own part album as soon
-	as its worker finishes. The part albums are in a directory of
-	`mapFolding.kitFilesystem.getPathRootJobDEFAULT`, and the name of each part album is a digest of the
-	pinned leaves of its permutation space. If the computation stops, the next call solves only the
-	permutation spaces without a part album; a permutation space that `count` deconstructed has no part
-	album, so the next call deconstructs it again and solves only its branches without a part album. The
-	part albums remain after the album is written.
+	Each permutation space writes its solutions to its own part album as soon as its worker finishes. The
+	part albums are in a directory of `mapFolding.kitFilesystem.getPathRootJobDEFAULT`, and the name of
+	each part album is a digest of the leaves and leaf choices of its permutation space. If the computation stops,
+	the next call solves only the permutation spaces without a part album. A permutation space that `count`
+	deconstructed writes its solutions to a part album whose name ends with `_partial`, so the next call
+	solves it again and solves only its permutation spaces without a part album. The album holds only the
+	part albums of the last call's permutation spaces, and the part albums remain after the album is written.
 
 	Parameters
 	----------
@@ -547,9 +591,9 @@ def collectAlbum(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	pathParts: Path = getPathRootJobDEFAULT() / 'constraintPropagation' / relativePathAlbum.stem
 	boxOfPathFilenamePartExisting: list[Path] = []
 
-	def makePathFilenamePart(permutationSpace: PermutationSpace) -> Path:
-		#=SIN= `sorted`: the digest names a permutation space only if its pinned leaves are in one order.
-		return makePathFilename(pathParts, blake2b(repr(sorted(permutationSpace.pinnedLeaves().items())).encode(), digest_size=8).hexdigest(), suffix='.album')
+	def makePathFilenamePart(permutationSpace: PermutationSpace, *underscore: str) -> Path:
+		#=SIN= `sorted`: the digest names a permutation space only if its piles are in one order.
+		return makePathFilename(pathParts, blake2b(repr(sorted(permutationSpace.items())).encode(), digest_size=8).hexdigest(), *underscore, suffix='.album')
 
 	def selectPermutationSpacesAbsent(boxOfPermutationSpace: Iterable[PermutationSpace]) -> Iterable[PermutationSpace]:
 		boxOfPermutationSpaceAbsent, boxOfPermutationSpacePresent = partition(compose(Path.exists, makePathFilenamePart), boxOfPermutationSpace)
@@ -557,12 +601,15 @@ def collectAlbum(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		return boxOfPermutationSpaceAbsent
 
 	def writeAlbumPart(sherpa: StateElimination) -> Path:
+		pathFilenamePart: Path = makePathFilenamePart(sherpa.permutationSpace)
+		if sherpa.boxOfPermutationSpace:
+			pathFilenamePart = makePathFilenamePart(sherpa.permutationSpace, 'partial')
 		#=SIN= `sorted`: an album stores its foldings in ascending order.
-		return writeAlbum(sorted(sherpa.boxOfFolding), makePathFilenamePart(sherpa.permutationSpace))
+		return writeAlbum(sorted(sherpa.boxOfFolding), pathFilenamePart)
 
-	boxOfPathFilenamePartWritten: list[Path] = list(map(writeAlbumPart, filterfalse(attrgetter('boxOfPermutationSpace')
+	boxOfPathFilenamePartWritten: list[Path] = list(map(writeAlbumPart
 		, tqdm(solvePermutationSpaces(mapShape, _makeStateWithTasks(mapShape, workersMaximum).boxOfPermutationSpace, workersMaximum
-			, selectPermutationSpacesAbsent), desc='PermutationSpace'))))
+			, selectPermutationSpacesAbsent), desc='PermutationSpace')))
 
 	album: Iterable[Folding] = chain.from_iterable(map(streamAlbum, chain(boxOfPathFilenamePartExisting, boxOfPathFilenamePartWritten)))
 	#=SIN= `sorted`: an album stores its foldings in ascending order.
