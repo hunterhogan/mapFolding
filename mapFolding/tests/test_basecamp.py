@@ -201,11 +201,14 @@ markParametrizeSequencesWritten: pytest.MarkDecorator = pytest.mark.parametrize(
 	, pytest.param(4, 'stamps blank', 'A001011', id='4-stampsBlank')
 ))
 
+markParametrizePathAlbumEmpty: pytest.MarkDecorator = pytest.mark.parametrize('pathAlbum', (pytest.param(None, id='pathAlbumEmpty'),), indirect=True)
+
+@markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('flow', (None, 'permutations'))
 @pytest.mark.parametrize(markParametrizeSequencesWritten.args[0]
 	, (pytest.param(0, 'meanders', 'A005316', id='0-meanders'), *markParametrizeSequencesWritten.args[1]), **markParametrizeSequencesWritten.kwargs)
-def test_enumerateSequences(pathRootJobDEFAULT: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, oeisID: OEISid, expected: int) -> None:
-	"""The album has a(n) distinct foldings, and `pathLikeWrite=None` writes no file.
+def test_enumerateSequences(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, oeisID: OEISid, expected: int) -> None:
+	"""The album has a(n) distinct foldings, and `pathLikeWrite=None` writes no file in the job directory.
 
 	`readAlbum` skips empty records, so the album of zero meanders, which holds one empty folding, is not among the written albums.
 	"""
@@ -215,6 +218,7 @@ def test_enumerateSequences(pathRootJobDEFAULT: Path, n: int, kind: LiteralStrin
 	assertEqualTo(len(set(album)), expected, enumerateSequences.__name__, n, kind, flow)
 	assertEqualTo(tuple(pathRootJobDEFAULT.iterdir()), (), enumerateSequences.__name__, n, kind, flow)
 
+@markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('flow', (None, 'permutations'))
 @pytest.mark.parametrize('n, kind, expected', (
 	pytest.param(3, 'meanders', albumMeanders3, id='3-meanders')
@@ -228,7 +232,7 @@ def test_enumerateSequences(pathRootJobDEFAULT: Path, n: int, kind: LiteralStrin
 	, pytest.param(4, 'stamps', albumStamps4, id='4-stamps')
 	, pytest.param(4, 'stamps blank', albumStampsBlank4, id='4-stampsBlank')
 ))
-def test_enumerateSequencesAlbum(n: int, kind: LiteralString, flow: Literal['permutations'] | None, expected: list[Folding]) -> None:
+def test_enumerateSequencesAlbum(pathAlbum: Path, n: int, kind: LiteralString, flow: Literal['permutations'] | None, expected: list[Folding]) -> None:
 	"""The album holds the recorded foldings. The docstring promises no order, so the albums are compared as collections."""
 	album: list[Folding] | int = enumerateSequences(n, kind, flow)
 	assert isinstance(album, list), messageTestFailure(type(album), list, enumerateSequences.__name__, n, kind, flow)

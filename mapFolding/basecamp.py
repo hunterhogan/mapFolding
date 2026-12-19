@@ -31,7 +31,7 @@ from mapFolding.dataBaskets import (
 from mapFolding.kitFilesystem import (
 	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly, writeAlbum)
 from mapFolding.theSSOT import settingsPackage
-from pathlib import PurePath
+from pathlib import PurePath, PurePosixPath
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -601,6 +601,16 @@ def enumerateSequences(
 	`mapFolding.kitFilesystem.writeAlbum`. Bilateral counting writes the integer count through
 	`mapFolding.kitFilesystem.saveTotal`, even when the filename ends in `'.album'`.
 
+	Semi-meander Permutations
+	-------------------------
+	When you enumerate semi-meanders with the permutation algorithm and do not supply
+	`pathLikeWrite`, the semi-meanders of `n` leaves are the foldings of the 1 × `n` map with leaf
+	1 in the first pile, and `enumerateSequences` writes them to the file `p1x{n}.permutations` in
+	`settingsPackage.pathAlbum`, the local copy of `settingsPackage.repo_idAlbum`. Before computing,
+	`mapFolding.kitHuggingFace.locatePathFAILearly` raises `FileExistsError` if that file exists in
+	the local copy or in the repository. Asking the repository requires a connection unless you set
+	the environment variable `HF_HUB_OFFLINE` to `1`. Nothing uploads the file automatically.
+
 	Parameters
 	----------
 	n : int
@@ -611,9 +621,10 @@ def enumerateSequences(
 		`'permutations'` generates a list for any supported family. `'bilateral'` and
 		`'bilateralConcurrent'` only count at the moment.
 	pathLikeWrite : PathLike[str] | None = None
-		New output filename or existing output directory. `None` skips all file output. An existing
-		directory receives a filename formed from the canonical family name, `n`, and `suffix`.
-		Relative file paths resolve under the default job directory.
+		New output filename or existing output directory. `None` skips all file output, except for
+		the semi-meander permutations described in "Semi-meander Permutations". An existing directory
+		receives a filename formed from the canonical family name, `n`, and `suffix`. Relative file
+		paths resolve under the default job directory.
 	CPUlimit : ConcurrencyLimit = None
 		Processor preference used only by `'bilateralConcurrent'`. `None`, `False`, and zero use the
 		default processor count; `True` selects one worker. Positive integers request a worker
@@ -634,6 +645,8 @@ def enumerateSequences(
 	------
 	ArithmeticError
 		If `n` is below the sequence family's OEIS offset.
+	FileExistsError
+		If the output file exists.
 
 	Examples
 	--------
@@ -659,10 +672,14 @@ def enumerateSequences(
 
 	#================== memorialization instructions ==============================================
 
-	if pathLikeWrite is None:
-		pathFilenameAlbum: Path | None = None
-	else:
+	pathFilenameAlbum: Path | None = None
+	if pathLikeWrite is not None:
 		pathFilenameAlbum = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, makePathFilename(PurePath(), kind, str(n), suffix=suffix)))
+	elif kind == 'semi' and flow not in {'bilateral', 'bilateralConcurrent'}:
+		from mapFolding.kitHuggingFace import locatePathFAILearly
+
+		pathFilenameAlbum = locatePathFAILearly(makePathFilenameFolds((1, n), PurePosixPath(), suffix='.permutations')
+			, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
 
 	#================== Algorithm selection and execution =========================================
 

@@ -53,10 +53,10 @@ class mapFoldingPackageSettings(PackageSettings):
 		Hunter's Windows computer and the user-data directory of `identifierPackage` elsewhere.
 		Initialization does not create the directory.
 	repo_idAlbum : str = 'hunterhogan/mapFoldingAlbums'
-		Hugging Face dataset repository of the albums.
+		Hugging Face dataset repository of the albums and of the semi-meander permutations.
 	pathAlbum : Path
-		Local copy of `repo_idAlbum`, shared by album readers and writers. The directory is
-		`pathDataRoot` joined with the name of the repository.
+		Local copy of `repo_idAlbum`, shared by the readers and writers of its files. The directory
+		is `pathDataRoot` joined with the name of the repository.
 
 	Examples
 	--------
@@ -81,7 +81,7 @@ class mapFoldingPackageSettings(PackageSettings):
 	"""Directory that holds the local copy of each data repository."""
 
 	repo_idAlbum: str = 'hunterhogan/mapFoldingAlbums'
-	"""Hugging Face dataset repository of the albums."""
+	"""Hugging Face dataset repository of the albums and of the semi-meander permutations."""
 	pathAlbum: Path = dataclasses.field(init=False, default=Path())
 	"""Local copy of `repo_idAlbum`."""
 
