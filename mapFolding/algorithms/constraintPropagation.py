@@ -491,53 +491,6 @@ def solvePermutationSpaces(mapShape: tuple[int, ...], boxOfPermutationSpace: Ite
 			claimTicketsPending |= submitTasks(chain.from_iterable(map(attrgetter('boxOfPermutationSpace'), boxOfSherpa)))
 			yield from boxOfSherpa
 
-def doTheNeedful(state: StateElimination, workersMaximum: int) -> StateElimination:
-	"""Count folding representatives across concurrently solved permutation spaces.
-
-	You can solve each active permutation space with `solvePermutationSpaces` and accumulate the counts
-	in `state.groupsOfFolds`. When you supply no active spaces, you start with origin pinning and default
-	reductions, and you deconstruct piles with `deconstructPilesForTasks`.
-
-	Result collection
-	-----------------
-	You receive a reset workbench permutation space, with worker folding collections excluded from
-	`state.boxOfFolding`. Use `collectAlbum` to keep the foldings.
-
-	Concurrency
-	-----------
-	You run tasks through `concurrent.futures.ProcessPoolExecutor` and wait for every task to finish.
-	You receive any task failure as an exception.
-
-	Parameters
-	----------
-	state : StateElimination
-		Elimination state containing the map shape and optional disjoint search spaces.
-	workersMaximum : int
-		Positive maximum number of worker processes.
-
-	Returns
-	-------
-	state : StateElimination
-		The same state with task counts accumulated, multipliers copied from task results, and active spaces
-		cleared.
-
-	"""
-	if not state.boxOfPermutationSpace:
-		state.boxOfPermutationSpace = _makeStateWithTasks(state.mapShape, workersMaximum).boxOfPermutationSpace
-
-	state.permutationSpace = PermutationSpace()
-	boxOfPermutationSpace: list[PermutationSpace] = state.boxOfPermutationSpace
-	state.boxOfPermutationSpace = []
-
-	for sherpa in tqdm(solvePermutationSpaces(state.mapShape, boxOfPermutationSpace, workersMaximum), desc='PermutationSpace'):
-		state.groupsOfFolds += sherpa.groupsOfFolds
-		state.Theorem2aMultiplier = sherpa.Theorem2aMultiplier
-		state.Theorem2Multiplier = sherpa.Theorem2Multiplier
-		state.Theorem3Multiplier = sherpa.Theorem3Multiplier
-		state.Theorem4Multiplier = sherpa.Theorem4Multiplier
-
-	return state
-
 def collectAlbum(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> Path:
 	"""Collect the folding representatives of `mapShape` in an album.
 
@@ -614,3 +567,50 @@ def collectAlbum(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	album: Iterable[Folding] = chain.from_iterable(map(streamAlbum, chain(boxOfPathFilenamePartExisting, boxOfPathFilenamePartWritten)))
 	#=SIN= `sorted`: an album stores its foldings in ascending order.
 	return writeAlbum(sorted(album), pathFilenameAlbum)
+
+def doTheNeedful(state: StateElimination, workersMaximum: int) -> StateElimination:
+	"""Count folding representatives across concurrently solved permutation spaces.
+
+	You can solve each active permutation space with `solvePermutationSpaces` and accumulate the counts
+	in `state.groupsOfFolds`. When you supply no active spaces, you start with origin pinning and default
+	reductions, and you deconstruct piles with `deconstructPilesForTasks`.
+
+	Result collection
+	-----------------
+	You receive a reset workbench permutation space, with worker folding collections excluded from
+	`state.boxOfFolding`. Use `collectAlbum` to keep the foldings.
+
+	Concurrency
+	-----------
+	You run tasks through `concurrent.futures.ProcessPoolExecutor` and wait for every task to finish.
+	You receive any task failure as an exception.
+
+	Parameters
+	----------
+	state : StateElimination
+		Elimination state containing the map shape and optional disjoint search spaces.
+	workersMaximum : int
+		Positive maximum number of worker processes.
+
+	Returns
+	-------
+	state : StateElimination
+		The same state with task counts accumulated, multipliers copied from task results, and active spaces
+		cleared.
+
+	"""
+	if not state.boxOfPermutationSpace:
+		state.boxOfPermutationSpace = _makeStateWithTasks(state.mapShape, workersMaximum).boxOfPermutationSpace
+
+	state.permutationSpace = PermutationSpace()
+	boxOfPermutationSpace: list[PermutationSpace] = state.boxOfPermutationSpace
+	state.boxOfPermutationSpace = []
+
+	for sherpa in tqdm(solvePermutationSpaces(state.mapShape, boxOfPermutationSpace, workersMaximum), desc='PermutationSpace'):
+		state.groupsOfFolds += sherpa.groupsOfFolds
+		state.Theorem2aMultiplier = sherpa.Theorem2aMultiplier
+		state.Theorem2Multiplier = sherpa.Theorem2Multiplier
+		state.Theorem3Multiplier = sherpa.Theorem3Multiplier
+		state.Theorem4Multiplier = sherpa.Theorem4Multiplier
+
+	return state
