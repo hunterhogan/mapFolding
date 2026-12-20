@@ -15,6 +15,7 @@ Test package organization (in mapFolding/tests/):
 - test_creases.py: The leaves connected to a leaf by a crease
 - test_dataStructures.py: Triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code
 - test_insertion.py: Albums of representative foldings from the insertion algorithm
+- test_insertion2上nDimensional.py: Albums of 2^n-dimensional maps extended from the album of the map with one fewer dimension
 - test_kitAST.py: The import ledger, module containers, syntax transformations, predicates, and paths of the module generators,
 	and the modules that the generators write
 - test_kitFilesystem.py: Filenames, paths, and reading and writing the package's files
