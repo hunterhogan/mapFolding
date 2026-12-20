@@ -645,8 +645,6 @@ def enumerateSequences(
 	------
 	ArithmeticError
 		If `n` is below the sequence family's OEIS offset.
-	FileExistsError
-		If the output file exists.
 
 	Examples
 	--------

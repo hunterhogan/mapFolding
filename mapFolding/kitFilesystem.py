@@ -691,7 +691,7 @@ def writeTriangle(triangle: 形Triangle, pathFilename: Path, *, append: bool = F
 		writeTriangle(triangle, makePathFilename(pathWrite, 'A287548ADDENDUM', suffix='.csv'))
 		```
 	"""
-	return iterableToCSV(map(lambda n: (n, *triangle[n]), sorted(triangle)), pathFilename, append=append)
+	return iterableToCSV(((n, *triangle[n]) for n in sorted(triangle)), pathFilename, append=append)
 
 #======== Read =====================================================================================
 
@@ -811,6 +811,7 @@ def readDataFrame(pathFilename: PathLike[str]) -> DataFrame:
 	"""
 	#ruff: ignore[import-outside-top-level] #=Sin= `pandas` is optional.
 	import pandas
+
 	#ruff: ignore[suspicious-pickle-usage]
 	return pandas.DataFrame(pandas.read_pickle(pathFilename))
 
@@ -848,7 +849,7 @@ def readDiagonal(pathFilename: Path, 次diagonal: int) -> dict[int, int]:
 	"""
 	#=SIN= Intermediate tuple: duplicate-row validation needs the selected record count after dictionary construction.
 	boxOfBoxes: tuple[tuple[int, ...], ...] = tuple(streamCSVintegers(pathFilename))
-	if not all(map(lambda boxOfIntegers: len(boxOfIntegers) == 3, boxOfBoxes)):
+	if not all(len(boxOfIntegers) == 3 for boxOfIntegers in boxOfBoxes):
 		message: str = 'I received a diagonal CSV entry without exactly three integers: a group key, a diagonal offset, and an integer.'
 		raise ValueError(message)
 	boxOfBoxes = tuple(filter(lambda boxOfIntegers: boxOfIntegers[1] == 次diagonal, boxOfBoxes))
@@ -1018,4 +1019,4 @@ def streamCSVintegers(pathFilename: Path) -> Iterable[tuple[int, ...]]:
 	`streamCSV`
 		Read parsed field strings without converting the fields to integers.
 	"""
-	yield from map(lambda boxOfStrings: tuple(map(int, boxOfStrings)), streamCSV(pathFilename))
+	yield from (tuple(map(int, boxOfStrings)) for boxOfStrings in streamCSV(pathFilename))
