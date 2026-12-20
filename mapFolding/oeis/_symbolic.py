@@ -246,7 +246,7 @@ def getValueSymbolic(oeisID: OEISid, n: int, f: LiteralString | None, oeisIDfor_
 	`f` names the basis sequences that supply values; `None` selects the sequences with counting
 	algorithms. Relations chain through every other sequence.
 	"""
-	if f:
+	if f is not None and f:
 		boxOfOEISidBasis: frozenset[OEISid] = frozenset(regex.findall(r'A\d{6}', f))
 	else:
 		boxOfOEISidBasis = frozenset(settingsOEIS.boxOfIDsCounting)

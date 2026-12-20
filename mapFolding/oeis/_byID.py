@@ -65,11 +65,10 @@ def oeisIDfor_n(oeisID: OEISid, n: int, f: LiteralString | None = None, **keywor
 	oeisID = formatOEISid(oeisID)
 
 	#=EndNotes##unambiguousInput=
-	# Normalize a clear integer value supplied as another type, then validate the index.
 	if not isinstance(n, int):
-		qq: list[int] = intInnit([n], 'n', int)
-		if len(qq) == 1:
-			n = qq.pop()
+		alleged_int: list[int] = intInnit([n], 'n', int)
+		if len(alleged_int) == 1:
+			n = alleged_int.pop()
 
 	if not isinstance(n, int) or n < 0:
 		message: str = f"I received `{n = }` in the form of `{type(n) = }`, but I need a non-negative integer in the form of `{int}`."
@@ -81,25 +80,26 @@ def oeisIDfor_n(oeisID: OEISid, n: int, f: LiteralString | None = None, **keywor
 		message: str = f"I received `{n = }`, but OEIS sequence `{oeisID = }` is not defined for values below `offset = {metadata['offset']}`."
 		raise ArithmeticError(message)
 
-	if ((f or oeisID not in settingsOEIS.boxOfIDsCounting)
+	functionOf吗: bool = bool(f)
+	if ((functionOf吗 or oeisID not in settingsOEIS.boxOfIDsCounting)
 		and (valueSymbolic := getValueSymbolic(oeisID, n, f, oeisIDfor_n)) is not None):
 		totalFolds: int = valueSymbolic
 	elif n == metadata['offset']:
 		totalFolds = metadata['valuesKnown'][n]
-	elif not f and oeisID in settingsOEIS.boxOfIDsMapFolding:
+	elif not functionOf吗 and oeisID in settingsOEIS.boxOfIDsMapFolding:
 		totalFolds = countFolds(mapShape=makeMapShape(oeisID, n), **keywordArguments)
 	else:
 		match oeisID:
-			case 'A000682' if not f:
+			case 'A000682' if not functionOf吗:
 				state = countMeanders('semi', n, **keywordArguments)
 				totalFolds = state.totalMeanders
-			case 'A005316' if not f:
+			case 'A005316' if not functionOf吗:
 				state = countMeanders('meanders', n, **keywordArguments)
 				totalFolds = state.totalMeanders
-			case 'A223096' if not f:
+			case 'A223096' if not functionOf吗:
 				state = countMeanders('symmetric', n, **keywordArguments)
 				totalFolds = state.totalMeanders
-			case 'A007822' if not f:
+			case 'A007822' if not functionOf吗:
 				totalFolds = countFoldsSymmetric(makeMapShape(oeisID, n), **keywordArguments)
 			case _:
 				message = f"I received `{oeisID = }`, but I couldn't find a formula for it."
