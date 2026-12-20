@@ -94,8 +94,8 @@ def test_countFoldsSymmetric(oeisID: OEISid, n: int, flow: LiteralString, expect
 	assertEqualTo(countFoldsSymmetric(mapShape, flow), expected, countFoldsSymmetric.__name__, mapShape, flow)
 
 @pytest.mark.parametrize('flow, n, kind, oeisID', tuple(chain(
-	CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 30), ('semi',), ('A000682',))
-	, CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 30), ('meanders',), ('A005316',))
+	CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 32), ('semi',), ('A000682',))
+	, CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 32), ('meanders',), ('A005316',))
 	, CartesianProduct(('prune', 'pruneNumPy'), (1, 2, 3, 22, 23, 30), ('semi',), ('A000682',))
 	, CartesianProduct(('prunePandas',), (1, 2, 3, 22, 23), ('semi',), ('A000682',))
 	, (pytest.param('prunePandas', 30, 'semi', 'A000682', marks=pytest.mark.xfail(strict=True, raises=UserWarning
@@ -106,6 +106,13 @@ def test_countFoldsSymmetric(oeisID: OEISid, n: int, flow: LiteralString, expect
 	, CartesianProduct(('matrixAxisStripGap', 'matrixAxisStripGapOrbit'), (0, 1, 2, 3, 11, 16), ('symmetric',), ('A223096',))
 )))
 def test_countMeanders(kind: LiteralString, n: int, flow: LiteralString, oeisID: OEISid, expected: int) -> None:
+	"""At n = 32, the arch codes of the matrix flows outgrow fixed-width integers, and the flows continue with Python integers.
+
+	(AI generated docstring)
+
+	Gap: the arch codes of the prune flows stay within fixed-width integers through n = 36, so no test reaches their Python-integer
+	steps.
+	"""
 	assertEqualTo(countMeanders(kind, n, flow).totalMeanders, expected, countMeanders.__name__, kind, n, flow)
 
 markOrtoolsMissing: pytest.MarkDecorator = pytest.mark.skipif(find_spec('ortools') is None, reason='constraintPropagation requires ortools.')
