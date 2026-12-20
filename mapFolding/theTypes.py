@@ -242,8 +242,7 @@ class 形BoundaryValues(NamedTuple):
 
 	(AI generated docstring)
 
-	The fields have the names of the columns of `research/matrixMeanders/data/nBoundaryArc.csv`. The
-	record of the starting arch codes has zero `buckets`.
+	The record of the starting arch codes has zero `buckets`.
 
 	Attributes
 	----------

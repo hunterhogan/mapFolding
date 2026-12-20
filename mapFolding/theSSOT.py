@@ -8,7 +8,7 @@ a shared settings instance.
 Contents
 --------
 Classes
-	mapFoldingPackageSettings
+	MapFoldingPackageSettings
 		Extend package settings with concurrency and sample-data locations.
 Shared settings
 	settingsPackage
@@ -24,7 +24,7 @@ import socket
 import sys
 
 @dataclasses.dataclass
-class mapFoldingPackageSettings(PackageSettings):
+class MapFoldingPackageSettings(PackageSettings):
 	"""Store package metadata, concurrency preferences, and sample-data locations.
 
 	(AI generated docstring)
@@ -63,7 +63,7 @@ class mapFoldingPackageSettings(PackageSettings):
 	This module constructs the shared settings instance.
 
 		```python
-		settingsPackage = mapFoldingPackageSettings('mapFolding')
+		settingsPackage = MapFoldingPackageSettings('mapFolding')
 		```
 
 	"""
@@ -90,7 +90,7 @@ class mapFoldingPackageSettings(PackageSettings):
 
 		(AI generated docstring)
 
-		This method completes initialization of `mapFoldingPackageSettings`. This method delegates
+		This method completes initialization of `MapFoldingPackageSettings`. This method delegates
 		package discovery and package-root resolution to the inherited initialization logic using
 		`identifierPackageFALLBACK`. This method then sets `pathDataSamples` to
 		`pathPackage / 'tests' / 'dataSamples'` so the package can locate bundled sample data. This
@@ -112,5 +112,5 @@ class mapFoldingPackageSettings(PackageSettings):
 				self.pathDataRoot = user_data_path(self.identifierPackage, appauthor=False)
 		self.pathAlbum = self.pathDataRoot / PurePosixPath(self.repo_idAlbum).name
 
-settingsPackage = mapFoldingPackageSettings('mapFolding')
+settingsPackage = MapFoldingPackageSettings('mapFolding')
 """Global package settings."""

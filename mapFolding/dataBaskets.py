@@ -1508,7 +1508,7 @@ class StateMeanders:
 	countAddend: int = 0
 	"""Retain completed counting contributions removed from the active computation."""
 	lookupBoundaryValues: dict[int, 形BoundaryValues] = dataclasses.field(default_factory=dict[int, 形BoundaryValues])
-	"""The size of each transfer, keyed by the boundary in `research/matrixMeanders/data/nBoundaryArc.csv`."""
+	"""The size of each transfer, keyed by the boundary."""
 
 	def reduceBoundary(self) -> None:
 		"""Advance to the next transfer step by reducing the boundary.

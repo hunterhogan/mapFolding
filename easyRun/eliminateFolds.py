@@ -15,14 +15,14 @@ if __name__ == "__main__":
 
 	pathLikeWrite: PathLike[str] | None = None
 	oeisID: OEISid = "A001417"
-	flow: str = "crease"
-	CPUlimit: ConcurrencyLimit = 2
+	flow: str = "crease"  # 'crease' requires (2,) * n with n >= 4.
+	flow = "constraintPropagation"
+	CPUlimit: ConcurrencyLimit = .5
 
 	printEasyRunHeader(oeisID, flow)
 	ratio: int = 0
 
-	# 'crease' requires (2,) * n with n >= 4.
-	for n in range(4, 5):
+	for n in range(6, 7):
 		mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
 		timeStart: float = time.perf_counter()
 		computed: int = eliminateFolds(mapShape=mapShape, pathLikeWrite=pathLikeWrite, CPUlimit=CPUlimit, flow=flow)

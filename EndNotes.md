@@ -58,7 +58,7 @@ as a `str`, such as `'7'`, or supplied as an integral `float`, such as `7.0`, sh
 computation solely because of the representation. Do not guess an intended value or round a
 fractional value to make the input acceptable.
 
-In [`oeisIDfor_n`](../mapFolding/oeis/_byID.py), values that are not already an `int` pass through
+In [`oeisIDfor_n`](mapFolding/oeis/_byID.py), values that are not already an `int` pass through
 `hunterMakesPy.parseParameters.intInnit`. The function adopts the converted value when the result
 contains exactly one integer, then requires a non-negative index and checks the sequence's offset.
 Normalization preserves these domain checks; it does not replace them. Unsupported input still
