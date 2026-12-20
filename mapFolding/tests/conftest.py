@@ -6,6 +6,7 @@ that pytest loads at startup, such as the one in the tests directory that its `t
 """
 from __future__ import annotations
 
+from contextlib import ExitStack
 from functools import partial
 from humpy_cytoolz import compose_left, valfilter
 from hunterMakesPy import raiseIfNone
@@ -15,16 +16,19 @@ from itertools import chain, product as CartesianProduct, repeat
 from mapFolding import kitFilesystem
 from mapFolding.dataBaskets import StateElimination, StateMapFolding
 from mapFolding.kitAST.RecipeJob import RecipeJobTheorem2
+from mapFolding.kitAST.theSSOT import (
+	default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)
 from mapFolding.kitFilesystem import getDataFrameFoldings, makePathFilenameFolds, readAlbum, readText, writeAlbum, writeText
 from mapFolding.oeis import getMetadata, getTriangle, getValuesKnown
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
 from mapFolding.synthesized.initializeState import transitionOnGroupsOfFolds
 from mapFolding.theSSOT import settingsPackage
+from more_itertools import consume
 from numba import get_num_threads, set_num_threads
 #pyrefly: ignore[missing-module-attribute] # ty: ignore[missing-module-member] #=SIN= `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime.
 from numba.core.config import NUMBA_NUM_THREADS
-from operator import add
+from operator import add, itemgetter
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from pathlib import Path, PurePosixPath
@@ -147,6 +151,20 @@ def identifiers(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Defa
 	"""
 	with patch.dict(request.param['filesystem'], pathRoot=PurePosixPath(tmp_path)):
 		yield request.param
+
+@pytest.fixture
+def pathRoot(tmp_path: Path) -> Iterator[Path]:
+	"""Directory, owned by one test, in place of the `pathRoot` of every `Default` in `mapFolding.kitAST.theSSOT`.
+
+	(AI generated docstring)
+
+	Each `pathRoot` changes in place, so a module synthesizer that reads its `Default` from `mapFolding.kitAST.theSSOT` writes in the
+	directory. Each `pathRoot` is restored after the test.
+	"""
+	with ExitStack() as stackOfPatches:
+		consume(map(stackOfPatches.enter_context, map(partial(patch.dict, pathRoot=PurePosixPath(tmp_path)), map(itemgetter('filesystem')
+			, (default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)))))
+		yield tmp_path
 
 @pytest.fixture
 def cpuTotal(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[int]:

@@ -10,10 +10,18 @@ from collections import Counter
 from mapFolding.kitAST import (
 	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, removeFunctionDef, renameFunctionDef,
 	renameName)
+from mapFolding.kitAST.mapFolding.makeModules import makeModulesMapFolding
+from mapFolding.kitAST.mapFoldingSymmetric.makeModules import makeModulesFoldsSymmetric
+from mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous import makeModulesFoldsSymmetricAsynchronous
+from mapFolding.kitAST.matrixMeanders.makeModules import makeModulesMeanders
+from mapFolding.kitAST.matrixMeanders.makeModulesAxis import makeModulesAxis
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
+from mapFolding.kitFilesystem import readText
 from mapFolding.tests import assertEqualTo
 from mapFolding.tests.dataSamples.sourcesPython import sourceFunctionsChicken, sourceImportsTopLevel
-from pathlib import PurePath
+from mapFolding.theSSOT import settingsPackage
+from operator import methodcaller
+from pathlib import Path, PurePath
 from typing import TYPE_CHECKING
 import ast
 import pytest
@@ -170,3 +178,32 @@ def test_IfThisCompare(predicate: CallableFunction[[str, str], Callable[[ast.AST
 def test_IfThisStatement(predicate: CallableFunction[[str, str], Callable[[ast.AST], bool]], sourceMatching: str, source: str) -> None:
 	"""Each predicate matches the statement of its own kind and comparison, and none of the others."""
 	assert predicate('state', 'leaf')(ast.parse(source).body[0]) is (source == sourceMatching), f'{predicate.__name__}(state, leaf)({source!r})'
+
+@pytest.mark.parametrize('makeModules, expected', (
+	pytest.param(makeModulesMapFolding, ('synthesized/countParallelNumba.py', 'synthesized/daoOfMapFoldingNumba.py', 'synthesized/initializeState.py'
+		, 'synthesized/inlineNumba.py', 'synthesized/pNxNNumba.py', 'synthesized/theorem2.py', 'synthesized/theorem2Numba.py'
+		, 'synthesized/theorem2Trimmed.py'), id='makeModulesMapFolding'),
+	pytest.param(makeModulesFoldsSymmetric, ('synthesized/mapFoldingSymmetric/algorithm.py', 'synthesized/mapFoldingSymmetric/algorithmNumba.py'
+		, 'synthesized/mapFoldingSymmetric/initializeState.py', 'synthesized/mapFoldingSymmetric/theorem2.py'
+		, 'synthesized/mapFoldingSymmetric/theorem2Numba.py', 'synthesized/mapFoldingSymmetric/theorem2Trimmed.py'), id='makeModulesFoldsSymmetric'),
+	pytest.param(makeModulesFoldsSymmetricAsynchronous, ('synthesized/mapFoldingSymmetric/asynchronous.py',), id='makeModulesFoldsSymmetricAsynchronous'),
+	pytest.param(makeModulesMeanders, ('synthesized/matrixMeanders/matrixMeandersShare.py', 'synthesized/matrixMeanders/prune.py'
+		, 'synthesized/matrixMeanders/pruneNumPy.py', 'synthesized/matrixMeanders/prunePandas.py'), id='makeModulesMeanders'),
+	pytest.param(makeModulesAxis, ('synthesized/matrixMeanders/matrixAxisPile.py', 'synthesized/matrixMeanders/matrixAxisPileDeadEnd.py'
+		, 'synthesized/matrixMeanders/matrixAxisPileDeadEndOrbit.py', 'synthesized/matrixMeanders/matrixAxisPileNumPy.py'
+		, 'synthesized/matrixMeanders/matrixAxisPileOrbit.py', 'synthesized/matrixMeanders/matrixAxisStrip.py'
+		, 'synthesized/matrixMeanders/matrixAxisStripGap.py', 'synthesized/matrixMeanders/matrixAxisStripGapOrbit.py'
+		, 'synthesized/matrixMeanders/matrixAxisStripOrbit.py'), id='makeModulesAxis'),
+))
+def test_makeModules(pathRoot: Path, makeModules: CallableFunction[[], PurePath | None], expected: tuple[str, ...]) -> None:
+	"""The synthesizers write exactly the modules that the package ships, unchanged.
+
+	(AI generated docstring)
+
+	`makeModulesOEIS` is absent: the term order of its formulas depends on the version of `sympy`, and the order of its samples
+	depends on the hash seed.
+	"""
+	makeModules()
+	boxOfPathFilenames: tuple[Path, ...] = tuple(pathRoot.rglob('*.py'))
+	assertEqualTo(dict(zip(map(Path.as_posix, map(methodcaller('relative_to', pathRoot), boxOfPathFilenames)), map(readText, boxOfPathFilenames), strict=True))
+		, dict(zip(expected, map(readText, map(settingsPackage.pathPackage.joinpath, expected)), strict=True)), makeModules.__name__)
