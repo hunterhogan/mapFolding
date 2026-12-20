@@ -95,29 +95,77 @@ if TYPE_CHECKING:
 """
 
 empty: int = 0
+"""Mark an absent interval.
+
+(AI generated docstring)
+
+No interval uses index zero. The value `empty` therefore ends each linked list of intervals, and
+both ends of an empty list are `empty`.
+"""
 
 type Side = Literal[0, 1]
+"""Restrict a side index to `left` or `right`.
+
+(AI generated docstring)
+"""
 left: Side = 0
+"""Select the left side in two-element lists and in `Node.intervals`.
+
+(AI generated docstring)
+"""
 right: Side = 1
+"""Select the right side in two-element lists and in `Node.intervals`.
+
+(AI generated docstring)
+"""
 
 here: int = 2
+"""Select the interval to insert, remove, or move in `StateStampMeander.次interval`.
+
+(AI generated docstring)
+
+`StateStampMeander.次interval[left]` and `StateStampMeander.次interval[right]` hold the
+neighbors of that interval.
+"""
 
 @dataclasses.dataclass(slots=True)
 class Interval:
+	"""Store one interval of the line between two adjacent leaves.
+
+	(AI generated docstring)
+
+	The search places the leaves as crossings of a line, so the leaves divide the line into
+	intervals. Each interval belongs to two linked orders. The first order is a node's list of
+	intervals that the next leaf can cross. The second order is the left-to-right order of all
+	intervals on the line, from which `makeFolding` reads the pile order of the leaves.
+
+	Attributes
+	----------
+	end : list[int]
+		Leaf labels at the ends of the interval, indexed by `left` and `right`. The label zero
+		marks the left end of the line, and the label `totalLeaves + 1` marks the right end.
+	to : list[int]
+		Indices of the neighboring intervals in a node's interval list, indexed by `left` and
+		`right`. The value `empty` marks an end of the list.
+	permutation : list[int]
+		Indices of the neighboring intervals in the left-to-right order of the line, indexed by
+		`left` and `right`. The value `empty` marks an end of the line.
+	nodeAfter : int
+		Index of the node from which the search continues after a leaf crosses this interval.
+	"""
+
 	end: list[int] = dataclasses.field(default_factory=list[int])
 	to: list[int] = dataclasses.field(default_factory=list[int])
 	permutation: list[int] = dataclasses.field(default_factory=list[int])
 	nodeAfter: int = empty
 
 	def __post_init__(self) -> None:
-		"""Initialize empty endpoint and link lists with two absent-interval entries.
+		"""Fill each empty endpoint and link list with `empty` at both side indices.
 
 		(AI generated docstring)
 
-		Interval Initialization
-		-----------------------
-		Empty `end`, `to`, and `permutation` lists receive entries for both side indices.
-		Supplied nonempty lists retain their contents.
+		Each of `end`, `to`, and `permutation` that is empty receives the value `empty` at `left`
+		and at `right`. A supplied nonempty list keeps its contents.
 		"""
 		# DEVELOPMENT The following statements are self-verifying and self-documenting, so don't mess
 		# with them unless you make something self-verifying and self-documenting as well.
@@ -136,14 +184,42 @@ class Interval:
 
 @dataclasses.dataclass(slots=True)
 class IntervalEnds:
+	"""Store the first and last intervals of a linked list of intervals.
+
+	(AI generated docstring)
+
+	The intervals of the list link to each other through `Interval.to`. The first interval has no
+	left neighbor, and the last interval has no right neighbor.
+
+	Attributes
+	----------
+	首 : int
+		Index of the first interval of the list, or `empty` for an empty list.
+	Ω : int
+		Index of the last interval of the list, or `empty` for an empty list.
+	"""
+
 	首: int = empty
 	Ω: int = empty
 
 @dataclasses.dataclass(slots=True)
 class IntervalEndsLeft(IntervalEnds):
+	"""Store the ends of a node's list of intervals to the left of the node's entry point.
+
+	(AI generated docstring)
+
+	The list runs from the outermost interval to the interval nearest the entry point. The
+	properties `inside` and `stop` name those two ends independently of the side.
+
+	See Also
+	--------
+	`IntervalEndsRight`
+		Store the ends of the list on the right side.
+	"""
+
 	@property
 	def inside(self) -> int:
-		"""Obtain the inner endpoint index of a left-side interval list.
+		"""Obtain the interval of a left-side list that is nearest the node's entry point.
 
 		(AI generated docstring)
 
@@ -156,7 +232,7 @@ class IntervalEndsLeft(IntervalEnds):
 
 	@property
 	def stop(self) -> int:
-		"""Obtain the stopping endpoint index of a left-side interval list.
+		"""Obtain the outermost interval of a left-side list.
 
 		(AI generated docstring)
 
@@ -169,9 +245,22 @@ class IntervalEndsLeft(IntervalEnds):
 
 @dataclasses.dataclass(slots=True)
 class IntervalEndsRight(IntervalEnds):
+	"""Store the ends of a node's list of intervals to the right of the node's entry point.
+
+	(AI generated docstring)
+
+	The list runs from the interval nearest the entry point to the outermost interval. The
+	properties `inside` and `stop` name those two ends independently of the side.
+
+	See Also
+	--------
+	`IntervalEndsLeft`
+		Store the ends of the list on the left side.
+	"""
+
 	@property
 	def inside(self) -> int:
-		"""Obtain the inner endpoint index of a right-side interval list.
+		"""Obtain the interval of a right-side list that is nearest the node's entry point.
 
 		(AI generated docstring)
 
@@ -184,7 +273,7 @@ class IntervalEndsRight(IntervalEnds):
 
 	@property
 	def stop(self) -> int:
-		"""Obtain the stopping endpoint index of a right-side interval list.
+		"""Obtain the outermost interval of a right-side list.
 
 		(AI generated docstring)
 
@@ -197,6 +286,32 @@ class IntervalEndsRight(IntervalEnds):
 
 @dataclasses.dataclass(slots=True)
 class Node:
+	"""Store the intervals that the next leaf can cross from one node of the search.
+
+	(AI generated docstring)
+
+	The curve enters a node at an entry point on the line. The entry point divides the intervals
+	that the next leaf can cross into the intervals to its left and the intervals to its right.
+	Each side has a linked list of intervals. A crossing through an interval of either list
+	continues the search at the node that the interval names in `Interval.nodeAfter`.
+
+	A crossing through `intervalWindStop` decreases the winding count `StateStampMeander.wind`,
+	which most other crossings increase.
+
+	Attributes
+	----------
+	intervalsLeft : IntervalEndsLeft
+		Ends of the list of intervals to the left of the entry point.
+	intervalsRight : IntervalEndsRight
+		Ends of the list of intervals to the right of the entry point.
+	intervals : dict[Side, IntervalEndsLeft | IntervalEndsRight]
+		The lists `intervalsLeft` and `intervalsRight` by the side indices `left` and `right`.
+	intervalWindStop : int
+		Index of the interval whose crossing decreases the winding count, or `empty`.
+	sideWindStop : Side
+		Side of the list that contains `intervalWindStop`.
+	"""
+
 	intervalsLeft: IntervalEndsLeft = dataclasses.field(default_factory=IntervalEndsLeft)
 	intervalsRight: IntervalEndsRight = dataclasses.field(default_factory=IntervalEndsRight)
 	intervals: dict[Side, IntervalEndsLeft | IntervalEndsRight] = dataclasses.field(init=False)
@@ -208,15 +323,67 @@ class Node:
 
 		(AI generated docstring)
 
-		Node Initialization
-		-------------------
-		`self.intervals` references `self.intervalsLeft` and `self.intervalsRight` at the
-		corresponding side keys. The endpoint records are shared with those attributes.
+		The dictionary `self.intervals` maps `left` to `self.intervalsLeft` and `right` to
+		`self.intervalsRight`. The dictionary holds the same objects, so a change through either
+		name appears through the other name.
 		"""
 		self.intervals = {left: self.intervalsLeft, right: self.intervalsRight}
 
 @dataclasses.dataclass(slots=True)
 class StateStampMeander:
+	"""Store the search graph, the search position, scratch fields, and the generated leaf orders.
+
+	(AI generated docstring)
+
+	Leaf one divides the line into two intervals, and each later leaf `leaf` crosses one interval
+	and splits it into the intervals `2 * leaf - 1` and `2 * leaf`. The same crossing makes the
+	nodes `2 * leaf - 1` and `2 * leaf`. The search changes the records in `boxOfIntervals` and
+	`boxOfNodes` in place and undoes the link changes after each branch. The functions `insert`,
+	`remove`, `move`, `setIntervalEnds`, `updatePermutation`, and `restorePermutation` read their
+	arguments from the scratch fields.
+
+	Attributes
+	----------
+	totalLeaves : int
+		Number of leaves that the search places.
+	album : list[Folding]
+		Completed foldings in the order that the search finds them.
+	leaf : Leaf
+		Leaf that the next crossing places. Leaf one is placed by `initializeState`.
+	interval首Permutation : int
+		Index of the first interval in the left-to-right order of the line.
+	side : Side
+		Side of the current node's interval lists that the search explores.
+	wind : int
+		Winding count. A crossing through the current node's `Node.intervalWindStop` decreases the
+		count to no less than zero, and most other crossings increase the count by one.
+	intervalsSource : IntervalEnds
+		Interval list from which `move` removes an interval.
+	intervalsTarget : IntervalEnds
+		Interval list into which `move` inserts an interval.
+	intervalWindStopVisited : bool
+		`True` when `visitIntervals` has already crossed the winding stop of the current list.
+	次node : int
+		Index of the node from which the next leaf crosses.
+	次nodeAfter : int
+		Node index that `insert` assigns to `Interval.nodeAfter`.
+	次interval : list[int]
+		Interval that `insert`, `remove`, or `move` changes, at index `here`, and the neighbors for
+		`insert`, at indices `left` and `right`.
+	interval : list[IntervalEnds | IntervalEndsLeft | IntervalEndsRight]
+		Interval list ends that `setIntervalEnds` copies to a node, indexed by `left` and `right`.
+	end : list[int]
+		Leaf labels that `insert` assigns to `Interval.end`, indexed by `left` and `right`.
+	intervalEnds : IntervalEnds | IntervalEndsLeft | IntervalEndsRight
+		Interval list that `insert` and `remove` change.
+	boxOfIntervals : tuple[Interval, ...]
+		Interval records by interval index. The record at index `empty` is not an interval.
+	boxOfNodes : tuple[Node, ...]
+		Node records by node index. The search starts at node zero.
+	total : int
+		Number of foldings in `album`.
+	"""
+
 	totalLeaves: int
 	album: list[Folding] = dataclasses.field(default_factory=list[tuple[int, ...]])
 
@@ -258,11 +425,9 @@ class StateStampMeander:
 
 		(AI generated docstring)
 
-		State Initialization
-		--------------------
-		`self.boxOfIntervals` and `self.boxOfNodes` each receive `2 * self.totalLeaves + 1` fresh records.
-		Empty scratch lists receive entries for the required side and selection indices.
-		The initial crossing links are prepared separately by `initializeState`.
+		Each of `self.boxOfIntervals` and `self.boxOfNodes` receives `2 * self.totalLeaves + 1`
+		fresh records. Each empty scratch list receives entries for its side and selection indices.
+		The records hold no links until `initializeState` places leaf one.
 		"""
 		totalDataStructures: int = 2 * self.totalLeaves + 1
 		self.boxOfIntervals = tuple(starmap(Interval, repeat((), totalDataStructures)))
@@ -285,6 +450,16 @@ def count(state: StateStampMeander, mode: SettingsMode)  -> StateStampMeander:
 	"""Explore completions of a prepared stamp-folding or meander search state.
 
 	(AI generated docstring)
+
+	You can continue the search from the node `state.次node` by crossing each interval of the node
+	with the leaf `state.leaf`. When every leaf has a place, `appendFoldings` adds the folding to
+	`state.album`. For meanders, when no more leaves remain than the winding count `state.wind`,
+	the search crosses only the node's `intervalWindStop`, which decreases the winding count.
+
+	At leaf two, the search skips the intervals on the right side for semi-meanders, symmetric
+	semi-meanders, stamp foldings without equivalence classes, and meanders with an odd number of
+	leaves without equivalence classes. Except for symmetric semi-meanders, `appendFoldings` adds a
+	reversed folding for each folding instead.
 
 	Parameters
 	----------
@@ -330,9 +505,11 @@ def visitIntervals(state: StateStampMeander, mode: SettingsMode) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	`state` receives each branch's crossing selection and winding-stop status. Completed
+	You can cross each interval of the list `state.side` of the node `state.次node`, from the
+	first interval of the list to the last. Before each crossing, `state` receives the starting
+	leaf, node, winding count, and side again. `state.intervalWindStopVisited` is `True` when an
+	earlier interval of the list was the node's `intervalWindStop`. For stamp foldings at winding
+	count zero, the outermost interval of the list counts as a winding stop as well. Completed
 	leaf orders accumulate in `state.album` during the search.
 
 	Parameters
@@ -370,10 +547,18 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	Interval and permutation links change during the branch and are restored afterward.
-	Completed leaf orders remain in `state.album`, and scratch fields remain changed.
+	You can place the leaf `state.leaf` in the interval `state.次interval[here]` of the node
+	`state.次node` and search every completion of that placement. The leaf splits the interval
+	into the intervals `2 * state.leaf - 1` and `2 * state.leaf`, and the curve divides the node's
+	interval lists between the new nodes `2 * state.leaf - 1` and `2 * state.leaf`. The new
+	intervals join the node after the crossed interval, and the search continues from that node
+	with an updated winding count. For stamp foldings at winding count zero, a crossing through
+	the outermost interval of a list also moves outermost intervals between the node and the next
+	node, and the winding count does not change.
+
+	After the search of the completions, the interval links, the permutation links, and the
+	winding stop of the next node return to their former values. Completed leaf orders remain in
+	`state.album`, and the scratch fields of `state` keep their changed values.
 
 	Parameters
 	----------
@@ -561,10 +746,10 @@ def insert(state: StateStampMeander) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	The selected interval receives `state.end`, its neighboring links, and `state.次nodeAfter`.
-	Neighboring intervals or `state.intervalEnds` receive the links to the inserted interval.
+	You can link the interval `state.次interval[here]` between the neighbors
+	`state.次interval[left]` and `state.次interval[right]` in the list `state.intervalEnds`. A
+	neighbor that is `empty` makes the interval the first or the last interval of the list. The
+	interval also receives the leaf labels `state.end` and the node index `state.次nodeAfter`.
 
 	Parameters
 	----------
@@ -594,10 +779,10 @@ def remove(state: StateStampMeander) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	Neighboring links and `state.intervalEnds` are updated to exclude the selected interval.
-	The selected interval's stored data remains available for later restoration.
+	You can unlink the interval `state.次interval[here]` from the list `state.intervalEnds`. The
+	interval must be the first or the last interval of the list: the neighbor of the interval
+	loses its link to the interval, and no link joins the neighbors on the two sides. The
+	interval keeps its own links and leaf labels.
 
 	Parameters
 	----------
@@ -622,10 +807,8 @@ def setIntervalEnds(state: StateStampMeander, node: Node) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	Both endpoint pairs in `node.intervals` are replaced. A pair becomes empty when either
-	prepared endpoint is empty.
+	You can replace both interval lists of `node` with the list ends in `state.interval`. A side
+	receives an empty list when either prepared end of that side is `empty`.
 
 	Parameters
 	----------
@@ -647,6 +830,10 @@ def makeFolding(state: StateStampMeander) -> Folding:
 
 	(AI generated docstring)
 
+	You can read the pile order of the leaves from the left-to-right order of the intervals. Each
+	interval except the last one ends at a leaf on its right side, so the right ends of the first
+	`state.totalLeaves` intervals list the leaves in pile order.
+
 	Parameters
 	----------
 	state : StateStampMeander
@@ -655,7 +842,7 @@ def makeFolding(state: StateStampMeander) -> Folding:
 	Returns
 	-------
 	folding : Folding
-		Leaf labels by pile position. The first label is one.
+		Leaf labels by pile position. The labels run from one to `state.totalLeaves`.
 	"""
 	diagram: list[Leaf] = []
 	次interval: int = state.interval首Permutation
@@ -675,7 +862,7 @@ def foldingCanonical吗(folding: Folding) -> bool:
 	Parameters
 	----------
 	folding : Folding
-		Complete folding with at least one leaf, whose first leaf label is one.
+		Complete folding with at least one leaf, whose leaf labels run from one to `len(folding)`.
 
 	Returns
 	-------
@@ -691,10 +878,16 @@ def appendFoldings(state: StateStampMeander, mode: SettingsMode) -> None:
 
 	(AI generated docstring)
 
-	Album Collection
-	----------------
-	`state.album` receives the completed folding and any required reversal. Semi-meanders gain a
-	fixed first leaf and shifted labels. Equivalence-class modes append only representatives.
+	You can add the folding that `state` encodes to `state.album` in the form that the family
+	requires. With equivalence classes, `state.album` receives the folding only when
+	`foldingCanonical吗` selects the folding as the representative of its class. Without
+	equivalence classes, `state.album` receives the folding. For stamp foldings, semi-meanders,
+	and meanders with an odd number of leaves, `state.album` also receives the reversed folding
+	when the folding has at least two leaves, because `count` skips the right side at leaf two for
+	these families.
+
+	The search for semi-meanders omits the fixed first leaf. Each label of a semi-meander therefore
+	increases by one, and leaf one precedes the folding and the reversed folding.
 
 	Parameters
 	----------
@@ -726,11 +919,10 @@ def move(state: StateStampMeander) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	The interval is removed from `state.intervalsSource` and inserted into
-	`state.intervalsTarget` with the prepared neighbors and following node.
-	The interval's crossing endpoints retain their values.
+	You can remove the interval `state.次interval[here]` from the list `state.intervalsSource`
+	and insert the interval into the list `state.intervalsTarget` between the neighbors
+	`state.次interval[left]` and `state.次interval[right]`. The interval keeps its leaf labels,
+	and its `nodeAfter` becomes `state.次nodeAfter`.
 
 	Parameters
 	----------
@@ -749,10 +941,10 @@ def restorePermutation(state: StateStampMeander) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	Neighboring permutation links point to the selected interval again. When it has no
-	predecessor, `state.interval首Permutation` becomes the selected interval.
+	You can return the interval `state.次interval[here]` to the left-to-right order of the line in
+	place of the two intervals that `updatePermutation` put there. The `permutation` links of the
+	interval still name its former neighbors, and those neighbors link to the interval again. When
+	the interval has no left neighbor, `state.interval首Permutation` becomes the interval.
 
 	Parameters
 	----------
@@ -775,11 +967,10 @@ def updatePermutation(state: StateStampMeander) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	Permutation links include intervals `2 * state.leaf - 1` and
-	`2 * state.leaf` in place of the selected interval. The original interval's
-	links remain available to `restorePermutation`.
+	You can put the intervals `2 * state.leaf - 1` and `2 * state.leaf`, in that order, in place
+	of the interval `state.次interval[here]` in the left-to-right order of the line. The original
+	interval keeps its `permutation` links, so `restorePermutation` can return the interval to its
+	place.
 
 	Parameters
 	----------
@@ -811,10 +1002,11 @@ def initializeState(state: StateStampMeander) -> None:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	`state` receives two linked intervals around leaf one, boundary labels zero and
-	`state.totalLeaves + 1`, and the initial winding stop. Existing search data is overwritten.
+	You can place leaf one on the line and prepare the starting node, node zero. Leaf one divides
+	the line into interval 1, between the left end label zero and leaf one, and interval 2,
+	between leaf one and the right end label `state.totalLeaves + 1`. Node zero offers interval 1
+	on its left side and interval 2 on its right side, and interval 2 is the winding stop of node
+	zero. The left-to-right order of the line starts with interval 1.
 
 	Parameters
 	----------
@@ -846,6 +1038,28 @@ def initializeState(state: StateStampMeander) -> None:
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class SettingsMode:
+	"""Select the family of foldings and the rule for representatives of a search.
+
+	(AI generated docstring)
+
+	`doTheNeedful` sets exactly one of `folds`, `meanders`, `semiMeanders`, and
+	`symmetricSemiMeanders`. For blank stamps and meander shapes, `doTheNeedful` also sets
+	`equivalenceClasses`.
+
+	Attributes
+	----------
+	equivalenceClasses : bool
+		Keep only the folding that `foldingCanonical吗` selects from each equivalence class.
+	folds : bool
+		Generate stamp foldings.
+	meanders : bool
+		Generate open meanders.
+	semiMeanders : bool
+		Generate semi-meanders.
+	symmetricSemiMeanders : bool
+		Generate symmetric semi-meanders.
+	"""
+
 	equivalenceClasses: bool = False
 	folds: bool = False
 	meanders: bool = False
@@ -865,8 +1079,8 @@ def doTheNeedful(n: int, kind: LiteralString) -> list[Folding]:
 	Sequence Indexing
 	-----------------
 	The enumeration core follows the permutation construction of Sawada and Li [1]. For `'semi'`,
-	the core uses one fewer leaf than `n`; saving adds the fixed first leaf. All other families
-	use `n` directly.
+	the core uses one fewer leaf than `n`, and `appendFoldings` adds the fixed first leaf. All
+	other families use `n` directly.
 	The blank stamp-folding and meander-shape choices retain equivalence-class
 	representatives [1].
 

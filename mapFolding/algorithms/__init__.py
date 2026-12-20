@@ -33,9 +33,9 @@ matrixMeandersShare
 permutations
 	Generate stamp-folding and meander permutations.
 permutationsBilateral
-	Count bilateral stamp-folding and meander arrangements.
+	Count ordinary or symmetric semi-meanders with bilateral search.
 permutationsBilateralConcurrent
-	Count bilateral arrangements with concurrent tasks.
+	Count ordinary or symmetric semi-meanders with bilateral search in worker processes.
 catalanArch
 	Enumerate arch codes and count successive endpoint removals.
 """
