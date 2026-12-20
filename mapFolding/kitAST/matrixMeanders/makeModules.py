@@ -81,13 +81,9 @@ def makeCommonNumPy(astModule: ast.Module, astModuleDyck: ast.Module, identifier
 	ast_exprUfunc: ast.expr = Make.Call(makeNumbaCall(名CallableDecorator, parametersNumba), [Make.Name(名CallableScalar)])
 	if parametersNumba.get('target', 'cpu') == 'cpu':
 		ast_exprUfunc = Make.Attribute(ast_exprUfunc, 'ufunc')
+	ingredientsModule.imports.addImportFrom_asStr(logicalPathNumba, 名CallableDecorator)
 	ingredientsModule.imports.typeChecking.addImportFrom_asStr('numpy', 'ufunc')
-	ingredientsModule.appendEpilogue(statement=Make.If(Make.Name('TYPE_CHECKING'), [
-		Make.AnnAssign(Make.Name(名CallableFlip, Make.Store()), Make.Name('ufunc'))
-	], [
-		Make.ImportFrom(logicalPathNumba, [Make.alias(名CallableDecorator)])
-		, Make.Assign([Make.Name(名CallableFlip, Make.Store())], ast_exprUfunc)
-	]))
+	ingredientsModule.appendEpilogue(statement=Make.AnnAssign(Make.Name(名CallableFlip, Make.Store()), Make.Name('ufunc'), ast_exprUfunc))
 	return ingredientsModule
 
 def makeCommonPandas(astModule: ast.Module, astModuleNumPy: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> IngredientsModule:

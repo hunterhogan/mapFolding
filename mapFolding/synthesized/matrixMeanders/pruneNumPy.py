@@ -6,6 +6,7 @@ from mapFolding.dataBaskets import StateMeanders
 from mapFolding.dataStructures import extendArray, make_memmap, ShapeArray, ShapeSlicer
 from mapFolding.oeis import boxOfDiagonals
 from mapFolding.theTypes import 形ArcCode
+from numba import vectorize
 from numpy import (
 	array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight, bitwise_xor as Xxor,
 	bool as numpy_bool, greater as moreThan, less_equal as lessThanEqual, memmap, multiply, subtract)
@@ -271,12 +272,7 @@ def _flipDyckEndpoint(intWithExtra_0b1: int) -> int:
 			findTheExtra_0b1 += neg(1)
 	return intWithExtra_0b1 ^ flipExtra_0b1_Here
 
-if TYPE_CHECKING:
-	flipDyckEndpoint: ufunc
-else:
-	from numba import vectorize
-
-	flipDyckEndpoint = vectorize(['int64(int64)', 'uint64(uint64)'], cache=True, nopython=True, target='parallel')(_flipDyckEndpoint)
+flipDyckEndpoint: ufunc = vectorize(['int64(int64)', 'uint64(uint64)'], cache=True, nopython=True, target='parallel')(_flipDyckEndpoint)
 
 def countBigInt[形StateMeanders: StateMeanders](state: 形StateMeanders) -> 形StateMeanders:
 	"""Advance one meander transfer-matrix computation until `state.boundary` reaches zero.

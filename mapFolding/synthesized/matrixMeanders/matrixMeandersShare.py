@@ -3,6 +3,7 @@ from __future__ import annotations
 from functools import cache
 from mapFolding.dataBaskets import StateMeanders
 from mapFolding.oeis import boxOfDiagonals
+from numba import vectorize
 from operator import neg
 from typing import TYPE_CHECKING
 
@@ -262,12 +263,7 @@ def _flipDyckEndpoint(intWithExtra_0b1: int) -> int:
 			findTheExtra_0b1 += neg(1)
 	return intWithExtra_0b1 ^ flipExtra_0b1_Here
 
-if TYPE_CHECKING:
-	flipDyckEndpoint: ufunc
-else:
-	from numba import vectorize
-
-	flipDyckEndpoint = vectorize(['int64(int64)', 'uint64(uint64)'], cache=True, nopython=True, target='parallel')(_flipDyckEndpoint)
+flipDyckEndpoint: ufunc = vectorize(['int64(int64)', 'uint64(uint64)'], cache=True, nopython=True, target='parallel')(_flipDyckEndpoint)
 
 @cache
 def walkDyckPath(intWithExtra_0b1: int) -> int:
