@@ -3,7 +3,7 @@
 Test package organization (in mapFolding/tests/):
 - conftest.py: Fixtures: job directories, album directories, b-file directories, known values, the processor total, written
 	files, Numba jobs, output directories of module generators, enumerated foldings, expected values and triangle cells from
-	OEIS, and the command that runs `importModules.py`
+	OEIS, a Git repository and a clone of it, and the command that runs `importModules.py`
 - conftestAnnex.py: Assertion helpers for mapFolding's own domain objects, re-exported here
 - dataSamples/: Samples shared by several test modules, and facts about them
 - test_A400429.py: Diagonals of the semi-meander triangle, the A005315 anchors, and rational-series coefficients
@@ -18,6 +18,7 @@ Test package organization (in mapFolding/tests/):
 - test_kitAST.py: The import ledger, module containers, syntax transformations, predicates, and paths of the module generators,
 	and the modules that the generators write
 - test_kitFilesystem.py: Filenames, paths, and reading and writing the package's files
+- test_kitGit.py: Cloning, updating, and checking out selected files of a Git repository
 - test_leafDomains.py: The piles at which a leaf, or a group of leaves, can appear
 - test_makeJob.py: Generated Numba counting jobs
 - test_measure.py: Positional-numeral measurements of leaf and pile labels

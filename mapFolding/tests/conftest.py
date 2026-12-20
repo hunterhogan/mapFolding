@@ -6,7 +6,7 @@ that pytest loads at startup, such as the one in the tests directory that its `t
 """
 from __future__ import annotations
 
-from contextlib import ExitStack
+from contextlib import closing, ExitStack
 from functools import partial
 from humpy_cytoolz import compose_left, valfilter
 from hunterMakesPy import raiseIfNone
@@ -23,15 +23,17 @@ from mapFolding.oeis import getMetadata, getTriangle, getValuesKnown
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
 from mapFolding.synthesized.initializeState import transitionOnGroupsOfFolds
+from mapFolding.tests.dataSamples.repositories import lookupFilesOEISdataCloned, lookupFilesOEISdataLatest, lookupFilesOEISdataLFS
 from mapFolding.theSSOT import settingsPackage
 from more_itertools import consume
 from numba import get_num_threads, set_num_threads
 #pyrefly: ignore[missing-module-attribute] # ty: ignore[missing-module-member] #=SIN= `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime.
 from numba.core.config import NUMBA_NUM_THREADS
-from operator import add, itemgetter
+from operator import add, attrgetter, itemgetter
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from pathlib import Path, PurePosixPath
+from stat import S_ISDIR
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 import numpy
@@ -41,6 +43,8 @@ import tomllib
 
 if TYPE_CHECKING:
 	from collections.abc import Iterator
+	from dulwich.objects import Commit
+	from dulwich.repo import Repo
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Default, Folding, 形Triangle
 	from numpy.typing import NDArray
@@ -165,6 +169,65 @@ def pathRoot(tmp_path: Path) -> Iterator[Path]:
 		consume(map(stackOfPatches.enter_context, map(partial(patch.dict, pathRoot=PurePosixPath(tmp_path)), map(itemgetter('filesystem')
 			, (default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)))))
 		yield tmp_path
+
+@pytest.fixture
+def urlRepository(tmp_path: Path) -> str:
+	"""URL of a Git repository, owned by one test, whose branch `main` has the files of `dataSamples.repositories` in two commits.
+
+	(AI generated docstring)
+
+	The first commit holds `lookupFilesOEISdataCloned`, a Git LFS pointer for each file of `lookupFilesOEISdataLFS`, and a
+	`.lfsconfig` that names the Git LFS store of the repository. The second commit, the head of `main`, adds or replaces the files
+	of `lookupFilesOEISdataLatest`.
+	"""
+	#=SIN= Import inside a function: `dulwich` is optional, and another package's tests import this module.
+	from dulwich import porcelain
+	from dulwich.lfs import LFSPointer, LFSStore
+	from dulwich.refs import Ref
+
+	pathRepository: Path = tmp_path / 'remote'
+	signature: bytes = b'mapFolding tests <tests@mapFolding.invalid>'
+	with closing(porcelain.init(pathRepository)) as repoRemote:
+		repoRemote.refs.set_symbolic_ref(Ref(b'HEAD'), Ref(b'refs/heads/main'))
+		lookupFiles: dict[str, str] = {'.lfsconfig': f'[lfs]\n\turl = {(pathRepository / '.git' / 'lfs').as_uri()}\n'
+			, **lookupFilesOEISdataCloned
+			, **dict(zip(lookupFilesOEISdataLFS, map(compose_left(LFSPointer.to_bytes, bytes.decode), map(LFSPointer
+				, map(LFSStore.from_repo(repoRemote, create=True).write_object, zip(map(str.encode, lookupFilesOEISdataLFS.values()), strict=True))
+				, map(len, map(str.encode, lookupFilesOEISdataLFS.values())), strict=True)), strict=True))}
+		consume(map(writeText, lookupFiles.values(), map(pathRepository.joinpath, lookupFiles), strict=True))
+		porcelain.add(repoRemote, list(map(str, map(pathRepository.joinpath, lookupFiles))))
+		porcelain.commit(repoRemote, b'cloned', author=signature, committer=signature, sign=False)
+		consume(map(writeText, lookupFilesOEISdataLatest.values(), map(pathRepository.joinpath, lookupFilesOEISdataLatest), strict=True))
+		porcelain.add(repoRemote, list(map(str, map(pathRepository.joinpath, lookupFilesOEISdataLatest))))
+		porcelain.commit(repoRemote, b'latest', author=signature, committer=signature, sign=False)
+	return str(pathRepository)
+
+@pytest.fixture
+def repo(urlRepository: str, tmp_path: Path) -> Iterator[Repo]:
+	"""A clone of `urlRepository`, owned by one test, whose head is the parent of `main`.
+
+	(AI generated docstring)
+
+	Like a new clone from `mapFolding.kitGit.工repo`, the clone has one commit and its trees, no file contents, and no checked out
+	files, and its remote `origin` is `urlRepository`. `dulwich` sends every object of a local repository, so a clone that `工repo`
+	makes from `urlRepository` would hold the file contents. The clone is closed after the test.
+	"""
+	#=SIN= Import inside a function: `dulwich` is optional, and another package's tests import this module.
+	from dulwich.object_store import iter_tree_contents
+	from dulwich.objectspec import parse_commit
+	from dulwich.refs import Ref
+	from dulwich.repo import Repo
+
+	with closing(Repo(urlRepository)) as repoRemote, closing(Repo.init(str(tmp_path / 'clone'), mkdir=True)) as repo:
+		commit: Commit = parse_commit(repoRemote, parse_commit(repoRemote, Ref(b'refs/heads/main')).parents[0])
+		repo.object_store.add_objects(list(zip(chain((commit,), map(repoRemote.object_store.__getitem__, chain((commit.tree,)
+			, map(attrgetter('sha'), filter(compose_left(attrgetter('mode'), S_ISDIR)
+				, iter_tree_contents(repoRemote.object_store, commit.tree, include_trees=True)))))), repeat(None))))
+		configuration = repo.get_config()
+		configuration.set((b'remote', b'origin'), b'url', urlRepository.encode())
+		configuration.write_to_path()
+		repo.refs[Ref(b'HEAD')] = commit.id
+		yield repo
 
 @pytest.fixture
 def cpuTotal(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> Iterator[int]:

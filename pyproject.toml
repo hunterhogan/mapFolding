@@ -320,6 +320,7 @@ inline-quotes = "single"
 # === OK_EDIT: path-sync hunterhogan ===
 "easyRun/**" = ["commented-out-code", "D1", "T20", "import-private-name"]
 "mapFolding/basecamp.py" = ["import-outside-top-level"]
+"mapFolding/tests/conftest.py" = ["import-outside-top-level"]
 "mapFolding/synthesized/**" = ["unnecessary-assign", "undocumented-public-function", "undocumented-public-module", "undocumented-public-class"]
 "mapFolding/synthesized/matrixMeanders/pruneNumPy.py" = ["pandas-use-of-dot-values"]
 "research/**" = ["assert", "commented-out-code", "D1", "T20"]
