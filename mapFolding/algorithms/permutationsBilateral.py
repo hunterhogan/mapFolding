@@ -36,6 +36,25 @@ from __future__ import annotations
 from typing import NamedTuple
 
 class Interval:
+	"""Store one interval of the bilateral search and its links to other intervals.
+
+	(AI generated docstring)
+
+	The intervals form a linked structure that `crossRoadDiagonally` changes and
+	`uncrossRoadLaterally` restores. The `distal` links lead through the intervals that a
+	milepost offers for the next crossing, and the `proximal` links join the intervals in pairs.
+
+	Attributes
+	----------
+	milepost : Milepost
+		Milepost from which the search continues after a crossing through the interval.
+	proximal : Interval
+		Paired interval. The pairing is mutual, so the `proximal` link of the paired interval
+		returns to this interval.
+	distal : Interval
+		Next interval of the list that contains this interval.
+	"""
+
 	__slots__ = ('distal', 'milepost', 'proximal')
 	milepost: Milepost
 	proximal: Interval
@@ -45,6 +64,8 @@ class Interval:
 		"""Initialize an interval with a milepost and neighboring links.
 
 		(AI generated docstring)
+
+		You can make an interval before its neighbors exist and assign its links later.
 
 		Parameters
 		----------
@@ -60,6 +81,25 @@ class Interval:
 		self.distal = distal or self
 
 class Milepost:
+	"""Store the list of intervals that the search can cross from one milepost.
+
+	(AI generated docstring)
+
+	The list starts at `intervalComplement.distal`, follows the `distal` links, and ends before
+	`interval`. After each crossing, `count` explores the list of the next milepost and the list of
+	its complement.
+
+	Attributes
+	----------
+	complement : Milepost
+		Complementary milepost. `makeMilepost` links two mileposts as mutual complements.
+	interval : Interval
+		Interval that ends the list.
+	intervalComplement : Interval
+		Interval whose `distal` link starts the list. `crossRoadDiagonally` replaces this interval,
+		and `uncrossRoadLaterally` restores it.
+	"""
+
 	__slots__ = ('complement', 'interval', 'intervalComplement')
 	complement: Milepost
 	interval: Interval
@@ -97,11 +137,51 @@ def makeMilepost() -> Milepost:
 	return milepost
 
 class ToDo(NamedTuple):
+	"""Describe what the search does after a crossing.
+
+	(AI generated docstring)
+
+	`whatToDo` makes each `ToDo` from the number of the crossing.
+
+	Attributes
+	----------
+	keepCounting : bool
+		`True` when the search continues with another crossing. `False` when the crossing
+		completes a branch, which `count` counts.
+	n下i : int
+		Number of the next crossing.
+	countComplement : bool
+		`True` when the search also explores the list of the complementary milepost.
+	"""
+
 	keepCounting: bool
 	n下i: int
 	countComplement: bool
 
 class Undo(NamedTuple):
+	"""Retain the references that `uncrossRoadLaterally` needs to undo a crossing.
+
+	(AI generated docstring)
+
+	`count` makes each `Undo` from the crossing number and the references that
+	`crossRoadDiagonally` returns.
+
+	Attributes
+	----------
+	n下i : int
+		Number of the crossing. The search tries the next interval with the same number.
+	interval : Interval
+		Interval through which the crossing passed.
+	milepost : Milepost
+		Milepost at which the crossing was added.
+	intervalComplement : Interval
+		Former `milepost.intervalComplement`, which the undo restores.
+	intervalDistal : Interval
+		New interval that the crossing added to the list of `interval.milepost`.
+	intervalProximal : Interval
+		New interval that the crossing added to the list of the complement of `interval.milepost`.
+	"""
+
 	n下i: int
 	interval: Interval
 	milepost: Milepost
@@ -113,6 +193,9 @@ def whatToDo(n下i: int, n: int) -> ToDo:
 	"""Determine continuation and complement branching at a crossing number.
 
 	(AI generated docstring)
+
+	You can decide whether the search continues after the crossing `n下i`. The crossing `n`
+	completes a branch, and every earlier crossing leads to another crossing.
 
 	Parameters
 	----------
@@ -134,17 +217,18 @@ def count(n下i: int, milepost: Milepost, n: int) -> int:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	The linked interval structure changes during search. Each crossing is undone before
-	search continues to the next interval.
+	You can count the branches that start with a crossing through an interval of the list of
+	`milepost`. After each crossing, the search explores the list of the next milepost and, as
+	`whatToDo` decides, the list of its complement. Each crossing is undone before the search
+	tries the next interval, so the linked structure returns to its former state when the count
+	ends.
 
 	Parameters
 	----------
 	n下i : int
 		Crossing number from which to continue.
 	milepost : Milepost
-		Prepared search structure whose complementary interval list supplies the first branch.
+		Milepost whose list of intervals supplies the first crossings.
 	n : int
 		Final crossing number.
 
@@ -181,9 +265,10 @@ def crossRoadDiagonally(interval: Interval, milepost: Milepost) -> tuple[Interva
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	The connected interval and milepost links change to represent the new crossing.
+	You can add a crossing through `interval` at `milepost`. The crossing makes a new milepost,
+	gives `milepost` a new start for its list, and adds a pair of new intervals to the lists of
+	`interval.milepost` and of its complement. The returned references let
+	`uncrossRoadLaterally` undo these changes.
 
 	Parameters
 	----------
@@ -195,7 +280,7 @@ def crossRoadDiagonally(interval: Interval, milepost: Milepost) -> tuple[Interva
 	Returns
 	-------
 	undoLinks : tuple[Interval, Milepost, Interval, Interval, Interval]
-		Selected interval, supplied milepost, former complementary interval, and two new
+		Selected interval, supplied milepost, former `milepost.intervalComplement`, and two new
 		intervals. Together with the crossing number, these form an `Undo` record.
 	"""
 	intervalComplement: Interval = milepost.intervalComplement  # NOT a local alias.
@@ -215,9 +300,8 @@ def _updateMilepost(milepostComplement: Milepost, milepost: Milepost) -> tuple[I
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	The complementary interval links of `milepostComplement` include the new interval pair.
+	The new interval belongs to `milepost` and becomes the first interval of the list of
+	`milepostComplement`. The paired interval belongs to `milepost.complement`.
 
 	Parameters
 	----------
@@ -244,9 +328,9 @@ def uncrossRoadLaterally(是: Undo) -> tuple[int, Interval, Milepost]:
 
 	(AI generated docstring)
 
-	Input Mutation
-	--------------
-	The links retained in `是` restore the interval structure before the crossing.
+	You can remove the two intervals that `crossRoadDiagonally` added, relink `是.interval`, and
+	restore `是.milepost.intervalComplement`. The search then continues with the interval after
+	`是.interval` at the same milepost and with the same crossing number.
 
 	Parameters
 	----------
@@ -274,6 +358,9 @@ def doTheNeedful(n: int, *, symmetric: bool) -> int:
 	"""Count ordinary or symmetric semi-meanders with bilateral search.
 
 	(AI generated docstring)
+
+	You can count semi-meanders without making their leaf orders. For ordinary semi-meanders, the
+	search explores half of the semi-meanders and doubles the count.
 
 	Parameters
 	----------
