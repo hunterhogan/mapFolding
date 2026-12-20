@@ -1,8 +1,6 @@
-"""Count and enumerate foldings and meanders with each algorithm, and compare the results to OEIS.
+"""Count and enumerate foldings and meanders with each algorithm.
 
-Every count's expected value is a(n) of its OEIS sequence, which the `expected` fixture reads from the stored b-file, and every
-exception comes from the targets' docstrings. Each `flow` that selects an algorithm is a dimension, so a `flow` added to a
-parametrization meets every map there.
+Each `flow` that selects an algorithm is a dimension, so a `flow` added to a parametrization meets every map there.
 """
 from __future__ import annotations
 
@@ -176,7 +174,7 @@ def test_eliminateFoldsError(oeisID: OEISid, n: int, CPUlimit: ConcurrencyLimit,
 	, pytest.param(pin首beans, id='pin首beans')
 ))
 def test_eliminateFoldsPinned(pin: Callable[..., StateElimination], oeisID: OEISid, n: int, expected: int) -> None:
-	"""Relation: eliminating the foldings of a pinned state counts every folding of the map."""
+	"""Eliminating the foldings of a pinned state counts every folding of the map."""
 	state: StateElimination = pin(StateElimination(makeMapShape(oeisID, n)), CPUlimit=0.99)
 	assertEqualTo(eliminateFolds(state.mapShape, state, CPUlimit=0.99, flow='crease'), expected, eliminateFolds.__name__, 'pin', state.mapShape)
 

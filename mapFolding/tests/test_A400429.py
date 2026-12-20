@@ -72,7 +72,6 @@ def test_diagonalTriangle(semiMeandersByWinding: 形Triangle, diagonal: Callable
 	, pytest.param(4, (), (1, -1), 0, id='numeratorZero')
 ))
 def test_crunchCoefficients(次coefficient: int, numerator: tuple[int, ...], denominator: tuple[int, ...], expected: int) -> None:
-	"""Reference: hand-derived power-series coefficients of N(z)/Q(z)."""
 	assertEqualTo(crunchCoefficients(次coefficient, numerator, denominator), expected, crunchCoefficients.__name__, 次coefficient, numerator, denominator)
 
 @pytest.mark.parametrize('次coefficient, numerator, denominator, expected, match', (pytest.param(-1, (1,), (1, -1), IndexError, 'index out of range', id='indexNegative'),))

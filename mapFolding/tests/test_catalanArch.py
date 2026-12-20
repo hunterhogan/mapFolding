@@ -1,7 +1,6 @@
 """Arch triangles, `mapFolding.algorithms.catalanArch`.
 
-`doTheNeedful(n)` has no docstring; `easyRun/reduceArches.py` writes its result as row n of A287548, which is the basis of the
-expected cells, and its last cell is A000682(n).
+`doTheNeedful(n)` has no docstring; `easyRun/reduceArches.py` writes its result as row n of A287548.
 """
 from __future__ import annotations
 

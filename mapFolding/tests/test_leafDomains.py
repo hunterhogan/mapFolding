@@ -84,10 +84,7 @@ def test_getLookupDomainsLeaves(mapShape: tuple[int, ...], expected: dict[int, r
 ))
 def test_getDomainCombined(getDomain: CallableFunction[[StateElimination], Sequence[tuple[int, ...]]], mapShape: tuple[int, ...]
 	, projectLeavesRecorded: Callable[[tuple[int, ...]], tuple[int, ...]], expected: list[tuple[int, ...]]) -> None:
-	"""Each assignment is unique, and the assignments of the recorded leaves are exactly the recorded assignments.
-
-	Reference: the piles of the leaves in each enumerated folding, extracted by `createDataSamples.makeVerificationDataLeavesDomain`.
-	"""
+	"""Each assignment is unique, and the assignments of the recorded leaves are exactly the recorded assignments."""
 	domainCombined: Sequence[tuple[int, ...]] = getDomain(StateElimination(mapShape))
 	assert allUnique吗(domainCombined), messageTestFailure(domainCombined, 'unique assignments', getDomain.__name__, mapShape)
 	assertEqualTo(set(map(projectLeavesRecorded, domainCombined)), set(expected), getDomain.__name__, mapShape)

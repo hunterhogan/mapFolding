@@ -1,8 +1,4 @@
-"""OEIS sequence values, the command line, triangle layouts, and local b-file updates, `mapFolding.oeis`.
-
-Every value of a sequence is a(n) of its OEIS b-file, which the `expected` fixture reads. Other expected values and exceptions
-come from the targets' docstrings unless a test's docstring names another basis.
-"""
+"""OEIS sequence values, the command line, triangle layouts, and local b-file updates, `mapFolding.oeis`."""
 from __future__ import annotations
 
 from itertools import chain, product as CartesianProduct
@@ -129,7 +125,6 @@ def test_formatOEISid(oeisID: OEISid, expected: OEISid) -> None:
 	, pytest.param((999, 999), None, id='p999x999')
 ))
 def test_getTotalFoldsKnown(mapShape: tuple[int, ...], expected: int | None) -> None:
-	"""Reference: the OEIS b-files of A000136(3), A001415(3), and A001418(3); no sequence knows a 999x999 map."""
 	assertEqualTo(getTotalFoldsKnown(mapShape), expected, getTotalFoldsKnown.__name__, mapShape)
 
 @pytest.mark.parametrize('oeisID', (
@@ -160,7 +155,6 @@ def test_getOEISids(capsys: pytest.CaptureFixture[str], oeisID: OEISid) -> None:
 	, pytest.param(('OEIS_for_n', 'A001418', '1'), 1, id='A001418-1')
 ))
 def test_OEIS_for_n(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, argv: tuple[str, ...], expected: int) -> None:
-	"""Reference: A000136(3), A001415(3), the documented example A001415(6), A000560(3), and A001418(1) in the OEIS b-files."""
 	monkeypatch.setattr(sys, 'argv', list(argv))
 	OEIS_for_n()
 	printed: CaptureResult[str] = capsys.readouterr()
@@ -178,9 +172,6 @@ def test_OEIS_for_n(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.Monk
 ))
 def test_OEIS_for_nError(capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, argv: tuple[str, ...], exitCode: int, patternOut: str
 	, patternErr: str) -> None:
-	"""Reference: `argparse` exits with code 2 and its usage error, or with code 0 after `--help`; `OEIS_for_n` exits with code 1 and its
-	message.
-	"""
 	monkeypatch.setattr(sys, 'argv', list(argv))
 	with pytest.raises(SystemExit) as exitInformation:
 		OEIS_for_n()
@@ -212,7 +203,6 @@ def test_updateValuesKnown(pathTerms: Path, valuesKnown: dict[int, int], oeisID:
 @pytest.mark.parametrize('pathTerms, valuesKnown', ((None, {}),), indirect=True, ids=['empty'])
 @pytest.mark.parametrize('triangle, expected', (pytest.param(triangleHalf, {2: 503, 3: 509, 4: 521, 5: 523, 6: 541}, id='triangleHalf'),))
 def test_updateTriangle(pathTerms: Path, valuesKnown: dict[int, int], oeisID: OEISid, triangle: 形Triangle, expected: dict[int, int]) -> None:
-	"""Reference: hand-derived from the A400429 layout: row n holds floor(n/2) cells, and a(2) is T(2, 1)."""
 	pathFilename: Path = updateTriangle(oeisID, triangle, pathTerms)
 	assertEqualTo(pathFilename.relative_to(pathTerms), Path('files', 'A400', 'b400429.txt'), updateTriangle.__name__, oeisID, triangle)
 	assertEqualTo(valuesKnown, expected, updateTriangle.__name__, oeisID, triangle)

@@ -1,8 +1,7 @@
 """The containers, transformations, predicates, and paths that the module generators in `mapFolding.kitAST` compose.
 
 A defect in one of these reaches every synthesized module, so each target is tested here, before it is nine steps removed from a
-malformed module. Expected values come from the targets' docstrings, hand-derived, unless a test's docstring names another
-basis. `ast.unparse` formats every expected source.
+malformed module. `ast.unparse` formats every expected source.
 """
 from __future__ import annotations
 
@@ -89,7 +88,7 @@ def test_IngredientsModuleBody(launcher: str, expected: str) -> None:
 		, id='typeIgnoreAssignment'),
 ))
 def test_IngredientsModuleTypeIgnores(source: str) -> None:
-	"""Relation: reading `type_ignores` again returns the same directives."""
+	"""Reading `type_ignores` again returns the same directives."""
 	ingredientsModule = IngredientsModule()
 	ingredientsModule.appendPrologue(ast.parse(source, type_comments=True))
 	assertEqualTo(len(ingredientsModule.type_ignores), len(ingredientsModule.type_ignores), 'IngredientsModule.type_ignores', source)
