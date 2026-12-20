@@ -1,4 +1,5 @@
 # DEVELOPMENT
+# ruff: file-ignore[private-member-access]
 """Teaching Numba to understand `ShapeArray` and `ShapeSlicer`.
 
 - Supports `ShapeSlicer` for array reads, writes, views, and augmented assignment.

@@ -94,7 +94,7 @@ def makeJob(job: RecipeJobTheorem2) -> PurePosixPath:
 	ingredientsModule.write_astModule(job.pathFilenameModule)
 
 	if sys.platform == 'linux':
-		from mapFolding.kitAST.linux import toCodon
+		from mapFolding.kitAST.linux import toCodon  # ruff: ignore[import-outside-top-level]
 		toCodon(Path(job.pathFilenameModule))
 
 	return job.pathFilenameModule

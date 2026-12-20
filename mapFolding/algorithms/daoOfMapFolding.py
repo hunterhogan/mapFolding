@@ -614,4 +614,5 @@ def doTheNeedful(state: StateMapFolding) -> StateMapFolding:
 		The same insertion search with `groupsOfFolds` complete.
 	"""
 	state = count(state)
+	#ruff: ignore[unnecessary-assign]
 	return state

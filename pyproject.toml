@@ -318,7 +318,7 @@ inline-quotes = "single"
 "**/test_*.py" = ["ARG", "assert", "BLE", "D", "DTZ", "FBT", "import-private-name", "PT", "suspicious-non-cryptographic-random-usage", "TRY"]
 "**/tests/**" = ["ARG", "assert", "BLE", "D", "DTZ", "FBT", "import-private-name", "PT", "suspicious-non-cryptographic-random-usage", "TRY"]
 # === OK_EDIT: path-sync hunterhogan ===
-"easyRun/**" = ["commented-out-code", "D1", "T20"]
+"easyRun/**" = ["commented-out-code", "D1", "T20", "import-private-name"]
 "mapFolding/basecamp.py" = ["import-outside-top-level"]
 "mapFolding/synthesized/**" = ["unnecessary-assign", "undocumented-public-function", "undocumented-public-module", "undocumented-public-class"]
 "mapFolding/synthesized/matrixMeanders/pruneNumPy.py" = ["pandas-use-of-dot-values"]

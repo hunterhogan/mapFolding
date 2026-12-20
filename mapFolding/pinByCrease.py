@@ -365,7 +365,7 @@ def pinPile二Ante首ByCrease(state: StateElimination) -> Iterator[Leaf]:
 	addendDimension一:	 int = leafAt一零 - leafAt一
 	addendDimension零:	 int = leafAt一 - 零
 
-	if ((addendDimension一零 in {一, 二, 三, 四})
+	if ((addendDimension一零 in {一, 二, 三, 四})  # ruff: ignore[too-many-boolean-expressions]
 		or ((addendDimension一零 == 五) and (addendDimension首零 != 一))
 		or (addendDimension一 in {二, 三})
 		or ((addendDimension一 == 一) and not (addendDimension零 == addendDimension首零 and addendDimension一零 < 0))

@@ -151,7 +151,7 @@ class LedgerOfImports:
 		def lazy(self) -> LedgerOfImports:
 			if self._lazy is None:
 				self._lazy = LedgerOfImports()
-				self._lazy._isLazy吗 = True
+				self._lazy._isLazy吗 = True  # ruff: ignore[private-member-access]
 			return self._lazy
 
 	def _subtractImportFrom(self, dotModule: identifierDotAttribute, list_nameTuples: list[tuple[str, str | None]]) -> None:
@@ -190,14 +190,14 @@ class LedgerOfImports:
 		match astImport____:
 			case ast.Import():
 				for alias in astImport____.names:
-					ledger._listImport.append((alias.name, alias.asname))
+					ledger._listImport.append((alias.name, alias.asname))  # ruff: ignore[private-member-access]
 			case ast.ImportFrom():
 				if astImport____.module is None:
 					astImport____.module = '.'
 				elif 0 < astImport____.level:
 					astImport____.module = f"{'.' * astImport____.level}{astImport____.module}"
 				for alias in astImport____.names:
-					ledger._dictionaryImportFrom[astImport____.module].append((alias.name, alias.asname))
+					ledger._dictionaryImportFrom[astImport____.module].append((alias.name, alias.asname))  # ruff: ignore[private-member-access]
 			case _:
 				pass
 		if type_ignores is not None:
@@ -389,12 +389,12 @@ class LedgerOfImports:
 		self._dictionaryImportFrom = defaultdict(list, updateExtendPolishDictionaryLists(self._dictionaryImportFrom, *map(attrgetter('_dictionaryImportFrom'), fromLedger)
 					, destroyDuplicates=True))
 		for ledger in fromLedger:
-			self._listImport.extend(ledger._listImport)
+			self._listImport.extend(ledger._listImport)  # ruff: ignore[private-member-access]
 			self.type_ignores.extend(ledger.type_ignores)
-			if ledger._typeChecking is not None:
-				self.typeChecking.update(ledger._typeChecking)
-			if sys.version_info >= (3, 15) and ledger._lazy is not None:
-				self.lazy.update(ledger._lazy)
+			if ledger._typeChecking is not None:  # ruff: ignore[private-member-access]
+				self.typeChecking.update(ledger._typeChecking)  # ruff: ignore[private-member-access]
+			if sys.version_info >= (3, 15) and ledger._lazy is not None:  # ruff: ignore[private-member-access]
+				self.lazy.update(ledger._lazy)  # ruff: ignore[private-member-access]
 
 	def walkThis(self, walkThis: ast.AST, type_ignores: list[ast.TypeIgnore] | None = None) -> None:
 		"""

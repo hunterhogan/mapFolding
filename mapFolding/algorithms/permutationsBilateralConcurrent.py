@@ -185,7 +185,7 @@ def doTheNeedful(n: int, *, symmetric: bool, concurrencyLimit: int | None = None
 
 	tasks, directLeafCount = _gatherFrontier(是.n下i, milepost, n, splitDepth, countComplement=是.countComplement)
 
-	processContext: DefaultContext = get_context()
+	processContext = get_context()
 	queueIn: Queue[Any] = processContext.Queue(maxsize=cpuCount * 4)
 	queueOut: Queue[Any] = processContext.Queue()
 

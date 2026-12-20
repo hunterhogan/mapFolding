@@ -598,10 +598,10 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 				state.interval[state.side ^ 1].首 = nodeAfter.intervals[state.side].首
 				state.interval[state.side ^ 1].Ω = nodeAfter.intervals[state.side].Ω
 				setIntervalEnds(state, nodeAfter)
-			state.次interval[here] = node.intervals[state.side ^ 1].stop
-			state.intervalsSource = node.intervals[state.side ^ 1]
-			state.intervalsTarget = nodeAfter.intervals[state.side ^ 1]
-			state.次interval[state.side] = nodeAfter.intervals[state.side ^ 1].stop
+			state.次interval[here] = node.intervals[state.side ^ 1].stop  # pyrefly: ignore[bad-index]
+			state.intervalsSource = node.intervals[state.side ^ 1]  # pyrefly: ignore[bad-index]
+			state.intervalsTarget = nodeAfter.intervals[state.side ^ 1]  # pyrefly: ignore[bad-index]
+			state.次interval[state.side] = nodeAfter.intervals[state.side ^ 1].stop  # pyrefly: ignore[bad-index]
 			state.次interval[state.side ^ 1] = empty
 			state.次nodeAfter = 次nodeLeft
 			move(state)
@@ -617,13 +617,13 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 			nodeLeft.sideWindStop = node.sideWindStop
 		else:
 			nodeAfter.intervalWindStop = 次nodeRight
-			nodeAfter.sideWindStop = state.side ^ 1
+			nodeAfter.sideWindStop = state.side ^ 1  # pyrefly: ignore[bad-assignment]
 			nodeRight.intervalWindStop = node.intervalWindStop
-			nodeRight.sideWindStop = state.side ^ 1
+			nodeRight.sideWindStop = state.side ^ 1  # pyrefly: ignore[bad-assignment]
 		state.interval[state.side].首 = node.intervals[state.side].stop
 		state.interval[state.side].Ω = 次intervalLeft
-		state.interval[state.side ^ 1].首 = node.intervals[state.side ^ 1].inside
-		state.interval[state.side ^ 1].Ω = node.intervals[state.side ^ 1].stop
+		state.interval[state.side ^ 1].首 = node.intervals[state.side ^ 1].inside  # pyrefly: ignore[bad-index]
+		state.interval[state.side ^ 1].Ω = node.intervals[state.side ^ 1].stop  # pyrefly: ignore[bad-index]
 		setIntervalEnds(state, nodeLeft)
 		state.interval[state.side].首 = empty
 		state.interval[state.side].Ω = empty
@@ -638,11 +638,11 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 				state.interval[state.side].首 = empty
 				state.interval[state.side].Ω = empty
 				setIntervalEnds(state, nodeAfter)
-			state.次interval[here] = node.intervals[state.side ^ 1].stop
-			state.intervalsSource = node.intervals[state.side ^ 1]
-			state.intervalsTarget = nodeAfter.intervals[state.side ^ 1]
+			state.次interval[here] = node.intervals[state.side ^ 1].stop  # pyrefly: ignore[bad-index]
+			state.intervalsSource = node.intervals[state.side ^ 1]  # pyrefly: ignore[bad-index]
+			state.intervalsTarget = nodeAfter.intervals[state.side ^ 1]  # pyrefly: ignore[bad-index]
 			state.次interval[state.side ^ 1] = empty
-			state.次interval[state.side] = nodeAfter.intervals[state.side ^ 1].stop
+			state.次interval[state.side] = nodeAfter.intervals[state.side ^ 1].stop  # pyrefly: ignore[bad-index]
 			state.次nodeAfter = 次nodeRight
 			move(state)
 		elif node.intervalWindStop == 次interval:
@@ -651,9 +651,9 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 				nodeAfter.sideWindStop = state.side
 		elif state.intervalWindStopVisited:
 			nodeAfter.intervalWindStop = 次nodeLeft
-			nodeAfter.sideWindStop = state.side ^ 1
+			nodeAfter.sideWindStop = state.side ^ 1  # pyrefly: ignore[bad-assignment]
 			nodeLeft.intervalWindStop = node.intervalWindStop
-			nodeLeft.sideWindStop = state.side ^ 1
+			nodeLeft.sideWindStop = state.side ^ 1  # pyrefly: ignore[bad-assignment]
 		else:
 			nodeAfter.intervalWindStop = 次nodeRight
 			nodeAfter.sideWindStop = state.side
@@ -665,8 +665,8 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 		state.interval[state.side].首 = empty
 		state.interval[state.side].Ω = empty
 		setIntervalEnds(state, nodeLeft)
-		state.interval[state.side ^ 1].首 = node.intervals[state.side ^ 1].stop
-		state.interval[state.side ^ 1].Ω = node.intervals[state.side ^ 1].inside
+		state.interval[state.side ^ 1].首 = node.intervals[state.side ^ 1].stop  # pyrefly: ignore[bad-index]
+		state.interval[state.side ^ 1].Ω = node.intervals[state.side ^ 1].inside  # pyrefly: ignore[bad-index]
 		state.interval[state.side].首 = 次intervalRight
 		state.interval[state.side].Ω = node.intervals[state.side].stop
 		setIntervalEnds(state, nodeRight)
@@ -734,10 +734,10 @@ def cross(state: StateStampMeander, mode: SettingsMode) -> None:
 		state.次nodeAfter = 次nodeAfter
 		for side in (left, right):
 			if 次interval == node.intervals[side].stop:
-				state.次interval[here] = nodeAfter.intervals[side ^ 1].stop
-				state.intervalsSource = nodeAfter.intervals[side ^ 1]
-				state.intervalsTarget = node.intervals[side ^ 1]
-				state.次interval[side] = node.intervals[side ^ 1].stop
+				state.次interval[here] = nodeAfter.intervals[side ^ 1].stop  # pyrefly: ignore[bad-index]
+				state.intervalsSource = nodeAfter.intervals[side ^ 1]  # pyrefly: ignore[bad-index]
+				state.intervalsTarget = node.intervals[side ^ 1]  # pyrefly: ignore[bad-index]
+				state.次interval[side] = node.intervals[side ^ 1].stop  # pyrefly: ignore[bad-index]
 				state.次interval[side ^ 1] = empty
 				move(state)
 
