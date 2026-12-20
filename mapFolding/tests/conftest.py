@@ -22,7 +22,7 @@ from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
 from mapFolding.synthesized.initializeState import transitionOnGroupsOfFolds
 from mapFolding.theSSOT import settingsPackage
 from numba import get_num_threads, set_num_threads
-#=SIN= Type-checker suppression: `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime through `globals()`, which no static checker can see.
+#pyrefly: ignore[missing-module-attribute] # ty: ignore[missing-module-member] #=SIN= `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime.
 from numba.core.config import NUMBA_NUM_THREADS
 from operator import add
 from packaging.requirements import Requirement

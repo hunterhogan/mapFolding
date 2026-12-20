@@ -8,7 +8,7 @@ from hypothesis import given, strategies
 from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, validateMapShape
 from mapFolding.tests import assertEqualTo
 from numba import get_num_threads
-#=SIN= Type-checker suppression: `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime through `globals()`, which no static checker can see.
+#pyrefly: ignore[missing-module-attribute] # ty: ignore[missing-module-member] #=SIN= `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime.
 from numba.core.config import NUMBA_NUM_THREADS
 from typing import Any, TYPE_CHECKING
 import pytest
