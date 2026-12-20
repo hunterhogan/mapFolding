@@ -22,6 +22,7 @@ Test package organization (in mapFolding/tests/):
 - test_kitGit.py: Cloning, updating, and checking out selected files of a Git repository
 - test_leafDomains.py: The piles at which a leaf, or a group of leaves, can appear
 - test_makeJob.py: Generated Numba counting jobs
+- test_matrixAxis.py: Arch codes of half meanders: reflections, terminal pairs, and whether a half joins its half-turn image
 - test_measure.py: Positional-numeral measurements of leaf and pile labels
 - test_oeis.py: OEIS sequence access, the command line, triangle layouts, and local b-file updates
 - test_pNxN.py: Foldings of an n × n map counted by leaf insertion with a symmetric core
