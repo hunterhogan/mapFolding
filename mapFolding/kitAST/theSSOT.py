@@ -13,15 +13,18 @@ Variables
 		Access the base identifier and filesystem defaults for module generation.
 	defaultMapFolding
 		Access identifier and output defaults for multidimensional folding modules.
+	defaultMapFoldingNxN
+		Access identifier and output defaults for the modules that count the foldings of n × n maps.
 	defaultMapFoldingSymmetric
 		Access identifier and output defaults for symmetric folding modules.
 	defaultMatrixAxis
+		Access identifier and output defaults for axis-meander modules.
 	defaultMatrixMeanders
 		Access identifier and output defaults for matrix-meander modules.
 	defaultOEIS
-		Access identifier and output defaults for the OEIS formula module, its tests, and their samples.
+		Access identifier and output defaults for the OEIS formula module and its tests and samples.
 	lookupMapFoldingEstimates
-		Look up selected fold-count estimates for expensive map shapes.
+		Look up selected estimates of `totalFolds` for expensive map shapes.
 """
 from __future__ import annotations
 
@@ -101,6 +104,13 @@ defaultMapFolding['logicalPath']['default'] = defaultMapFolding['logicalPath']['
 defaultMapFolding['module']['default'] = defaultMapFolding['module']['algorithm']
 
 defaultMapFoldingNxN: Default = deepcopy(default)
+"""Access identifier and output defaults for the modules that count the foldings of n × n maps.
+
+(AI generated docstring)
+
+This mapping extends the base defaults with the functions of `mapFolding.algorithms.pNxN` and the
+identifiers of that module and of its Numba variant.
+"""
 defaultMapFoldingNxN['function'].update({
 	'countBits': 'countBits'
 	, 'getGaps': 'getGaps'
@@ -190,13 +200,20 @@ defaultMatrixMeanders['logicalPath']['default'] = defaultMatrixMeanders['logical
 defaultMatrixMeanders['module']['default'] = defaultMatrixMeanders['module']['algorithm']
 
 defaultMatrixAxis: Default = deepcopy(defaultMatrixMeanders)
+"""Access identifier and output defaults for axis-meander modules.
+
+(AI generated docstring)
+
+This mapping extends the matrix-meander defaults with the functions, modules, and variables of
+the axis-meander counters that `mapFolding.kitAST.matrixMeanders.makeModulesAxis` generates.
+"""
 defaultMatrixAxis['function'].update({
 	'bitsLocator': 'getBitsLocator'
 	, 'DyckAlfa': 'walkDyckPathAlfa'
 	, 'DyckZulu': 'walkDyckPathZulu'
 	, 'endStrand': 'endStrandAtDeadEnd'
-	, 'isHalfJoinedPile': 'isHalfJoinedPile吗'
-	, 'isHalfJoinedPileDeadEnd': 'isHalfJoinedPileDeadEnd吗'
+	, 'isHalfJoined': 'isHalfJoined吗'
+	, 'isHalfJoinedDeadEnd': 'isHalfJoinedDeadEnd吗'
 	, 'isHalfJoinedStrip': 'isHalfJoinedStrip吗'
 	, 'isHalfJoinedStripGap': 'isHalfJoinedStripGap吗'
 	, 'isJoined': 'isJoined吗'
@@ -204,8 +221,7 @@ defaultMatrixAxis['function'].update({
 	, 'lookupPartnerStrip': 'makeLookupPartnerStrip'
 	, 'pairTerminals': 'pairTerminals'
 	, 'reflect': 'reflectArcCode'
-	, 'reflectPile': 'reflectArcCodePile'
-	, 'reflectPileDeadEnd': 'reflectArcCodePileDeadEnd'
+	, 'reflectDeadEnd': 'reflectArcCodeDeadEnd'
 	, 'reflectStrip': 'reflectArcCodeStrip'
 	, 'reflectStripGap': 'reflectArcCodeStripGap'
 })
@@ -241,14 +257,15 @@ defaultMatrixAxis['variable'].update({
 })
 
 defaultOEIS: Default = deepcopy(default)
-"""Access identifier and output defaults for the OEIS formula module, its tests, and their samples.
+"""Access identifier and output defaults for the OEIS formula module and its tests and samples.
 
 (AI generated docstring)
 
-The label `byFormula` names the formula module, `samples` the module and variable of the stored values that the tests
-read, `testsByFormula` the tests of the formulas, and `testsTriangle` the tests of the triangle relations. The label
-`export` names the package that receives the exported triangle functions, `triangles` their module, and `exportTests`
-the module of their tests. Each logical path whose label begins with `source` names a module that the export parses, and
+The label `byFormula` names the formula module, `samples` the module and variable of the stored
+values that the tests read, `testsByFormula` the tests of the formulas, and `testsTriangle` the
+tests of the triangle relations. The label `export` names the package that receives the exported
+triangle functions, `triangles` their module, and `exportTests` the module of their tests. Each
+logical path whose label begins with `source` names a module that the export parses, and
 `exportBFile` names the class of the receiving package that reads a b-file.
 """
 defaultOEIS['function'].update({
@@ -307,4 +324,4 @@ lookupMapFoldingEstimates: Final[dict[tuple[int, ...], int]] = {
 	, (3, 3, 3, 3): 85109616000000000000000000000000
 	, (8, 8): 791274195985524900  # Two tests, months apart, estimated 300,000 hours to compute.
 }
-"""Estimates of multidimensional map folding `totalFolds`."""
+"""Look up selected estimates of `totalFolds` for expensive map shapes."""

@@ -29,17 +29,14 @@ def walkDyckPathZulu(intWithExtra_0b1: int) -> int:
 			findTheExtra_0b1 += 1
 	return flipExtra_0b1_Here
 
-def reflectArcCodeStrip(arcCode: int) -> int:
+def reflectArcCode(arcCode: int) -> int:
 	"""Reflect a strip arch code across the strip.
 
 	(AI generated docstring)
 
 	You can reflect the half of a strip counter so that a counter can check the half in its other
-	orientation. A strip arch code lists the `N` terminals on the cut in circle order. Bit `k` holds
-	the terminal at circle position `k`. A terminal bit 0 opens an arch, and a terminal bit 1 closes
-	the most recent open arch. A bit 1 at position `N` marks the end of the list. Reflection reverses
-	the circle order and exchanges the opening and closing terminals, so terminal `N - 1` becomes
-	circle position 0.
+	orientation. Reflection reverses the circle order of the `N` terminals and exchanges the opening
+	and closing terminals, so terminal `N - 1` becomes circle position 0.
 
 	Parameters
 	----------
@@ -92,7 +89,7 @@ def count[形StateMeanders: StateMeandersAxis](state: 形StateMeanders) -> 形St
 		tuple(map(analyzeArcCode, lookupArcCodeMeanders.keys(), lookupArcCodeMeanders.values(), strict=True))
 	return state
 
-def makeLookupPartnerStrip(arcCode: int) -> list[int]:
+def makeLookupPartner(arcCode: int) -> list[int]:
 	"""Pair each terminal of a strip arch code with the other end of its arch.
 
 	(AI generated docstring)
@@ -103,7 +100,7 @@ def makeLookupPartnerStrip(arcCode: int) -> list[int]:
 	Parameters
 	----------
 	arcCode : int
-		Strip arch code, as `reflectArcCodeStrip` describes.
+		Strip arch code.
 
 	Returns
 	-------
@@ -152,7 +149,7 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 		strands += 1
 	return strands == len(lookupPartner) + 1 >> 1
 
-def isHalfJoinedStrip吗(arcCode: int) -> bool:
+def isHalfJoined吗(arcCode: int) -> bool:
 	"""Check whether the half that a strip arch code describes joins its half-turn image.
 
 	(AI generated docstring)
@@ -163,27 +160,23 @@ def isHalfJoinedStrip吗(arcCode: int) -> bool:
 	Parameters
 	----------
 	arcCode : int
-		Strip arch code, as `reflectArcCodeStrip` describes.
+		Strip arch code.
 
 	Returns
 	-------
 	halfJoined : bool
 		`True` when the half and its half-turn image form one strand.
 	"""
-	return isJoined吗(makeLookupPartnerStrip(arcCode))
+	return isJoined吗(makeLookupPartner(arcCode))
 
 def reflectArcCodeStripGap(arcCode: int) -> int:
 	"""Reflect a strip-gap arch code across the strip.
 
 	(AI generated docstring)
 
-	You can reflect the half of a strip-gap counter. A strip-gap arch code adds a gap mark to a strip
-	arch code. A gap is a place before, between, or after the `N` terminals on the cut. Gap `g` lies
-	just before terminal `g`, so the cut has `N + 1` gaps. The gap mark records the gap through which
-	the road leaves toward infinity. The strip-gap arch code equals
-	`arcCodeStrip << (N + 1) | bitGap`. In that packed value, `arcCodeStrip` is a strip arch code, as
-	`reflectArcCodeStrip` describes, and `bitGap` equals `1 << g`. Reflection reflects `arcCodeStrip`
-	and moves the gap mark from gap `g` to gap `N - g`.
+	You can reflect the half of a strip-gap counter so that a counter can check the half in its other
+	orientation. The reflected half has the reflected strip arch code, and its gap mark moves from gap
+	`g` to gap `N - g`.
 
 	Parameters
 	----------
@@ -197,7 +190,7 @@ def reflectArcCodeStripGap(arcCode: int) -> int:
 	"""
 	bitGap: int = arcCode & (1 << (arcCode.bit_length() >> 1)) - 1
 	arcCode >>= arcCode.bit_length() >> 1
-	return reflectArcCodeStrip(arcCode) << arcCode.bit_length() | (1 << arcCode.bit_length() - 1) // bitGap
+	return reflectArcCode(arcCode) << arcCode.bit_length() | (1 << arcCode.bit_length() - 1) // bitGap
 
 def isHalfJoinedStripGap吗(arcCode: int) -> bool:
 	"""Check whether the half that a strip-gap arch code describes joins its half-turn image.
@@ -205,13 +198,13 @@ def isHalfJoinedStripGap吗(arcCode: int) -> bool:
 	(AI generated docstring)
 
 	You can decide whether a half of a strip-gap counter completes a symmetric meander. For `N`
-	terminals on the cut, the gap mark must be at gap `N // 2` or gap `N // 2 + 1`, and
-	`isHalfJoinedStrip吗` must accept the strip arch code.
+	terminals on the cut, the gap mark must be at gap `N // 2` or gap `N // 2 + 1`, and the half that
+	the strip arch code describes must join its half-turn image.
 
 	Parameters
 	----------
 	arcCode : int
-		Strip-gap arch code, as `reflectArcCodeStripGap` describes.
+		Strip-gap arch code.
 
 	Returns
 	-------
@@ -221,7 +214,7 @@ def isHalfJoinedStripGap吗(arcCode: int) -> bool:
 	"""
 	bitGap: int = arcCode & (1 << (arcCode.bit_length() >> 1)) - 1
 	arcCode >>= arcCode.bit_length() >> 1
-	return 0 < bitGap & 3 << (arcCode.bit_length() - 1 >> 1) and isHalfJoinedStrip吗(arcCode)
+	return 0 < bitGap & 3 << (arcCode.bit_length() - 1 >> 1) and isHalfJoined吗(arcCode)
 
 def doTheNeedful(state: StateMeandersAxis) -> StateMeandersAxis:
 	state = count(state)

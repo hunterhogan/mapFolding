@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 	from collections.abc import Iterator, Sequence
 	from mapFolding.dataBaskets import StateMeandersAxis
-'Count meanders with a dictionary of packed arch states and their multiplicities.\n\n(AI generated docstring)\n\nYou can advance a prepared `mapFolding.dataBaskets.StateMeanders` through its remaining\ncrossings. Each transfer combines counts for identical arch states in `state.lookupMeanders`.\n\nContents\n--------\nFunctions\n\tcount\n\t\tAdvance the transfer until no boundary crossings remain.\n\tdoTheNeedful\n\t\tRun the dictionary transfer for a prepared meander state.\n\twalkDyckPath\n\t\tLocate the endpoint bit needed to join two arches.\n'
 
 @cache
 def walkDyckPath(intWithExtra_0b1: int) -> int:
@@ -118,17 +117,17 @@ def count[形StateMeanders: StateMeanders](state: 形StateMeanders) -> 形StateM
 			bitsZuluIsEven: int = bitsZulu & 1 ^ 1
 			arcCodeAnalysis: int = (bitsZulu << 1 | bitsAlfa) << 2 | 3
 			if arcCodeAnalysis < state.arcCodeMaximum:
-				arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodePile(arcCodeAnalysis))
+				arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
 				state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 			if bitsAlfaHasArcs:
 				arcCodeAnalysis = bitsAlfaIsEven << 1 | bitsAlfa >> 2 | bitsZulu << 3
 				if arcCodeAnalysis < state.arcCodeMaximum:
-					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodePile(arcCodeAnalysis))
+					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
 					state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 			if bitsZuluHasArcs:
 				arcCodeAnalysis = bitsZuluIsEven | bitsAlfa << 2 | bitsZulu >> 1
 				if arcCodeAnalysis < state.arcCodeMaximum:
-					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodePile(arcCodeAnalysis))
+					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
 					state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 			if bitsAlfaHasArcs and bitsZuluHasArcs and (bitsAlfaIsEven or bitsZuluIsEven):
 				if bitsAlfaIsEven and (not bitsZuluIsEven):
@@ -137,7 +136,7 @@ def count[形StateMeanders: StateMeanders](state: 形StateMeanders) -> 形StateM
 					bitsZulu ^= walkDyckPath(bitsZulu)
 				arcCodeAnalysis = (bitsZulu >> 2 << 3 | bitsAlfa) >> 2
 				if arcCodeAnalysis < state.arcCodeMaximum:
-					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCodePile(arcCodeAnalysis))
+					arcCodeAnalysis = min(arcCodeAnalysis, reflectArcCode(arcCodeAnalysis))
 					state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 
 		state.reduceBoundary()
@@ -152,13 +151,13 @@ def getBitsLocator(arcCode: int) -> int:
 	(AI generated docstring)
 
 	You can extract side alfa of a pile arch code with `arcCode & bitsLocator` and side zulu with
-	`arcCode >> 1 & bitsLocator`. `reflectArcCodePile` describes the pile arch code. The mask reaches
-	at least the highest bit of `arcCode`, so each extracted side keeps all of its terminals.
+	`arcCode >> 1 & bitsLocator`. The mask reaches at least the highest bit of `arcCode`, so each
+	extracted side keeps all of its terminals.
 
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code.
+		Pile arch code.
 
 	Returns
 	-------
@@ -167,24 +166,18 @@ def getBitsLocator(arcCode: int) -> int:
 	"""
 	return (1 << (arcCode.bit_length() | 1) + 1) // 3
 
-def reflectArcCodePile(arcCode: int) -> int:
+def reflectArcCode(arcCode: int) -> int:
 	"""Reflect a pile arch code across the road.
 
 	(AI generated docstring)
 
 	You can exchange side alfa and side zulu so that a counter can check the half in its other
-	orientation. A pile arch code describes the terminals on the two sides of the road, side alfa and
-	side zulu. Bit `2 * k` holds terminal `k` of side alfa, and bit `2 * k + 1` holds terminal `k` of
-	side zulu. Each side numbers its terminals from the road outward, so terminal 0 is nearest the
-	road. On each side, a terminal bit 0 is the inner end of an arch. A terminal bit 1 is the outer
-	end of the most recent arch on that side that still lacks an outer end. When no such arch exists,
-	the terminal bit 1 is the end of an arch that crosses the road. On each side, a bit 1 in the
-	position after the last terminal marks the end of the side.
+	orientation.
 
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code.
+		Pile arch code.
 
 	Returns
 	-------
@@ -209,8 +202,7 @@ def pairTerminals(bitsSide: int, boxOfTerminals: Iterator[int], lookupPartner: l
 	Parameters
 	----------
 	bitsSide : int
-		Terminals of one side, as `arcCode & bitsLocator` or `arcCode >> 1 & bitsLocator` extracts
-		them from a pile arch code.
+		Terminals of one side of a pile arch code.
 	boxOfTerminals : Iterator[int]
 		Circle position of each terminal of the side, from the road outward.
 	lookupPartner : list[int]
@@ -252,7 +244,7 @@ def makeLookupPartner(arcCode: int, *terminalUnpaired: int) -> list[int]:
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code, as `reflectArcCodePile` describes.
+		Pile arch code.
 	*terminalUnpaired : int
 		Circle positions of extra terminals without partners.
 
@@ -305,7 +297,7 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 		strands += 1
 	return strands == len(lookupPartner) + 1 >> 1
 
-def isHalfJoinedPile吗(arcCode: int) -> bool:
+def isHalfJoined吗(arcCode: int) -> bool:
 	"""Check whether the half that a pile arch code describes joins its half-turn image.
 
 	(AI generated docstring)
@@ -317,7 +309,7 @@ def isHalfJoinedPile吗(arcCode: int) -> bool:
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code, as `reflectArcCodePile` describes.
+		Pile arch code.
 
 	Returns
 	-------
@@ -338,8 +330,8 @@ def doTheNeedful(state: StateMeandersAxis) -> StateMeandersAxis:
 				state.lookupMeanders.values(),
 				map(
 					add,
-					map(isHalfJoinedPile吗, state.lookupMeanders.keys()),
-					map(isHalfJoinedPile吗, map(reflectArcCodePile, state.lookupMeanders.keys())),
+					map(isHalfJoined吗, state.lookupMeanders.keys()),
+					map(isHalfJoined吗, map(reflectArcCode, state.lookupMeanders.keys())),
 					strict=True,
 				),
 				strict=True,

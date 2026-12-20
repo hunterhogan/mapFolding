@@ -15,13 +15,13 @@ def getBitsLocator(arcCode: int) -> int:
 	(AI generated docstring)
 
 	You can extract side alfa of a pile arch code with `arcCode & bitsLocator` and side zulu with
-	`arcCode >> 1 & bitsLocator`. `reflectArcCodePile` describes the pile arch code. The mask reaches
-	at least the highest bit of `arcCode`, so each extracted side keeps all of its terminals.
+	`arcCode >> 1 & bitsLocator`. The mask reaches at least the highest bit of `arcCode`, so each
+	extracted side keeps all of its terminals.
 
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code.
+		Pile arch code.
 
 	Returns
 	-------
@@ -30,24 +30,18 @@ def getBitsLocator(arcCode: int) -> int:
 	"""
 	return (1 << (arcCode.bit_length() | 1) + 1) // 3
 
-def reflectArcCodePile(arcCode: int) -> int:
+def reflectArcCode(arcCode: int) -> int:
 	"""Reflect a pile arch code across the road.
 
 	(AI generated docstring)
 
 	You can exchange side alfa and side zulu so that a counter can check the half in its other
-	orientation. A pile arch code describes the terminals on the two sides of the road, side alfa and
-	side zulu. Bit `2 * k` holds terminal `k` of side alfa, and bit `2 * k + 1` holds terminal `k` of
-	side zulu. Each side numbers its terminals from the road outward, so terminal 0 is nearest the
-	road. On each side, a terminal bit 0 is the inner end of an arch. A terminal bit 1 is the outer
-	end of the most recent arch on that side that still lacks an outer end. When no such arch exists,
-	the terminal bit 1 is the end of an arch that crosses the road. On each side, a bit 1 in the
-	position after the last terminal marks the end of the side.
+	orientation.
 
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code.
+		Pile arch code.
 
 	Returns
 	-------
@@ -58,38 +52,32 @@ def reflectArcCodePile(arcCode: int) -> int:
 	bitsLocator: int = getBitsLocator(arcCode)
 	return (arcCode & bitsLocator) << 1 | arcCode >> 1 & bitsLocator
 
-def reflectArcCodePileDeadEnd(arcCode: int) -> int:
-	"""Reflect a pile arch code across the road, with or without the start of the strand.
+def reflectArcCodeDeadEnd(arcCode: int) -> int:
+	"""Reflect a dead-end arch code across the road.
 
 	(AI generated docstring)
 
-	You can reflect the half of a dead-end counter. In a dead-end counter, the strand of leaf 1
-	starts at a dead end, and the start of the strand can lie among the terminals. A nonnegative arch
-	code is a pile arch code without the start, as `reflectArcCodePile` describes. A negative arch
-	code holds the start, and its complement `~arcCode` equals
-	`arcCodePile << arcCodePile.bit_length() | bitStart`. In that packed value, `arcCodePile` is the
-	pile arch code of the other terminals, and `bitStart` has a single bit 1 at the position of the
-	start in the layout of `arcCodePile`. The position of `bitStart` therefore names the side of the
-	start and the place of the start among the terminals of that side. Reflection exchanges side alfa
-	and side zulu in both `arcCodePile` and `bitStart`.
+	You can reflect the half of a dead-end counter so that a counter can check the half in its other
+	orientation. Reflection exchanges side alfa and side zulu in the pile arch code and, when the arch
+	code holds the start of the strand, in `bitStart`.
 
 	Parameters
 	----------
 	arcCode : int
-		Pile arch code with or without the start of the strand.
+		Dead-end arch code.
 
 	Returns
 	-------
 	arcCodeReflected : int
-		Arch code of the reflected half. The arch code holds the start of the strand when `arcCode`
-		holds the start.
+		Dead-end arch code of the reflected half. The arch code holds the start of the strand when
+		`arcCode` holds the start.
 	"""
 	if 0 <= arcCode:
-		return reflectArcCodePile(arcCode)
+		return reflectArcCode(arcCode)
 	arcCode = ~arcCode
 	bitStart: int = arcCode & (1 << (arcCode.bit_length() >> 1)) - 1
-	arcCode = reflectArcCodePile(arcCode >> (arcCode.bit_length() >> 1))
-	return ~(arcCode << arcCode.bit_length() | reflectArcCodePile(bitStart))
+	arcCode = reflectArcCode(arcCode >> (arcCode.bit_length() >> 1))
+	return ~(arcCode << arcCode.bit_length() | reflectArcCode(bitStart))
 
 def endStrandAtDeadEnd(bitsAlfa: int, bitsZulu: int) -> int:
 	"""End the innermost strand of side alfa at the dead end, and mark the start of the strand.
@@ -101,21 +89,19 @@ def endStrandAtDeadEnd(bitsAlfa: int, bitsZulu: int) -> int:
 	leave the arch code. The place of the partner becomes the start of the strand. When terminal 0 of
 	side alfa is the inner end of an arch, the partner is on side alfa. Otherwise, the arch crosses
 	the road, and the partner is on side zulu. To end the strand at terminal 0 of side zulu, swap the
-	arguments and reflect the result with `reflectArcCodePileDeadEnd`.
+	arguments and reflect the result with `reflectArcCodeDeadEnd`.
 
 	Parameters
 	----------
 	bitsAlfa : int
-		Terminals of side alfa, as `arcCode & bitsLocator` extracts them from a pile arch code. Side
-		alfa must have at least one terminal.
+		Terminals of side alfa of a pile arch code. Side alfa must have at least one terminal.
 	bitsZulu : int
-		Terminals of side zulu, as `arcCode >> 1 & bitsLocator` extracts them from a pile arch code.
+		Terminals of side zulu of a pile arch code.
 
 	Returns
 	-------
 	arcCodeDeadEnd : int
-		Negative arch code that holds the start of the strand, as `reflectArcCodePileDeadEnd`
-		describes.
+		Negative dead-end arch code, which holds the start of the strand.
 	"""
 	if bitsAlfa & 1 == 0:
 		bitStart: int = walkDyckPath(bitsAlfa) >> 2
@@ -164,7 +150,7 @@ def count[形StateMeanders: StateMeandersAxis](state: 形StateMeanders) -> 形St
 					if arcCodeAnalysis < state.arcCodeMaximum:
 						state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 					if bitsZuluHasArcs:
-						arcCodeAnalysis = reflectArcCodePileDeadEnd(endStrandAtDeadEnd(bitsZulu, bitsAlfa))
+						arcCodeAnalysis = reflectArcCodeDeadEnd(endStrandAtDeadEnd(bitsZulu, bitsAlfa))
 						if arcCodeAnalysis < state.arcCodeMaximum:
 							state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 				if bitsAlfaHasArcs and bitsZuluHasArcs and (bitsAlfaIsEven or bitsZuluIsEven):
@@ -210,7 +196,7 @@ def count[形StateMeanders: StateMeandersAxis](state: 形StateMeanders) -> 形St
 					if arcCodeAnalysis < state.arcCodeMaximum:
 						state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 				if bitStart == 1 and bitsZuluHasArcs:
-					arcCodeAnalysis = reflectArcCodePileDeadEnd(endStrandAtDeadEnd(bitsZulu, bitsAlfa))
+					arcCodeAnalysis = reflectArcCodeDeadEnd(endStrandAtDeadEnd(bitsZulu, bitsAlfa))
 					if arcCodeAnalysis < state.arcCodeMaximum:
 						state.lookupMeanders[arcCodeAnalysis] = state.lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 				elif bitStart == 2 and bitsAlfaHasArcs:
@@ -247,8 +233,7 @@ def pairTerminals(bitsSide: int, boxOfTerminals: Iterator[int], lookupPartner: l
 	Parameters
 	----------
 	bitsSide : int
-		Terminals of one side, as `arcCode & bitsLocator` or `arcCode >> 1 & bitsLocator` extracts
-		them from a pile arch code.
+		Terminals of one side of a pile arch code.
 	boxOfTerminals : Iterator[int]
 		Circle position of each terminal of the side, from the road outward.
 	lookupPartner : list[int]
@@ -290,7 +275,7 @@ def makeLookupPartner(arcCode: int, *terminalUnpaired: int) -> list[int]:
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code, as `reflectArcCodePile` describes.
+		Pile arch code.
 	*terminalUnpaired : int
 		Circle positions of extra terminals without partners.
 
@@ -343,7 +328,7 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 		strands += 1
 	return strands == len(lookupPartner) + 1 >> 1
 
-def isHalfJoinedPileDeadEnd吗(arcCode: int) -> bool:
+def isHalfJoined吗(arcCode: int) -> bool:
 	"""Check whether the half that a dead-end arch code describes joins its half-turn image.
 
 	(AI generated docstring)
@@ -356,8 +341,7 @@ def isHalfJoinedPileDeadEnd吗(arcCode: int) -> bool:
 	Parameters
 	----------
 	arcCode : int
-		Pile arch code with or without the start of the strand, as `reflectArcCodePileDeadEnd`
-		describes.
+		Dead-end arch code.
 
 	Returns
 	-------
@@ -390,8 +374,8 @@ def doTheNeedful(state: StateMeandersAxis) -> StateMeandersAxis:
 				state.lookupMeanders.values(),
 				map(
 					add,
-					map(isHalfJoinedPileDeadEnd吗, state.lookupMeanders.keys()),
-					map(isHalfJoinedPileDeadEnd吗, map(reflectArcCodePileDeadEnd, state.lookupMeanders.keys())),
+					map(isHalfJoined吗, state.lookupMeanders.keys()),
+					map(isHalfJoined吗, map(reflectArcCodeDeadEnd, state.lookupMeanders.keys())),
 					strict=True,
 				),
 				strict=True,

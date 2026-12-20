@@ -10,65 +10,65 @@ Contents
 --------
 Search Functions
 	appendFoldings
-		Append completed foldings under the selected family rules.
+		Append completed foldings to the album under the selected family and symmetry rules.
 	count
-		Explore completions of a prepared search state.
+		Explore completions of a prepared stamp-folding or meander search state.
 	cross
-		Explore one crossing and restore the interval links afterward.
+		Explore a crossing through the selected interval and undo its graph changes.
 	foldingCanonical吗
-		Test whether a folding represents its equivalence class.
+		Test whether `folding` represents its equivalence class.
 	insert
 		Insert a configured interval into a node's interval list.
 	makeFolding
-		Make the folding that a completed search state encodes.
+		Make the folding that the linked intervals of a completed search state encode.
 	remove
 		Remove a boundary interval from a node's accessible intervals.
 	setIntervalEnds
-		Assign a node's interval endpoints from the state.
+		Assign a node's interval endpoints from the prepared search state.
 	visitIntervals
-		Explore the available intervals on one side of a node.
+		Explore each available interval on the selected side of a search node.
 
 Mode-Specific Functions
 	move
-		Transfer an interval between nodes during stamp-folding search.
+		Transfer the selected interval between nodes during stamp-folding search.
 	restorePermutation
-		Restore an interval's place in the permutation order after a crossing.
+		Restore the selected interval's place in the permutation order after a crossing.
 	updatePermutation
-		Replace one interval with two in the permutation order.
+		Replace the selected interval with two intervals in the permutation order.
 
 Initialization Functions
 	doTheNeedful
-		Prepare and run a search for a canonical family.
+		Generate stamp-folding or meander permutations at sequence index `n`.
 	initializeState
-		Set the initial intervals and permutation links.
+		Prepare the initial crossing, interval lists, and permutation links.
 
 Classes
 	Interval
-		Store crossing endpoints, neighboring intervals, and permutation links.
+		Store one interval of the line between two adjacent leaves.
 	IntervalEnds
-		Store the first and last indices of an interval list.
+		Store the first and last intervals of a linked list of intervals.
 	IntervalEndsLeft
-		Interpret interval endpoints for the left side.
+		Store the ends of a node's list of intervals to the left of the node's entry point.
 	IntervalEndsRight
-		Interpret interval endpoints for the right side.
+		Store the ends of a node's list of intervals to the right of the node's entry point.
 	Node
-		Store the interval lists and winding stop at a search node.
+		Store the intervals that the next leaf can cross from one node of the search.
 	SettingsMode
-		Select the family and equivalence-class rules for a search.
+		Select the family of foldings and the rule for representatives of a search.
 	StateStampMeander
-		Store the search graph, scratch fields, and generated leaf orders.
+		Store the search graph, the search position, scratch fields, and the generated leaf orders.
 
 Indices
 	Side
-		Type restricting a side index to zero or one.
+		Restrict a side index to `left` or `right`.
 	empty
-		Sentinel index for an absent interval.
+		Mark an absent interval.
 	here
-		Index of the selected interval in `state.次interval`.
+		Select the interval to insert, remove, or move in `StateStampMeander.次interval`.
 	left
-		Index of the left side in interval records.
+		Select the left side in two-element lists and in `Node.intervals`.
 	right
-		Index of the right side in interval records.
+		Select the right side in two-element lists and in `Node.intervals`.
 """
 
 from __future__ import annotations
@@ -349,7 +349,7 @@ class StateStampMeander:
 	album : list[Folding]
 		Completed foldings in the order that the search finds them.
 	leaf : Leaf
-		Leaf that the next crossing places. Leaf one is placed by `initializeState`.
+		Leaf that the next crossing places. `initializeState` places leaf one.
 	interval首Permutation : int
 		Index of the first interval in the left-to-right order of the line.
 	side : Side
@@ -409,7 +409,7 @@ class StateStampMeander:
 
 	@property
 	def total(self) -> int:
-		"""Obtain the number of foldings collected by the search.
+		"""Obtain the number of foldings that the search has collected.
 
 		(AI generated docstring)
 
@@ -471,8 +471,8 @@ def count(state: StateStampMeander, mode: SettingsMode)  -> StateStampMeander:
 	Returns
 	-------
 	state : StateStampMeander
-		The same state with completed leaf orders appended to `state.album`.
-		Search scratch fields are updated in place.
+		`state`, with the completed foldings appended to `state.album`. The search also changes the
+		scratch fields of `state`.
 	"""
 	if state.totalLeaves < state.leaf:
 		appendFoldings(state, mode)
@@ -883,8 +883,8 @@ def appendFoldings(state: StateStampMeander, mode: SettingsMode) -> None:
 	`foldingCanonical吗` selects the folding as the representative of its class. Without
 	equivalence classes, `state.album` receives the folding. For stamp foldings, semi-meanders,
 	and meanders with an odd number of leaves, `state.album` also receives the reversed folding
-	when the folding has at least two leaves, because `count` skips the right side at leaf two for
-	these families.
+	when the folding has at least two leaves, because the search for these families makes only one
+	folding of each reversed pair.
 
 	The search for semi-meanders omits the fixed first leaf. Each label of a semi-meander therefore
 	increases by one, and leaf one precedes the folding and the reversed folding.
@@ -1042,9 +1042,13 @@ class SettingsMode:
 
 	(AI generated docstring)
 
-	`doTheNeedful` sets exactly one of `folds`, `meanders`, `semiMeanders`, and
-	`symmetricSemiMeanders`. For blank stamps and meander shapes, `doTheNeedful` also sets
-	`equivalenceClasses`.
+	A search needs exactly one of `folds`, `meanders`, `semiMeanders`, and `symmetricSemiMeanders`.
+	`equivalenceClasses` applies only with `folds` or `meanders`.
+
+	See Also
+	--------
+	`doTheNeedful`
+		Select the settings for a canonical family name, and run the search.
 
 	Attributes
 	----------
@@ -1071,18 +1075,12 @@ def doTheNeedful(n: int, kind: LiteralString) -> list[Folding]:
 
 	(AI generated docstring)
 
-	You can use this function to obtain the complete list of permutations for a canonical family
-	name. This function creates fresh enumeration state for every call. The public entry point
-	`mapFolding.basecamp.enumerateSequences` resolves family aliases and optionally saves the
-	result. This function expects an already resolved `kind` and does not validate `n` or `kind`.
-
-	Sequence Indexing
-	-----------------
-	The enumeration core follows the permutation construction of Sawada and Li [1]. For `'semi'`,
-	the core uses one fewer leaf than `n`, and `appendFoldings` adds the fixed first leaf. All
-	other families use `n` directly.
-	The blank stamp-folding and meander-shape choices retain equivalence-class
-	representatives [1].
+	You can obtain every folding of a canonical family with `n` leaves. The search follows the
+	permutation construction of Sawada and Li [1], and each call starts a new search state. For
+	`'semi'`, the search places one fewer leaf than `n`, and `appendFoldings` adds the fixed first
+	leaf. For `'stamps blank'` and `'meander shapes'`, the album keeps one representative of each
+	equivalence class [1]. `mapFolding.basecamp.enumerateSequences` resolves the aliases of a family
+	and can save the album, so `doTheNeedful` checks neither `n` nor `kind`.
 
 	Parameters
 	----------
@@ -1096,8 +1094,8 @@ def doTheNeedful(n: int, kind: LiteralString) -> list[Folding]:
 	Returns
 	-------
 	album : list[Folding]
-		Generated permutations in enumeration order. Each tuple lists leaf labels by pile position.
-		Each tuple contains `n` leaves. The list retains every generated representative in memory.
+		Foldings in the order that the search finds them. Each folding lists `n` leaf labels by pile
+		position.
 
 	See Also
 	--------
@@ -1106,7 +1104,7 @@ def doTheNeedful(n: int, kind: LiteralString) -> list[Folding]:
 
 	Examples
 	--------
-	The public entry point calls this function after resolving `kind`.
+	`mapFolding.basecamp.enumerateSequences` resolves `kind` and then runs the search.
 
 		```python
 		album: list[Folding] = doTheNeedful(n, kind)

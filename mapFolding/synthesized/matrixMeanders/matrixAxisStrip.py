@@ -29,17 +29,14 @@ def walkDyckPathZulu(intWithExtra_0b1: int) -> int:
 			findTheExtra_0b1 += 1
 	return flipExtra_0b1_Here
 
-def reflectArcCodeStrip(arcCode: int) -> int:
+def reflectArcCode(arcCode: int) -> int:
 	"""Reflect a strip arch code across the strip.
 
 	(AI generated docstring)
 
 	You can reflect the half of a strip counter so that a counter can check the half in its other
-	orientation. A strip arch code lists the `N` terminals on the cut in circle order. Bit `k` holds
-	the terminal at circle position `k`. A terminal bit 0 opens an arch, and a terminal bit 1 closes
-	the most recent open arch. A bit 1 at position `N` marks the end of the list. Reflection reverses
-	the circle order and exchanges the opening and closing terminals, so terminal `N - 1` becomes
-	circle position 0.
+	orientation. Reflection reverses the circle order of the `N` terminals and exchanges the opening
+	and closing terminals, so terminal `N - 1` becomes circle position 0.
 
 	Parameters
 	----------
@@ -80,7 +77,7 @@ def count[形StateMeanders: StateMeandersAxis](state: 形StateMeanders) -> 形St
 		tuple(map(analyzeArcCode, lookupArcCodeMeanders.keys(), lookupArcCodeMeanders.values(), strict=True))
 	return state
 
-def makeLookupPartnerStrip(arcCode: int) -> list[int]:
+def makeLookupPartner(arcCode: int) -> list[int]:
 	"""Pair each terminal of a strip arch code with the other end of its arch.
 
 	(AI generated docstring)
@@ -91,7 +88,7 @@ def makeLookupPartnerStrip(arcCode: int) -> list[int]:
 	Parameters
 	----------
 	arcCode : int
-		Strip arch code, as `reflectArcCodeStrip` describes.
+		Strip arch code.
 
 	Returns
 	-------
@@ -140,7 +137,7 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 		strands += 1
 	return strands == len(lookupPartner) + 1 >> 1
 
-def isHalfJoinedStrip吗(arcCode: int) -> bool:
+def isHalfJoined吗(arcCode: int) -> bool:
 	"""Check whether the half that a strip arch code describes joins its half-turn image.
 
 	(AI generated docstring)
@@ -151,14 +148,14 @@ def isHalfJoinedStrip吗(arcCode: int) -> bool:
 	Parameters
 	----------
 	arcCode : int
-		Strip arch code, as `reflectArcCodeStrip` describes.
+		Strip arch code.
 
 	Returns
 	-------
 	halfJoined : bool
 		`True` when the half and its half-turn image form one strand.
 	"""
-	return isJoined吗(makeLookupPartnerStrip(arcCode))
+	return isJoined吗(makeLookupPartner(arcCode))
 
 def doTheNeedful(state: StateMeandersAxis) -> StateMeandersAxis:
 	state = count(state)
@@ -169,8 +166,8 @@ def doTheNeedful(state: StateMeandersAxis) -> StateMeandersAxis:
 				state.lookupMeanders.values(),
 				map(
 					add,
-					map(isHalfJoinedStrip吗, state.lookupMeanders.keys()),
-					map(isHalfJoinedStrip吗, map(reflectArcCodeStrip, state.lookupMeanders.keys())),
+					map(isHalfJoined吗, state.lookupMeanders.keys()),
+					map(isHalfJoined吗, map(reflectArcCode, state.lookupMeanders.keys())),
 					strict=True,
 				),
 				strict=True,

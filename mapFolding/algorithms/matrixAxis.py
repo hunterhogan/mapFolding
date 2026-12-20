@@ -9,9 +9,41 @@ each arch code in `state.lookupMeanders` describes the terminals, which are the 
 arches of one half end at the cut. An `isHalfJoined…` function decides whether a half and its
 half-turn image join into one strand. A `reflectArcCode…` function reflects an arch code so that a
 counter can check the half in its other orientation. Each kind of arch code has its own pair of
-functions, and the `reflectArcCode…` function of each kind describes the layout of that kind.
-`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeModulesAxis` copies these functions into the
-synthesized modules.
+functions. The pile arch code is the arch code of `mapFolding.algorithms.matrixMeanders`, so its
+functions have the plain names `reflectArcCode` and `isHalfJoined吗`, and the names of the other
+functions add their kind. `mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeModulesAxis`
+copies these functions into the synthesized modules.
+
+Arch Codes
+----------
+A pile arch code describes the terminals on the two sides of the road, side alfa and side zulu.
+Bit `2 * k` holds terminal `k` of side alfa, and bit `2 * k + 1` holds terminal `k` of side zulu.
+Each side numbers its terminals from the road outward, so terminal 0 is nearest the road. On each
+side, a terminal bit 0 is the inner end of an arch. A terminal bit 1 is the outer end of the most
+recent arch on that side that still lacks an outer end. When no such arch exists, the terminal bit 1
+is the end of an arch that crosses the road. On each side, a bit 1 in the position after the last
+terminal marks the end of the side. With the mask `bitsLocator` from `getBitsLocator`,
+`arcCode & bitsLocator` holds the terminals of side alfa, and `arcCode >> 1 & bitsLocator` holds the
+terminals of side zulu.
+
+A dead-end arch code describes a half of a dead-end counter. In a dead-end counter, the strand of
+leaf 1 starts at a dead end, and the start of the strand can lie among the terminals. A nonnegative
+dead-end arch code is a pile arch code without the start. A negative dead-end arch code holds the
+start, and its complement `~arcCode` equals `arcCodePile << arcCodePile.bit_length() | bitStart`.
+In that packed value, `arcCodePile` is the pile arch code of the other terminals, and `bitStart` has
+a single bit 1 at the position of the start in the layout of `arcCodePile`. The position of
+`bitStart` therefore names the side of the start and the place of the start among the terminals of
+that side.
+
+A strip arch code lists the `N` terminals on the cut in circle order. Bit `k` holds the terminal at
+circle position `k`. A terminal bit 0 opens an arch, and a terminal bit 1 closes the most recent
+open arch. A bit 1 at position `N` marks the end of the list.
+
+A strip-gap arch code adds a gap mark to a strip arch code. A gap is a place before, between, or
+after the `N` terminals on the cut. Gap `g` lies just before terminal `g`, so the cut has `N + 1`
+gaps. The gap mark records the gap through which the road leaves toward infinity. The strip-gap arch
+code equals `arcCodeStrip << (N + 1) | bitGap`, in which `arcCodeStrip` is a strip arch code and
+`bitGap` equals `1 << g`.
 
 Contents
 --------
@@ -20,14 +52,14 @@ Functions
 		End the innermost strand of side alfa at the dead end, and mark the start of the strand.
 	getBitsLocator
 		Make a mask that selects the terminals of one side of the road in a pile arch code.
-	isHalfJoinedPileDeadEnd吗
+	isHalfJoinedDeadEnd吗
 		Check whether the half that a dead-end arch code describes joins its half-turn image.
-	isHalfJoinedPile吗
-		Check whether the half that a pile arch code describes joins its half-turn image.
 	isHalfJoinedStripGap吗
 		Check whether the half that a strip-gap arch code describes joins its half-turn image.
 	isHalfJoinedStrip吗
 		Check whether the half that a strip arch code describes joins its half-turn image.
+	isHalfJoined吗
+		Check whether the half that a pile arch code describes joins its half-turn image.
 	isJoined吗
 		Check whether a half and its half-turn image form one strand through every arch.
 	makeLookupPartner
@@ -36,10 +68,10 @@ Functions
 		Pair each terminal of a strip arch code with the other end of its arch.
 	pairTerminals
 		Pair the terminals of one side of the road, and collect the ends of arches that cross it.
-	reflectArcCodePile
+	reflectArcCode
 		Reflect a pile arch code across the road.
-	reflectArcCodePileDeadEnd
-		Reflect a pile arch code across the road, with or without the start of the strand.
+	reflectArcCodeDeadEnd
+		Reflect a dead-end arch code across the road.
 	reflectArcCodeStrip
 		Reflect a strip arch code across the strip.
 	reflectArcCodeStripGap
@@ -64,21 +96,19 @@ def endStrandAtDeadEnd(bitsAlfa: int, bitsZulu: int) -> int:
 	leave the arch code. The place of the partner becomes the start of the strand. When terminal 0 of
 	side alfa is the inner end of an arch, the partner is on side alfa. Otherwise, the arch crosses
 	the road, and the partner is on side zulu. To end the strand at terminal 0 of side zulu, swap the
-	arguments and reflect the result with `reflectArcCodePileDeadEnd`.
+	arguments and reflect the result with `reflectArcCodeDeadEnd`.
 
 	Parameters
 	----------
 	bitsAlfa : int
-		Terminals of side alfa, as `arcCode & bitsLocator` extracts them from a pile arch code. Side
-		alfa must have at least one terminal.
+		Terminals of side alfa of a pile arch code. Side alfa must have at least one terminal.
 	bitsZulu : int
-		Terminals of side zulu, as `arcCode >> 1 & bitsLocator` extracts them from a pile arch code.
+		Terminals of side zulu of a pile arch code.
 
 	Returns
 	-------
 	arcCodeDeadEnd : int
-		Negative arch code that holds the start of the strand, as `reflectArcCodePileDeadEnd`
-		describes.
+		Negative dead-end arch code, which holds the start of the strand.
 	"""
 	if bitsAlfa & 1 == 0:
 		bitStart: int = walkDyckPath(bitsAlfa) >> 2
@@ -98,13 +128,13 @@ def getBitsLocator(arcCode: int) -> int:
 	(AI generated docstring)
 
 	You can extract side alfa of a pile arch code with `arcCode & bitsLocator` and side zulu with
-	`arcCode >> 1 & bitsLocator`. `reflectArcCodePile` describes the pile arch code. The mask reaches
-	at least the highest bit of `arcCode`, so each extracted side keeps all of its terminals.
+	`arcCode >> 1 & bitsLocator`. The mask reaches at least the highest bit of `arcCode`, so each
+	extracted side keeps all of its terminals.
 
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code.
+		Pile arch code.
 
 	Returns
 	-------
@@ -113,7 +143,7 @@ def getBitsLocator(arcCode: int) -> int:
 	"""
 	return (1 << (arcCode.bit_length() | 1) + 1) // 3
 
-def isHalfJoinedPileDeadEnd吗(arcCode: int) -> bool:
+def isHalfJoinedDeadEnd吗(arcCode: int) -> bool:
 	"""Check whether the half that a dead-end arch code describes joins its half-turn image.
 
 	(AI generated docstring)
@@ -126,8 +156,7 @@ def isHalfJoinedPileDeadEnd吗(arcCode: int) -> bool:
 	Parameters
 	----------
 	arcCode : int
-		Pile arch code with or without the start of the strand, as `reflectArcCodePileDeadEnd`
-		describes.
+		Dead-end arch code.
 
 	Returns
 	-------
@@ -151,7 +180,7 @@ def isHalfJoinedPileDeadEnd吗(arcCode: int) -> bool:
 		terminal = terminalsAlfa + terminalsZulu - terminal
 	return terminalsAlfa == terminalsZulu + 1 and isJoined吗(makeLookupPartner(arcCode, terminal))
 
-def isHalfJoinedPile吗(arcCode: int) -> bool:
+def isHalfJoined吗(arcCode: int) -> bool:
 	"""Check whether the half that a pile arch code describes joins its half-turn image.
 
 	(AI generated docstring)
@@ -163,7 +192,7 @@ def isHalfJoinedPile吗(arcCode: int) -> bool:
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code, as `reflectArcCodePile` describes.
+		Pile arch code.
 
 	Returns
 	-------
@@ -180,13 +209,13 @@ def isHalfJoinedStripGap吗(arcCode: int) -> bool:
 	(AI generated docstring)
 
 	You can decide whether a half of a strip-gap counter completes a symmetric meander. For `N`
-	terminals on the cut, the gap mark must be at gap `N // 2` or gap `N // 2 + 1`, and
-	`isHalfJoinedStrip吗` must accept the strip arch code.
+	terminals on the cut, the gap mark must be at gap `N // 2` or gap `N // 2 + 1`, and the half that
+	the strip arch code describes must join its half-turn image.
 
 	Parameters
 	----------
 	arcCode : int
-		Strip-gap arch code, as `reflectArcCodeStripGap` describes.
+		Strip-gap arch code.
 
 	Returns
 	-------
@@ -209,7 +238,7 @@ def isHalfJoinedStrip吗(arcCode: int) -> bool:
 	Parameters
 	----------
 	arcCode : int
-		Strip arch code, as `reflectArcCodeStrip` describes.
+		Strip arch code.
 
 	Returns
 	-------
@@ -264,7 +293,7 @@ def makeLookupPartner(arcCode: int, *terminalUnpaired: int) -> list[int]:
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code, as `reflectArcCodePile` describes.
+		Pile arch code.
 	*terminalUnpaired : int
 		Circle positions of extra terminals without partners.
 
@@ -294,7 +323,7 @@ def makeLookupPartnerStrip(arcCode: int) -> list[int]:
 	Parameters
 	----------
 	arcCode : int
-		Strip arch code, as `reflectArcCodeStrip` describes.
+		Strip arch code.
 
 	Returns
 	-------
@@ -327,8 +356,7 @@ def pairTerminals(bitsSide: int, boxOfTerminals: Iterator[int], lookupPartner: l
 	Parameters
 	----------
 	bitsSide : int
-		Terminals of one side, as `arcCode & bitsLocator` or `arcCode >> 1 & bitsLocator` extracts
-		them from a pile arch code.
+		Terminals of one side of a pile arch code.
 	boxOfTerminals : Iterator[int]
 		Circle position of each terminal of the side, from the road outward.
 	lookupPartner : list[int]
@@ -354,24 +382,18 @@ def pairTerminals(bitsSide: int, boxOfTerminals: Iterator[int], lookupPartner: l
 		bitsSide >>= 2
 	return boxOfCross
 
-def reflectArcCodePile(arcCode: int) -> int:
+def reflectArcCode(arcCode: int) -> int:
 	"""Reflect a pile arch code across the road.
 
 	(AI generated docstring)
 
 	You can exchange side alfa and side zulu so that a counter can check the half in its other
-	orientation. A pile arch code describes the terminals on the two sides of the road, side alfa and
-	side zulu. Bit `2 * k` holds terminal `k` of side alfa, and bit `2 * k + 1` holds terminal `k` of
-	side zulu. Each side numbers its terminals from the road outward, so terminal 0 is nearest the
-	road. On each side, a terminal bit 0 is the inner end of an arch. A terminal bit 1 is the outer
-	end of the most recent arch on that side that still lacks an outer end. When no such arch exists,
-	the terminal bit 1 is the end of an arch that crosses the road. On each side, a bit 1 in the
-	position after the last terminal marks the end of the side.
+	orientation.
 
 	Parameters
 	----------
 	arcCode : int
-		Nonnegative pile arch code.
+		Pile arch code.
 
 	Returns
 	-------
@@ -382,38 +404,32 @@ def reflectArcCodePile(arcCode: int) -> int:
 	bitsLocator: int = getBitsLocator(arcCode)
 	return (arcCode & bitsLocator) << 1 | arcCode >> 1 & bitsLocator
 
-def reflectArcCodePileDeadEnd(arcCode: int) -> int:
-	"""Reflect a pile arch code across the road, with or without the start of the strand.
+def reflectArcCodeDeadEnd(arcCode: int) -> int:
+	"""Reflect a dead-end arch code across the road.
 
 	(AI generated docstring)
 
-	You can reflect the half of a dead-end counter. In a dead-end counter, the strand of leaf 1
-	starts at a dead end, and the start of the strand can lie among the terminals. A nonnegative arch
-	code is a pile arch code without the start, as `reflectArcCodePile` describes. A negative arch
-	code holds the start, and its complement `~arcCode` equals
-	`arcCodePile << arcCodePile.bit_length() | bitStart`. In that packed value, `arcCodePile` is the
-	pile arch code of the other terminals, and `bitStart` has a single bit 1 at the position of the
-	start in the layout of `arcCodePile`. The position of `bitStart` therefore names the side of the
-	start and the place of the start among the terminals of that side. Reflection exchanges side alfa
-	and side zulu in both `arcCodePile` and `bitStart`.
+	You can reflect the half of a dead-end counter so that a counter can check the half in its other
+	orientation. Reflection exchanges side alfa and side zulu in the pile arch code and, when the arch
+	code holds the start of the strand, in `bitStart`.
 
 	Parameters
 	----------
 	arcCode : int
-		Pile arch code with or without the start of the strand.
+		Dead-end arch code.
 
 	Returns
 	-------
 	arcCodeReflected : int
-		Arch code of the reflected half. The arch code holds the start of the strand when `arcCode`
-		holds the start.
+		Dead-end arch code of the reflected half. The arch code holds the start of the strand when
+		`arcCode` holds the start.
 	"""
 	if 0 <= arcCode:
-		return reflectArcCodePile(arcCode)
+		return reflectArcCode(arcCode)
 	arcCode = ~arcCode
 	bitStart: int = arcCode & (1 << (arcCode.bit_length() >> 1)) - 1
-	arcCode = reflectArcCodePile(arcCode >> (arcCode.bit_length() >> 1))
-	return ~(arcCode << arcCode.bit_length() | reflectArcCodePile(bitStart))
+	arcCode = reflectArcCode(arcCode >> (arcCode.bit_length() >> 1))
+	return ~(arcCode << arcCode.bit_length() | reflectArcCode(bitStart))
 
 def reflectArcCodeStrip(arcCode: int) -> int:
 	"""Reflect a strip arch code across the strip.
@@ -421,11 +437,8 @@ def reflectArcCodeStrip(arcCode: int) -> int:
 	(AI generated docstring)
 
 	You can reflect the half of a strip counter so that a counter can check the half in its other
-	orientation. A strip arch code lists the `N` terminals on the cut in circle order. Bit `k` holds
-	the terminal at circle position `k`. A terminal bit 0 opens an arch, and a terminal bit 1 closes
-	the most recent open arch. A bit 1 at position `N` marks the end of the list. Reflection reverses
-	the circle order and exchanges the opening and closing terminals, so terminal `N - 1` becomes
-	circle position 0.
+	orientation. Reflection reverses the circle order of the `N` terminals and exchanges the opening
+	and closing terminals, so terminal `N - 1` becomes circle position 0.
 
 	Parameters
 	----------
@@ -444,13 +457,9 @@ def reflectArcCodeStripGap(arcCode: int) -> int:
 
 	(AI generated docstring)
 
-	You can reflect the half of a strip-gap counter. A strip-gap arch code adds a gap mark to a strip
-	arch code. A gap is a place before, between, or after the `N` terminals on the cut. Gap `g` lies
-	just before terminal `g`, so the cut has `N + 1` gaps. The gap mark records the gap through which
-	the road leaves toward infinity. The strip-gap arch code equals
-	`arcCodeStrip << (N + 1) | bitGap`. In that packed value, `arcCodeStrip` is a strip arch code, as
-	`reflectArcCodeStrip` describes, and `bitGap` equals `1 << g`. Reflection reflects `arcCodeStrip`
-	and moves the gap mark from gap `g` to gap `N - g`.
+	You can reflect the half of a strip-gap counter so that a counter can check the half in its other
+	orientation. The reflected half has the reflected strip arch code, and its gap mark moves from gap
+	`g` to gap `N - g`.
 
 	Parameters
 	----------
