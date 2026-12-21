@@ -38,9 +38,7 @@ if TYPE_CHECKING:
 	, pytest.param(pin首beans, id='pin首beans')
 ))
 def test_pinPartitionsFoldings(arrayFoldings: NDArray[uint8], pin: Callable[..., StateElimination], mapShape: tuple[int, ...]) -> None:
-	"""Relation: every enumerated folding agrees with exactly one permutation space, and no permutation space has beans without cornbread.
-
-	The worker count, `CPUlimit`, does not affect the permutation spaces.
+	"""The worker count, `CPUlimit`, does not affect the permutation spaces.
 	"""
 	state: StateElimination = pin(StateElimination(mapShape), CPUlimit=0.75)
 	assertPermutationSpacesPartitionFoldings(state.boxOfPermutationSpace, arrayFoldings, 'pin', mapShape)

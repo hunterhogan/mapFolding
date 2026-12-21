@@ -1,7 +1,4 @@
-"""Validate map shapes, count their leaves, and resolve processor limits and task divisions.
-
-Expected values and exceptions come from the targets' docstrings unless a test's docstring names another basis.
-"""
+"""Validate map shapes, count their leaves, and resolve processor limits and task divisions."""
 from __future__ import annotations
 
 from hypothesis import given, strategies
@@ -33,10 +30,7 @@ def test_getTotalLeaves(mapShape: tuple[int, ...], expected: int) -> None:
 
 @given(mapShape=strategies.lists(strategies.integers(0, 127), min_size=1, max_size=8), dimension=strategies.integers(0, 127))
 def test_getTotalLeavesGenerated(mapShape: list[int], dimension: int) -> None:
-	"""Relation: appending a dimension multiplies the total, and reversing the dimensions preserves it.
-
-	The product of at most 9 lengths below 2**7 stays below `sys.maxsize`.
-	"""
+	"""The product of at most 9 lengths below 2**7 stays below `sys.maxsize`."""
 	assertEqualTo(getTotalLeaves((*mapShape, dimension)), getTotalLeaves(tuple(mapShape)) * dimension, getTotalLeaves.__name__, (*mapShape, dimension))
 	assertEqualTo(getTotalLeaves(tuple(reversed(mapShape))), getTotalLeaves(tuple(mapShape)), getTotalLeaves.__name__, tuple(reversed(mapShape)))
 
@@ -107,9 +101,7 @@ markParametrizeDefineProcessorLimit: pytest.MarkDecorator = pytest.mark.parametr
 	, pytest.param(-3, 1, id='reserveCount3')
 	, pytest.param(-21, 1, id='reserveCount21Minimum')
 ))
-"""Reference: hand-derived, with a processor total of 4, from the rules in the `hunterMakesPy.parseParameters.defineConcurrencyLimit`
-docstring, to which the `defineProcessorLimit` docstring delegates. Python `round` rounds ties to even. No count exceeds 4,
-because `'numba'` cannot set more threads than Numba has."""
+"""No count exceeds the processor total of 4, because `'numba'` cannot set more threads than Numba has."""
 
 @pytest.mark.parametrize('cpuTotal', (4,), indirect=True)
 @markParametrizeConcurrencyPackages
@@ -121,7 +113,7 @@ def test_defineProcessorLimit(cpuTotal: int, CPUlimit: ConcurrencyLimit, concurr
 @pytest.mark.parametrize('cpuTotal', (4,), indirect=True)
 @markParametrizeDefineProcessorLimit
 def test_defineProcessorLimitNumbaThreads(cpuTotal: int, CPUlimit: ConcurrencyLimit, expected: int) -> None:
-	"""The docstring: selecting `'numba'` sets the active Numba thread count to the result."""
+	"""Selecting `'numba'` sets the active Numba thread count to the result."""
 	defineProcessorLimit(CPUlimit, 'numba')
 	assertEqualTo(get_num_threads(), expected, defineProcessorLimit.__name__, CPUlimit, 'numba')
 

@@ -1,7 +1,6 @@
 """Build filenames and paths, and write and read the package's files.
 
 These tests target `mapFolding.kitFilesystem`, the package's filesystem module, so they may use `tmp_path` directly.
-Expected values and exceptions come from the targets' docstrings unless a test's docstring names another basis.
 """
 from __future__ import annotations
 
@@ -53,10 +52,7 @@ def test_resolvePathLikeWrite(pathRootJobDEFAULT: Path, pathLikeWrite: PathLike[
 	pytest.param(4, (12, 16), 'uint8', {(0, 2): 5, (11, 4): 15}, id='arrayFoldings2上4Dimensional'),
 ))
 def test_readDataFrame(totalDimensions: int, expectedShape: tuple[int, int], expectedDtype: str, expectedCells: dict[tuple[int, int], int]) -> None:
-	"""The frame has the recorded shape, dtype, and cells, and a range index on both axes.
-
-	Accepted recording: the shape, the dtype, and two cells, keyed by (row, column), of `arrayFoldings2上4Dimensional.pkl`.
-	"""
+	"""The frame has the recorded shape, dtype, and cells, keyed by (row, column), and a range index on both axes."""
 	dataframe: pandas.DataFrame = readDataFrame(makePathFilenameArrayFoldings(totalDimensions))
 	assertEqualTo(dataframe.shape, expectedShape, readDataFrame.__name__, totalDimensions)
 	assertEqualTo(set(dataframe.dtypes.astype(str)), {expectedDtype}, readDataFrame.__name__, totalDimensions)
@@ -74,7 +70,6 @@ def test_readDataFrameError(totalDimensions: int, expected: type[Exception], mat
 	, pytest.param(mapShape2上6Dimensional, (7840, 64), id='mapShape2上6Dimensional')
 ))
 def test_getDataFrameFoldings(mapShape: tuple[int, ...], expected: tuple[int, int]) -> None:
-	"""Accepted recording: the shapes of the enumerated foldings."""
 	assertEqualTo(getDataFrameFoldings(StateElimination(mapShape)).shape, expected, getDataFrameFoldings.__name__, mapShape)
 
 @pytest.mark.parametrize('countTotal, expected', (pytest.param(123, 'countTotalYO_YO_.txt', id='123'),))
@@ -100,7 +95,6 @@ def test_writeTriangle(pathFilename: Path, triangle: 形Triangle, append: bool, 
 @pytest.mark.parametrize('pathFilename', (None,), indirect=True, ids=['fileAbsent'])
 @pytest.mark.parametrize('triangle', lookupTriangles.values(), ids=lookupTriangles.keys())
 def test_writeTriangleRoundTrip(pathFilename: Path, triangle: 形Triangle) -> None:
-	"""Relation: `readTriangle` returns the triangle that `writeTriangle` wrote."""
 	assertEqualTo(readTriangle(writeTriangle(triangle, pathFilename)), triangle, writeTriangle.__name__, triangle, pathFilename)
 
 @pytest.mark.parametrize('pathFilename, lookupDiagonal, 次diagonal, append, expected', (

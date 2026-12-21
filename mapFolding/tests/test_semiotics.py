@@ -19,7 +19,6 @@ if TYPE_CHECKING:
 	, pytest.param(八, 256, id='八'), pytest.param(九, 512, id='九')
 ))
 def test_dimensionIndexConstants(constant: int, expected: int) -> None:
-	"""Reference: the module defines the dimension constant of index k as 2**k."""
 	assertEqualTo(constant, expected, 'dimension index constant')
 
 @pytest.mark.parametrize('dimensionAsNonnegativeInteger, dimensionLength, expected', (
@@ -33,15 +32,12 @@ def test_dimensionIndexConstants(constant: int, expected: int) -> None:
 	, pytest.param(243, 3, 5, id='coordinate3上5')
 ))
 def test_dimensionIndex(dimensionAsNonnegativeInteger: int, dimensionLength: int, expected: int) -> None:
-	"""Reference: the docstring: the base-`dimensionLength` logarithm of a single-dimension coordinate."""
 	assertEqualTo(dimensionIndex(dimensionAsNonnegativeInteger, dimensionLength=dimensionLength), expected, dimensionIndex.__name__
 		, dimensionAsNonnegativeInteger, dimensionLength=dimensionLength)
 
 @given(strategies.integers(0, 4096))
 def test_dimensionIndexGenerated(index: int) -> None:
-	"""Relation: `dimensionIndex` inverts the coordinate 2**index.
-
-	Indices reach 4096, far past 1024, where the coordinate 2**index exceeds a float's range.
+	"""Indices reach 4096, far past 1024, where the coordinate 2**index exceeds a float's range.
 	"""
 	assertEqualTo(dimensionIndex(2 ** index), index, dimensionIndex.__name__, 2 ** index)
 

@@ -31,11 +31,7 @@ if TYPE_CHECKING:
 	}, id='extraNone'),
 ))
 def test_dependencies(commandImport: list[str], extra: str, expected: Mapping[str, str]) -> None:
-	"""After `pip install mapFolding`, only the modules in `expected` do not import, and each lacks the import name beside it.
-
-	Reference: the purpose of each module in `expected` requires the import name. Every other module imports an optional
-	dependency only inside the functions that use it.
-	"""
+	"""After `pip install mapFolding`, only the modules in `expected` do not import, and each lacks the import name beside it."""
 	assertEqualTo(json.loads(subprocess.run(commandImport, check=True, stdout=subprocess.PIPE).stdout), expected
 		, 'import_module', extra=extra)
 
@@ -50,8 +46,7 @@ def test_dependencies(commandImport: list[str], extra: str, expected: Mapping[st
 def test_optionalDependencies(commandImport: list[str], extra: str, boxOfModule: set[str]) -> None:
 	"""After `pip install mapFolding[extra]`, each module in `boxOfModule` imports.
 
-	Reference: the modules in the `expected` of `test_dependencies` that lack an import name that `extra` supplies. A distribution
-	in `extra` can require a distribution in another extra, as `ortools` requires `pandas`, so this test ignores other modules.
+	A distribution in `extra` can require a distribution in another extra, as `ortools` requires `pandas`, so this test ignores other modules.
 	`testing` also supplies the plugin `mapFolding.tests.conftest` and the annex that `mapFolding.tests` re-exports, which
 	another package's tests import.
 

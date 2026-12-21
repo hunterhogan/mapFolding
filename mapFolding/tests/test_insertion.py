@@ -1,7 +1,4 @@
-"""Albums of representative foldings from the insertion algorithm, `mapFolding.algorithms.insertion.doTheNeedful`.
-
-Expected values and exceptions come from the targets' docstrings unless a test's docstring names another basis.
-"""
+"""Albums of representative foldings from the insertion algorithm, `mapFolding.algorithms.insertion.doTheNeedful`."""
 from __future__ import annotations
 
 from functools import partial
@@ -53,10 +50,6 @@ def test_insertion(pathAlbum: Path, albumKnown: tuple[Folding, ...], mapShape: t
 	fewer than three leaves has the leaves of `(1, 2)` that exist. The new album contains every folding of the sample album of
 	`mapShape` named by `albumKnown`. `pathAlbum` supplies the album of a smaller map, or no album. By the docstring, `p2x2x3` does
 	not extend `p2x2x2`, which lacks representatives.
-
-	Reference for `expected`: the docstring of `mapFolding.kitFilesystem.makePathFilenameFolds`, with the suffix `.album`. Reference
-	for `totalRepresentatives` of `p2x2x2` and `p2x2x2x2`: a(n) of A001417 divided by 2^n and by n!. Accepted recording for the
-	others, stored before the 2026-11 reorganization; `p2x2x3` was recorded from an insertion that starts with one leaf.
 	"""
 	boxOfPathFilenames: set[Path] = set(pathAlbum.iterdir())
 	pathFilenameAlbum: Path = insertion.doTheNeedful(mapShape, CPUlimit)

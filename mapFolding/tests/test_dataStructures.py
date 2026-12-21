@@ -55,18 +55,11 @@ def test_makeTriangle(boxOfIntegers: Iterable[int], expected: dict[int, list[int
 		, 9223372036854775811: 19, 9223372036854775812: 23, 9223372036854775817: 29}, id='triangleDense-offsetBeyondInt64')
 ))
 def test_flattenTriangle(triangle: 形Triangle, rowLength: Callable[[int], int], rowStart: int, offset: int, expected: dict[int, int]) -> None:
-	"""Reference: hand-derived from the docstring: row n starts at index `offset` plus the lengths of the rows from `rowStart` before n,
-	whether or not those rows are present.
-	"""
 	assertEqualTo(flattenTriangle(triangle, rowLength, rowStart, offset), expected, flattenTriangle.__name__, triangle, rowLength, rowStart, offset)
 
 @pytest.mark.parametrize('length, indexes, values, expected', (
 	pytest.param(3, 5, (2, 3, 5), numpy.array([[0, 0, 1, 0, 0], [0, 0, 1, 3, 0], [0, 0, 2, 5, 0]], dtype=numpy.int64), id='shape3x5'),
 ))
 def test_ShapeSlicer(length: int, indexes: int, values: tuple[int, ...], expected: 形Array2Dint64) -> None:
-	"""`ShapeArray` and `ShapeSlicer`, constructed with keywords, shape and index arrays inside Numba-compiled code.
-
-	Reference: hand-derived from the docstring of `assignShapeSlicersNumba`: index 2 holds (2, 3, 5) >> 1 = (1, 1, 2), and index 3 holds
-	(0, 3, 5).
-	"""
+	"""`ShapeArray` and `ShapeSlicer`, constructed with keywords, shape and index arrays inside Numba-compiled code."""
 	assert_array_equal(assignShapeSlicersNumba(length, indexes, values), expected, ShapeSlicer.__name__, length, indexes, values)
