@@ -133,11 +133,10 @@ roles.
 The constructors `首零`, `首一`, and their combinations select fixed positions within the
 map width. Every dimension position counts, including positions whose coordinate is `0`.
 
-Some functions in `mapFolding.measure` instead locate dimensions whose coordinate is `1`.
-For example, `工dimension首一` finds the second such dimension encountered from the head
-of the supplied value and returns its tail-relative index. For `0101`, those occupied
-positions have tail indices two and zero, so the second has tail index zero. This differs
-from constructing `首一(4)`, which always selects head position one.
+An algorithm can instead locate the dimensions whose coordinate is `1`. For example, it can
+find the second such dimension encountered from the head of a value. For `0101`, those
+occupied positions have tail indices two and zero, so the second has tail index zero. This
+differs from constructing `首一(4)`, which always selects head position one.
 
 The function `dimensionIndex` recovers a tail-relative index from a single-dimension
 coordinate such as `二`. It does not unpack a complete leaf coordinate. The individual

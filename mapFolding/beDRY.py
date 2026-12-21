@@ -21,10 +21,6 @@ Catalan numbers and dot products
 Maps and leaves
 	getMapShapeProducts
 		Compute cumulative products of the dimension lengths in a map shape.
-	getMapShapeProductsSums
-		Compute cumulative sums of a map shape's dimension products.
-	getMapShape首ProductsSums
-		Compute cumulative dimension-product sums from the head of a map.
 	getTotalLeaves
 		Compute the definitive total number of leaves for a map shape.
 	makeMapShapeAnte
@@ -33,8 +29,6 @@ Maps and leaves
 Flow control
 	mapShapeIs2上nDimensions
 		Check that a map has enough dimensions and every dimension length is two.
-	mapShapeLengthsAreEqual
-		Group dimension indices that share a repeated length greater than one.
 
 Parse parameters
 	defineProcessorLimit
@@ -47,20 +41,18 @@ Parse parameters
 from __future__ import annotations
 
 from collections.abc import Sequence
-from functools import cache, partial
-from humpy_cytoolz import unique
-from hunterMakesPy import decreasing, zeroIndexed
+from functools import cache
+from hunterMakesPy import decreasing
 from hunterMakesPy.parseParameters import defineConcurrencyLimit, intInnit
 from itertools import accumulate
-from more_itertools import iter_index
 from numba import get_num_threads, set_num_threads
-from operator import add, mul
+from operator import mul
 from sympy import binomial as sympy_binomial, catalan as sympy_catalan
 from sys import maxsize as sysMaxsize
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from collections.abc import Iterable, Iterator
+	from collections.abc import Iterable
 	from hunterMakesPy import ConcurrencyLimit
 	from typing import SupportsIndex
 
@@ -307,78 +299,13 @@ def getMapShapeProducts(mapShape: tuple[int, ...]) -> tuple[int, ...]:
 
 	Examples
 	--------
-	Elimination-state initialization stores the products.
+	The insertion algorithm stores the products before it checks the arches of a new leaf.
 
 		```python
-		self.mapShapeProducts = mapFolding.beDRY.getMapShapeProducts(self.mapShape)
+		mapShapeProducts: tuple[int, ...] = getMapShapeProducts(mapShape)
 		```
 	"""
 	return tuple(accumulate(mapShape, mul, initial=1))
-
-def getMapShapeProductsSums(mapShape: tuple[int, ...]) -> tuple[int, ...]:
-	"""Compute cumulative sums of a map shape's dimension products.
-
-	(AI generated docstring)
-
-	You can sum the cumulative products from `getMapShapeProducts`. You receive a tuple that includes
-	the initial empty sum and the sum including the total leaf count.
-
-	Parameters
-	----------
-	mapShape : tuple[int, ...]
-		Dimension lengths in their original order.
-
-	Returns
-	-------
-	mapShapeProductsSums : tuple[int, ...]
-		Cumulative sums beginning with `0`, with length `len(mapShape) + 2`.
-
-	"""
-	return tuple(accumulate(getMapShapeProducts(mapShape), add, initial=0))
-
-def getMapShape首ProductsSums(mapShapeProducts: tuple[int, ...], totalDimensions: int | None = None, dimensionFrom首: int | None = None) -> tuple[int, ...]:
-	"""Compute cumulative dimension-product sums from the head of a map.
-
-	(AI generated docstring)
-
-	You can use `mapShapeProducts` to compute bounds measured from the largest dimension stride toward
-	the smallest dimension stride. You receive a tuple beginning with the empty sum.
-
-	Product selection
-	-----------------
-	The slice endpoint is `dimensionFrom首 - (totalDimensions + 1)`. With the default dimension count, the
-	slice retains `mapShapeProducts[:dimensionFrom首]`. The total leaf-count product is excluded at the
-	default endpoint.
-
-	Parameters
-	----------
-	mapShapeProducts : tuple[int, ...]
-		Cumulative dimension products, including the initial empty product and total leaf count.
-	totalDimensions : int | None = None
-		Dimension count. A false-valued value infers `len(mapShapeProducts) - 1`.
-	dimensionFrom首 : int | None = None
-		Number of leading dimension products to retain. `None` uses `totalDimensions`.
-
-	Returns
-	-------
-	mapShape首ProductsSums : tuple[int, ...]
-		Cumulative sums of the retained products in reverse order, beginning with `0`.
-
-	Examples
-	--------
-	Elimination-state initialization requests all dimension strides.
-
-		```python
-		self.mapShape首ProductsSums = mapFolding.beDRY.getMapShape首ProductsSums(
-			self.mapShapeProducts, self.totalDimensions, self.totalDimensions
-		)
-		```
-	"""
-	totalDimensions = totalDimensions or len(mapShapeProducts) - 1
-	dimensionFrom首 = dimensionFrom首 or totalDimensions
-	mapShapeProductsTruncator: int = dimensionFrom首 - (totalDimensions + zeroIndexed)
-	mapShapeProductsFrom首: tuple[int, ...] = mapShapeProducts[0:mapShapeProductsTruncator][::-1]
-	return tuple(accumulate(mapShapeProductsFrom首, add, initial=0))
 
 @cache
 def getTotalLeaves(mapShape: tuple[int, ...]) -> int:
@@ -485,35 +412,6 @@ def mapShapeIs2上nDimensions(mapShape: tuple[int, ...], *, youMustBeDimensionsT
 
 	"""
 	return (youMustBeDimensionsTallToRideThis <= len(mapShape)) and all(map((2).__eq__, mapShape))
-
-def mapShapeLengthsAreEqual(mapShape: tuple[int, ...]) -> Iterator[tuple[int, ...]]:
-	"""Group dimension indices that share a repeated length greater than one.
-
-	(AI generated docstring)
-
-	You can identify dimension groups that can share an ordering restriction. You receive groups in the
-	order of the first occurrence of each length in `mapShape`, excluding dimension lengths of one.
-
-	Parameters
-	----------
-	mapShape : tuple[int, ...]
-		Dimension lengths in their original order.
-
-	Returns
-	-------
-	indicesSameDimensionLength : Iterator[tuple[int, ...]]
-		Iterator of ascending index tuples, each containing at least two indices.
-
-	Examples
-	--------
-	The elimination algorithm applies symmetry restrictions to repeated dimension lengths.
-
-		```python
-		for indicesSameDimensionLength in mapShapeLengthsAreEqual(state.mapShape):
-			state.Theorem4Multiplier *= factorial(len(indicesSameDimensionLength))
-		```
-	"""
-	return filter(lambda indices: 1 < len(indices), map(tuple, map(partial(iter_index, mapShape), unique(filter((1).__lt__, mapShape)))))
 
 #======== Parse parameters ======================================
 

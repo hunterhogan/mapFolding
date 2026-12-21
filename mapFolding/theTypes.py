@@ -9,22 +9,16 @@ Array aliases use NumPy.
 Contents
 --------
 Domain labels
-	ChoicesLeaf
-		Represent possible leaves with binary digits and a sentinel.
 	DimensionIndex
 		Identify a zero-based dimension position.
 	Folding
 		Represent leaf labels indexed by pile position.
 	Leaf
 		Identify a leaf.
-	LeafSpace
-		Represent a pinned leaf index or possible leaf choices.
 	Pile
 		Identify a pile position.
 	PinnedLeaves
 		Map pile positions to pinned leaf indices.
-	UndeterminedPiles
-		Map pile positions to possible leaf choices.
 	形Triangle
 		Map row numbers to ordered integer values.
 	形TriangleSparse
@@ -94,7 +88,6 @@ Managing values with defaults
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from gmpy2 import mpz
 from numpy import dtype, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16, uint64 as numpy_uint64
 from typing import NamedTuple, TYPE_CHECKING, TypeVar
 from typing_extensions import TypedDict
@@ -479,39 +472,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 type DimensionIndex = int
 """Zero-based index of a dimension."""
 
-ChoicesLeaf: TypeAlias = mpz
-"""Represent the possible `Leaf` at a `Pile`.
-
-(AI generated docstring)
-
-You can record which leaves may occupy a pile using the binary digits of a `gmpy2.mpz`.
-Assign `1` to position `leaf` when that leaf is a possible choice, and `0` when that leaf is
-excluded. The position of the digit identifies the leaf; the integer's value is not a leaf index.
-
-Position `totalLeaves` contains a sentinel digit with value `1`. Keep the sentinel set during
-operations on `ChoicesLeaf`. A value with only the sentinel set represents no possible leaf; a
-value with the sentinel and one other digit set represents exactly one possible leaf.
-
-The Python type distinguishes `ChoicesLeaf` (`gmpy2.mpz`) from `Leaf` (`int`). Clearing the sentinel
-does not change an object's Python type.
-
-You can construct sets with `mapFolding.choicesLeaf.makeChoicesLeaf` or
-`mapFolding.choicesLeaf.makeAntiChoicesLeaf`, enumerate leaves with
-`mapFolding.choicesLeaf.getIteratorOfLeaves`, and distinguish empty or singleton choices with
-`mapFolding.choicesLeaf.distinguishChoicesLeaf`.
-"""
-
-type LeafSpace = Leaf | ChoicesLeaf
-"""Represent either a pinned leaf index or a `ChoicesLeaf`.
-
-(AI generated docstring)
-
-You can distinguish a fixed leaf assignment from the remaining leaf set for a pile."""
-
 #======== Containers ============================
 
 type PinnedLeaves = dict[Pile, Leaf]
 """`pile: leaf`; length ought to be less than `totalLeaves`: when length equals `totalLeaves`, ought to convert to `Folding`."""
-
-type UndeterminedPiles = dict[Pile, ChoicesLeaf]
-"""`pile: choicesLeaf`; length less than or equal to `totalLeaves`."""

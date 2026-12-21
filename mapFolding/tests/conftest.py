@@ -14,11 +14,11 @@ from hunterMakesPy.parseParameters import defineConcurrencyLimit
 from importlib.metadata import packages_distributions, requires
 from itertools import chain, product as CartesianProduct, repeat
 from mapFolding import kitFilesystem
-from mapFolding.dataBaskets import StateElimination, StateMapFolding
+from mapFolding.dataBaskets import StateMapFolding
 from mapFolding.kitAST.RecipeJob import RecipeJobTheorem2
 from mapFolding.kitAST.theSSOT import (
 	default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)
-from mapFolding.kitFilesystem import getDataFrameFoldings, makePathFilenameFolds, readAlbum, readText, writeAlbum, writeText
+from mapFolding.kitFilesystem import makePathFilenameFolds, readAlbum, readText, writeAlbum, writeText
 from mapFolding.oeis import getMetadata, getTriangle, getValuesKnown
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
@@ -36,7 +36,6 @@ from pathlib import Path, PurePosixPath
 from stat import S_ISDIR
 from typing import TYPE_CHECKING
 from unittest.mock import patch
-import numpy
 import pytest
 import sys
 import tomllib
@@ -47,7 +46,6 @@ if TYPE_CHECKING:
 	from dulwich.repo import Repo
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Default, Folding, 形Triangle
-	from numpy.typing import NDArray
 	from typing import Any
 
 @pytest.fixture
@@ -70,11 +68,6 @@ def semiMeandersByWinding() -> 形Triangle:
 	"""
 	triangleRows: dict[int, list[int]] = getTriangle('A400429')
 	return dict(zip(triangleRows, map(add, triangleRows.values(), repeat([0])), strict=True))
-
-@pytest.fixture
-def arrayFoldings(mapShape: tuple[int, ...]) -> NDArray[numpy.uint8]:
-	"""The enumerated foldings of the 2^n-dimensional `mapShape`: one row per folding, and the leaf at each pile in its column."""
-	return getDataFrameFoldings(StateElimination(mapShape)).to_numpy(dtype=numpy.uint8)
 
 @pytest.fixture
 def pathRootJobDEFAULT(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
