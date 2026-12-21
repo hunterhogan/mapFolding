@@ -107,7 +107,6 @@ run = { branch = true, concurrency = ["multiprocessing"], data_file = "mapFoldin
   "**/archive/**",
   "**/development/**",
   "**/easyRun/**",
-  "**/*research/**",
   "**/tests/**",
   "getLLVMforNoReason.py",
   "mapFolding/algorithms/foldsSymmetric.py",
@@ -321,8 +320,6 @@ inline-quotes = "single"
 "mapFolding/tests/conftest.py" = ["import-outside-top-level"]
 "mapFolding/synthesized/**" = ["unnecessary-assign", "undocumented-public-function", "undocumented-public-module", "undocumented-public-class"]
 "mapFolding/synthesized/matrixMeanders/pruneNumPy.py" = ["pandas-use-of-dot-values"]
-"research/**" = ["assert", "commented-out-code", "D1", "T20"]
-
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

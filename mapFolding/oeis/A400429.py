@@ -93,10 +93,11 @@ References
 [2] OEIS A400429, semi-meanders by crossings and winding number.
 	https://oeis.org/A400429
 [3] Wenlin Zhang and Haobo Ma, The second semi-meander diagonal: a cut proof,
-	manuscript dated 1 October 2026; supplied as A400429 diagonal 2 proof.pdf.
+	manuscript dated 1 October 2026.
+	`archive/matrixMeanders/proofs/A400429 diagonal 2 proof.pdf`.
 [4] Wenlin Zhang and Haobo Ma, Semi-meanders with a fixed winding deficit:
-	the third and fourth diagonals of A400429, manuscript dated 6 October 2026;
-	supplied as A400429 diagonals 3 and 4 proof.pdf, Theorems 1 and 2.
+	the third and fourth diagonals of A400429, manuscript dated 6 October 2026, Theorems 1 and 2.
+	`archive/matrixMeanders/proofs/A400429 diagonals 3 and 4 proof.pdf`.
 """
 from __future__ import annotations
 
@@ -204,7 +205,8 @@ def A005315of2(x: int, 次n: int = 2) -> int:
 	References
 	----------
 	[1] Wenlin Zhang and Haobo Ma, The second semi-meander diagonal: a cut proof,
-		manuscript dated 1 October 2026; supplied as A400429 diagonal 2 proof.pdf.
+		manuscript dated 1 October 2026.
+		`archive/matrixMeanders/proofs/A400429 diagonal 2 proof.pdf`.
 	"""
 	x -= 2 * 次n
 	return 2 * ((int(binomial((x + 6) // 2, 2)) + int(binomial((x + 7) // 2, 2))) - 5)
@@ -220,7 +222,8 @@ def A005315of3(x: int, 次n: int = 3) -> int:
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
 	The identity with D_3(x) is proved for every `x >= 6` by Zhang and Ma,
-	Theorem 1 [1]. The stored rational function agrees exactly with `certificate3.json`.
+	Theorem 1 [1]. The stored rational function agrees exactly with
+	`archive/matrixMeanders/proofs/A400429 diagonals 3 and 4/certificate3.json`.
 
 	Parameters
 	----------
@@ -239,8 +242,8 @@ def A005315of3(x: int, 次n: int = 3) -> int:
 	References
 	----------
 	[1] Wenlin Zhang and Haobo Ma, Semi-meanders with a fixed winding deficit:
-		the third and fourth diagonals of A400429, manuscript dated 6 October 2026;
-		supplied as A400429 diagonals 3 and 4 proof.pdf, Theorem 1.
+		the third and fourth diagonals of A400429, manuscript dated 6 October 2026, Theorem 1.
+		`archive/matrixMeanders/proofs/A400429 diagonals 3 and 4 proof.pdf`.
 	"""
 	numerator: tuple[int, ...] = (4, 17, 17, -5, -22, -13, 6, 9, 1, -1)
 	denominator: tuple[int, ...] = (1, -1, -3, 2, 4, 0, -4, -2, 3, 1, -1)
@@ -257,7 +260,8 @@ def A005315of4(x: int, 次n: int = 4) -> int:
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
 	The identity with D_4(x) is proved for every `x >= 8` by Zhang and Ma,
-	Theorem 1 [1]. The stored rational function agrees exactly with `certificate4.json`.
+	Theorem 1 [1]. The stored rational function agrees exactly with
+	`archive/matrixMeanders/proofs/A400429 diagonals 3 and 4/certificate4.json`.
 
 	Parameters
 	----------
@@ -276,8 +280,8 @@ def A005315of4(x: int, 次n: int = 4) -> int:
 	References
 	----------
 	[1] Wenlin Zhang and Haobo Ma, Semi-meanders with a fixed winding deficit:
-		the third and fourth diagonals of A400429, manuscript dated 6 October 2026;
-		supplied as A400429 diagonals 3 and 4 proof.pdf, Theorem 1.
+		the third and fourth diagonals of A400429, manuscript dated 6 October 2026, Theorem 1.
+		`archive/matrixMeanders/proofs/A400429 diagonals 3 and 4 proof.pdf`.
 	"""
 	numerator: tuple[int, ...] = (21, 131, 292, 320, 118, -102, -89, 107, 193, 37, -196, -226, -8, 217, 199, 5, -106, -58, 14, 19, -2, -4)
 	denominator: tuple[int, ...] = (1, 0, -4, -2, 6, 8, -3, -12, -4, 8, 10, 0, -10, -8, 4, 12, 3, -8, -6, 2, 4, 0, -1)

@@ -26,7 +26,7 @@ def write(nStart: int, nStop: int, pathWrite: Path, counter: Callable[[int], lis
 	return pathFilename
 
 if __name__ == '__main__':
-	pathLikeWrite: Path = settingsPackage.pathPackage.parent / 'research' / 'archReduction'
+	pathLikeWrite: Path = settingsPackage.pathPackage.parent / 'archive' / 'archReduction'
 	oeisID = 'A000682'
 
 	flow = 'write'
