@@ -29,7 +29,7 @@ You can use the package to calculate sequence terms, dissect an algorithm's stat
 | Work with integer sequences          | [`oeis/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/oeis/) provides sequence dispatch, exact formula relationships, metadata, known values, and triangle utilities.                                                                       |
 | Inspect or change a computation      | [`dataBaskets.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/dataBaskets.py) describes the state containers; [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/) contains source implementations. |
 | Transform or specialize an algorithm | [`kitAST/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/kitAST/) generates variants and jobs, with derived implementations in [`synthesized/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/synthesized/).                |
-| Explore a different search strategy  | [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/) contains elimination, constraint propagation, and insertion; package modules provide search-space analysis.                                                        |
+| Explore a different search strategy  | [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/) contains insertion, transfer-matrix, and permutation algorithms.                                                                                                   |
 | Validate a new implementation        | [`tests/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/tests/) compares implementations with known sequence values; [another package can use its fixtures](#test-your-own-algorithms-with-the-mapfolding-tests).                            |
 
 The module, function, and class docstrings explain parameters, state layouts, mathematical relationships, and implementation details. Use them when choosing an experiment or following a computation through the package.
@@ -41,7 +41,6 @@ The main counting functions are in `mapFolding.basecamp`; sequence functions are
 | Task                                                   | Interface                            | Result                                              |
 | ------------------------------------------------------ | ------------------------------------ | --------------------------------------------------- |
 | Count foldings for supplied dimensions                 | `countFolds(mapShape, ...)`          | Integer count                                       |
-| Count foldings by elimination or constraint solving    | `eliminateFolds(mapShape, ...)`      | Integer count                                       |
 | Count rotationally symmetric stamp foldings            | `countFoldsSymmetric(mapShape, ...)` | Integer count                                       |
 | Count semi-meanders, open meanders, or closed meanders | `countMeanders(kind, n, ...)`        | Completed `StateMeanders`                           |
 | Calculate a supported OEIS term                        | `oeisIDfor_n(oeisID, n, ...)`        | Integer value of `a(n)`                             |
@@ -136,22 +135,7 @@ The package includes several approaches to the same combinatorial problems:
 - **Map folding:** insertion-search algorithms derived from Lunnon's work, including variants that apply symmetry restrictions from his theorems.
 - **Meanders:** transfer-matrix counting based on Jensen's approach, with dictionary, NumPy, Pandas, and pruning variants.
 - **Permutation generation:** stamp-folding and meander algorithms based on Sawada and Li's work, with experimental bilateral variants.
-- **Elimination and insertion:** elimination, constraint propagation, crease-based search, and incremental arch-diagram generation in [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/).
-
-`mapFolding.basecamp.eliminateFolds` selects the `'elimination'`, `'constraintPropagation'`, or
-`'crease'` flow. It accepts a map shape or an existing `mapFolding.dataBaskets.StateElimination`,
-which groups permutation spaces, folding representatives, and symmetry multipliers. Each
-`PermutationSpace` maps pile positions to pinned leaves or `ChoicesLeaf` values.
-
-The supporting operations are package modules: [`leafDomains.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/leafDomains.py)
-computes possible piles for leaves, [`pileOptions.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/pileOptions.py)
-computes possible leaves for piles, and [`choicesLeaf.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/choicesLeaf.py)
-constructs and inspects `ChoicesLeaf` values. [`pinIt.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/pinIt.py)
-restricts assignments and relative leaf order; [`reduceIt.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/reduceIt.py)
-propagates constraints through the search spaces. Specialized rules for maps whose dimension lengths
-are all two use `conditionalOrdering`, `creases`, `measure`, `pinByCrease`, `pinByDomain`, and the
-positional-numeral notation documented in
-[`_semiotics.md`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/_semiotics.md).
+- **Insertion:** incremental arch-diagram generation in [`algorithms/`](https://github.com/hunterhogan/mapFolding/tree/main/mapFolding/algorithms/).
 
 Counting entry points accept a `flow` preference. Omit it to use the default route. Available variants and dispatch rules change as the research develops; [`basecamp.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/basecamp.py) and the relevant `easyRun` runner show the current choices.
 
@@ -231,7 +215,6 @@ NumPy and Numba are included in the base dependencies. Optional extras add other
 | ------------- | --------------------------------------------------------------------------- |
 | `pandas`      | Pandas and Arrow meander implementations                                    |
 | `codon`       | [Codon](https://docs.exaloop.io/)-compiled jobs on Linux                    |
-| `ortools`     | Experimental constraint propagation using OR-Tools                          |
 | `testing`     | Everything that `mapFolding.tests` imports, for testing your own algorithms |
 | `development` | Profiling, notebooks, type stubs, and development tools                     |
 
@@ -354,21 +337,7 @@ This is my ongoing to-do list across this package and related projects. It recor
     1. The base algorithm is a dumpster fire.
     2. Bilateral concurrent can't produce a folding, but uses too much memory and is too slow to count folds.
 5. Reduce arches: slower than counting by hand.
-6. Constraint propagation or SAT
-    1. ortools won't apply concurrency, and I don't know how to think about divisions of the problem space that actually reduce computation time.
-    2. Understanding other packages is harder than a self-enema with a firehouse.
-7. 2^n-dimensional (aka elimination by crease)
-    1. Computation algorithms needed for: conditional predecessors, conditional successors, DomainLeaf
-     首零Plus零 in dimension零, the range of a pile (aka pile options, aka choices leaf), pinPile二
-     ByCrease, pinPile二Ante首ByCrease, and pinPile零Ante首零AfterDepth4.
-    2. Acceleration.
-    3. Bug in `boxOfFunctionsReduction2上nDimensional`.
-    4. Finish collecting 2^7 data.
-    5. Fastest algorithm for 2^5. Can't complete 2^6. I mean, wtf?
-    6. `PermutationSpace` and its OOP structure: I don't really know what I am doing.
-    7. The reduce-it concept is strong: reorient more code around it. Resolve the tension with `PermutationSpace._solidifyLeafSpace()`.
-8. Elimination: atrophied.
-9. Insert leaves: But for the data storage, it would be powerful. IDK anything about data compression. I lost the code I wrote for the notation I created to store graphs, and it seems I am too stupid to recreate or reverse engineer my own code from my own files AND OTHER FUNCTIONS. fml. Ironically, LLMs can't figure it out either because I guess my idea was novel. F.M.L.
+6. Insert leaves: But for the data storage, it would be powerful. IDK anything about data compression. I lost the code I wrote for the notation I created to store graphs, and it seems I am too stupid to recreate or reverse engineer my own code from my own files AND OTHER FUNCTIONS. fml. Ironically, LLMs can't figure it out either because I guess my idea was novel. F.M.L.
 
 Hunter, this list is incomplete: you quit writing after you got upset. Resume at mapFolding.kitAST.
 

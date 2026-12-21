@@ -23,14 +23,6 @@ last of the four analyses. After each analysis, the valid arcCodes are recorded:
 my crude measurements, join arcs used fewer buckets than the other three analyses. Therefore, for
 reasons that don't matter anymore, the NumPy version doesn't destroy the data and it runs first.
 
-## pinning
-
-The ONLY valid way to pin a `Leaf` in a `PermutationSpace` or `Folding` is to call a method of `PermutationSpace`.
-
-## sorted
-
-`PermutationSpace.addMissingChoicesLeaf()`: `sorted` overrides the insertion order and sorts based on `Pile` index. This is partially "defensive" in the sense that it is a consistent, logical, expected order, and may prevent odd results if another subroutine didn't guarantee the order when it ought to have. I'm hoping it improves efficiency, too.
-
 ## sortingDimensions
 
 I previously sorted the dimensions for a few reasons that may or may not be valid:
@@ -48,7 +40,7 @@ Furthermore, now that the package includes OEIS A000136, 1 x N stamps/maps, sort
 
 ## TypeAlias
 
-Use `type` by default. Switch to `TypeAlias` whenever it promotes self-documenting code, especially through semiotics. Examples, I prefer `isinstance(x, ChoicesLeaf)` to `isinstance(x, mpz)`; `dimension = DimensionIndex(2)` is more self-documenting than `dimension = int(2)`.
+Use `type` by default. Switch to `TypeAlias` whenever it promotes self-documenting code, especially through semiotics. For example, `dimension = DimensionIndex(2)` is more self-documenting than `dimension = int(2)`.
 
 ## unambiguousInput
 

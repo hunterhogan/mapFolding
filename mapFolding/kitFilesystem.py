@@ -14,8 +14,6 @@ Functions
 			Create the default job directory.
 		makePathFilename
 			Name a file in a directory from positional and named components.
-		makePathFilenameArrayFoldings
-			Name sampled array-folding data in a sample-data directory.
 		makePathFilenameFolds
 			Name a file in a directory from map dimensions.
 		resolvePathLikeWrite
@@ -50,12 +48,8 @@ Functions
 			Test whether a path is a directory that holds nothing.
 		filterPathAbsent
 			Select the items whose file is absent.
-		getDataFrameFoldings
-			Load bundled folding data for an elimination state.
 		readAlbum
 			Load all folding records into a tuple.
-		readDataFrame
-			Load serialized data as a dataframe.
 		readDiagonal
 			Read one diagonal from group, diagonal, and value records.
 		readText
@@ -91,10 +85,8 @@ if TYPE_CHECKING:
 	from _csv import Writer
 	from collections.abc import Callable, Iterable, Mapping
 	from io import TextIOWrapper
-	from mapFolding.dataBaskets import StateElimination
 	from mapFolding.theTypes import Folding, 形Triangle
 	from os import PathLike
-	from pandas import DataFrame
 	from typing import Any, IO
 
 #======== Paths and filenames ======================================================================
@@ -177,34 +169,6 @@ def makePathFilename[形PurePath: PurePath](path: 形PurePath, /, *underscore: s
 		```
 	"""
 	return path / ('_'.join([*underscore, *map('-'.join, dash.items())]) + suffix)
-
-def makePathFilenameArrayFoldings(
-	totalDimensions: int, pathRoot: PathLike[str] = settingsPackage.pathDataSamples, *, suffix: str = '.pkl'
-) -> Path:
-	"""Locate sampled-folding data for `totalDimensions` under `pathRoot`.
-
-	(AI generated docstring)
-
-	You can use this function to locate sampled folding data for a map with length two in every
-	dimension. The filename is `f'arrayFoldings2上{totalDimensions}Dimensional{suffix}'`. This function
-	returns a path without creating directories.
-
-	Parameters
-	----------
-	totalDimensions : int
-		Dimension count encoded in the filename.
-	pathRoot : PathLike[str] = settingsPackage.pathDataSamples
-		Root directory for sampled-folding data. The default is captured from the shared package
-		settings when this module is imported.
-	suffix : str = '.pkl'
-		Suffix appended to the filename.
-
-	Returns
-	-------
-	pathFilenameArrayFoldings : Path
-		Sample-data path under `pathRoot`, preserving a relative root when supplied.
-	"""
-	return makePathFilename(Path(pathRoot), f'arrayFoldings2上{totalDimensions}Dimensional', suffix=suffix)
 
 def makePathFilenameFolds[形PurePath: PurePath](mapShape: tuple[int, ...], path: 形PurePath, *, suffix: str = '.totalFolds') -> 形PurePath:
 	"""Name a file in `path` from the dimensions in `mapShape`.
@@ -734,32 +698,6 @@ def filterPathAbsent[形Item](boxOfItem: Iterable[形Item], makePathFilenameOfIt
 	"""
 	return (*filterfalse(compose(Path.exists, makePathFilenameOfItem), boxOfItem),)
 
-def getDataFrameFoldings(state: StateElimination) -> DataFrame:
-	"""Load bundled array-folding data for the dimension count in `state`.
-
-	(AI generated docstring)
-
-	You can use this function to obtain sample data for an elimination state. This function resolves
-	the standard sample-data path with `makePathFilenameArrayFoldings` and loads the file with
-	`readDataFrame`. Loading errors propagate to the caller.
-
-	Parameters
-	----------
-	state : StateElimination
-		State providing `state.totalDimensions`.
-
-	Returns
-	-------
-	dataframeFoldings : DataFrame
-		Sample data as a pandas dataframe.
-
-	See Also
-	--------
-	`readDataFrame`
-		Load a dataframe from an explicitly chosen file.
-	"""
-	return readDataFrame(makePathFilenameArrayFoldings(state.totalDimensions))
-
 def readAlbum(pathFilename: Path) -> tuple[Folding, ...]:
 	"""Load all foldings from `pathFilename` into a tuple.
 
@@ -784,36 +722,6 @@ def readAlbum(pathFilename: Path) -> tuple[Folding, ...]:
 		Iterate over folding records as the file is read.
 	"""
 	return tuple(streamAlbum(pathFilename))
-
-def readDataFrame(pathFilename: PathLike[str]) -> DataFrame:
-	"""Load serialized data from `pathFilename` as a dataframe.
-
-	(AI generated docstring)
-
-	You can use this function to load stored folding data into a pandas dataframe.
-	This function reads the file with `pandas.read_pickle` and passes the loaded object to the
-	dataframe constructor. Loading and construction errors propagate to the caller.
-
-	Parameters
-	----------
-	pathFilename : PathLike[str]
-		File containing data serialized for the pickle reader.
-
-	Returns
-	-------
-	dataframeFoldings : DataFrame
-		Dataframe constructed from the loaded object.
-
-	See Also
-	--------
-	`getDataFrameFoldings`
-		Load sample data using the dimension count in an elimination state.
-	"""
-	#ruff: ignore[import-outside-top-level] #=Sin= `pandas` is optional.
-	import pandas
-
-	#ruff: ignore[suspicious-pickle-usage]
-	return pandas.DataFrame(pandas.read_pickle(pathFilename))
 
 def readDiagonal(pathFilename: Path, 次diagonal: int) -> dict[int, int]:
 	"""Read diagonal `次diagonal` from three-field integer CSV records.

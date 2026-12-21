@@ -216,11 +216,6 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	ValueError
 		If shape validation fails or the diagram contains zero leaves.
 
-	See Also
-	--------
-	`mapFolding.algorithms.insertion2上nDimensional.doTheNeedful`
-		Make the same album with elimination when every dimension length is two.
-
 	Examples
 	--------
 	The `easyRun.insertion` module generates albums for the connections of a rectangular map.

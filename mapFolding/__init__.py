@@ -6,10 +6,6 @@ You can use this package to count folding patterns and meander sequence terms, i
 computational state, and experiment with generated algorithm variants. Counting entry points are
 available in `mapFolding.basecamp`.
 
-Elimination algorithms share the state containers in `dataBaskets`. Leaf-domain, pile-choice,
-pinning, and reduction operations are available in the modules listed below, including specialized
-rules for maps whose dimension lengths are all two.
-
 Attributes
 ----------
 leafOrigin : Leaf
@@ -23,20 +19,12 @@ basecamp
 	Select and run folding or meander counting algorithms.
 beDRY
 	Compute Catalan numbers, dot products, and map-shape arithmetic; resolve computation preferences.
-choicesLeaf
-	Construct and inspect `ChoicesLeaf` values for piles.
-conditionalOrdering
-	Compute conditional predecessor and successor requirements.
-creases
-	Enumerate crease-connected leaves by their possible pile order.
 dataBaskets
-	Store folding, meander, and elimination state and permutation spaces.
+	Store folding and meander state.
 dataBasketsAnnex
 	Adapt state containers and named array layouts for Numba.
 dataStructures
 	Allocate array storage and construct integer-table lookups.
-filters
-	Test leaf assignments and filter elimination search spaces.
 kitFilesystem
 	Name, save, cache, and load computation data; open temporary binary files.
 kitGit
@@ -45,20 +33,6 @@ kitHuggingFace
 	Download absent files from, and upload selected files to, a Hugging Face dataset repository.
 kitTerminal
 	Print benchmark comparisons and labels with reproducible terminal colors.
-leafDomains
-	Compute possible pile ranges and joint pile assignments for leaves.
-measure
-	Measure positional-numeral features of leaf and pile labels.
-pileOptions
-	Compute possible leaf choices for piles.
-pinByCrease
-	Select leaves for end piles using crease restrictions.
-pinByDomain
-	Select interior-pile leaves using pinned end-pile restrictions.
-pinIt
-	Pin leaf assignments and restrict relative leaf order.
-reduceIt
-	Propagate constraints through elimination permutation spaces.
 theSSOT
 	Access shared package settings.
 theTypes

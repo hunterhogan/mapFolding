@@ -152,7 +152,7 @@ def foldingValid吗(folding: Folding, mapShape: tuple[int, ...]) -> bool:
 	(AI generated docstring)
 
 	You can validate a constructed `Folding` at the leaf level, including complete arrangements
-	produced by `mapFolding.algorithms.eliminationCrease`. The function converts the supplied
+	produced by `mapFolding.algorithms.insertion`. The function converts the supplied
 	pile order to a pinned-leaf mapping and checks it with `leavesPinnedValid吗`.
 
 	Mathematics

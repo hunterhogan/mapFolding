@@ -2,22 +2,14 @@
 
 Modules
 -------
-constraintPropagation
-	Enumerate folding representatives with a constraint solver.
 daoOfMapFolding
 	Count multidimensional map foldings with insertion search.
-elimination
-	Count folding representatives by reducing and branching permutation spaces.
-eliminationCrease
-	Enumerate foldings of maps whose dimension lengths are all two.
 foldsSymmetric
 	Count rotationally symmetric stamp foldings.
 iff
 	Check leaf arrangements for forbidden crease crossings.
 insertion
 	Generate and save arch-diagram representatives by inserting leaves.
-insertion2上nDimensional
-	Expand smaller-map albums into constrained higher-dimensional search spaces.
 matrixAxis
 	Supply the novel functions from which the axis-meander modules are synthesized.
 matrixMeanders

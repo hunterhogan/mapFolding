@@ -4,31 +4,18 @@ These tests target `mapFolding.kitFilesystem`, the package's filesystem module, 
 """
 from __future__ import annotations
 
-from mapFolding.dataBaskets import StateElimination
 from mapFolding.kitFilesystem import (
-	getDataFrameFoldings, makePathFilenameArrayFoldings, makePathFilenameFolds, readDataFrame, readDiagonal, readText, readTriangle,
-	resolvePathLikeWrite, saveTotal, writeDiagonal, writeTriangle)
+	makePathFilenameFolds, readDiagonal, readText, readTriangle, resolvePathLikeWrite, saveTotal, writeDiagonal, writeTriangle)
 from mapFolding.tests import assertEqualTo
-from mapFolding.tests.dataSamples.maps2上nDimensional import mapShape2上4Dimensional, mapShape2上6Dimensional
 from mapFolding.tests.dataSamples.triangles import lookupTriangles, triangleDense
 from pathlib import Path, PurePath, PurePosixPath
 from typing import TYPE_CHECKING
-import pandas
 import pytest
 
 if TYPE_CHECKING:
 	from collections.abc import Mapping
 	from mapFolding.theTypes import 形Triangle
 	from os import PathLike
-
-@pytest.mark.parametrize('totalDimensions, pathRoot, suffix, expected', (
-	pytest.param(4, Path('foldingSamples'), '.pkl', Path('foldingSamples/arrayFoldings2上4Dimensional.pkl'), id='4-pkl')
-	, pytest.param(5, Path('foldingSamples'), '.pkl', Path('foldingSamples/arrayFoldings2上5Dimensional.pkl'), id='5-relativeRoot')
-	, pytest.param(6, Path('foldingSamples'), '.pkl.gz', Path('foldingSamples/arrayFoldings2上6Dimensional.pkl.gz'), id='6-pklGz')
-))
-def test_makePathFilenameArrayFoldings(totalDimensions: int, pathRoot: Path, suffix: str, expected: Path) -> None:
-	assertEqualTo(makePathFilenameArrayFoldings(totalDimensions, pathRoot, suffix=suffix), expected, makePathFilenameArrayFoldings.__name__
-		, totalDimensions, pathRoot, suffix=suffix)
 
 @pytest.mark.parametrize('mapShape, path, expected', (
 	pytest.param((11, 13), PurePosixPath(), PurePosixPath('p11x13.totalFolds'), id='p11x13-pathEmpty')
@@ -47,30 +34,6 @@ def test_resolvePathLikeWrite(pathRootJobDEFAULT: Path, pathLikeWrite: PathLike[
 	pathFilename: Path = resolvePathLikeWrite(pathLikeWrite, relativePath)
 	assertEqualTo(pathFilename, pathRootJobDEFAULT / expected, resolvePathLikeWrite.__name__, pathLikeWrite, relativePath)
 	assertEqualTo(pathFilename.parent.is_dir(), True, resolvePathLikeWrite.__name__, pathLikeWrite, relativePath)
-
-@pytest.mark.parametrize('totalDimensions, expectedShape, expectedDtype, expectedCells', (
-	pytest.param(4, (12, 16), 'uint8', {(0, 2): 5, (11, 4): 15}, id='arrayFoldings2上4Dimensional'),
-))
-def test_readDataFrame(totalDimensions: int, expectedShape: tuple[int, int], expectedDtype: str, expectedCells: dict[tuple[int, int], int]) -> None:
-	"""The frame has the recorded shape, dtype, and cells, keyed by (row, column), and a range index on both axes."""
-	dataframe: pandas.DataFrame = readDataFrame(makePathFilenameArrayFoldings(totalDimensions))
-	assertEqualTo(dataframe.shape, expectedShape, readDataFrame.__name__, totalDimensions)
-	assertEqualTo(set(dataframe.dtypes.astype(str)), {expectedDtype}, readDataFrame.__name__, totalDimensions)
-	assertEqualTo(dict(zip(expectedCells, map(dataframe.iat.__getitem__, expectedCells), strict=True)), expectedCells, readDataFrame.__name__, totalDimensions)
-	assertEqualTo((type(dataframe.index), type(dataframe.columns)), (pandas.RangeIndex, pandas.RangeIndex), readDataFrame.__name__, totalDimensions)
-
-@pytest.mark.parametrize('totalDimensions, expected, match', (pytest.param(3, FileNotFoundError, 'No such file or directory', id='arrayFoldings2上3DimensionalAbsent'),))
-def test_readDataFrameError(totalDimensions: int, expected: type[Exception], match: str) -> None:
-	"""No three-dimensional enumeration is stored."""
-	with pytest.raises(expected, match=match):
-		readDataFrame(makePathFilenameArrayFoldings(totalDimensions))
-
-@pytest.mark.parametrize('mapShape, expected', (
-	pytest.param(mapShape2上4Dimensional, (12, 16), id='mapShape2上4Dimensional')
-	, pytest.param(mapShape2上6Dimensional, (7840, 64), id='mapShape2上6Dimensional')
-))
-def test_getDataFrameFoldings(mapShape: tuple[int, ...], expected: tuple[int, int]) -> None:
-	assertEqualTo(getDataFrameFoldings(StateElimination(mapShape)).shape, expected, getDataFrameFoldings.__name__, mapShape)
 
 @pytest.mark.parametrize('countTotal, expected', (pytest.param(123, 'countTotalYO_YO_.txt', id='123'),))
 def test_saveTotal(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, countTotal: int, expected: str) -> None:

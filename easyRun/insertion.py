@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from mapFolding.algorithms import insertion, insertion2上nDimensional
-from mapFolding.beDRY import mapShapeIs2上nDimensions
+from mapFolding.algorithms import insertion
 from time import perf_counter
 from typing import TYPE_CHECKING
 
@@ -14,10 +13,7 @@ if __name__ == '__main__':
 	CPUlimit: ConcurrencyLimit = -2
 	start: float = perf_counter()
 
-	if mapShapeIs2上nDimensions(mapShape):
-		pathFilenameAlbum: Path = insertion2上nDimensional.doTheNeedful(mapShape, CPUlimit)
-	else:
-		pathFilenameAlbum = insertion.doTheNeedful(mapShape, CPUlimit)
+	pathFilenameAlbum: Path = insertion.doTheNeedful(mapShape, CPUlimit)
 
 	print(f"{perf_counter() - start:.2f}")
 	print(pathFilenameAlbum)

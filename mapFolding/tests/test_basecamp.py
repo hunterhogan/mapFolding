@@ -5,16 +5,10 @@ Each `flow` that selects an algorithm is a dimension, so a `flow` added to a par
 from __future__ import annotations
 
 from collections import Counter
-from functools import partial
-from importlib.util import find_spec
 from itertools import chain, product as CartesianProduct, repeat
-from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, eliminateFolds, enumerateSequences
-from mapFolding.dataBaskets import StateElimination
+from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, enumerateSequences
 from mapFolding.kitFilesystem import readAlbum, readText
 from mapFolding.oeis import makeMapShape
-from mapFolding.pinIt import (
-	pin3beans2, pinLeaf首零Plus零, pinLeavesDimension0, pinLeavesDimensions0零一, pinLeavesDimension一, pinLeavesDimension二, pinLeavesDimension零,
-	pinLeavesDimension首二, pinPilesAtEnds, pinPile零Ante首零, pin首beans)
 from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.albums import (
 	albumMeanders3, albumMeanders4, albumMeanderShapes4, albumSemi4, albumSemi6, albumSemi7, albumSemiSymmetric4, albumSemiSymmetric7,
@@ -25,7 +19,6 @@ from typing import Literal, LiteralString, TYPE_CHECKING
 import pytest
 
 if TYPE_CHECKING:
-	from collections.abc import Callable
 	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Folding
@@ -114,77 +107,6 @@ def test_countMeanders(kind: LiteralString, n: int, flow: LiteralString, oeisID:
 	steps.
 	"""
 	assertEqualTo(countMeanders(kind, n, flow).totalMeanders, expected, countMeanders.__name__, kind, n, flow)
-
-markOrtoolsMissing: pytest.MarkDecorator = pytest.mark.skipif(find_spec('ortools') is None, reason='constraintPropagation requires ortools.')
-
-@pytest.mark.parametrize('oeisID, n, flow, CPUlimit', (
-	pytest.param('A001417', 4, 'crease', 0.99, id='A001417-4-crease')
-	, pytest.param('A000136', 3, 'elimination', 0.99, id='A000136-3-elimination')
-	, pytest.param('A001415', 3, 'elimination', 0.99, id='A001415-3-elimination')
-	, pytest.param('A001416', 2, 'elimination', 0.99, id='A001416-2-elimination')
-	, pytest.param('A001417', 3, 'elimination', 0.99, id='A001417-3-elimination')
-	, pytest.param('A001418', 2, 'elimination', 0.99, id='A001418-2-elimination')
-	, pytest.param('A195646', 1, 'elimination', 0.99, id='A195646-1-elimination')
-	, pytest.param('A000136', 1, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A000136-1-constraintPropagation')
-	, pytest.param('A000136', 2, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A000136-2-constraintPropagation')
-	, pytest.param('A000136', 5, 'constraintPropagation', 0.99, marks=markOrtoolsMissing, id='A000136-5-constraintPropagation')
-	, pytest.param('A001415', 0, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A001415-0-constraintPropagation')
-	, pytest.param('A001415', 1, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A001415-1-constraintPropagation')
-	, pytest.param('A001415', 5, 'constraintPropagation', 0.99, marks=markOrtoolsMissing, id='A001415-5-constraintPropagation')
-	, pytest.param('A001416', 0, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A001416-0-constraintPropagation')
-	, pytest.param('A001416', 1, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A001416-1-constraintPropagation')
-	, pytest.param('A001416', 4, 'constraintPropagation', 0.99, marks=markOrtoolsMissing, id='A001416-4-constraintPropagation')
-	, pytest.param('A001417', 1, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A001417-1-constraintPropagation')
-	, pytest.param('A001417', 4, 'constraintPropagation', 0.99, marks=markOrtoolsMissing, id='A001417-4-constraintPropagation')
-	, pytest.param('A001418', 1, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A001418-1-constraintPropagation')
-	, pytest.param('A001418', 2, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A001418-2-constraintPropagation')
-	, pytest.param('A001418', 3, 'constraintPropagation', 0.99, marks=markOrtoolsMissing, id='A001418-3-constraintPropagation')
-	, pytest.param('A195646', 1, 'constraintPropagation', 1, marks=markOrtoolsMissing, id='A195646-1-constraintPropagation')
-	, pytest.param('A195646', 2, 'constraintPropagation', 0.99, marks=markOrtoolsMissing, id='A195646-2-constraintPropagation')
-))
-def test_eliminateFolds(oeisID: OEISid, n: int, CPUlimit: ConcurrencyLimit, flow: LiteralString, expected: int) -> None:
-	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
-	assertEqualTo(eliminateFolds(mapShape, CPUlimit=CPUlimit, flow=flow), expected, eliminateFolds.__name__, mapShape, CPUlimit=CPUlimit, flow=flow)
-
-@markParametrizePathLikeWrite
-@markParametrizeFoldsWritten
-def test_eliminateFoldsWrite(pathRootJobDEFAULT: Path, oeisID: OEISid, n: int, pathLikeWrite: Path, expected: int) -> None:
-	"""The only file in the job directory holds the count as decimal text."""
-	eliminateFolds(makeMapShape(oeisID, n), None, pathLikeWrite, CPUlimit=1, flow='elimination')
-	assertEqualTo(tuple(map(readText, filter(Path.is_file, pathRootJobDEFAULT.rglob('*')))), (str(expected),), eliminateFolds.__name__
-		, makeMapShape(oeisID, n), None, pathLikeWrite, CPUlimit=1, flow='elimination')
-
-@pytest.mark.parametrize('oeisID, n, flow, CPUlimit, expected, match', (
-	pytest.param('A001415', 3, 'crease', 0.99, NotImplementedError, 'restricted to `mapShape`', id='A001415-3-crease')
-	, pytest.param('A001417', 3, 'crease', 0.99, NotImplementedError, 'restricted to `mapShape`', id='A001417-3-crease')
-	, pytest.param('A001417', 0, 'constraintPropagation', 1, ValueError, 'unable to select a `mapShape`', marks=markOrtoolsMissing, id='A001417-0-constraintPropagation')
-	, pytest.param('A195646', 0, 'constraintPropagation', 1, ValueError, 'unable to select a `mapShape`', marks=markOrtoolsMissing, id='A195646-0-constraintPropagation')
-))
-def test_eliminateFoldsError(oeisID: OEISid, n: int, CPUlimit: ConcurrencyLimit, flow: LiteralString, expected: type[Exception], match: str) -> None:
-	"""`'crease'` requires `(2,) * n` for n >= 4."""
-	with pytest.raises(expected, match=match):
-		eliminateFolds(makeMapShape(oeisID, n), CPUlimit=CPUlimit, flow=flow)
-
-@pytest.mark.parametrize('oeisID, n', (('A001417', 4),))
-@pytest.mark.parametrize('pin', (
-	pytest.param(pinPilesAtEnds, id='pinPilesAtEnds')
-	, pytest.param(partial(pinPilesAtEnds, pileDepth=2), id='pinPilesAtEndsPileDepth2')
-	, pytest.param(partial(pinPilesAtEnds, pileDepth=3), id='pinPilesAtEndsPileDepth3')
-	, pytest.param(pinPile零Ante首零, id='pinPile零Ante首零')
-	, pytest.param(pinLeavesDimension0, id='pinLeavesDimension0')
-	, pytest.param(pinLeaf首零Plus零, id='pinLeaf首零Plus零')
-	, pytest.param(pinLeavesDimension零, id='pinLeavesDimension零')
-	, pytest.param(pinLeavesDimension一, id='pinLeavesDimension一')
-	, pytest.param(pinLeavesDimensions0零一, id='pinLeavesDimensions0零一')
-	, pytest.param(pinLeavesDimension二, id='pinLeavesDimension二')
-	, pytest.param(pinLeavesDimension首二, id='pinLeavesDimension首二')
-	, pytest.param(pin3beans2, id='pin3beans2')
-	, pytest.param(pin首beans, id='pin首beans')
-))
-def test_eliminateFoldsPinned(pin: Callable[..., StateElimination], oeisID: OEISid, n: int, expected: int) -> None:
-	"""Eliminating the foldings of a pinned state counts every folding of the map."""
-	state: StateElimination = pin(StateElimination(makeMapShape(oeisID, n)), CPUlimit=0.99)
-	assertEqualTo(eliminateFolds(state.mapShape, state, CPUlimit=0.99, flow='crease'), expected, eliminateFolds.__name__, 'pin', state.mapShape)
 
 markParametrizeSequencesWritten: pytest.MarkDecorator = pytest.mark.parametrize('n, kind, oeisID', (
 	pytest.param(1, 'meanders', 'A005316', id='1-meanders')
