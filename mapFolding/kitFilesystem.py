@@ -646,13 +646,12 @@ def writeTriangle(triangle: 形Triangle, pathFilename: Path, *, append: bool = F
 
 	Examples
 	--------
-	The writer in `easyRun/reduceArches.py` saves accumulated groups using its existing `triangle`
-	and destination directory `pathWrite`.
+	Save `triangle` in the directory `pathWrite`.
 
 		```python
 		from mapFolding.kitFilesystem import makePathFilename, writeTriangle
 
-		writeTriangle(triangle, makePathFilename(pathWrite, 'A287548ADDENDUM', suffix='.csv'))
+		writeTriangle(triangle, makePathFilename(pathWrite, 'A287548', suffix='.csv'))
 		```
 	"""
 	return iterableToCSV(((n, *triangle[n]) for n in sorted(triangle)), pathFilename, append=append)

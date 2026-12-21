@@ -28,8 +28,6 @@ permutationsBilateral
 	Count ordinary or symmetric semi-meanders with bilateral search.
 permutationsBilateralConcurrent
 	Count ordinary or symmetric semi-meanders with bilateral search in worker processes.
-catalanArch
-	Enumerate arch codes and count successive endpoint removals.
 """
 
 from __future__ import annotations
