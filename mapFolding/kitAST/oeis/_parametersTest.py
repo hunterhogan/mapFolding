@@ -86,6 +86,7 @@ from mapFolding.oeis import (
 from operator import eq, itemgetter
 from sympy import Equality, Expr, Integer, oo, Range, Sum, true
 from sympy.core.function import AppliedUndef
+from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
 import re as regex
 
@@ -368,8 +369,10 @@ def makeParametersFormula(lookupSolutions: dict[OEISid, tuple[形Solution, ...]]
 	Each sequence contributes its first `countIndicesFirst` indices and `boxOfIndicesLarge`, crossed with every selector and `None`,
 	and each formula that reads a triangle contributes every stored index at which the formula applies.
 	"""
-	boxOfParameters: Iterator[形ParameterFormula] = chain.from_iterable(starmap(makeParametersFormulaSequence, lookupSolutions.items()))
-	return tuple(filter(partial(formulaBounded吗, lookupSolutions), unique(boxOfParameters)))
+	message: str = 'I am selecting formula test parameters'
+	with tqdm(lookupSolutions.items(), desc=message, leave=False, unit='sequence') as statusBar:
+		boxOfParameters: Iterator[形ParameterFormula] = chain.from_iterable(starmap(makeParametersFormulaSequence, statusBar))
+		return tuple(filter(partial(formulaBounded吗, lookupSolutions), unique(boxOfParameters)))
 
 def makeIdentifier_f(f: str | None) -> str:
 	"""Make the formula selector's contribution to a pytest parameter ID.
@@ -485,7 +488,9 @@ def makeParametersRelation() -> tuple[形ParameterRelation, ...]:
 	"""
 	lookupRelations: dict[str, list[形Relation]] = toolz_groupby(compose_left(first, make_f), filter(relationTriangle吗, boxOfRelations))
 	boxOfRelationsIdentified: Iterator[tuple[str, 形Relation]] = chain.from_iterable(starmap(identifyRelations, lookupRelations.items()))
-	return tuple(chain.from_iterable(starmap(instantiateRelation, boxOfRelationsIdentified)))
+	message: str = 'I am instantiating triangle relations'
+	with tqdm(boxOfRelationsIdentified, total=sum(map(len, lookupRelations.values())), desc=message, leave=False, unit='relation') as statusBar:
+		return tuple(chain.from_iterable(starmap(instantiateRelation, statusBar)))
 
 def getReference(call: AppliedUndef) -> 形Reference:
 	"""Obtain the sequence ID and integer index from a symbolic sequence call.

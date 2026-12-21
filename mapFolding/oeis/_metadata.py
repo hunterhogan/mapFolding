@@ -353,7 +353,11 @@ boxOfOEISidAbsent: tuple[OEISid, ...] = filterEntryAbsent(settingsOEIS.boxOfIDs,
 """Implemented OEIS IDs without an entry in `settingsOEIS.path_oeisdata`."""
 if boxOfOEISidAbsent:
 	from mapFolding.oeis._oeisdata import copy_oeisdata
-	copy_oeisdata(boxOfOEISidAbsent)
+	try:
+		copy_oeisdata(boxOfOEISidAbsent)
+	#ruff: ignore[catch-exception-or-base-exception] #=SIN= An import of `mapFolding.oeis` continues without the clone, `dulwich`, or a connection.
+	except Exception as ERRORmessage:
+		sys.stdout.write(f"I could not copy OEIS entries from `{settingsOEIS.pathRepository_oeisdata = }`: {ERRORmessage!r}\n")
 	boxOfOEISidAbsent = filterEntryAbsent(settingsOEIS.boxOfIDs, settingsOEIS.path_oeisdata)
 	if boxOfOEISidAbsent:
 		message: str = (f"I could not find OEIS snapshot entries for `{boxOfOEISidAbsent = }`. "

@@ -45,6 +45,7 @@ from mapFolding.oeis import getValuesKnown, settingsOEIS
 from pathlib import Path
 from sympy import Add, Integer, Mul, Pow, Rational
 from sympy.core.function import AppliedUndef
+from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -247,24 +248,30 @@ def makeTestsTriangle(boxOfParameters: tuple[形ParameterRelation, ...], identif
 	名Samples: str = identifiers['variable']['samples']
 	logicalPathSamples: identifierDotAttribute = getLogicalPath(名Package, identifiers['logicalPath']['samples'], identifiers['module']['samples'])
 
-	ingredientsFunction = IngredientsFunction(Make.FunctionDef(名Callable
-		, Make.arguments(list_arg=[Make.arg('relation', Make.Name('str')), Make.arg('n', Make.Name('int'))
-			, Make.arg('actual', Make.BitOr.join([Make.Name('Expr'), Make.Name('int')]))
-			, Make.arg('expected', Make.BitOr.join([Make.Name('Expr'), Make.Name('int')]))])
-		, [Make.Expr(Make.Call(Make.Name('assertEqualTo')
-			, [Make.Name('actual'), Make.Name('expected'), Make.Name('relation'), Make.Name('n')]))]
-		, decorator_list=[Make.Call(Make.Attribute(Make.Attribute(Make.Name('pytest'), 'mark'), 'parametrize')
-			, [Make.Constant('relation, n, actual, expected'), Make.Tuple(list(map(make_astParameterRelation, repeat(名Samples), boxOfParameters)))])]
-		, returns=Make.Constant(None)))
-	ingredientsFunction.imports.addImportFrom_asStr('__future__', 'annotations')
-	ingredientsFunction.imports.addImportFrom_asStr('mapFolding.tests', 'assertEqualTo')
-	ingredientsFunction.imports.addImportFrom_asStr(logicalPathSamples, 名Samples)
-	ingredientsFunction.imports.addImportFrom_asStr('sympy', 'Rational')
-	ingredientsFunction.imports.addImportFrom_asStr('sympy', 'Pow')
-	ingredientsFunction.imports.typeChecking.addImportFrom_asStr('sympy', 'Expr')
-	ingredientsFunction.imports.addImport_asStr('pytest')
-	ingredientsModule = IngredientsModule(ingredientsFunction)
-	return toDisk(ingredientsModule, identifiers, {**override, 'logicalPathInfix': logicalPathInfix}, 名Module)
+	message: str = 'I am generating triangle tests'
+	with tqdm(total=2, desc=message, leave=False, unit='stage') as statusBar:
+		ingredientsFunction = IngredientsFunction(Make.FunctionDef(名Callable
+			, Make.arguments(list_arg=[Make.arg('relation', Make.Name('str')), Make.arg('n', Make.Name('int'))
+				, Make.arg('actual', Make.BitOr.join([Make.Name('Expr'), Make.Name('int')]))
+				, Make.arg('expected', Make.BitOr.join([Make.Name('Expr'), Make.Name('int')]))])
+			, [Make.Expr(Make.Call(Make.Name('assertEqualTo')
+				, [Make.Name('actual'), Make.Name('expected'), Make.Name('relation'), Make.Name('n')]))]
+			, decorator_list=[Make.Call(Make.Attribute(Make.Attribute(Make.Name('pytest'), 'mark'), 'parametrize')
+				, [Make.Constant('relation, n, actual, expected')
+					, Make.Tuple(list(map(make_astParameterRelation, repeat(名Samples), boxOfParameters)))])]
+			, returns=Make.Constant(None)))
+		ingredientsFunction.imports.addImportFrom_asStr('__future__', 'annotations')
+		ingredientsFunction.imports.addImportFrom_asStr('mapFolding.tests', 'assertEqualTo')
+		ingredientsFunction.imports.addImportFrom_asStr(logicalPathSamples, 名Samples)
+		ingredientsFunction.imports.addImportFrom_asStr('sympy', 'Rational')
+		ingredientsFunction.imports.addImportFrom_asStr('sympy', 'Pow')
+		ingredientsFunction.imports.typeChecking.addImportFrom_asStr('sympy', 'Expr')
+		ingredientsFunction.imports.addImport_asStr('pytest')
+		ingredientsModule = IngredientsModule(ingredientsFunction)
+		statusBar.update()
+		pathFilename: PurePath = toDisk(ingredientsModule, identifiers, {**override, 'logicalPathInfix': logicalPathInfix}, 名Module)
+		statusBar.update()
+		return pathFilename
 
 def getValueKnown(oeisID: OEISid, n: int) -> int:
 	"""Obtain a stored sequence value at a specified b-file index.

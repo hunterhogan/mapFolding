@@ -3016,7 +3016,7 @@ def A301620(
 	Compute A301620(n) as a function of A000682 or A301620 and A334615 or A339179 or A259702 or A259689 or A259689 and A322507.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A301620 is
-	"a(n) is the total number of top arches with exactly one covering arch for semi-meanders with n top arches.".
+	"Number of top arches with exactly one covering arch in all semi-meanders with n top arches.".
 
 	I wish my template for these docstrings were better. Will you help me improve the template or
 	template system?
@@ -3034,7 +3034,7 @@ def A301620(
 	Returns
 	-------
 	a(n) : int
-		a(n) is the total number of top arches with exactly one covering arch for semi-meanders with n top arches.
+		Number of top arches with exactly one covering arch in all semi-meanders with n top arches.
 
 	Would You Like to Know More?
 	----------------------------
