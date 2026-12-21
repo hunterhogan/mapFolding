@@ -8,34 +8,41 @@ from mapFolding.oeis._kitFilesystem import filterEntryAbsent, makeBoxOfPathFilen
 from more_itertools import consume
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
+#=SIN= `subprocess`: only the `git` command line fetches the file contents that a partial clone lacks; `dulwich` raises `BlobNotFoundError`.
+# ruff: ignore[suspicious-subprocess-import]
+import subprocess
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
 	from mapFolding.oeis import OEISid
 
-def checkout_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None) -> Path:
-	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
-	from mapFolding.kitGit import checkoutPaths, 工repo
+def addSparseCheckout(boxOfOEISid: Sequence[OEISid], pathRepository_oeisdata: Path) -> Path:
+	boxOfOEISidAbsent: tuple[OEISid, ...] = filterEntryAbsent(boxOfOEISid, pathRepository_oeisdata)
+	if boxOfOEISidAbsent:
+		git: tuple[str, ...] = ('git', '-C', str(pathRepository_oeisdata), 'sparse-checkout')
+		boxOfPatterns: tuple[str, ...] = tuple(filterfalse(
+			subprocess.run((*git, 'list'), check=False, encoding='utf-8', stdout=subprocess.PIPE).stdout.splitlines().__contains__
+			, map(str, makeBoxOfPathFilename(boxOfOEISidAbsent, PurePosixPath('/')))))
+		if boxOfPatterns:
+			subprocess.run((*git, 'add', *boxOfPatterns), check=False)
+	return pathRepository_oeisdata
 
+def copy_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None) -> Path:
 	if boxOfOEISid is None:
 		boxOfOEISid = settingsOEIS.boxOfIDs
-	pathRepository_oeisdata = pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata
-	path_oeisdata = path_oeisdata or settingsOEIS.path_oeisdata
-	with 工repo(pathRepository_oeisdata, settingsOEIS.urlRepository) as repo:
-		checkoutPaths(makeBoxOfPathFilename(boxOfOEISid, PurePosixPath()), repo)
-	return copyTexts(makeBoxOfPathFilename(boxOfOEISid, PurePosixPath()), pathRepository_oeisdata, path_oeisdata)
+	return copyTexts(makeBoxOfPathFilename(boxOfOEISid, PurePosixPath())
+		, addSparseCheckout(boxOfOEISid, pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata), path_oeisdata or settingsOEIS.path_oeisdata)
 
 def update_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None
 		, pathTerms: Path | None = None) -> Path:
-	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `mapFolding.kitGit` needs `dulwich`, which is optional.
-	from mapFolding.kitGit import updateRepo, 工repo
+	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `dulwich` is optional.
+	from dulwich import porcelain
 
 	pathTerms = pathTerms or settingsOEIS.pathTerms
 	if boxOfOEISid is None:
 		boxOfOEISid = settingsOEIS.boxOfIDs
-	with 工repo(pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata, settingsOEIS.urlRepository) as repo:
-		updateRepo(repo)
-	path_oeisdata = checkout_oeisdata(boxOfOEISid, pathRepository_oeisdata, path_oeisdata)
+	porcelain.pull(pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata)
+	path_oeisdata = copy_oeisdata(boxOfOEISid, pathRepository_oeisdata, path_oeisdata)
 	consume(map(partial(removeTermsPublished, path_oeisdata=path_oeisdata, pathTerms=pathTerms)
 		, filterfalse(filterEntryAbsent(boxOfOEISid, path_oeisdata).__contains__, boxOfOEISid)))
 	removeDirectoriesEmpty(pathTerms)

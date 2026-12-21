@@ -27,8 +27,6 @@ dataStructures
 	Allocate array storage and construct integer-table lookups.
 kitFilesystem
 	Name, save, cache, and load computation data; open temporary binary files.
-kitGit
-	Clone, update, and check out selected files of a remote Git repository.
 kitHuggingFace
 	Download absent files from, and upload selected files to, a Hugging Face dataset repository.
 kitTerminal

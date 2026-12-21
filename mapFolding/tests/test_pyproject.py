@@ -24,7 +24,6 @@ if TYPE_CHECKING:
 		'mapFolding.algorithms.matrixMeandersPolars': 'polars',
 		'mapFolding.kitAST.linux': 'lief',
 		'mapFolding.kitAST.oeis._exportFunctions': 'pydantic',
-		'mapFolding.kitGit': 'dulwich',
 		'mapFolding.synthesized.matrixMeanders.prunePandas': 'pandas',
 		'mapFolding.tests': 'pytest',
 	}, id='extraNone'),
@@ -36,7 +35,6 @@ def test_dependencies(commandImport: list[str], extra: str, expected: Mapping[st
 
 @pytest.mark.parametrize('extra, boxOfModule', (
 	pytest.param('export', {'mapFolding.kitAST.oeis._exportFunctions'}, id='export'),
-	pytest.param('oeisdata', {'mapFolding.kitGit'}, id='oeisdata'),
 	pytest.param('pandas', {'mapFolding.algorithms.matrixMeandersPandas', 'mapFolding.synthesized.matrixMeanders.prunePandas'}, id='pandas'),
 	pytest.param('polars', {'mapFolding.algorithms.matrixMeandersPolars'}, id='polars'),
 	pytest.param('testing', {'mapFolding.tests', 'mapFolding.tests.conftest'}, id='testing'),

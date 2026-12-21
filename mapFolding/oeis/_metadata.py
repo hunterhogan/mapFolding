@@ -352,8 +352,8 @@ def _makeMetadataOEISidTriangle(oeisID: OEISid, rowLength: Callable[[int], int],
 boxOfOEISidAbsent: tuple[OEISid, ...] = filterEntryAbsent(settingsOEIS.boxOfIDs, settingsOEIS.path_oeisdata)
 """Implemented OEIS IDs without an entry in `settingsOEIS.path_oeisdata`."""
 if boxOfOEISidAbsent:
-	from mapFolding.oeis._oeisdata import checkout_oeisdata
-	checkout_oeisdata(boxOfOEISidAbsent)
+	from mapFolding.oeis._oeisdata import copy_oeisdata
+	copy_oeisdata(boxOfOEISidAbsent)
 	boxOfOEISidAbsent = filterEntryAbsent(settingsOEIS.boxOfIDs, settingsOEIS.path_oeisdata)
 	if boxOfOEISidAbsent:
 		message: str = (f"I could not find OEIS snapshot entries for `{boxOfOEISidAbsent = }`. "

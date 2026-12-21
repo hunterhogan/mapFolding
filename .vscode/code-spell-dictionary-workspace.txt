@@ -253,6 +253,7 @@ LDFLAGS
 Leedham
 LEGB
 Lehner
+lfsconfig
 libc
 libutils
 LICEN
@@ -345,6 +346,7 @@ numma
 Numma
 numpy
 NZER
+objectspec
 objmode
 objs
 OBJS

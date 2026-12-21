@@ -3,7 +3,7 @@
 Test package organization (in mapFolding/tests/):
 - conftest.py: Fixtures: job directories, album directories, b-file directories, known values, the processor total, written
 	files, Numba jobs, output directories of module generators, expected values and triangle cells from
-	OEIS, a Git repository and a clone of it, and the command that runs `importModules.py`
+	OEIS, and the command that runs `importModules.py`
 - dataSamples/: Samples shared by several test modules, and facts about them
 - test_A400429.py: Diagonals of the semi-meander triangle, the A005315 anchors, and rational-series coefficients
 - test_basecamp.py: Counting and enumerating foldings and meanders with each algorithm
@@ -15,7 +15,6 @@ Test package organization (in mapFolding/tests/):
 - test_kitAST.py: The import ledger, module containers, syntax transformations, predicates, and paths of the module generators,
 	and the modules that the generators write
 - test_kitFilesystem.py: Filenames, paths, and reading and writing the package's files
-- test_kitGit.py: Cloning, updating, and checking out selected files of a Git repository
 - test_makeJob.py: Generated Numba counting jobs
 - test_matrixAxis.py: Arch codes of half meanders: reflections, terminal pairs, and whether a half joins its half-turn image
 - test_oeis.py: OEIS sequence access, the command line, triangle layouts, and local b-file updates

@@ -23,10 +23,10 @@ if TYPE_CHECKING:
 
 @dataclasses.dataclass
 class PackageSettingsOEIS(PackageSettings):
-	urlRepository: str = 'https://github.com/oeis/oeisdata.git'
-	"""Git export of the OEIS: sequence entries in `seq/`, and supporting files, such as b-files, in `files/` through Git LFS."""
 	pathRepository_oeisdata: Path = dataclasses.field(default_factory=Path)
-	"""Local sparse clone of `urlRepository`. Nothing commits to this clone."""
+	"""Local clone, which other projects share, of https://github.com/oeis/oeisdata: sequence entries in `seq/`, and supporting files, such as b-files, in `files/`.
+
+	`mapFolding` pulls this clone, adds the paths of `boxOfIDs` that it lacks to its sparse checkout, and copies files from it. Nothing else in `mapFolding` changes it."""
 	path_oeisdata: Path = dataclasses.field(init=False)
 	"""Copy, in the oeisdata directory layout, of the files of `pathRepository_oeisdata` for `boxOfIDs`, distributed with the package."""
 	pathTerms: Path = dataclasses.field(init=False)
