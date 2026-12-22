@@ -71,7 +71,7 @@ class MapFoldingPackageSettings(PackageSettings):
 	concurrencyPackage: str = 'multiprocessing'
 	"""Package identifier for concurrent execution operations."""
 
-	pathDataSamples: Path = dataclasses.field(init=False, default=Path())
+	pathDataSamples: Path = dataclasses.field(default_factory=Path)
 	"""Locate bundled sample data under `pathPackage / 'tests' / 'dataSamples'`.
 
 	(AI generated docstring)
@@ -82,7 +82,7 @@ class MapFoldingPackageSettings(PackageSettings):
 
 	repo_idAlbum: str = 'hunterhogan/mapFoldingAlbums'
 	"""Hugging Face dataset repository of the albums and of the semi-meander permutations."""
-	pathAlbum: Path = dataclasses.field(init=False, default=Path())
+	pathAlbum: Path = dataclasses.field(default_factory=Path)
 	"""Local copy of `repo_idAlbum`."""
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
@@ -104,13 +104,22 @@ class MapFoldingPackageSettings(PackageSettings):
 			package name during initialization.
 		"""
 		super().__post_init__(identifierPackageFALLBACK)
-		self.pathDataSamples = self.pathPackage / 'tests' / 'dataSamples'
+		if self.pathDataSamples == Path():
+			self.pathDataSamples = self.pathPackage / 'tests' / 'dataSamples'
 		if self.pathDataRoot == Path():
 			if (sys.platform, socket.gethostname()) == ('win32', 'duda'):
 				self.pathDataRoot = Path('C:/data')
 			else:
-				self.pathDataRoot = user_data_path(self.identifierPackage, appauthor=False)
-		self.pathAlbum = self.pathDataRoot / PurePosixPath(self.repo_idAlbum).name
+				self.pathDataRoot = user_data_path('mapFolding', appauthor=False)
+		if self.pathAlbum == Path():
+			self.pathAlbum = self.getPathRepository(self.repo_idAlbum)
+
+	def getPathRepository(self, repo_id: str) -> Path:
+		"""Locate the local copy of the data repository `repo_id` in `pathDataRoot`.
+
+		(AI generated docstring)
+		"""
+		return self.pathDataRoot / PurePosixPath(repo_id).name
 
 settingsPackage = MapFoldingPackageSettings('mapFolding')
 """Global package settings."""

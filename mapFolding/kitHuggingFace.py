@@ -22,7 +22,8 @@ Functions
 """
 from __future__ import annotations
 
-from huggingface_hub import CommitOperationAdd, create_commit, file_exists, hf_hub_download, is_offline_mode
+from huggingface_hub import CommitOperationAdd, create_commit, get_paths_info, hf_hub_download, is_offline_mode
+from mapFolding.theSSOT import settingsPackage
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -30,7 +31,13 @@ if TYPE_CHECKING:
 	from huggingface_hub import CommitInfo
 	from pathlib import Path, PurePosixPath
 
-def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path, repo_id: str) -> Path:
+def _getRepository(pathRepository: Path | None, repo_id: str | None) -> tuple[Path, str]:
+	if repo_id is None:
+		repo_id = settingsPackage.repo_idAlbum
+		pathRepository = pathRepository or settingsPackage.pathAlbum
+	return pathRepository or settingsPackage.getPathRepository(repo_id), repo_id
+
+def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path | None = None, repo_id: str | None = None) -> Path:
 	"""Locate `relativePath` in the local copy `pathRepository`, downloading the file when it is absent.
 
 	(AI generated docstring)
@@ -76,12 +83,13 @@ def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path, repo_i
 		diagrams = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum))
 		```
 	"""
+	pathRepository, repo_id = _getRepository(pathRepository, repo_id)
 	pathFilename: Path = pathRepository / relativePath
 	if not pathFilename.exists():
 		hf_hub_download(repo_id, str(relativePath), repo_type='dataset', local_dir=pathRepository)
 	return pathFilename
 
-def locatePathFAILearly(relativePath: PurePosixPath, pathRepository: Path, repo_id: str) -> Path:
+def locatePathFAILearly(relativePath: PurePosixPath, pathRepository: Path | None = None, repo_id: str | None = None) -> Path:
 	"""Locate the new file `relativePath` in the local copy `pathRepository` before beginning a long computation.
 
 	(AI generated docstring)
@@ -122,12 +130,13 @@ def locatePathFAILearly(relativePath: PurePosixPath, pathRepository: Path, repo_
 			, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
 		```
 	"""
+	pathRepository, repo_id = _getRepository(pathRepository, repo_id)
 	if pathExists吗(relativePath, pathRepository, repo_id):
 		message: str = f'I found that `{str(relativePath) = }` already exists in `{pathRepository = }` or `{repo_id = }`.'
 		raise FileExistsError(message)
 	return pathRepository / relativePath
 
-def pathExists吗(relativePath: PurePosixPath, pathRepository: Path, repo_id: str) -> bool:
+def pathExists吗(relativePath: PurePosixPath, pathRepository: Path | None = None, repo_id: str | None = None) -> bool:
 	"""Test whether the local copy `pathRepository` or the repository `repo_id` has the file at `relativePath`.
 
 	(AI generated docstring)
@@ -160,9 +169,12 @@ def pathExists吗(relativePath: PurePosixPath, pathRepository: Path, repo_id: st
 	copy. Otherwise, a connection failure propagates, because an unavailable repository does not
 	prove that the file is absent.
 	"""
-	return (pathRepository / relativePath).exists() or (not is_offline_mode() and file_exists(repo_id, str(relativePath), repo_type='dataset'))
+	pathRepository, repo_id = _getRepository(pathRepository, repo_id)
+	return ((pathRepository / relativePath).exists()
+		or (not is_offline_mode() and bool(get_paths_info(repo_id, str(relativePath), repo_type='dataset'))))
 
-def uploadPaths(boxOfRelativePath: Iterable[PurePosixPath], pathRepository: Path, repo_id: str, commit_message: str) -> CommitInfo:
+def uploadPaths(boxOfRelativePath: Iterable[PurePosixPath], pathRepository: Path | None = None, repo_id: str | None = None
+	, commit_message: str = 'Update data') -> CommitInfo:
 	"""Upload the files at `boxOfRelativePath` from the local copy `pathRepository` in one commit.
 
 	(AI generated docstring)
@@ -212,6 +224,7 @@ def uploadPaths(boxOfRelativePath: Iterable[PurePosixPath], pathRepository: Path
 			, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum, commit_message)
 		```
 	"""
+	pathRepository, repo_id = _getRepository(pathRepository, repo_id)
 	boxOfRelativePath = tuple(boxOfRelativePath)
 	return create_commit(repo_id
 		, map(CommitOperationAdd, map(str, boxOfRelativePath), map(pathRepository.joinpath, boxOfRelativePath), strict=True)
