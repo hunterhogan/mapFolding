@@ -8,8 +8,8 @@ from mapFolding.oeis import boxOfDiagonals
 from mapFolding.synthesized.matrixMeanders.matrixMeandersShare import countBigInt, flipDyckEndpoint, integersWideNumPy吗
 from mapFolding.theTypes import 形ArcCode
 from numpy import (
-	array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight, bitwise_xor as Xxor,
-	bool as numpy_bool, greater as moreThan, less_equal as lessThanEqual, memmap, multiply, subtract)
+	add as Xadd, array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight,
+	bitwise_xor as Xxor, bool as numpy_bool, greater as moreThan, less_equal as lessThanEqual, memmap, multiply)
 from operator import add, itemgetter, mul
 from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
@@ -120,15 +120,12 @@ def count(state: StateMeanders) -> StateMeanders:
 		toPrepArea[selectorDisqualified] = 0
 		del selectorDisqualified
 		arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
-		bitsAlfaStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
-		Xand(bitsAlfa, 1, out=bitsAlfaStack)
-		subtract(1, bitsAlfaStack, out=bitsAlfaStack)
-		XshiftLeft(bitsAlfaStack, 1, out=bitsAlfaStack)
-		XshiftLeft(bitsZulu, 3, out=toPrepArea)
-		X_or(bitsAlfaStack, toPrepArea, out=toPrepArea)
-		del bitsAlfaStack
-		XshiftLeft(toPrepArea, 2, out=toPrepArea)
-		X_or(bitsAlfa, toPrepArea, out=toPrepArea)
+		Xand(arrayMeanders[slicerArcCode], 2 * state.bitsLocator + 1, out=toPrepArea)
+		Xxor(toPrepArea, 1, out=toPrepArea)
+		Xadd(toPrepArea, bitsZulu, out=toPrepArea)
+		Xadd(toPrepArea, bitsZulu, out=toPrepArea)
+		XshiftLeft(toPrepArea, 3, out=toPrepArea)
+		X_or(toPrepArea, bitsAlfa, out=toPrepArea)
 		XshiftRight(toPrepArea, 2, out=toPrepArea)
 		bitsAlfaStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
 		lessThanEqual(bitsAlfa, 1, out=bitsAlfaStack)
@@ -137,14 +134,10 @@ def count(state: StateMeanders) -> StateMeanders:
 		toPrepArea[arraySelectors] = 0
 		del arraySelectors
 		arrayAnalyzed, state.次Target = recordAnalysis(arrayAnalyzed, state.次Target, toPrepArea, arrayMeanders, state.arcCodeMaximum)
-		bitsZuluStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
-		Xand(bitsZulu, 1, out=bitsZuluStack)
-		subtract(1, bitsZuluStack, out=bitsZuluStack)
-		XshiftLeft(bitsAlfa, 2, out=toPrepArea)
-		X_or(bitsZuluStack, toPrepArea, out=toPrepArea)
-		del bitsZuluStack
-		XshiftLeft(toPrepArea, 1, out=toPrepArea)
-		X_or(bitsZulu, toPrepArea, out=toPrepArea)
+		XshiftLeft(bitsAlfa, 3, out=toPrepArea)
+		X_or(toPrepArea, bitsZulu, out=toPrepArea)
+		Xxor(toPrepArea, 1, out=toPrepArea)
+		Xadd(toPrepArea, 1, out=toPrepArea)
 		XshiftRight(toPrepArea, 1, out=toPrepArea)
 		bitsZuluStack: 形ArrayArcCode1D = numpy.empty_like(arrayMeanders[slicerArcCode])
 		lessThanEqual(bitsZulu, 1, out=bitsZuluStack)
@@ -162,13 +155,13 @@ def count(state: StateMeanders) -> StateMeanders:
 		del arrayMeanders
 		if 2**32 < arrayAnalyzed.nbytes:
 			goByeBye()
-		unique: UniqueInverseResult[形ArcCode] = numpy.unique_inverse(arrayAnalyzed[slicerArcCode])
+		unique: UniqueInverseResult[形ArcCode] = numpy.unique_inverse(arrayAnalyzed[slicerArcCode][0 : state.次Target])
 		shape = ShapeArray(length=len(unique.values), indexes=indexesAnalyzed)
 		arrayMeanders = makeDataContainer(shape, 形ArcCode)
 		del shape
 		arrayMeanders[slicerArcCode] = unique.values
 		arrayMeanders[slicerMeanders] = 0
-		numpy.add.at(arrayMeanders[slicerMeanders], unique.inverse_indices, arrayAnalyzed[slicerMeanders])
+		numpy.add.at(arrayMeanders[slicerMeanders], unique.inverse_indices, arrayAnalyzed[slicerMeanders][0 : state.次Target])
 		del unique
 		del arrayAnalyzed
 		tqdmBoundary.update()
