@@ -8,16 +8,16 @@ test reads is stored, and `makeReferences` lists those values for the samples mo
 Contents
 --------
 Functions
+	callCounter吗
+		Check whether a formula reads a symbolic call from a counting algorithm.
 	callIndexInteger吗
 		Check whether a symbolic sequence call has an integer first argument.
 	callTriangle吗
 		Check whether a symbolic call names a registered triangle.
-	formulaApplies吗
-		Check whether a formula's condition holds at an index.
+	counterBounded吗
+		Check the index of a call to a counting algorithm against the test selection limits.
 	formulaBounded吗
 		Check a formula test and its dependencies against the test selection limits.
-	formulaTriangle吗
-		Check whether a symbolic expression contains a registered triangle.
 	getReference
 		Obtain the sequence ID and integer index from a symbolic call.
 	identifyRelations
@@ -67,9 +67,7 @@ Test settings
 	lengthSumMaximum
 		Maximum accepted length of a sum's first index range.
 	nCountedMaximum
-		Maximum fallback index for counting sequences, apart from their offset.
-	nDerivedMaximum
-		Maximum fallback index for other sequences, apart from their offset.
+		Maximum index to count with an algorithm, apart from the offset of the sequence.
 """
 
 from __future__ import annotations
@@ -80,6 +78,7 @@ from humpy_cytoolz import compose_left, first, groupby as toolz_groupby, unique
 from hunterMakesPy import raiseIfNone
 from itertools import chain, count, filterfalse, product as CartesianProduct, repeat, starmap
 from mapFolding.kitAST.oeis._byFormula import make_f
+from mapFolding.kitAST.oeis._formulaDefault import formulaApplies吗, formulaTriangle吗, makeLookupDefault
 from mapFolding.oeis import (
 	boxOfOEISidTriangle, boxOfRelations, callStored吗, getMetadata, getOEISid, getValuesKnown, makeIndicesCall, makeInstancesRelation,
 	makeTermLast, settingsOEIS)
@@ -91,7 +90,7 @@ from typing import TYPE_CHECKING
 import re as regex
 
 if TYPE_CHECKING:
-	from collections.abc import Iterator
+	from collections.abc import Callable, Iterator
 	from mapFolding.kitAST.oeis._byFormula import 形Solution
 	from mapFolding.oeis import OEISid, 形Relation
 	from sympy import Basic
@@ -110,44 +109,6 @@ boxOfIndicesLarge: tuple[int, ...] = (31, 129, 300)
 countCallsMaximum: int = 256
 lengthSumMaximum: int = 32
 nCountedMaximum: int = 7
-nDerivedMaximum: int = 4
-
-def formulaApplies吗(n: int, solution: 形Solution) -> bool:
-	"""Check whether a formula's applicability condition holds at `n`.
-
-	(AI generated docstring)
-
-	Parameters
-	----------
-	n : int
-		Sequence index to substitute for `settingsOEIS.n` in the condition.
-	solution : 形Solution
-		Selector, formula, and applicability condition.
-
-	Returns
-	-------
-	applies : bool
-		Whether the substituted condition is SymPy's `true`.
-	"""
-	_f, _formula, condition = solution
-	return condition.xreplace({settingsOEIS.n: Integer(n)}) is true
-
-def formulaTriangle吗(formula: Basic) -> bool:
-	"""Check whether a symbolic expression contains a registered triangle function.
-
-	(AI generated docstring)
-
-	Parameters
-	----------
-	formula : Basic
-		Symbolic expression or relation to inspect.
-
-	Returns
-	-------
-	containsTriangle : bool
-		Whether any function registered in `boxOfOEISidTriangle` occurs in `formula`.
-	"""
-	return formula.has(*map(settingsOEIS.lookupSymbolic.__getitem__, boxOfOEISidTriangle))
 
 def callTriangle吗(call: AppliedUndef) -> bool:
 	"""Check whether a symbolic call names a registered OEIS triangle.
@@ -203,7 +164,7 @@ def sumBounded吗(summation: Sum) -> bool:
 	length = upper - lower + 1
 	return length.is_Integer is True and bool(length <= lengthSumMaximum)
 
-def selectFormula(n: int, f: str | None, boxOfSolutions: tuple[形Solution, ...]) -> Expr | None:
+def selectFormula(n: int, f: str | None, boxOfSolutions: tuple[形Solution, ...], boxOfDefault: tuple[形Solution, ...]) -> Expr | None:
 	"""Select the first applicable formula and substitute the sequence index.
 
 	(AI generated docstring)
@@ -213,11 +174,13 @@ def selectFormula(n: int, f: str | None, boxOfSolutions: tuple[形Solution, ...]
 	n : int
 		Sequence index at which the formula must apply.
 	f : str | None
-		Formula selector. Matching formulas take precedence over formulas with an empty selector. `None` considers only
-		formulas with an empty selector.
+		Formula selector. The matching formula takes precedence over the default formulas. `None` considers only the
+		default formulas.
 	boxOfSolutions : tuple[形Solution, ...]
 		Solutions for one sequence, in precedence order, each containing the selector, formula, and applicability
 		condition.
+	boxOfDefault : tuple[形Solution, ...]
+		Default solutions of the sequence, in precedence order.
 
 	Returns
 	-------
@@ -226,7 +189,7 @@ def selectFormula(n: int, f: str | None, boxOfSolutions: tuple[形Solution, ...]
 		candidate applies. Sequence calls and sums remain symbolic.
 	"""
 	boxOfCandidates: Iterator[形Solution] = chain(filter(compose_left(itemgetter(0), partial(eq, f)), boxOfSolutions)
-		, filter(compose_left(itemgetter(0), partial(eq, '')), boxOfSolutions))
+		, boxOfDefault)
 	solution: 形Solution | None = next(filter(partial(formulaApplies吗, n), boxOfCandidates), None)
 	expression: Expr | None = None
 	if solution is not None:
@@ -234,14 +197,23 @@ def selectFormula(n: int, f: str | None, boxOfSolutions: tuple[形Solution, ...]
 		expression = formula.xreplace({settingsOEIS.n: Integer(n)})
 	return expression
 
-def formulaBounded吗(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], parameter: 形ParameterFormula) -> bool:
+def callCounter吗(oeisID: OEISid, call: AppliedUndef) -> bool:
+	return getOEISid(call) in settingsOEIS.boxOfIDsCounting and getOEISid(call) != oeisID
+
+def counterBounded吗(call: AppliedUndef) -> bool:
+	oeisID, n = getReference(call)
+	offset: int = getMetadata(oeisID)['offset']
+	return offset <= n <= max(nCountedMaximum, offset)
+
+def formulaBounded吗(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], lookupDefault: dict[OEISid, tuple[形Solution, ...]]
+	, parameter: 形ParameterFormula) -> bool:
 	"""Check a formula test and its dependencies against the test selection limits.
 
 	(AI generated docstring)
 
 	Every requested index must be at least its sequence's offset. A request without an applicable
-	formula must satisfy `nCountedMaximum` for counting sequences or `nDerivedMaximum` for
-	other sequences; the sequence's offset is always allowed. Sums must satisfy
+	formula must have a stored value. A formula that reads another sequence with a counting
+	algorithm must satisfy `nCountedMaximum`, or read the offset of that sequence. Sums must satisfy
 	`sumBounded吗`, and at most `countCallsMaximum` requests may be examined.
 
 	A formula containing a triangle requires stored values for every call after sum evaluation.
@@ -252,6 +224,8 @@ def formulaBounded吗(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], pa
 	----------
 	lookupSolutions : dict[OEISid, tuple[形Solution, ...]]
 		Ordered symbolic solutions for every sequence reached by the candidate test.
+	lookupDefault : dict[OEISid, tuple[形Solution, ...]]
+		Default solutions of each sequence, as from `makeLookupDefault`.
 	parameter : 形ParameterFormula
 		Sequence ID, index, and formula selector of the candidate test.
 
@@ -268,12 +242,9 @@ def formulaBounded吗(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], pa
 		countCalls += 1
 		bounded = getMetadata(oeisID)['offset'] <= n
 		if bounded:
-			expression: Expr | None = selectFormula(n, f, lookupSolutions[oeisID])
+			expression: Expr | None = selectFormula(n, f, lookupSolutions[oeisID], lookupDefault[oeisID])
 			if expression is None:
-				limit: int = nDerivedMaximum
-				if oeisID in settingsOEIS.boxOfIDsCounting:
-					limit = nCountedMaximum
-				bounded = n <= limit or n == getMetadata(oeisID)['offset']
+				bounded = n in getValuesKnown(oeisID)
 			else:
 				bounded = all(map(sumBounded吗, expression.atoms(Sum)))
 				if bounded:
@@ -283,7 +254,10 @@ def formulaBounded吗(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], pa
 					else:
 						bounded = all(map(callIndexInteger吗, boxOfCalls))
 					if bounded:
-						boxOfPending.extend(map(makeParameterFormula, filterfalse(callTriangle吗, boxOfCalls)))
+						counter吗: Callable[[AppliedUndef], bool] = partial(callCounter吗, oeisID)
+						boxOfCallsSequence: tuple[AppliedUndef, ...] = tuple(filterfalse(callTriangle吗, boxOfCalls))
+						bounded = all(map(counterBounded吗, filter(counter吗, boxOfCallsSequence)))
+						boxOfPending.extend(map(makeParameterFormula, filterfalse(counter吗, boxOfCallsSequence)))
 	return bounded and not boxOfPending
 
 def makeParameterFormula(call: AppliedUndef) -> 形ParameterFormula:
@@ -372,7 +346,7 @@ def makeParametersFormula(lookupSolutions: dict[OEISid, tuple[形Solution, ...]]
 	message: str = 'I am selecting formula test parameters'
 	with tqdm(lookupSolutions.items(), desc=message, leave=False, unit='sequence') as statusBar:
 		boxOfParameters: Iterator[形ParameterFormula] = chain.from_iterable(starmap(makeParametersFormulaSequence, statusBar))
-		return tuple(filter(partial(formulaBounded吗, lookupSolutions), unique(boxOfParameters)))
+		return tuple(filter(partial(formulaBounded吗, lookupSolutions, makeLookupDefault(lookupSolutions)), unique(boxOfParameters)))
 
 def makeIdentifier_f(f: str | None) -> str:
 	"""Make the formula selector's contribution to a pytest parameter ID.

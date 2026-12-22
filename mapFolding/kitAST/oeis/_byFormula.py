@@ -3,8 +3,8 @@
 (AI generated docstring)
 
 Each relation, solved for a sequence at the general index `n`, is a formula of that sequence. A generated function of
-`n` offers one selector for each formula that reads other sequences and uses `oeisIDfor_n` when no selected formula
-applies.
+`n` offers one selector for each formula that reads other sequences. When no selected formula applies, the function uses
+the formulas from `mapFolding.kitAST.oeis._formulaDefault`.
 
 Contents
 --------
@@ -29,11 +29,13 @@ Types
 
 from __future__ import annotations
 
-from astToolkit import Be, IfThis, Make, NodeTourist, Then
+from astToolkit import Be, DOT, IfThis, Make, NodeChanger, NodeTourist, Then
 from functools import partial, reduce
 from humpy_cytoolz import compose, groupby as toolz_groupby, valmap
+from hunterMakesPy import raiseIfNone
 from itertools import filterfalse, repeat, starmap
 from mapFolding.kitAST import IngredientsFunction, IngredientsModule, toDisk
+from mapFolding.kitAST.oeis._formulaDefault import coverIndices, getIndicesUncovered, makeLookupDefault
 from mapFolding.kitAST.theSSOT import defaultOEIS
 from mapFolding.oeis import boxOfOEISidTriangle, getMetadata, makeSolutionsSymbolic, settingsOEIS
 from operator import attrgetter, itemgetter, methodcaller
@@ -150,8 +152,30 @@ def _makeMapInteger(ast_expr: ast.expr, k: Symbol, astCallRange: ast.Call) -> as
 		astCall = Make.Call(Make.Name('map'), [Make.Lambda(Make.arguments(list_arg=[Make.arg(k.name)]), ast_expr), astCallRange])
 	return astCall
 
-def _makeMatch_case(ast_stmt: ast.stmt, solution: 形Solution) -> ast.match_case:
-	"""Build a formula selector case with conditional assignments to `countTotal`.
+def _makeMatch_case(oeisID: OEISid, boxOfDefault: tuple[形Solution, ...], solution: 形Solution) -> ast.match_case:
+	"""Build the case of a selector that is not the default.
+
+	(AI generated docstring)
+
+	Parameters
+	----------
+	oeisID : OEISid
+		The sequence to compute.
+	boxOfDefault : tuple[形Solution, ...]
+		The default solutions, which compute the indices at which the formula of `solution` does not apply.
+	solution : 形Solution
+		The selector to match, the formula, and the condition under which the formula applies.
+
+	Returns
+	-------
+	astMatch_case : ast.match_case
+		A case matching the selector without a guard. Formula conditions appear inside the case body.
+	"""
+	return Make.match_case(Make.MatchValue(Make.Constant(solution[0]))
+		, body=[_make_ast_stmtSolutions(oeisID, coverIndices(oeisID, (solution, *boxOfDefault)))])
+
+def _make_ast_stmtSolution(ast_stmt: ast.stmt, solution: 形Solution) -> ast.stmt:
+	"""Build a statement that assigns the value of a formula to `countTotal`.
 
 	(AI generated docstring)
 
@@ -160,17 +184,15 @@ def _makeMatch_case(ast_stmt: ast.stmt, solution: 形Solution) -> ast.match_case
 	ast_stmt : ast.stmt
 		The statement to execute when the condition of `solution` is false.
 	solution : 形Solution
-		The selector to match, the formula, and the condition under which the formula applies. `true` applies
-		unconditionally. For a `Piecewise` formula, earlier branches retain their conditions, and the last expression
-		supplies the default result.
+		The formula and the condition under which it applies. `true` applies unconditionally. For a `Piecewise`
+		formula, earlier branches retain their conditions, and the last expression supplies the default result.
 
 	Returns
 	-------
-	astMatch_case : ast.match_case
-		A case matching the selector without a guard. Formula conditions appear inside the case
-		body, so a matching selector whose formula does not apply executes `ast_stmt`.
+	ast_stmtFormula : ast.stmt
+		The assignment, inside each condition that it needs.
 	"""
-	f, expression, condition = solution
+	_f, expression, condition = solution
 	boxOfBranches: list[tuple[Expr, Boolean]] = []
 	if isinstance(expression, Piecewise):
 		*boxOfBranches, branchLast = map(attrgetter('expr', 'cond'), expression.args)
@@ -179,7 +201,36 @@ def _makeMatch_case(ast_stmt: ast.stmt, solution: 形Solution) -> ast.match_case
 	ast_stmtFormula = reduce(_make_astIf, reversed(boxOfBranches), ast_stmtFormula)
 	if condition != true:
 		ast_stmtFormula = Make.If(make_ast_exprInteger(condition), [ast_stmtFormula], [ast_stmt])
-	return Make.match_case(Make.MatchValue(Make.Constant(f)), body=[ast_stmtFormula])
+	return ast_stmtFormula
+
+def _make_ast_stmtSolutions(oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...]) -> ast.stmt:
+	"""Build a statement that computes `countTotal` from the first applicable solution.
+
+	(AI generated docstring)
+
+	Parameters
+	----------
+	oeisID : OEISid
+		The sequence to compute.
+	boxOfSolutions : tuple[形Solution, ...]
+		Solutions of `oeisID` in order of precedence, as from `coverIndices`.
+
+	Returns
+	-------
+	ast_stmt : ast.stmt
+		The conditional assignments. If the solutions apply at every stored index, the last solution needs no
+		condition. Otherwise, the remaining indices read the stored value.
+	"""
+	ast_stmtLast: ast.stmt = Make.Assign([Make.Name('countTotal', Make.Store())]
+		, Make.Subscript(Make.Call(Make.Name('getValuesKnown'), [Make.Constant(oeisID)]), Make.Name('n')))
+	boxOfConditional: list[形Solution] = list(boxOfSolutions)
+	if not getIndicesUncovered(oeisID, boxOfSolutions):
+		f, expression, _condition = boxOfConditional.pop()
+		ast_stmtLast = _make_ast_stmtSolution(ast_stmtLast, (f, expression, true))
+	return reduce(_make_ast_stmtSolution, reversed(boxOfConditional), ast_stmtLast)
+
+def _makeCallCounter(astCall: ast.Call) -> ast.Call:
+	return Make.Call(Make.Name('oeisIDfor_n'), [Make.Constant(raiseIfNone(NodeTourist(Be.Name, DOT.id).captureLastMatch(astCall.func))), *astCall.args])
 
 def _make_astIf(ast_stmt: ast.stmt, branch: tuple[Expr, Boolean]) -> ast.If:
 	"""Build a conditional assignment to the generated result `countTotal`.
@@ -325,13 +376,16 @@ def makeBoxOf_f(boxOfSolutions: Sequence[tuple[OEISid, Expr, Boolean]]) -> tuple
 		次Solution += 1
 	return tuple(boxOf_f)
 
-def makeIngredientsOEISid(oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...]) -> IngredientsFunction:
+def makeIngredientsOEISid(lookupDefault: dict[OEISid, tuple[形Solution, ...]], oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...]
+	) -> IngredientsFunction:
 	"""Build a sequence function with selectable formulas and its import dependencies.
 
 	(AI generated docstring)
 
 	Parameters
 	----------
+	lookupDefault : dict[OEISid, tuple[形Solution, ...]]
+		The default solutions of each sequence, as from `makeLookupDefault`.
 	oeisID : OEISid
 		The sequence to compute and the name of the generated function. Sequence metadata
 		supplies the generated documentation.
@@ -345,9 +399,11 @@ def makeIngredientsOEISid(oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...
 	ingredientsFunction : IngredientsFunction
 		A function definition with parameters `n` and `f=None`, an integer return
 		annotation, generated documentation, and its import dependencies. Each nonempty
-		selector selects its formula. An unrecognized selector or
-		an inapplicable selected formula tries dependency-free formulas in order, then
-		calls `oeisIDfor_n(oeisID, n)`. Constructing the definition does not compute terms.
+		selector selects its formula. The last case has the default formula, and its pattern
+		matches the selector of that formula and every other value. An inapplicable selected
+		formula uses the default formulas. A formula reads another sequence that has a
+		counting algorithm from `oeisIDfor_n`; no function passes its own ID to `oeisIDfor_n`.
+		Constructing the definition does not compute terms.
 
 	See Also
 	--------
@@ -365,9 +421,13 @@ def makeIngredientsOEISid(oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...
 		astSubscript: ast.Subscript = Make.Subscript(Make.Name('Literal'), ast_expr)
 		ast_exprAnnotation = Make.BitOr.join([astSubscript, ast_exprAnnotation])
 	metadata: MetadataOEISid = getMetadata(oeisID)
-	boxOfBranches: tuple[tuple[Expr, Boolean], ...] = tuple(map(itemgetter(1, 2), filterfalse(itemgetter(0), boxOfSolutions)))
-	ast_stmt: ast.stmt = reduce(_make_astIf, reversed(boxOfBranches)
-		, Make.Assign([Make.Name('countTotal', Make.Store())], Make.Call(Make.Name('oeisIDfor_n'), [Make.Constant(oeisID), Make.Name('n')])))
+	boxOfDefault: tuple[形Solution, ...] = lookupDefault[oeisID]
+	fDefault: str = boxOfDefault[0][0]
+	astPattern: ast.pattern = Make.MatchAs()
+	descriptionDefault: str = 'a formula of `n` alone'
+	if fDefault:
+		astPattern = Make.MatchOr([Make.MatchValue(Make.Constant(fDefault)), astPattern])
+		descriptionDefault = f"`'{fDefault}'`"
 
 	docstring: str = f"""
 	Compute {oeisID}(n) as a function of {' or '.join(boxOf_fFormula) or 'n'}.
@@ -386,7 +446,7 @@ def makeIngredientsOEISid(oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects {descriptionDefault}.
 
 	Returns
 	-------
@@ -403,13 +463,17 @@ def makeIngredientsOEISid(oeisID: OEISid, boxOfSolutions: tuple[形Solution, ...
 		, Make.arguments(list_arg=[Make.arg('n', Make.Name('int'))
 			, Make.arg('f', Make.BitOr.join([ast_exprAnnotation, Make.Constant(None)]))], defaults=[Make.Constant(None)])
 		, body=[Make.Expr(Make.Constant(docstring)), Make.AnnAssign(Make.Name('countTotal', Make.Store()), Make.Name('int'))
-			, Make.Match(Make.Name('f'), [*map(partial(_makeMatch_case, ast_stmt), boxOfSolutionsSelector)
-				, Make.match_case(Make.MatchAs(), body=[ast_stmt])])
+			, Make.Match(Make.Name('f'), [*map(partial(_makeMatch_case, oeisID, boxOfDefault)
+					, filterfalse(compose(fDefault.__eq__, itemgetter(0)), boxOfSolutionsSelector))
+				, Make.match_case(astPattern, body=[_make_ast_stmtSolutions(oeisID, boxOfDefault)])])
 			, Make.Return(Make.Name('countTotal'))]
 		, returns=Make.Name('int')))
+	NodeChanger(Be.Call.funcIs(Be.Name.idIs(frozenset(settingsOEIS.boxOfIDsCounting).difference((oeisID,)).__contains__))
+		, _makeCallCounter).visit(ingredientsFunction.astFunctionDef)
 	ingredientsFunction.imports.addImportFrom_asStr('__future__', 'annotations')
 	ingredientsFunction.imports.addImportFrom_asStr('mapFolding.oeis', 'oeisIDfor_n')
 	ingredientsFunction.imports.addImportFrom_asStr('mapFolding.oeis', 'getTriangleCells')
+	ingredientsFunction.imports.addImportFrom_asStr('mapFolding.oeis', 'getValuesKnown')
 	ingredientsFunction.imports.addImportFrom_asStr('itertools', 'repeat')
 	ingredientsFunction.imports.addImportFrom_asStr('math', 'factorial')
 	ingredientsFunction.imports.addImportFrom_asStr('math', 'isqrt')
@@ -467,7 +531,8 @@ def makeByFormula(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], identi
 	identifiers = identifiers or defaultOEIS
 	logicalPathInfix: identifierDotAttribute = override.get('logicalPathInfix') or identifiers['logicalPath']['byFormula']
 	名Module: str = override.get('名Module') or identifiers['module']['byFormula']
-	ingredientsModule = IngredientsModule(list(starmap(makeIngredientsOEISid, lookupSolutions.items())))
+	ingredientsModule = IngredientsModule(list(starmap(partial(makeIngredientsOEISid, makeLookupDefault(lookupSolutions))
+		, lookupSolutions.items())))
 	return toDisk(ingredientsModule, identifiers, {**override, 'logicalPathInfix': logicalPathInfix}, 名Module)
 
 def make_f(expression: Basic) -> str:

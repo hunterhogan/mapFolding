@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from itertools import repeat
-from mapFolding.oeis import getTriangleCells, oeisIDfor_n
+from mapFolding.oeis import getTriangleCells, getValuesKnown, oeisIDfor_n
 from math import factorial, isqrt
 from operator import floordiv, getitem, mul, sub
 from typing import Literal, LiteralString
@@ -48,7 +48,7 @@ def A000108(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -65,10 +65,8 @@ def A000108(
 		case 'A000108':
 			if 1 <= n:
 				countTotal = 2 * (2 * n - 1) * A000108(n - 1) // (n + 1)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A001246':
 			countTotal = isqrt(A001246(n))
 		case 'A001263':
@@ -76,10 +74,8 @@ def A000108(
 				countTotal = sum(
 					map(getitem, repeat(getTriangleCells('A001263')), zip(repeat(n), range(1, n + 1), strict=False), strict=False)
 				)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A053121':
 			countTotal = getTriangleCells('A053121')[2 * n, 0]
 		case 'A053121_2':
@@ -94,38 +90,28 @@ def A000108(
 		case 'A014137':
 			if 1 <= n:
 				countTotal = A014137(n) - A014137(n - 1)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A014137 and A401693':
 			if 4 <= n and n % 2 == 0:
 				countTotal = 2 * A014137(n) + A401693(n - 2) - 2 * A014137((n - 2) // 2) - A401693(n)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A014137 and A401693_2':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = 2 * A014137(n) + A401693(n - 2) - 2 * A014137((n - 1) // 2) - A401693(n)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A000108 and A401693':
 			if 4 <= n and n % 2 == 0:
 				countTotal = -((n + 3) * (2 * A401693(n) - 2 * A000108(n // 2) - A401693(n - 2) - A401693(n + 2))) // (25 * n + 15)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A000108 and A401693_2':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = -((n + 3) * (2 * A401693(n) - 2 * A000108((n + 1) // 2) - A401693(n - 2) - A401693(n + 2))) // (25 * n + 15)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A000108_2':
 			if 1 <= n:
 				countTotal = sum(
@@ -136,19 +122,15 @@ def A000108(
 						strict=True,
 					)
 				)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A001405':
 			countTotal = A001405(2 * n) // (n + 1)
 		case 'A287548':
 			if 1 <= n:
 				countTotal = getTriangleCells('A287548')[n, 1]
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A331499':
 			countTotal = getTriangleCells('A331499')[n + 1, n + 1]
 		case 'A331499_2':
@@ -158,29 +140,20 @@ def A000108(
 				countTotal = sum(
 					map(getitem, repeat(getTriangleCells('A331499')), zip(repeat(n), range(1, n + 1), strict=False), strict=False)
 				)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A008828':
 			if 1 <= n:
 				countTotal = getTriangleCells('A008828')[n, n]
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case 'A000108 and A002057':
 			if 3 <= n:
 				countTotal = 2 * A000108(n - 1) + A002057(n - 3)
-			elif True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 			else:
-				countTotal = oeisIDfor_n('A000108', n)
+				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 		case _:
-			if True:
-				countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
-			else:
-				countTotal = oeisIDfor_n('A000108', n)
+			countTotal = factorial(2 * n) // (factorial(n) * factorial(n + 1))
 	return countTotal
 
 def A000136(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
@@ -201,7 +174,7 @@ def A000136(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -215,10 +188,8 @@ def A000136(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			countTotal = n * A000682(n)
-		case _:
-			countTotal = oeisIDfor_n('A000136', n)
+		case 'A000682' | _:
+			countTotal = n * oeisIDfor_n('A000682', n)
 	return countTotal
 
 def A000560(n: int, f: Literal['A000682', 'A259701', 'A259703'] | LiteralString | None = None) -> int:
@@ -239,7 +210,7 @@ def A000560(n: int, f: Literal['A000682', 'A259701', 'A259703'] | LiteralString 
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -253,14 +224,12 @@ def A000560(n: int, f: Literal['A000682', 'A259701', 'A259703'] | LiteralString 
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			countTotal = A000682(n + 1) // 2
 		case 'A259701':
 			countTotal = getTriangleCells('A259701')[n + 1, 1]
 		case 'A259703':
 			countTotal = getTriangleCells('A259703')[n + 1, 1]
-		case _:
-			countTotal = oeisIDfor_n('A000560', n)
+		case 'A000682' | _:
+			countTotal = oeisIDfor_n('A000682', n + 1) // 2
 	return countTotal
 
 def A000682(
@@ -312,7 +281,7 @@ def A000682(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A227167'`.
 
 	Returns
 	-------
@@ -329,49 +298,35 @@ def A000682(
 		case 'A060206':
 			if (n + 1) % 2 == 0:
 				countTotal = A060206((n - 1) // 2)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A000136':
-			countTotal = A000136(n) // n
+			countTotal = oeisIDfor_n('A000136', n) // n
 		case 'A000560':
 			if 3 <= n:
 				countTotal = 2 * A000560(n - 1)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A001010':
 			if 2 <= n:
 				countTotal = A001010(2 * n - 2) // 2
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A001010 and A001011':
 			if 2 <= n:
 				countTotal = (4 * A001011(n) - A001010(n)) // n
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A005316 and A223093':
 			if 2 <= n:
-				countTotal = (2 - (n + 1) % 2) * A005316(n - 1) + A223093(n - 1)
-			elif n <= 2:
-				countTotal = 1
+				countTotal = (2 - (n + 1) % 2) * oeisIDfor_n('A005316', n - 1) + A223093(n - 1)
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A000682 and A223094':
 			if 2 <= n:
 				countTotal = (n - 1) * A000682(n - 1) - A223094(n - 1)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
-		case 'A227167':
-			countTotal = (2 - n % 2) * A227167(n) // n
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A223094':
 			if 4 <= n:
 				countTotal = factorial(n - 1) - sum(
@@ -382,38 +337,28 @@ def A000682(
 						strict=True,
 					)
 				)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A000682 and A301620':
 			if 3 <= n:
 				countTotal = 2 * A000682(n - 1) + A301620(n - 2)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A000682 and A333971':
 			if 3 <= n:
 				countTotal = (4 * A000682(n - 1) + A333971(n + 1)) // 4
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A000682 and A334615':
 			if 4 <= n:
 				countTotal = 4 * A000682(n - 1) + A334615(n) - 4 * A000682(n - 2)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A337581':
 			if 2 <= n:
 				countTotal = A337581(n + 2) // 4
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A301620':
 			if 3 <= n:
 				countTotal = 2 ** (n - 2) + sum(
@@ -429,10 +374,8 @@ def A000682(
 						strict=True,
 					)
 				)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A339179':
 			countTotal = sum(
 				map(
@@ -442,17 +385,13 @@ def A000682(
 		case 'A339179_2':
 			if 2 <= n:
 				countTotal = getTriangleCells('A339179')[n + 2, 2]
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A339179_3':
 			if 2 <= n:
 				countTotal = getTriangleCells('A339179')[n + 2, 3]
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A287548':
 			countTotal = getTriangleCells('A287548')[n, n]
 		case 'A331499':
@@ -460,10 +399,8 @@ def A000682(
 		case 'A000682 and A259702':
 			if 3 <= n:
 				countTotal = 2 * A000682(n - 1) + 2 * A259702(n)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A259689':
 			if 3 <= n:
 				countTotal = sum(
@@ -479,47 +416,34 @@ def A000682(
 						strict=True,
 					)
 				)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A259698':
 			if 2 <= n:
 				countTotal = sum(map(getitem, repeat(getTriangleCells('A259698')), zip(repeat(n), range(1, n), strict=False), strict=False))
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A259703':
 			if 2 <= n:
 				countTotal = sum(map(getitem, repeat(getTriangleCells('A259703')), zip(repeat(n), range(1, n), strict=False), strict=False))
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A259689_2':
 			if 2 <= n:
 				countTotal = sum(
 					map(getitem, repeat(getTriangleCells('A259689')), zip(repeat(n), range(2, n // 2 + 2), strict=False), strict=False)
 				)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A400429':
 			if 2 <= n:
 				countTotal = sum(
 					map(getitem, repeat(getTriangleCells('A400429')), zip(repeat(n), range(1, n // 2 + 1), strict=False), strict=False)
 				)
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A000682', n)
-		case _:
-			if n <= 2:
-				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A000682', n)
+				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A227167' | _:
+			countTotal = (2 - n % 2) * A227167(n) // n
 	return countTotal
 
 def A001010(n: int, f: Literal['A000682 and A007822', 'A000682 and A001011'] | LiteralString | None = None) -> int:
@@ -540,7 +464,7 @@ def A001010(n: int, f: Literal['A000682 and A007822', 'A000682 and A001011'] | L
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682 and A007822'`.
 
 	Returns
 	-------
@@ -554,28 +478,19 @@ def A001010(n: int, f: Literal['A000682 and A007822', 'A000682 and A001011'] | L
 	"""
 	countTotal: int
 	match f:
-		case 'A000682 and A007822':
-			if 2 <= n:
-				if n % 2 == 1:
-					countTotal = 2 * A007822((n + 1) // 2)
-				else:
-					countTotal = 2 * A000682((n + 2) // 2)
-			elif n <= 1:
-				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A001010', n)
 		case 'A000682 and A001011':
 			if 2 <= n:
-				countTotal = 4 * A001011(n) - n * A000682(n)
-			elif n <= 1:
-				countTotal = 1
+				countTotal = 4 * A001011(n) - n * oeisIDfor_n('A000682', n)
 			else:
-				countTotal = oeisIDfor_n('A001010', n)
-		case _:
-			if n <= 1:
 				countTotal = 1
+		case 'A000682 and A007822' | _:
+			if 2 <= n:
+				if n % 2 == 1:
+					countTotal = 2 * oeisIDfor_n('A007822', (n + 1) // 2)
+				else:
+					countTotal = 2 * oeisIDfor_n('A000682', (n + 2) // 2)
 			else:
-				countTotal = oeisIDfor_n('A001010', n)
+				countTotal = 1
 	return countTotal
 
 def A001011(n: int, f: Literal['A000682 and A001010'] | LiteralString | None = None) -> int:
@@ -596,7 +511,7 @@ def A001011(n: int, f: Literal['A000682 and A001010'] | LiteralString | None = N
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682 and A001010'`.
 
 	Returns
 	-------
@@ -610,18 +525,11 @@ def A001011(n: int, f: Literal['A000682 and A001010'] | LiteralString | None = N
 	"""
 	countTotal: int
 	match f:
-		case 'A000682 and A001010':
+		case 'A000682 and A001010' | _:
 			if 2 <= n:
-				countTotal = (n * A000682(n) + A001010(n)) // 4
-			elif n <= 1:
-				countTotal = 1
+				countTotal = (n * oeisIDfor_n('A000682', n) + A001010(n)) // 4
 			else:
-				countTotal = oeisIDfor_n('A001011', n)
-		case _:
-			if n <= 1:
 				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A001011', n)
 	return countTotal
 
 def A001246(n: int, f: Literal['A000108', 'A001246', 'A008828'] | LiteralString | None = None) -> int:
@@ -642,7 +550,7 @@ def A001246(n: int, f: Literal['A000108', 'A001246', 'A008828'] | LiteralString 
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000108'`.
 
 	Returns
 	-------
@@ -656,22 +564,20 @@ def A001246(n: int, f: Literal['A000108', 'A001246', 'A008828'] | LiteralString 
 	"""
 	countTotal: int
 	match f:
-		case 'A000108':
-			countTotal = A000108(n) ** 2
 		case 'A001246':
 			if 1 <= n:
 				countTotal = 4 * (2 * n - 1) ** 2 * A001246(n - 1) // (n + 1) ** 2
 			else:
-				countTotal = oeisIDfor_n('A001246', n)
+				countTotal = A000108(n) ** 2
 		case 'A008828':
 			if 1 <= n:
 				countTotal = sum(
 					map(getitem, repeat(getTriangleCells('A008828')), zip(repeat(n), range(1, n + 1), strict=False), strict=False)
 				)
 			else:
-				countTotal = oeisIDfor_n('A001246', n)
-		case _:
-			countTotal = oeisIDfor_n('A001246', n)
+				countTotal = A000108(n) ** 2
+		case 'A000108' | _:
+			countTotal = A000108(n) ** 2
 	return countTotal
 
 def A001405(n: int, f: Literal['A053121', 'A000108', 'A001405', 'A001405_2'] | LiteralString | None = None) -> int:
@@ -692,7 +598,7 @@ def A001405(n: int, f: Literal['A053121', 'A000108', 'A001405', 'A001405_2'] | L
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -711,29 +617,20 @@ def A001405(n: int, f: Literal['A053121', 'A000108', 'A001405', 'A001405_2'] | L
 		case 'A000108':
 			if n % 2 == 0:
 				countTotal = (n + 2) * A000108(n // 2) // 2
-			elif True:
-				countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
 			else:
-				countTotal = oeisIDfor_n('A001405', n)
+				countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
 		case 'A001405':
 			if 2 <= n and n % 2 == 0:
 				countTotal = 2 * A001405(n - 1)
-			elif True:
-				countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
 			else:
-				countTotal = oeisIDfor_n('A001405', n)
+				countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
 		case 'A001405_2':
 			if 2 <= n:
 				countTotal = (4 * (n - 1) * A001405(n - 2) + 2 * A001405(n - 1)) // (n + 1)
-			elif True:
-				countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
 			else:
-				countTotal = oeisIDfor_n('A001405', n)
+				countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
 		case _:
-			if True:
-				countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
-			else:
-				countTotal = oeisIDfor_n('A001405', n)
+			countTotal = factorial(n) // (factorial(-(-n // 2)) * factorial(n // 2))
 	return countTotal
 
 def A002057(n: int, f: Literal['A000108', 'A006659'] | LiteralString | None = None) -> int:
@@ -754,7 +651,7 @@ def A002057(n: int, f: Literal['A000108', 'A006659'] | LiteralString | None = No
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -773,10 +670,7 @@ def A002057(n: int, f: Literal['A000108', 'A006659'] | LiteralString | None = No
 		case 'A006659':
 			countTotal = A006659(n + 1) // (n + 2)
 		case _:
-			if True:
-				countTotal = 4 * factorial(2 * n + 3) // (factorial(n) * factorial(n + 4))
-			else:
-				countTotal = oeisIDfor_n('A002057', n)
+			countTotal = 4 * factorial(2 * n + 3) // (factorial(n) * factorial(n + 4))
 	return countTotal
 
 def A002415(n: int, f: Literal['A001263', 'A060972', 'A060972_2'] | LiteralString | None = None) -> int:
@@ -797,7 +691,7 @@ def A002415(n: int, f: Literal['A001263', 'A060972', 'A060972_2'] | LiteralStrin
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -814,29 +708,20 @@ def A002415(n: int, f: Literal['A001263', 'A060972', 'A060972_2'] | LiteralStrin
 		case 'A001263':
 			if 2 <= n:
 				countTotal = getTriangleCells('A001263')[n + 1, 3]
-			elif True:
-				countTotal = n**2 * (n**2 - 1) // 12
 			else:
-				countTotal = oeisIDfor_n('A002415', n)
+				countTotal = n**2 * (n**2 - 1) // 12
 		case 'A060972':
 			if 2 <= n:
 				countTotal = getTriangleCells('A060972')[n, 2]
-			elif True:
-				countTotal = n**2 * (n**2 - 1) // 12
 			else:
-				countTotal = oeisIDfor_n('A002415', n)
+				countTotal = n**2 * (n**2 - 1) // 12
 		case 'A060972_2':
 			if 2 <= n:
 				countTotal = getTriangleCells('A060972')[n, n - 1]
-			elif True:
-				countTotal = n**2 * (n**2 - 1) // 12
 			else:
-				countTotal = oeisIDfor_n('A002415', n)
+				countTotal = n**2 * (n**2 - 1) // 12
 		case _:
-			if True:
-				countTotal = n**2 * (n**2 - 1) // 12
-			else:
-				countTotal = oeisIDfor_n('A002415', n)
+			countTotal = n**2 * (n**2 - 1) // 12
 	return countTotal
 
 def A002694(n: int, f: Literal['A006659'] | LiteralString | None = None) -> int:
@@ -857,7 +742,7 @@ def A002694(n: int, f: Literal['A006659'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -874,10 +759,7 @@ def A002694(n: int, f: Literal['A006659'] | LiteralString | None = None) -> int:
 		case 'A006659':
 			countTotal = A006659(n - 1) // 2
 		case _:
-			if True:
-				countTotal = factorial(2 * n) // (factorial(n - 2) * factorial(n + 2))
-			else:
-				countTotal = oeisIDfor_n('A002694', n)
+			countTotal = factorial(2 * n) // (factorial(n - 2) * factorial(n + 2))
 	return countTotal
 
 def A004148(n: int, f: Literal['A004148', 'A001263', 'A004148_2'] | LiteralString | None = None) -> int:
@@ -898,7 +780,7 @@ def A004148(n: int, f: Literal['A004148', 'A001263', 'A004148_2'] | LiteralStrin
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -964,10 +846,8 @@ def A004148(n: int, f: Literal['A004148', 'A001263', 'A004148_2'] | LiteralStrin
 						strict=True,
 					)
 				)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A004148', n)
+				countTotal = 1
 		case 'A001263':
 			if 1 <= n:
 				countTotal = sum(
@@ -982,52 +862,8 @@ def A004148(n: int, f: Literal['A004148', 'A001263', 'A004148_2'] | LiteralStrin
 						strict=False,
 					)
 				)
-			elif 1 <= n:
-				countTotal = sum(
-					map(
-						floordiv,
-						map(pow, map(factorial, range(-((-n - 1) // 2), n + 1)), repeat(2), strict=False),
-						map(
-							mul,
-							map(
-								mul,
-								map(
-									mul,
-									map(
-										mul,
-										range(-((-n - 1) // 2), n + 1),
-										map(factorial, map(sub, repeat(n), range(-((-n - 1) // 2), n + 1), strict=False)),
-										strict=True,
-									),
-									map(
-										factorial,
-										map(
-											sub, map(mul, repeat(2), range(-((-n - 1) // 2), n + 1), strict=False), repeat(n), strict=False
-										),
-									),
-									strict=True,
-								),
-								map(factorial, map(sub, repeat(n + 1), range(-((-n - 1) // 2), n + 1), strict=False)),
-								strict=True,
-							),
-							map(
-								factorial,
-								map(
-									sub,
-									map(sub, map(mul, repeat(2), range(-((-n - 1) // 2), n + 1), strict=False), repeat(n), strict=False),
-									repeat(1),
-									strict=False,
-								),
-							),
-							strict=True,
-						),
-						strict=True,
-					)
-				)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A004148', n)
+				countTotal = 1
 		case 'A004148_2':
 			if 4 <= n:
 				countTotal = (
@@ -1075,10 +911,8 @@ def A004148(n: int, f: Literal['A004148', 'A001263', 'A004148_2'] | LiteralStrin
 						strict=True,
 					)
 				)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A004148', n)
+				countTotal = 1
 		case _:
 			if 1 <= n:
 				countTotal = sum(
@@ -1122,10 +956,8 @@ def A004148(n: int, f: Literal['A004148', 'A001263', 'A004148_2'] | LiteralStrin
 						strict=True,
 					)
 				)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A004148', n)
+				countTotal = 1
 	return countTotal
 
 def A005315(
@@ -1162,7 +994,7 @@ def A005315(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005316'`.
 
 	Returns
 	-------
@@ -1176,86 +1008,71 @@ def A005315(
 	"""
 	countTotal: int
 	match f:
-		case 'A005316':
-			if 1 <= n:
-				countTotal = A005316(2 * n - 1)
-			elif n <= 1:
-				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A005315', n)
 		case 'A077054 and A085973':
 			if 1 <= n:
 				countTotal = A085973(n) - A077054(n)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A005316, A060206, and A077460':
 			if 2 <= n:
 				if n % 2 == 1:
-					countTotal = 4 * A077460(n) - A005316(n) - A060206((n - 1) // 2)
+					countTotal = 4 * A077460(n) - oeisIDfor_n('A005316', n) - A060206((n - 1) // 2)
 				else:
-					countTotal = 4 * A077460(n) - 2 * A005316(n)
-			elif n <= 1:
-				countTotal = 1
+					countTotal = 4 * A077460(n) - 2 * oeisIDfor_n('A005316', n)
+			elif 1 <= n:
+				countTotal = oeisIDfor_n('A005316', 2 * n - 1)
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A078591':
 			if 2 <= n:
 				countTotal = 2 * A078591(n)
-			elif n <= 1:
-				countTotal = 1
+			elif 1 <= n:
+				countTotal = oeisIDfor_n('A005316', 2 * n - 1)
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A208357':
 			if 2 <= n:
 				countTotal = isqrt(A208357(n - 1))
-			elif n <= 1:
-				countTotal = 1
+			elif 1 <= n:
+				countTotal = oeisIDfor_n('A005316', 2 * n - 1)
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A400429':
 			if 1 <= n:
 				countTotal = getTriangleCells('A400429')[2 * n, 1]
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A400429_2':
 			if 2 <= n:
 				countTotal = getTriangleCells('A400429')[2 * n - 1, 1]
-			elif n <= 1:
-				countTotal = 1
+			elif 1 <= n:
+				countTotal = oeisIDfor_n('A005316', 2 * n - 1)
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A005316 and A400429':
 			if 3 <= n:
-				countTotal = 2 * A005316(2 * n - 2) + getTriangleCells('A400429')[2 * n - 2, 2]
-			elif n <= 1:
-				countTotal = 1
+				countTotal = 2 * oeisIDfor_n('A005316', 2 * n - 2) + getTriangleCells('A400429')[2 * n - 2, 2]
+			elif 1 <= n:
+				countTotal = oeisIDfor_n('A005316', 2 * n - 1)
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A008828':
 			if 1 <= n:
 				countTotal = getTriangleCells('A008828')[n, 1]
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 		case 'A060972':
 			if 1 <= n:
 				countTotal = sum(
 					map(getitem, repeat(getTriangleCells('A060972')), zip(repeat(n), range(1, n + 1), strict=False), strict=False)
 				)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
-		case _:
-			if n <= 1:
 				countTotal = 1
+		case 'A005316' | _:
+			if 1 <= n:
+				countTotal = oeisIDfor_n('A005316', 2 * n - 1)
 			else:
-				countTotal = oeisIDfor_n('A005315', n)
+				countTotal = 1
 	return countTotal
 
 def A005316(
@@ -1297,7 +1114,7 @@ def A005316(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A077014'`.
 
 	Returns
 	-------
@@ -1314,80 +1131,58 @@ def A005316(
 		case 'A005315':
 			if 1 <= n and (n + 1) % 2 == 0:
 				countTotal = A005315((n + 1) // 2)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A077054':
 			if n % 2 == 0:
 				countTotal = A077054(n // 2)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
-		case 'A077014':
-			countTotal = A077014(n) // (2 - n % 2)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A005315, A060206, and A077460':
 			if 2 <= n:
 				if n % 2 == 1:
 					countTotal = 4 * A077460(n) - A005315(n) - A060206((n - 1) // 2)
 				else:
 					countTotal = (4 * A077460(n) - A005315(n)) // 2
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A005316 and A078592':
 			if n % 2 == 0:
 				countTotal = 2 * A078592(n // 2) - A005316(n // 2)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A005316 and A077055':
 			if 2 <= n and n % 2 == 0:
 				countTotal = 2 * A077055(n) - A005316(n // 2)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A077055 and A223096':
 			if 3 <= n and (n + 1) % 2 == 0:
-				countTotal = 4 * A077055(n) - 2 * A223096((n - 1) // 2)
-			elif n <= 1:
-				countTotal = 1
+				countTotal = 4 * A077055(n) - 2 * oeisIDfor_n('A223096', (n - 1) // 2)
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A000682 and A223093':
 			if 1 <= n:
-				countTotal = (A000682(n + 1) - A223093(n)) // (2 - n % 2)
-			elif n <= 1:
-				countTotal = 1
+				countTotal = (oeisIDfor_n('A000682', n + 1) - A223093(n)) // (2 - n % 2)
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A217310, A217318, and A227167':
 			if 1 <= n:
 				countTotal = A227167(n) - A217310(n) - A217318(n)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A005315 and A400429':
 			if 4 <= n and n % 2 == 0:
 				countTotal = (A005315((n + 2) // 2) - getTriangleCells('A400429')[n, 2]) // 2
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A400429':
 			if 6 <= n and n % 2 == 0:
 				countTotal = (
 					2 * getTriangleCells('A400429')[n, 1] + getTriangleCells('A400429')[n, 2] - getTriangleCells('A400429')[n - 1, 2]
 				) // 2
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A259974':
 			countTotal = getTriangleCells('A259974')[n + 1, 1]
 		case 'A259974_2':
@@ -1395,24 +1190,17 @@ def A005316(
 				countTotal = sum(
 					map(getitem, repeat(getTriangleCells('A259974')), zip(repeat(n), range(1, -(-n // 2) + 1), strict=False), strict=False)
 				)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A006661 and A076876':
 			if 2 <= n and n % 2 == 0:
 				countTotal = A006661(n + 4) - A076876(n)
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A005316', n)
+				countTotal = A077014(n) // (2 - n % 2)
 		case 'A380367':
 			countTotal = getTriangleCells('A380367')[n, n]
-		case _:
-			if n <= 1:
-				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A005316', n)
+		case 'A077014' | _:
+			countTotal = A077014(n) // (2 - n % 2)
 	return countTotal
 
 def A006657(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
@@ -1433,7 +1221,7 @@ def A006657(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A008828'`.
 
 	Returns
 	-------
@@ -1447,10 +1235,8 @@ def A006657(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A008828':
+		case 'A008828' | _:
 			countTotal = getTriangleCells('A008828')[n, 2]
-		case _:
-			countTotal = oeisIDfor_n('A006657', n)
 	return countTotal
 
 def A006658(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
@@ -1471,7 +1257,7 @@ def A006658(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A008828'`.
 
 	Returns
 	-------
@@ -1485,10 +1271,8 @@ def A006658(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A008828':
+		case 'A008828' | _:
 			countTotal = getTriangleCells('A008828')[n, 3]
-		case _:
-			countTotal = oeisIDfor_n('A006658', n)
 	return countTotal
 
 def A006659(n: int, f: Literal['A008828', 'A002057', 'A002694'] | LiteralString | None = None) -> int:
@@ -1509,7 +1293,7 @@ def A006659(n: int, f: Literal['A008828', 'A002057', 'A002694'] | LiteralString 
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -1530,10 +1314,7 @@ def A006659(n: int, f: Literal['A008828', 'A002057', 'A002694'] | LiteralString 
 		case 'A002694':
 			countTotal = 2 * A002694(n + 1)
 		case _:
-			if True:
-				countTotal = 2 * factorial(2 * n + 2) // (factorial(n - 1) * factorial(n + 3))
-			else:
-				countTotal = oeisIDfor_n('A006659', n)
+			countTotal = 2 * factorial(2 * n + 2) // (factorial(n - 1) * factorial(n + 3))
 	return countTotal
 
 def A006660(n: int, f: Literal['A259974', 'A380369'] | LiteralString | None = None) -> int:
@@ -1554,7 +1335,7 @@ def A006660(n: int, f: Literal['A259974', 'A380369'] | LiteralString | None = No
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A259974'`.
 
 	Returns
 	-------
@@ -1568,15 +1349,13 @@ def A006660(n: int, f: Literal['A259974', 'A380369'] | LiteralString | None = No
 	"""
 	countTotal: int
 	match f:
-		case 'A259974':
-			countTotal = getTriangleCells('A259974')[n, 2]
 		case 'A380369':
 			if (n + 1) % 2 == 0:
 				countTotal = getTriangleCells('A380369')[(n - 1) // 2, 1]
 			else:
-				countTotal = oeisIDfor_n('A006660', n)
-		case _:
-			countTotal = oeisIDfor_n('A006660', n)
+				countTotal = getTriangleCells('A259974')[n, 2]
+		case 'A259974' | _:
+			countTotal = getTriangleCells('A259974')[n, 2]
 	return countTotal
 
 def A006661(n: int, f: Literal['A400429', 'A259974', 'A005316 and A076876'] | LiteralString | None = None) -> int:
@@ -1597,7 +1376,7 @@ def A006661(n: int, f: Literal['A400429', 'A259974', 'A005316 and A076876'] | Li
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A259974'`.
 
 	Returns
 	-------
@@ -1621,16 +1400,14 @@ def A006661(n: int, f: Literal['A400429', 'A259974', 'A005316 and A076876'] | Li
 					- 2 * getTriangleCells('A400429')[n - 3, 2]
 				) // 2
 			else:
-				countTotal = oeisIDfor_n('A006661', n)
-		case 'A259974':
-			countTotal = getTriangleCells('A259974')[n, 3]
+				countTotal = getTriangleCells('A259974')[n, 3]
 		case 'A005316 and A076876':
 			if 6 <= n and n % 2 == 0:
-				countTotal = A005316(n - 4) + A076876(n - 4)
+				countTotal = oeisIDfor_n('A005316', n - 4) + A076876(n - 4)
 			else:
-				countTotal = oeisIDfor_n('A006661', n)
-		case _:
-			countTotal = oeisIDfor_n('A006661', n)
+				countTotal = getTriangleCells('A259974')[n, 3]
+		case 'A259974' | _:
+			countTotal = getTriangleCells('A259974')[n, 3]
 	return countTotal
 
 def A006662(n: int, f: Literal['A259974'] | LiteralString | None = None) -> int:
@@ -1651,7 +1428,7 @@ def A006662(n: int, f: Literal['A259974'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A259974'`.
 
 	Returns
 	-------
@@ -1665,10 +1442,8 @@ def A006662(n: int, f: Literal['A259974'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A259974':
+		case 'A259974' | _:
 			countTotal = getTriangleCells('A259974')[n, 4]
-		case _:
-			countTotal = oeisIDfor_n('A006662', n)
 	return countTotal
 
 def A007746(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
@@ -1689,7 +1464,7 @@ def A007746(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -1706,12 +1481,7 @@ def A007746(n: int, f: Literal['A008828'] | LiteralString | None = None) -> int:
 		case 'A008828':
 			countTotal = getTriangleCells('A008828')[n, n - 3]
 		case _:
-			if True:
-				countTotal = (
-					4 * (n**4 + 20 * n**3 + 107 * n**2 + 15 - 107 * n) * factorial(2 * n) // (3 * factorial(n - 4) * factorial(n + 6))
-				)
-			else:
-				countTotal = oeisIDfor_n('A007746', n)
+			countTotal = 4 * (n**4 + 20 * n**3 + 107 * n**2 + 15 - 107 * n) * factorial(2 * n) // (3 * factorial(n - 4) * factorial(n + 6))
 	return countTotal
 
 def A007822(n: int, f: Literal['A001010'] | LiteralString | None = None) -> int:
@@ -1732,7 +1502,7 @@ def A007822(n: int, f: Literal['A001010'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A001010'`.
 
 	Returns
 	-------
@@ -1746,18 +1516,11 @@ def A007822(n: int, f: Literal['A001010'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A001010':
+		case 'A001010' | _:
 			if 2 <= n:
 				countTotal = A001010(2 * n - 1) // 2
-			elif n <= 2:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A007822', n)
-		case _:
-			if n <= 2:
 				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A007822', n)
 	return countTotal
 
 def A014137(
@@ -1792,7 +1555,7 @@ def A014137(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000108'`.
 
 	Returns
 	-------
@@ -1806,45 +1569,43 @@ def A014137(
 	"""
 	countTotal: int
 	match f:
-		case 'A000108':
-			countTotal = sum(map(A000108, range(n + 1)))
 		case 'A000108 and A014137':
 			if 1 <= n:
 				countTotal = A000108(n) + A014137(n - 1)
 			else:
-				countTotal = oeisIDfor_n('A014137', n)
+				countTotal = sum(map(A000108, range(n + 1)))
 		case 'A014140':
 			if 1 <= n:
 				countTotal = A014140(n) - A014140(n - 1)
 			else:
-				countTotal = oeisIDfor_n('A014137', n)
+				countTotal = sum(map(A000108, range(n + 1)))
 		case 'A000108, A014137, and A401693':
 			if 4 <= n and n % 2 == 0:
 				countTotal = (A000108(n) + 2 * A014137((n - 2) // 2) + A401693(n) - A401693(n - 2)) // 2
 			else:
-				countTotal = oeisIDfor_n('A014137', n)
+				countTotal = sum(map(A000108, range(n + 1)))
 		case 'A000108, A014137, and A401693_2':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = (A000108(n) + 2 * A014137((n - 1) // 2) + A401693(n) - A401693(n - 2)) // 2
 			else:
-				countTotal = oeisIDfor_n('A014137', n)
+				countTotal = sum(map(A000108, range(n + 1)))
 		case 'A401693 and A401694':
 			if 1 <= n:
 				countTotal = (A401693(2 * n) + A401693(2 * n - 1) + A401693(2 * n + 1) + 1 - A401694(2 * n)) // 2
 			else:
-				countTotal = oeisIDfor_n('A014137', n)
+				countTotal = sum(map(A000108, range(n + 1)))
 		case 'A401693 and A401694_2':
 			if 2 <= n:
 				countTotal = (A401693(2 * n) + A401693(2 * n - 2) + A401693(2 * n - 1) + 2 - A401694(2 * n - 1)) // 2
 			else:
-				countTotal = oeisIDfor_n('A014137', n)
+				countTotal = sum(map(A000108, range(n + 1)))
 		case 'A014137':
 			if 2 <= n:
 				countTotal = ((5 * n - 1) * A014137(n - 1) - 2 * (2 * n - 1) * A014137(n - 2)) // (n + 1)
 			else:
-				countTotal = oeisIDfor_n('A014137', n)
-		case _:
-			countTotal = oeisIDfor_n('A014137', n)
+				countTotal = sum(map(A000108, range(n + 1)))
+		case 'A000108' | _:
+			countTotal = sum(map(A000108, range(n + 1)))
 	return countTotal
 
 def A014140(
@@ -1872,7 +1633,7 @@ def A014140(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000108'`.
 
 	Returns
 	-------
@@ -1886,28 +1647,26 @@ def A014140(
 	"""
 	countTotal: int
 	match f:
-		case 'A000108':
-			countTotal = sum(map(mul, map(sub, repeat(n + 1), range(n + 1), strict=False), map(A000108, range(n + 1)), strict=True))
 		case 'A014137 and A014140':
 			if 1 <= n:
 				countTotal = A014137(n) + A014140(n - 1)
 			else:
-				countTotal = oeisIDfor_n('A014140', n)
+				countTotal = sum(map(mul, map(sub, repeat(n + 1), range(n + 1), strict=False), map(A000108, range(n + 1)), strict=True))
 		case 'A014140 and A401693':
 			if 2 <= n and n % 2 == 0:
 				countTotal = 2 * A014140((n - 2) // 2) + A401693(n) + 1
 			else:
-				countTotal = oeisIDfor_n('A014140', n)
+				countTotal = sum(map(mul, map(sub, repeat(n + 1), range(n + 1), strict=False), map(A000108, range(n + 1)), strict=True))
 		case 'A014140 and A401693_2':
 			if 1 <= n and (n + 1) % 2 == 0:
 				countTotal = 2 * A014140((n - 1) // 2) + A401693(n)
 			else:
-				countTotal = oeisIDfor_n('A014140', n)
+				countTotal = sum(map(mul, map(sub, repeat(n + 1), range(n + 1), strict=False), map(A000108, range(n + 1)), strict=True))
 		case 'A014140 and A401694':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = 2 * A014140((n - 3) // 2) + 4 * A014140((n - 1) // 2) + A401694(n - 1) - A014140(n - 2) - A014140(n - 1)
 			else:
-				countTotal = oeisIDfor_n('A014140', n)
+				countTotal = sum(map(mul, map(sub, repeat(n + 1), range(n + 1), strict=False), map(A000108, range(n + 1)), strict=True))
 		case 'A014140 and A401694_2':
 			if 4 <= n and n % 2 == 0:
 				countTotal = (
@@ -1919,9 +1678,9 @@ def A014140(
 					- A014140(n - 1)
 				)
 			else:
-				countTotal = oeisIDfor_n('A014140', n)
-		case _:
-			countTotal = oeisIDfor_n('A014140', n)
+				countTotal = sum(map(mul, map(sub, repeat(n + 1), range(n + 1), strict=False), map(A000108, range(n + 1)), strict=True))
+		case 'A000108' | _:
+			countTotal = sum(map(mul, map(sub, repeat(n + 1), range(n + 1), strict=False), map(A000108, range(n + 1)), strict=True))
 	return countTotal
 
 def A045445(n: int, f: Literal['A045445'] | LiteralString | None = None) -> int:
@@ -1942,7 +1701,7 @@ def A045445(n: int, f: Literal['A045445'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A045445'`.
 
 	Returns
 	-------
@@ -1956,13 +1715,11 @@ def A045445(n: int, f: Literal['A045445'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A045445':
+		case 'A045445' | _:
 			if 3 <= n:
 				countTotal = (n - 1) * (3 * (2 * n - 1) * A045445(n - 1) - 5 * (n - 2) * A045445(n - 2)) // ((n - 2) * (n + 2))
 			else:
-				countTotal = oeisIDfor_n('A045445', n)
-		case _:
-			countTotal = oeisIDfor_n('A045445', n)
+				countTotal = getValuesKnown('A045445')[n]
 	return countTotal
 
 def A060206(n: int, f: Literal['A000682', 'A005315, A005316, and A077460'] | LiteralString | None = None) -> int:
@@ -1983,7 +1740,7 @@ def A060206(n: int, f: Literal['A000682', 'A005315, A005316, and A077460'] | Lit
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -1997,15 +1754,13 @@ def A060206(n: int, f: Literal['A000682', 'A005315, A005316, and A077460'] | Lit
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			countTotal = A000682(2 * n + 1)
 		case 'A005315, A005316, and A077460':
 			if 1 <= n:
-				countTotal = 4 * A077460(2 * n + 1) - A005315(2 * n + 1) - A005316(2 * n + 1)
+				countTotal = 4 * A077460(2 * n + 1) - A005315(2 * n + 1) - oeisIDfor_n('A005316', 2 * n + 1)
 			else:
-				countTotal = oeisIDfor_n('A060206', n)
-		case _:
-			countTotal = oeisIDfor_n('A060206', n)
+				countTotal = oeisIDfor_n('A000682', 2 * n + 1)
+		case 'A000682' | _:
+			countTotal = oeisIDfor_n('A000682', 2 * n + 1)
 	return countTotal
 
 def A068253(n: int, f: Literal['A078099'] | LiteralString | None = None) -> int:
@@ -2026,7 +1781,7 @@ def A068253(n: int, f: Literal['A078099'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A078099'`.
 
 	Returns
 	-------
@@ -2040,10 +1795,8 @@ def A068253(n: int, f: Literal['A078099'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A078099':
+		case 'A078099' | _:
 			countTotal = getTriangleCells('A078099')[2 * n - 1, n]
-		case _:
-			countTotal = oeisIDfor_n('A068253', n)
 	return countTotal
 
 def A076876(n: int, f: Literal['A400429', 'A005316 and A006661', 'A380367'] | LiteralString | None = None) -> int:
@@ -2064,7 +1817,7 @@ def A076876(n: int, f: Literal['A400429', 'A005316 and A006661', 'A380367'] | Li
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A380367'`.
 
 	Returns
 	-------
@@ -2088,16 +1841,14 @@ def A076876(n: int, f: Literal['A400429', 'A005316 and A006661', 'A380367'] | Li
 					- 2 * getTriangleCells('A400429')[n + 1, 2]
 				) // 2
 			else:
-				countTotal = oeisIDfor_n('A076876', n)
+				countTotal = getTriangleCells('A380367')[n + 1, n]
 		case 'A005316 and A006661':
 			if 2 <= n and n % 2 == 0:
-				countTotal = A006661(n + 4) - A005316(n)
+				countTotal = A006661(n + 4) - oeisIDfor_n('A005316', n)
 			else:
-				countTotal = oeisIDfor_n('A076876', n)
-		case 'A380367':
+				countTotal = getTriangleCells('A380367')[n + 1, n]
+		case 'A380367' | _:
 			countTotal = getTriangleCells('A380367')[n + 1, n]
-		case _:
-			countTotal = oeisIDfor_n('A076876', n)
 	return countTotal
 
 def A077014(n: int, f: Literal['A005316'] | LiteralString | None = None) -> int:
@@ -2118,7 +1869,7 @@ def A077014(n: int, f: Literal['A005316'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005316'`.
 
 	Returns
 	-------
@@ -2132,10 +1883,8 @@ def A077014(n: int, f: Literal['A005316'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A005316':
-			countTotal = (2 - n % 2) * A005316(n)
-		case _:
-			countTotal = oeisIDfor_n('A077014', n)
+		case 'A005316' | _:
+			countTotal = (2 - n % 2) * oeisIDfor_n('A005316', n)
 	return countTotal
 
 def A077054(n: int, f: Literal['A005316', 'A005315 and A085973', 'A400429', 'A380369'] | LiteralString | None = None) -> int:
@@ -2156,7 +1905,7 @@ def A077054(n: int, f: Literal['A005316', 'A005315 and A085973', 'A400429', 'A38
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005316'`.
 
 	Returns
 	-------
@@ -2170,22 +1919,20 @@ def A077054(n: int, f: Literal['A005316', 'A005315 and A085973', 'A400429', 'A38
 	"""
 	countTotal: int
 	match f:
-		case 'A005316':
-			countTotal = A005316(2 * n)
 		case 'A005315 and A085973':
 			if 1 <= n:
 				countTotal = A085973(n) - A005315(n)
 			else:
-				countTotal = oeisIDfor_n('A077054', n)
+				countTotal = oeisIDfor_n('A005316', 2 * n)
 		case 'A400429':
 			if 2 <= n:
 				countTotal = (getTriangleCells('A400429')[2 * n + 1, 1] - getTriangleCells('A400429')[2 * n, 2]) // 2
 			else:
-				countTotal = oeisIDfor_n('A077054', n)
+				countTotal = oeisIDfor_n('A005316', 2 * n)
 		case 'A380369':
 			countTotal = sum(map(getitem, repeat(getTriangleCells('A380369')), zip(repeat(n), range(n + 1), strict=False), strict=False))
-		case _:
-			countTotal = oeisIDfor_n('A077054', n)
+		case 'A005316' | _:
+			countTotal = oeisIDfor_n('A005316', 2 * n)
 	return countTotal
 
 def A077055(
@@ -2208,7 +1955,7 @@ def A077055(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A078592'`.
 
 	Returns
 	-------
@@ -2222,34 +1969,27 @@ def A077055(
 	"""
 	countTotal: int
 	match f:
-		case 'A078592':
-			if 2 <= n and n % 2 == 0:
-				countTotal = A078592(n // 2)
-			elif n <= 3:
-				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A077055', n)
 		case 'A005316':
 			if 2 <= n and n % 2 == 0:
-				countTotal = (A005316(n // 2) + A005316(n)) // 2
+				countTotal = (oeisIDfor_n('A005316', n // 2) + oeisIDfor_n('A005316', n)) // 2
 			elif n <= 3:
 				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A077055', n)
+				countTotal = (oeisIDfor_n('A005316', n) + 2 * oeisIDfor_n('A223096', (n - 1) // 2)) // 4
 		case 'A005316 and A223096':
 			if 3 <= n and (n + 1) % 2 == 0:
-				countTotal = (A005316(n) + 2 * A223096((n - 1) // 2)) // 4
-			elif n <= 3:
-				countTotal = 1
+				countTotal = (oeisIDfor_n('A005316', n) + 2 * oeisIDfor_n('A223096', (n - 1) // 2)) // 4
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A078592(n // 2)
 			else:
-				countTotal = oeisIDfor_n('A077055', n)
+				countTotal = 1
 		case 'A223096 and A400429':
 			if 3 <= n and (n + 1) % 2 == 0:
-				countTotal = (2 * A223096((n - 1) // 2) + getTriangleCells('A400429')[n, 1]) // 4
-			elif n <= 3:
-				countTotal = 1
+				countTotal = (2 * oeisIDfor_n('A223096', (n - 1) // 2) + getTriangleCells('A400429')[n, 1]) // 4
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A078592(n // 2)
 			else:
-				countTotal = oeisIDfor_n('A077055', n)
+				countTotal = 1
 		case 'A400429':
 			if 6 <= n and n % 2 == 0:
 				countTotal = (
@@ -2258,15 +1998,19 @@ def A077055(
 					- (1 - n // 2 % 2 and (1 - n // 2 % 2) * getTriangleCells('A400429')[n // 2, 2])
 					- getTriangleCells('A400429')[n, 2]
 				) // 4
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A078592(n // 2)
 			elif n <= 3:
 				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A077055', n)
-		case _:
-			if n <= 3:
+				countTotal = (oeisIDfor_n('A005316', n) + 2 * oeisIDfor_n('A223096', (n - 1) // 2)) // 4
+		case 'A078592' | _:
+			if 2 <= n and n % 2 == 0:
+				countTotal = A078592(n // 2)
+			elif n <= 3:
 				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A077055', n)
+				countTotal = (oeisIDfor_n('A005316', n) + 2 * oeisIDfor_n('A223096', (n - 1) // 2)) // 4
 	return countTotal
 
 def A077056(n: int, f: Literal['A380369'] | LiteralString | None = None) -> int:
@@ -2287,7 +2031,7 @@ def A077056(n: int, f: Literal['A380369'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A380369'`.
 
 	Returns
 	-------
@@ -2301,7 +2045,7 @@ def A077056(n: int, f: Literal['A380369'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A380369':
+		case 'A380369' | _:
 			if 1 <= n:
 				countTotal = sum(
 					map(
@@ -2311,15 +2055,8 @@ def A077056(n: int, f: Literal['A380369'] | LiteralString | None = None) -> int:
 						strict=True,
 					)
 				)
-			elif n <= 0:
-				countTotal = 0
 			else:
-				countTotal = oeisIDfor_n('A077056', n)
-		case _:
-			if n <= 0:
 				countTotal = 0
-			else:
-				countTotal = oeisIDfor_n('A077056', n)
 	return countTotal
 
 def A077460(n: int, f: Literal['A005315, A005316, and A060206'] | LiteralString | None = None) -> int:
@@ -2340,7 +2077,7 @@ def A077460(n: int, f: Literal['A005315, A005316, and A060206'] | LiteralString 
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005315, A005316, and A060206'`.
 
 	Returns
 	-------
@@ -2354,21 +2091,14 @@ def A077460(n: int, f: Literal['A005315, A005316, and A060206'] | LiteralString 
 	"""
 	countTotal: int
 	match f:
-		case 'A005315, A005316, and A060206':
+		case 'A005315, A005316, and A060206' | _:
 			if 2 <= n:
 				if n % 2 == 1:
-					countTotal = (A005315(n) + A005316(n) + A060206((n - 1) // 2)) // 4
+					countTotal = (A005315(n) + oeisIDfor_n('A005316', n) + A060206((n - 1) // 2)) // 4
 				else:
-					countTotal = (A005315(n) + 2 * A005316(n)) // 4
-			elif n <= 1:
-				countTotal = 1
+					countTotal = (A005315(n) + 2 * oeisIDfor_n('A005316', n)) // 4
 			else:
-				countTotal = oeisIDfor_n('A077460', n)
-		case _:
-			if n <= 1:
 				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A077460', n)
 	return countTotal
 
 def A078591(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
@@ -2389,7 +2119,7 @@ def A078591(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005315'`.
 
 	Returns
 	-------
@@ -2403,18 +2133,11 @@ def A078591(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A005315':
+		case 'A005315' | _:
 			if 2 <= n:
 				countTotal = A005315(n) // 2
-			elif n <= 1:
-				countTotal = 1
 			else:
-				countTotal = oeisIDfor_n('A078591', n)
-		case _:
-			if n <= 1:
 				countTotal = 1
-			else:
-				countTotal = oeisIDfor_n('A078591', n)
 	return countTotal
 
 def A078592(n: int, f: Literal['A005316', 'A077055'] | LiteralString | None = None) -> int:
@@ -2435,7 +2158,7 @@ def A078592(n: int, f: Literal['A005316', 'A077055'] | LiteralString | None = No
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005316'`.
 
 	Returns
 	-------
@@ -2449,15 +2172,13 @@ def A078592(n: int, f: Literal['A005316', 'A077055'] | LiteralString | None = No
 	"""
 	countTotal: int
 	match f:
-		case 'A005316':
-			countTotal = (A005316(n) + A005316(2 * n)) // 2
 		case 'A077055':
 			if 1 <= n:
 				countTotal = A077055(2 * n)
 			else:
-				countTotal = oeisIDfor_n('A078592', n)
-		case _:
-			countTotal = oeisIDfor_n('A078592', n)
+				countTotal = (oeisIDfor_n('A005316', n) + oeisIDfor_n('A005316', 2 * n)) // 2
+		case 'A005316' | _:
+			countTotal = (oeisIDfor_n('A005316', n) + oeisIDfor_n('A005316', 2 * n)) // 2
 	return countTotal
 
 def A085973(n: int, f: Literal['A005315 and A077054'] | LiteralString | None = None) -> int:
@@ -2478,7 +2199,7 @@ def A085973(n: int, f: Literal['A005315 and A077054'] | LiteralString | None = N
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005315 and A077054'`.
 
 	Returns
 	-------
@@ -2492,18 +2213,11 @@ def A085973(n: int, f: Literal['A005315 and A077054'] | LiteralString | None = N
 	"""
 	countTotal: int
 	match f:
-		case 'A005315 and A077054':
+		case 'A005315 and A077054' | _:
 			if 1 <= n:
 				countTotal = A005315(n) + A077054(n)
-			elif n <= 0:
-				countTotal = 3
 			else:
-				countTotal = oeisIDfor_n('A085973', n)
-		case _:
-			if n <= 0:
 				countTotal = 3
-			else:
-				countTotal = oeisIDfor_n('A085973', n)
 	return countTotal
 
 def A204352(n: int, f: Literal['A380367'] | LiteralString | None = None) -> int:
@@ -2524,7 +2238,7 @@ def A204352(n: int, f: Literal['A380367'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A380367'`.
 
 	Returns
 	-------
@@ -2538,10 +2252,8 @@ def A204352(n: int, f: Literal['A380367'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A380367':
+		case 'A380367' | _:
 			countTotal = getTriangleCells('A380367')[n + 2, n]
-		case _:
-			countTotal = oeisIDfor_n('A204352', n)
 	return countTotal
 
 def A208357(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
@@ -2562,7 +2274,7 @@ def A208357(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005315'`.
 
 	Returns
 	-------
@@ -2576,10 +2288,8 @@ def A208357(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A005315':
+		case 'A005315' | _:
 			countTotal = A005315(n + 1) ** 2
-		case _:
-			countTotal = oeisIDfor_n('A208357', n)
 	return countTotal
 
 def A217310(n: int, f: Literal['A223093', 'A005316, A217318, and A227167'] | LiteralString | None = None) -> int:
@@ -2600,7 +2310,7 @@ def A217310(n: int, f: Literal['A223093', 'A005316, A217318, and A227167'] | Lit
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A223093'`.
 
 	Returns
 	-------
@@ -2614,12 +2324,10 @@ def A217310(n: int, f: Literal['A223093', 'A005316, A217318, and A227167'] | Lit
 	"""
 	countTotal: int
 	match f:
-		case 'A223093':
-			countTotal = (n % 2 + 1) * A223093(n)
 		case 'A005316, A217318, and A227167':
-			countTotal = A227167(n) - A005316(n) - A217318(n)
-		case _:
-			countTotal = oeisIDfor_n('A217310', n)
+			countTotal = A227167(n) - oeisIDfor_n('A005316', n) - A217318(n)
+		case 'A223093' | _:
+			countTotal = (n % 2 + 1) * A223093(n)
 	return countTotal
 
 def A217318(n: int, f: Literal['A223095', 'A005316, A217310, and A227167'] | LiteralString | None = None) -> int:
@@ -2640,7 +2348,7 @@ def A217318(n: int, f: Literal['A223095', 'A005316, A217310, and A227167'] | Lit
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A223095'`.
 
 	Returns
 	-------
@@ -2654,12 +2362,10 @@ def A217318(n: int, f: Literal['A223095', 'A005316, A217310, and A227167'] | Lit
 	"""
 	countTotal: int
 	match f:
-		case 'A223095':
-			countTotal = (n % 2 + 1) * A223095(n) // 2
 		case 'A005316, A217310, and A227167':
-			countTotal = A227167(n) - A005316(n) - A217310(n)
-		case _:
-			countTotal = oeisIDfor_n('A217318', n)
+			countTotal = A227167(n) - oeisIDfor_n('A005316', n) - A217310(n)
+		case 'A223095' | _:
+			countTotal = (n % 2 + 1) * A223095(n) // 2
 	return countTotal
 
 def A223093(n: int, f: Literal['A217310', 'A000682 and A005316', 'A223094 and A223095'] | LiteralString | None = None) -> int:
@@ -2680,7 +2386,7 @@ def A223093(n: int, f: Literal['A217310', 'A000682 and A005316', 'A223094 and A2
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682 and A005316'`.
 
 	Returns
 	-------
@@ -2696,12 +2402,10 @@ def A223093(n: int, f: Literal['A217310', 'A000682 and A005316', 'A223094 and A2
 	match f:
 		case 'A217310':
 			countTotal = A217310(n) // (n % 2 + 1)
-		case 'A000682 and A005316':
-			countTotal = A000682(n + 1) - (2 - n % 2) * A005316(n)
 		case 'A223094 and A223095':
 			countTotal = A223094(n) - A223095(n)
-		case _:
-			countTotal = oeisIDfor_n('A223093', n)
+		case 'A000682 and A005316' | _:
+			countTotal = oeisIDfor_n('A000682', n + 1) - (2 - n % 2) * oeisIDfor_n('A005316', n)
 	return countTotal
 
 def A223094(n: int, f: Literal['A000682', 'A223093 and A223095'] | LiteralString | None = None) -> int:
@@ -2722,7 +2426,7 @@ def A223094(n: int, f: Literal['A000682', 'A223093 and A223095'] | LiteralString
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -2736,12 +2440,10 @@ def A223094(n: int, f: Literal['A000682', 'A223093 and A223095'] | LiteralString
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			countTotal = n * A000682(n) - A000682(n + 1)
 		case 'A223093 and A223095':
 			countTotal = A223093(n) + A223095(n)
-		case _:
-			countTotal = oeisIDfor_n('A223094', n)
+		case 'A000682' | _:
+			countTotal = n * oeisIDfor_n('A000682', n) - oeisIDfor_n('A000682', n + 1)
 	return countTotal
 
 def A223095(n: int, f: Literal['A217318', 'A223093 and A223094'] | LiteralString | None = None) -> int:
@@ -2762,7 +2464,7 @@ def A223095(n: int, f: Literal['A217318', 'A223093 and A223094'] | LiteralString
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A223093 and A223094'`.
 
 	Returns
 	-------
@@ -2778,10 +2480,8 @@ def A223095(n: int, f: Literal['A217318', 'A223093 and A223094'] | LiteralString
 	match f:
 		case 'A217318':
 			countTotal = 2 * A217318(n) // (n % 2 + 1)
-		case 'A223093 and A223094':
+		case 'A223093 and A223094' | _:
 			countTotal = A223094(n) - A223093(n)
-		case _:
-			countTotal = oeisIDfor_n('A223095', n)
 	return countTotal
 
 def A223096(n: int, f: Literal['A005316 and A077055', 'A077055 and A400429'] | LiteralString | None = None) -> int:
@@ -2802,7 +2502,7 @@ def A223096(n: int, f: Literal['A005316 and A077055', 'A077055 and A400429'] | L
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A005316 and A077055'`.
 
 	Returns
 	-------
@@ -2816,18 +2516,16 @@ def A223096(n: int, f: Literal['A005316 and A077055', 'A077055 and A400429'] | L
 	"""
 	countTotal: int
 	match f:
-		case 'A005316 and A077055':
-			if 1 <= n:
-				countTotal = (4 * A077055(2 * n + 1) - A005316(2 * n + 1)) // 2
-			else:
-				countTotal = oeisIDfor_n('A223096', n)
 		case 'A077055 and A400429':
 			if 1 <= n:
 				countTotal = (4 * A077055(2 * n + 1) - getTriangleCells('A400429')[2 * n + 1, 1]) // 2
 			else:
-				countTotal = oeisIDfor_n('A223096', n)
-		case _:
-			countTotal = oeisIDfor_n('A223096', n)
+				countTotal = getValuesKnown('A223096')[n]
+		case 'A005316 and A077055' | _:
+			if 1 <= n:
+				countTotal = (4 * A077055(2 * n + 1) - oeisIDfor_n('A005316', 2 * n + 1)) // 2
+			else:
+				countTotal = getValuesKnown('A223096')[n]
 	return countTotal
 
 def A227167(n: int, f: Literal['A000682', 'A005316, A217310, and A217318'] | LiteralString | None = None) -> int:
@@ -2848,7 +2546,7 @@ def A227167(n: int, f: Literal['A000682', 'A005316, A217310, and A217318'] | Lit
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -2862,12 +2560,10 @@ def A227167(n: int, f: Literal['A000682', 'A005316, A217310, and A217318'] | Lit
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			countTotal = n * A000682(n) // (2 - n % 2)
 		case 'A005316, A217310, and A217318':
-			countTotal = A005316(n) + A217310(n) + A217318(n)
-		case _:
-			countTotal = oeisIDfor_n('A227167', n)
+			countTotal = oeisIDfor_n('A005316', n) + A217310(n) + A217318(n)
+		case 'A000682' | _:
+			countTotal = n * oeisIDfor_n('A000682', n) // (2 - n % 2)
 	return countTotal
 
 def A259700(n: int, f: Literal['A259698'] | LiteralString | None = None) -> int:
@@ -2888,7 +2584,7 @@ def A259700(n: int, f: Literal['A259698'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A259698'`.
 
 	Returns
 	-------
@@ -2902,7 +2598,7 @@ def A259700(n: int, f: Literal['A259698'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A259698':
+		case 'A259698' | _:
 			countTotal = sum(
 				map(
 					mul,
@@ -2911,8 +2607,6 @@ def A259700(n: int, f: Literal['A259698'] | LiteralString | None = None) -> int:
 					strict=True,
 				)
 			)
-		case _:
-			countTotal = oeisIDfor_n('A259700', n)
 	return countTotal
 
 def A259702(n: int, f: Literal['A000682', 'A301620', 'A259701'] | LiteralString | None = None) -> int:
@@ -2933,7 +2627,7 @@ def A259702(n: int, f: Literal['A000682', 'A301620', 'A259701'] | LiteralString 
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -2947,27 +2641,18 @@ def A259702(n: int, f: Literal['A000682', 'A301620', 'A259701'] | LiteralString 
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			if 3 <= n:
-				countTotal = (A000682(n) - 2 * A000682(n - 1)) // 2
-			elif n <= 2:
-				countTotal = 0
-			else:
-				countTotal = oeisIDfor_n('A259702', n)
 		case 'A301620':
 			if 3 <= n:
 				countTotal = A301620(n - 2) // 2
-			elif n <= 2:
-				countTotal = 0
 			else:
-				countTotal = oeisIDfor_n('A259702', n)
+				countTotal = 0
 		case 'A259701':
 			countTotal = sum(map(getitem, repeat(getTriangleCells('A259701')), zip(repeat(n), range(2, n), strict=False), strict=False))
-		case _:
-			if n <= 2:
-				countTotal = 0
+		case 'A000682' | _:
+			if 3 <= n:
+				countTotal = (oeisIDfor_n('A000682', n) - 2 * oeisIDfor_n('A000682', n - 1)) // 2
 			else:
-				countTotal = oeisIDfor_n('A259702', n)
+				countTotal = 0
 	return countTotal
 
 def A260785(n: int, f: Literal['A259689'] | LiteralString | None = None) -> int:
@@ -2988,7 +2673,7 @@ def A260785(n: int, f: Literal['A259689'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A259689'`.
 
 	Returns
 	-------
@@ -3002,10 +2687,8 @@ def A260785(n: int, f: Literal['A259689'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A259689':
+		case 'A259689' | _:
 			countTotal = getTriangleCells('A259689')[n, 2]
-		case _:
-			countTotal = oeisIDfor_n('A260785', n)
 	return countTotal
 
 def A301620(
@@ -3029,7 +2712,7 @@ def A301620(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -3043,13 +2726,11 @@ def A301620(
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			countTotal = A000682(n + 2) - 2 * A000682(n + 1)
 		case 'A301620 and A334615':
 			if 2 <= n:
 				countTotal = 2 * A301620(n - 1) + A334615(n + 2)
 			else:
-				countTotal = oeisIDfor_n('A301620', n)
+				countTotal = oeisIDfor_n('A000682', n + 2) - 2 * oeisIDfor_n('A000682', n + 1)
 		case 'A339179':
 			countTotal = sum(
 				map(
@@ -3088,9 +2769,9 @@ def A301620(
 					)
 				)
 			else:
-				countTotal = oeisIDfor_n('A301620', n)
-		case _:
-			countTotal = oeisIDfor_n('A301620', n)
+				countTotal = oeisIDfor_n('A000682', n + 2) - 2 * oeisIDfor_n('A000682', n + 1)
+		case 'A000682' | _:
+			countTotal = oeisIDfor_n('A000682', n + 2) - 2 * oeisIDfor_n('A000682', n + 1)
 	return countTotal
 
 def A322507(n: int, f: Literal['A259689 and A301620'] | LiteralString | None = None) -> int:
@@ -3111,7 +2792,7 @@ def A322507(n: int, f: Literal['A259689 and A301620'] | LiteralString | None = N
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A259689 and A301620'`.
 
 	Returns
 	-------
@@ -3125,7 +2806,7 @@ def A322507(n: int, f: Literal['A259689 and A301620'] | LiteralString | None = N
 	"""
 	countTotal: int
 	match f:
-		case 'A259689 and A301620':
+		case 'A259689 and A301620' | _:
 			if 2 <= n:
 				countTotal = A301620(n + 1) - sum(
 					map(
@@ -3135,15 +2816,8 @@ def A322507(n: int, f: Literal['A259689 and A301620'] | LiteralString | None = N
 						strict=True,
 					)
 				)
-			elif n <= 1:
-				countTotal = 0
 			else:
-				countTotal = oeisIDfor_n('A322507', n)
-		case _:
-			if n <= 1:
 				countTotal = 0
-			else:
-				countTotal = oeisIDfor_n('A322507', n)
 	return countTotal
 
 def A333971(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
@@ -3164,7 +2838,7 @@ def A333971(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -3178,18 +2852,11 @@ def A333971(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
+		case 'A000682' | _:
 			if 4 <= n:
-				countTotal = 4 * A000682(n - 1) - 4 * A000682(n - 2)
-			elif n <= 3:
-				countTotal = n - 1
+				countTotal = 4 * oeisIDfor_n('A000682', n - 1) - 4 * oeisIDfor_n('A000682', n - 2)
 			else:
-				countTotal = oeisIDfor_n('A333971', n)
-		case _:
-			if n <= 3:
 				countTotal = n - 1
-			else:
-				countTotal = oeisIDfor_n('A333971', n)
 	return countTotal
 
 def A334615(n: int, f: Literal['A000682', 'A301620'] | LiteralString | None = None) -> int:
@@ -3210,7 +2877,7 @@ def A334615(n: int, f: Literal['A000682', 'A301620'] | LiteralString | None = No
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -3224,25 +2891,16 @@ def A334615(n: int, f: Literal['A000682', 'A301620'] | LiteralString | None = No
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
-			if 4 <= n:
-				countTotal = A000682(n) + 4 * A000682(n - 2) - 4 * A000682(n - 1)
-			elif n <= 3:
-				countTotal = 0
-			else:
-				countTotal = oeisIDfor_n('A334615', n)
 		case 'A301620':
 			if 4 <= n:
 				countTotal = A301620(n - 2) - 2 * A301620(n - 3)
-			elif n <= 3:
-				countTotal = 0
 			else:
-				countTotal = oeisIDfor_n('A334615', n)
-		case _:
-			if n <= 3:
 				countTotal = 0
+		case 'A000682' | _:
+			if 4 <= n:
+				countTotal = oeisIDfor_n('A000682', n) + 4 * oeisIDfor_n('A000682', n - 2) - 4 * oeisIDfor_n('A000682', n - 1)
 			else:
-				countTotal = oeisIDfor_n('A334615', n)
+				countTotal = 0
 	return countTotal
 
 def A337581(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
@@ -3263,7 +2921,7 @@ def A337581(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A000682'`.
 
 	Returns
 	-------
@@ -3277,18 +2935,11 @@ def A337581(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A000682':
+		case 'A000682' | _:
 			if 4 <= n:
-				countTotal = 4 * A000682(n - 2)
-			elif n <= 3:
-				countTotal = n - 1
+				countTotal = 4 * oeisIDfor_n('A000682', n - 2)
 			else:
-				countTotal = oeisIDfor_n('A337581', n)
-		case _:
-			if n <= 3:
 				countTotal = n - 1
-			else:
-				countTotal = oeisIDfor_n('A337581', n)
 	return countTotal
 
 def A400630(n: int, f: Literal['A400429', 'A400630'] | LiteralString | None = None) -> int:
@@ -3309,7 +2960,7 @@ def A400630(n: int, f: Literal['A400429', 'A400630'] | LiteralString | None = No
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -3328,15 +2979,10 @@ def A400630(n: int, f: Literal['A400429', 'A400630'] | LiteralString | None = No
 		case 'A400630':
 			if 6 <= n:
 				countTotal = 2 * n + A400630(n - 2)
-			elif True:
-				countTotal = (n**2 + 2 * n + n % 2 - 20) // 2
 			else:
-				countTotal = oeisIDfor_n('A400630', n)
+				countTotal = (n**2 + 2 * n + n % 2 - 20) // 2
 		case _:
-			if True:
-				countTotal = (n**2 + 2 * n + n % 2 - 20) // 2
-			else:
-				countTotal = oeisIDfor_n('A400630', n)
+			countTotal = (n**2 + 2 * n + n % 2 - 20) // 2
 	return countTotal
 
 def A400631(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3357,7 +3003,7 @@ def A400631(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -3374,12 +3020,9 @@ def A400631(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 		case 'A400429':
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 2]
 		case _:
-			if True:
-				countTotal = (
-					13 * n**4 + 24 * n**3 + 9 * (2 * n**2 + 21 - 8 * n) * (n % 2) + 17920 - 284 * n**2 - 4560 * n - 64 * 0 ** (n % 3)
-				) // 288
-			else:
-				countTotal = oeisIDfor_n('A400631', n)
+			countTotal = (
+				13 * n**4 + 24 * n**3 + 9 * (2 * n**2 + 21 - 8 * n) * (n % 2) + 17920 - 284 * n**2 - 4560 * n - 64 * 0 ** (n % 3)
+			) // 288
 	return countTotal
 
 def A400632(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3400,7 +3043,7 @@ def A400632(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -3417,30 +3060,27 @@ def A400632(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 		case 'A400429':
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 3]
 		case _:
-			if True:
-				countTotal = (
-					294 * n**6
-					+ 16955410 * n
-					+ 20480 * 0 ** (n % 3) * (n - 2)
-					+ 25920 * 0 ** (n % 8)
-					+ 61440 * 0 ** ((n + 2) % 3)
-					+ 43200 * 0 ** ((n + 3) % 8)
-					+ 43200 * 0 ** ((n + 6) % 8)
-					+ 45 * (1 - 2 * (n % 2)) * (44 * n**3 + 358 * n + 4473 - 5 * n**4 - 289 * n**2)
-					- 60 * n**5
-					- 3895 * n**4
-					- 232300 * n**3
-					- 326739 * n**2
-					- 20480 * 0 ** ((n + 1) % 3) * (n + 1)
-					- 8640 * 0 ** ((n + 1) % 8)
-					- 25920 * 0 ** ((n + 2) % 8)
-					- 43200 * 0 ** ((n + 4) % 8)
-					- 8640 * 0 ** ((n + 5) % 8)
-					- 25920 * 0 ** ((n + 7) % 8)
-					- 48570245
-				) // 138240
-			else:
-				countTotal = oeisIDfor_n('A400632', n)
+			countTotal = (
+				294 * n**6
+				+ 16955410 * n
+				+ 20480 * 0 ** (n % 3) * (n - 2)
+				+ 25920 * 0 ** (n % 8)
+				+ 61440 * 0 ** ((n + 2) % 3)
+				+ 43200 * 0 ** ((n + 3) % 8)
+				+ 43200 * 0 ** ((n + 6) % 8)
+				+ 45 * (1 - 2 * (n % 2)) * (44 * n**3 + 358 * n + 4473 - 5 * n**4 - 289 * n**2)
+				- 60 * n**5
+				- 3895 * n**4
+				- 232300 * n**3
+				- 326739 * n**2
+				- 20480 * 0 ** ((n + 1) % 3) * (n + 1)
+				- 8640 * 0 ** ((n + 1) % 8)
+				- 25920 * 0 ** ((n + 2) % 8)
+				- 43200 * 0 ** ((n + 4) % 8)
+				- 8640 * 0 ** ((n + 5) % 8)
+				- 25920 * 0 ** ((n + 7) % 8)
+				- 48570245
+			) // 138240
 	return countTotal
 
 def A400633(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3461,7 +3101,7 @@ def A400633(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects a formula of `n` alone.
 
 	Returns
 	-------
@@ -3478,40 +3118,37 @@ def A400633(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 		case 'A400429':
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 4]
 		case _:
-			if True:
-				countTotal = (
-					5163390 * n**8
-					+ 56558460 * n**6
-					+ 600812982000 * n**3
-					+ 5767984511820 * n**2
-					+ 163296000 * n * (40 * 0 ** (n % 4) + 33 * 0 ** ((n + 1) % 4) - 40 * 0 ** ((n + 2) % 4) - 33 * 0 ** ((n + 3) % 4))
-					+ 458752000 * 0 ** (n % 3) * (108 * n + 50 - 9 * n**2)
-					+ 18856191452 * 0 ** (n % 5)
-					+ 2612736000 * 0 ** (n % 8) * (-(17 * n) - 14)
-					+ 458752000 * 0 ** ((n + 1) % 3) * (18 * n**2 - 15 * n - 61)
-					+ 18856191452 * 0 ** ((n + 1) % 5)
-					+ 2612736000 * 0 ** ((n + 1) % 8) * (9 * n + 37)
-					+ 458752000 * 0 ** ((n + 2) % 3) * (11 - 9 * n**2 - 93 * n)
-					+ 117006080547 * 0 ** ((n + 2) % 5)
-					+ 7838208000 * 0 ** ((n + 3) % 8) * (11 - 3 * n)
-					+ 117006080547 * 0 ** ((n + 4) % 5)
-					+ 2612736000 * 0 ** ((n + 4) % 8) * (17 * n + 14)
-					+ 2612736000 * 0 ** ((n + 5) % 8) * (-(9 * n) - 37)
-					+ 156764160000 * 0 ** ((n + 6) % 8)
-					+ 7838208000 * 0 ** ((n + 7) % 8) * (3 * n - 11)
-					+ 8505
-					* (1 - 2 * (n % 2))
-					* (6992 * n**5 + 346000 * n**3 + 519600 * n + 17692977 - 476 * n**6 - 73490 * n**4 - 68012 * n**2)
-					+ 166068141699607
-					- 20844000 * n**7
-					- 6784359120 * n**5
-					- 31881482430 * n**4
-					- 68694275761200 * n
-					- 156764160000 * 0 ** ((n + 2) % 8)
-					- 41803776000 * 0 ** ((n + 3) % 5)
-				) // 83607552000
-			else:
-				countTotal = oeisIDfor_n('A400633', n)
+			countTotal = (
+				5163390 * n**8
+				+ 56558460 * n**6
+				+ 600812982000 * n**3
+				+ 5767984511820 * n**2
+				+ 163296000 * n * (40 * 0 ** (n % 4) + 33 * 0 ** ((n + 1) % 4) - 40 * 0 ** ((n + 2) % 4) - 33 * 0 ** ((n + 3) % 4))
+				+ 458752000 * 0 ** (n % 3) * (108 * n + 50 - 9 * n**2)
+				+ 18856191452 * 0 ** (n % 5)
+				+ 2612736000 * 0 ** (n % 8) * (-(17 * n) - 14)
+				+ 458752000 * 0 ** ((n + 1) % 3) * (18 * n**2 - 15 * n - 61)
+				+ 18856191452 * 0 ** ((n + 1) % 5)
+				+ 2612736000 * 0 ** ((n + 1) % 8) * (9 * n + 37)
+				+ 458752000 * 0 ** ((n + 2) % 3) * (11 - 9 * n**2 - 93 * n)
+				+ 117006080547 * 0 ** ((n + 2) % 5)
+				+ 7838208000 * 0 ** ((n + 3) % 8) * (11 - 3 * n)
+				+ 117006080547 * 0 ** ((n + 4) % 5)
+				+ 2612736000 * 0 ** ((n + 4) % 8) * (17 * n + 14)
+				+ 2612736000 * 0 ** ((n + 5) % 8) * (-(9 * n) - 37)
+				+ 156764160000 * 0 ** ((n + 6) % 8)
+				+ 7838208000 * 0 ** ((n + 7) % 8) * (3 * n - 11)
+				+ 8505
+				* (1 - 2 * (n % 2))
+				* (6992 * n**5 + 346000 * n**3 + 519600 * n + 17692977 - 476 * n**6 - 73490 * n**4 - 68012 * n**2)
+				+ 166068141699607
+				- 20844000 * n**7
+				- 6784359120 * n**5
+				- 31881482430 * n**4
+				- 68694275761200 * n
+				- 156764160000 * 0 ** ((n + 2) % 8)
+				- 41803776000 * 0 ** ((n + 3) % 5)
+			) // 83607552000
 	return countTotal
 
 def A400634(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3532,7 +3169,7 @@ def A400634(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A400429'`.
 
 	Returns
 	-------
@@ -3546,10 +3183,8 @@ def A400634(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A400429':
+		case 'A400429' | _:
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 5]
-		case _:
-			countTotal = oeisIDfor_n('A400634', n)
 	return countTotal
 
 def A400635(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3570,7 +3205,7 @@ def A400635(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A400429'`.
 
 	Returns
 	-------
@@ -3584,10 +3219,8 @@ def A400635(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A400429':
+		case 'A400429' | _:
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 6]
-		case _:
-			countTotal = oeisIDfor_n('A400635', n)
 	return countTotal
 
 def A400636(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3608,7 +3241,7 @@ def A400636(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A400429'`.
 
 	Returns
 	-------
@@ -3622,10 +3255,8 @@ def A400636(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A400429':
+		case 'A400429' | _:
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 7]
-		case _:
-			countTotal = oeisIDfor_n('A400636', n)
 	return countTotal
 
 def A400637(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3646,7 +3277,7 @@ def A400637(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A400429'`.
 
 	Returns
 	-------
@@ -3660,10 +3291,8 @@ def A400637(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A400429':
+		case 'A400429' | _:
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 8]
-		case _:
-			countTotal = oeisIDfor_n('A400637', n)
 	return countTotal
 
 def A400638(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
@@ -3684,7 +3313,7 @@ def A400638(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A400429'`.
 
 	Returns
 	-------
@@ -3698,10 +3327,8 @@ def A400638(n: int, f: Literal['A400429'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
-		case 'A400429':
+		case 'A400429' | _:
 			countTotal = getTriangleCells('A400429')[n, n // 2 - 9]
-		case _:
-			countTotal = oeisIDfor_n('A400638', n)
 	return countTotal
 
 def A401693(
@@ -3736,7 +3363,7 @@ def A401693(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A014140'`.
 
 	Returns
 	-------
@@ -3750,26 +3377,25 @@ def A401693(
 	"""
 	countTotal: int
 	match f:
-		case 'A014140':
-			if 2 <= n and n % 2 == 0:
-				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
-			else:
-				countTotal = oeisIDfor_n('A401693', n)
 		case 'A014140_2':
 			if (n + 1) % 2 == 0:
 				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
 			else:
-				countTotal = oeisIDfor_n('A401693', n)
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
 		case 'A000108, A014137, and A401693':
 			if 4 <= n and n % 2 == 0:
 				countTotal = 2 * A014137(n) + A401693(n - 2) - A000108(n) - 2 * A014137((n - 2) // 2)
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
 			else:
-				countTotal = oeisIDfor_n('A401693', n)
+				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
 		case 'A000108, A014137, and A401693_2':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = 2 * A014137(n) + A401693(n - 2) - A000108(n) - 2 * A014137((n - 1) // 2)
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
 			else:
-				countTotal = oeisIDfor_n('A401693', n)
+				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
 		case 'A000108 and A401693':
 			if 6 <= n and n % 2 == 0:
 				countTotal = (
@@ -3778,8 +3404,10 @@ def A401693(
 					- 2 * (n + 1) * A000108((n - 2) // 2)
 					- (n + 1) * A401693(n - 4)
 				) // (n + 1)
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
 			else:
-				countTotal = oeisIDfor_n('A401693', n)
+				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
 		case 'A000108 and A401693_2':
 			if 5 <= n and (n + 1) % 2 == 0:
 				countTotal = (
@@ -3788,20 +3416,29 @@ def A401693(
 					- 2 * (n + 1) * A000108((n - 1) // 2)
 					- (n + 1) * A401693(n - 4)
 				) // (n + 1)
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
 			else:
-				countTotal = oeisIDfor_n('A401693', n)
+				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
 		case 'A014137, A401693, and A401694':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = 2 * A014137((n - 1) // 2) + A401694(n - 1) - A401693(n - 2) - A401693(n - 1) - 1
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
 			else:
-				countTotal = oeisIDfor_n('A401693', n)
+				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
 		case 'A014137, A401693, and A401694_2':
 			if 4 <= n and n % 2 == 0:
 				countTotal = 2 * A014137(n // 2) + A401694(n - 1) - A401693(n - 2) - A401693(n - 1) - 2
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
 			else:
-				countTotal = oeisIDfor_n('A401693', n)
-		case _:
-			countTotal = oeisIDfor_n('A401693', n)
+				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
+		case 'A014140' | _:
+			if 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) - 2 * A014140((n - 2) // 2) - 1
+			else:
+				countTotal = A014140(n) - 2 * A014140((n - 1) // 2)
 	return countTotal
 
 def A401694(
@@ -3824,7 +3461,7 @@ def A401694(
 	n : int
 		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions in mathematics.
 	f : str | None = None
-		The sequences from which to compute a(n). Any other value computes a(n) with `oeisIDfor_n`.
+		The sequences from which to compute a(n). Any other value selects `'A014140'`.
 
 	Returns
 	-------
@@ -3838,13 +3475,6 @@ def A401694(
 	"""
 	countTotal: int
 	match f:
-		case 'A014140':
-			if 2 <= n and n % 2 == 0:
-				countTotal = A014140(n) + A014140(n - 1) + A014140(n + 1) - 4 * A014140(n // 2) - 2 * A014140((n - 2) // 2)
-			elif n <= 1:
-				countTotal = 3
-			else:
-				countTotal = oeisIDfor_n('A401694', n)
 		case 'A014140_2':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = (
@@ -3855,27 +3485,43 @@ def A401694(
 					- 2 * A014140((n - 1) // 2)
 					- 2 * A014140((n + 1) // 2)
 				)
-			elif n <= 1:
-				countTotal = 3
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) + A014140(n - 1) + A014140(n + 1) - 4 * A014140(n // 2) - 2 * A014140((n - 2) // 2)
 			else:
-				countTotal = oeisIDfor_n('A401694', n)
+				countTotal = 3
 		case 'A014137 and A401693':
 			if 2 <= n and n % 2 == 0:
 				countTotal = A401693(n) + A401693(n - 1) + A401693(n + 1) + 1 - 2 * A014137(n // 2)
 			elif n <= 1:
 				countTotal = 3
 			else:
-				countTotal = oeisIDfor_n('A401694', n)
+				countTotal = (
+					A014140(n)
+					+ A014140(n - 1)
+					+ A014140(n + 1)
+					- 2 * A014140((n - 3) // 2)
+					- 2 * A014140((n - 1) // 2)
+					- 2 * A014140((n + 1) // 2)
+				)
 		case 'A014137 and A401693_2':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = A401693(n) + A401693(n - 1) + A401693(n + 1) + 2 - 2 * A014137((n + 1) // 2)
+			elif 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) + A014140(n - 1) + A014140(n + 1) - 4 * A014140(n // 2) - 2 * A014140((n - 2) // 2)
+			else:
+				countTotal = 3
+		case 'A014140' | _:
+			if 2 <= n and n % 2 == 0:
+				countTotal = A014140(n) + A014140(n - 1) + A014140(n + 1) - 4 * A014140(n // 2) - 2 * A014140((n - 2) // 2)
 			elif n <= 1:
 				countTotal = 3
 			else:
-				countTotal = oeisIDfor_n('A401694', n)
-		case _:
-			if n <= 1:
-				countTotal = 3
-			else:
-				countTotal = oeisIDfor_n('A401694', n)
+				countTotal = (
+					A014140(n)
+					+ A014140(n - 1)
+					+ A014140(n + 1)
+					- 2 * A014140((n - 3) // 2)
+					- 2 * A014140((n - 1) // 2)
+					- 2 * A014140((n + 1) // 2)
+				)
 	return countTotal
