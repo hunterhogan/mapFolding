@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dulwich import client, diff_tree, index, objectspec, porcelain, repo
 from functools import partial
 from io import RawIOBase
 from itertools import filterfalse, repeat
@@ -40,8 +41,6 @@ def showMessage(statusBar: tqdm[Never], message: bytes) -> None:
 def addSparseCheckout(boxOfOEISid: Sequence[OEISid], pathRepository_oeisdata: Path) -> Path:
 	boxOfOEISidAbsent: tuple[OEISid, ...] = filterEntryAbsent(boxOfOEISid, pathRepository_oeisdata)
 	if boxOfOEISidAbsent:
-		#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `dulwich` is optional.
-		from dulwich import diff_tree, index, objectspec, repo
 
 		boxOfRelativePath: tuple[str, ...] = tuple(map(str, makeBoxOfPathFilename(boxOfOEISidAbsent, PurePosixPath())))
 		with repo.Repo(str(pathRepository_oeisdata)) as repository, makeStatusBar('Add files to the oeisdata clone') as statusBar:
@@ -65,8 +64,6 @@ def copy_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oe
 		, addSparseCheckout(boxOfOEISid, pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata), path_oeisdata or settingsOEIS.path_oeisdata)
 
 def fetchBlobsAbsent(repository: Repo, boxOfObjectID: Iterable[ObjectID], statusBar: tqdm[Never]) -> None:
-	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `dulwich` is optional.
-	from dulwich import client, porcelain, repo
 
 	boxOfObjectIDAbsent: list[ObjectID] = list(filterfalse(repository.object_store.__contains__, boxOfObjectID))
 
@@ -83,8 +80,6 @@ def fetchBlobsAbsent(repository: Repo, boxOfObjectID: Iterable[ObjectID], status
 		repository.object_store.add_objects(tuple(zip(map(repositoryMemory.object_store.__getitem__, boxOfObjectIDAbsent), repeat(None))))
 
 def pull_oeisdata(pathRepository_oeisdata: Path) -> Path:
-	#ruff: ignore[import-outside-top-level] #=SIN= Import inside a function: `dulwich` is optional.
-	from dulwich import porcelain, repo
 
 	with repo.Repo(str(pathRepository_oeisdata)) as repository, makeStatusBar('Pull oeisdata') as statusBar:
 		#=SIN= Private attribute: `pull` otherwise repacks the partial clone, object by object, and has no parameter to prevent it.

@@ -473,13 +473,6 @@ def count(state: StateMeanders) -> StateMeanders:
 	-------
 	state : StateMeanders
 		Updated state including `boundary` and `arrayMeanders`.
-
-	Notes
-	-----
-	This version is *relatively* slow for small values of `n` (*e.g.*, 3 seconds vs. 3 milliseconds)
-	due to garbage collection. On the other hand, it uses less memory for extreme values of `n`, which
-	makes it faster due to less disk swapping--as compared to the pandas implementation and other
-	NumPy implementations I tried.
 	"""
 	shape = ShapeArray(length=len(state.lookupMeanders), indexes=indexesAnalyzed)
 	arrayMeanders: 形ArrayArcCode = makeDataContainer(shape, 形ArcCode)

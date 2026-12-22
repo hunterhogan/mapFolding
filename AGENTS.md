@@ -1,6 +1,7 @@
 # Tool execution
 
 - Run project commands from the repository root after activating `.venv`.
+- For the project's Polars documentation MCP server, run `pip install --group mcp` in `.venv`. Include that command in Codex Cloud environment setup so the server can inspect the environment's installed Polars version.
 - Inside a sandbox, run the first `pytest` invocation, and anything that imports `mapFolding.oeis`, with escalation (Codex: `sandbox_permissions="require_escalated"`; Claude Code: `dangerouslyDisableSandbox`). The Windows sandbox cannot access the existing pytest temporary directory or `.pytest_cache`. Do not repeat a sandboxed attempt to rediscover this known access failure.
 - Keep pytest defaults from `pyproject.toml`; use only the test paths and options needed for the task. The exception is the worker count on Hunter's current PC, which `windows-dev-environment` limits because of that machine's hardware problems; on other machines the `pyproject.toml` default stands.
 - Do not add pytest hooks or application wrappers to reconfigure standard streams.
