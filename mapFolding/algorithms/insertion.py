@@ -264,23 +264,3 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 				diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
 			leaf += 1
 		return writeAlbum(diagrams, pathFilenameAlbum)
-
-# DEVELOPMENT Changes:
-# TODO to make the files smaller, use a truncated notation. The graph notation I created is very
-# compact: one delimiter and one `Leaf` represents one `Folding`, if the diagrams are sorted. A
-# `Folding` is a permutation, and there is a special notation for permutations, but it's opaque to
-# me. However, there are packages that implement it, so that would likely be more robust, even if
-# it is not more compact.
-
-# On hold:
-# Check each arch as it is added: a crossing will invalidate an entire branch. To do this, I would
-# need a new way of iterating(insert, check).
-
-# Completed:
-# Don't check every pair of arches because the existing diagram is valid. Check the new arch
-# against same parity arches.
-
-# `streamAlbum` only read when requested: good for iterating past existing files.
-
-# No: `Folding` -> leaf piles. This requires overwriting keys or reading/changing a ton of keys.
-# No: leafAnte -> leafPost. ante makes it easier to count backwards from the last leaf.

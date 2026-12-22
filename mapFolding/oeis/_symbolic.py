@@ -1,4 +1,3 @@
-# DEVELOPMENT See open pull requests with sympy for annotations.
 from __future__ import annotations
 
 from functools import cache, partial
