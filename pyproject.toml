@@ -319,6 +319,7 @@ inline-quotes = "single"
 "mapFolding/tests/conftest.py" = ["import-outside-top-level"]
 "mapFolding/synthesized/**" = ["unnecessary-assign", "undocumented-public-function", "undocumented-public-module", "undocumented-public-class"]
 "mapFolding/synthesized/matrixMeanders/pruneNumPy.py" = ["pandas-use-of-dot-values"]
+
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
