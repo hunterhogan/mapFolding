@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 from itertools import chain, product as CartesianProduct
-from mapFolding.kitFilesystem import readText
+from mapFolding.kitFilesystem import readText, writeText
 from mapFolding.oeis import (
-	getMetadata, getOEISids, getTotalFoldsKnown, getTriangle, getTriangleCells, getTriangleDiagonal, OEIS_for_n, oeisIDfor_n, updateTriangle,
+	format_bFile, getMetadata, getOEISids, getTotalFoldsKnown, getTriangle, getTriangleCells, getTriangleDiagonal, OEIS_for_n, oeisIDfor_n, updateTriangle,
 	updateValuesKnown)
-from mapFolding.oeis._beDRY import formatOEISid
+from mapFolding.oeis._beDRY import formatOEISid, makeValuesKnown, parse_bFile, parseEntry, parseOffset
+from mapFolding.oeis._kitFilesystem import makePathFilename_bFile, makePathFilenameEntry, readTerms, readValuesPublished, updateTerms
 from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.triangles import sequenceHalf, triangleHalf
 from pathlib import Path
@@ -180,6 +181,100 @@ def test_OEIS_for_nError(capsys: pytest.CaptureFixture[str], monkeypatch: pytest
 	assert regex.fullmatch(patternOut, printed.out), messageTestFailure(printed.out, patternOut, OEIS_for_n.__name__, argv)
 	assert regex.fullmatch(patternErr, printed.err), messageTestFailure(printed.err, patternErr, OEIS_for_n.__name__, argv)
 
+@pytest.mark.parametrize('contents, expected', (
+	pytest.param('', {}, id='empty')
+	, pytest.param('# A400429\n\n  # primes\n', {}, id='commentsOnly')
+	, pytest.param('2 11\n3\t13\n  5   -17  \n', {2: 11, 3: 13, 5: -17}, id='whitespace')
+	, pytest.param('-1 0 # origin\n0 19\n', {-1: 0, 0: 19}, id='commentInline')
+	, pytest.param(f'2 {2 ** 100}\n', {2: 2 ** 100}, id='valueBeyondInt64')
+))
+def test_parse_bFile(contents: str, expected: dict[int, int]) -> None:
+	assertEqualTo(parse_bFile(contents), expected, parse_bFile.__name__, contents)
+
+@pytest.mark.parametrize('contents', (
+	pytest.param('2 11\n3\n', id='valueAbsent')
+	, pytest.param('2 11 13\n', id='valueExtra')
+	, pytest.param('<!DOCTYPE html>\n', id='notIntegers')
+))
+def test_parse_bFileError(contents: str) -> None:
+	with pytest.raises(ValueError, match='invalid literal for int'):
+		parse_bFile(contents)
+
+@pytest.mark.parametrize('sequence, expected', (
+	pytest.param({}, '', id='empty')
+	, pytest.param({3: 13, -1: 0, 2: -11}, '-1 0\n2 -11\n3 13\n', id='unordered')
+))
+def test_format_bFile(sequence: Mapping[int, int], expected: str) -> None:
+	"""Write one record for each term, in the order of the indices."""
+	assertEqualTo(format_bFile(sequence), expected, format_bFile.__name__, sequence)
+
+@pytest.mark.parametrize('entry, tags, expected', (
+	pytest.param('%S A400429 11,13,\n%T A400429 17\n%C A400429 %S\n', 'ST', ['11,13,', '17'], id='tags2')
+	, pytest.param('%I A400429 #7\n%N A400429 A %N 2.\n', 'N', ['A %N 2.'], id='tagInContent')
+	, pytest.param('%S A400429 11,13\n', 'U', [], id='tagAbsent')
+))
+def test_parseEntry(entry: str, tags: str, expected: list[str]) -> None:
+	"""Return the content of each line with one of the tags."""
+	assertEqualTo(parseEntry(entry, tags), expected, parseEntry.__name__, entry, tags)
+
+@pytest.mark.parametrize('entry, expected', (
+	pytest.param('%S A400429 11,13\n%O A400429 2,1\n', {2: 11, 3: 13}, id='tagS')
+	, pytest.param('%S A400429 11,\n%T A400429 -13,\n%U A400429 0\n%O A400429 -1,2\n', {-1: 11, 0: -13, 1: 0}, id='tagsSTU')
+))
+def test_makeValuesKnown(entry: str, expected: dict[int, int]) -> None:
+	"""Join the terms of the lines, numbered from the first offset."""
+	assertEqualTo(parseOffset(entry), min(expected), parseOffset.__name__, entry)
+	assertEqualTo(makeValuesKnown(entry), expected, makeValuesKnown.__name__, entry)
+
+def test_makePathFilename_bFile() -> None:
+	"""Use the layout of the oeisdata repository."""
+	assertEqualTo(makePathFilename_bFile('A400429', Path('oeisdata')), Path('oeisdata', 'files', 'A400', 'b400429.txt')
+		, makePathFilename_bFile.__name__, 'A400429')
+
+@pytest.mark.parametrize('oeisID', ('', 'A45', 'a400429', '../../A400429'), ids=['empty', 'digits2', 'lowercase', 'pathRelative'])
+def test_makePathFilename_bFileError(oeisID: OEISid) -> None:
+	with pytest.raises(ValueError, match='OEIS ID'):
+		makePathFilename_bFile(oeisID, Path('oeisdata'))
+
+@pytest.mark.parametrize('oeisID', ('A400429',))
+@pytest.mark.parametrize('pathTerms, entry, expected', (
+	pytest.param(None, '%S A400429 11,13\n%O A400429 2,1\n', {2: 11, 3: 13}, id='bFileAbsent')
+	, pytest.param('2 11\n3 13\n4 17\n', '%S A400429 11,13\n%O A400429 2,1\n', {2: 11, 3: 13, 4: 17}, id='bFileLonger')
+), indirect=['pathTerms'])
+def test_readValuesPublished(pathTerms: Path, oeisID: OEISid, entry: str, expected: dict[int, int]) -> None:
+	"""The entry supplies the terms only if the b-file is absent."""
+	pathFilename: Path = makePathFilenameEntry(oeisID, pathTerms)
+	writeText(entry, pathFilename)
+	assertEqualTo(pathFilename.relative_to(pathTerms), Path('seq', 'A400', 'A400429.seq'), makePathFilenameEntry.__name__, oeisID)
+	assertEqualTo(readValuesPublished(oeisID, pathTerms), expected, readValuesPublished.__name__, oeisID, pathTerms)
+
+@pytest.mark.parametrize('oeisID', ('A400429',))
+@pytest.mark.parametrize('pathTerms, expected', (
+	pytest.param(None, {}, id='absent')
+	, pytest.param('# primes\n2 11\n', {2: 11}, id='present')
+), indirect=['pathTerms'])
+def test_readTerms(pathTerms: Path, oeisID: OEISid, expected: dict[int, int]) -> None:
+	assertEqualTo(readTerms(oeisID, pathTerms), expected, readTerms.__name__, oeisID, pathTerms)
+
+@pytest.mark.parametrize('oeisID', ('A400429',))
+@pytest.mark.parametrize('pathTerms, sequence, expected', (
+	pytest.param(None, {3: 13, 2: 11}, '2 11\n3 13\n', id='absent')
+	, pytest.param('# primes\n2 701\n5 709\n', {2: 719, 4: 727}, '# primes\n2 701\n4 727\n5 709\n', id='termRetained')
+	, pytest.param('5 709\n\n# primes\n2 701\n', {2: 719}, '5 709\n\n# primes\n2 701\n', id='noAddition')
+), indirect=['pathTerms'])
+def test_updateTerms(pathTerms: Path, oeisID: OEISid, sequence: Mapping[int, int], expected: str) -> None:
+	"""Keep each stored term, and write only if a term is new."""
+	pathFilename: Path = updateTerms(oeisID, sequence, pathTerms)
+	assertEqualTo(pathFilename, makePathFilename_bFile(oeisID, pathTerms), updateTerms.__name__, oeisID, sequence, pathTerms)
+	assertEqualTo(readText(pathFilename), expected, updateTerms.__name__, oeisID, sequence, pathTerms)
+
+@pytest.mark.parametrize('oeisID', ('A400429',))
+@pytest.mark.parametrize('pathTerms', (None,), indirect=True, ids=['absent'])
+def test_updateTermsEmpty(pathTerms: Path, oeisID: OEISid) -> None:
+	"""No file is created for no terms."""
+	updateTerms(oeisID, {}, pathTerms)
+	assertEqualTo((*pathTerms.iterdir(),), (), updateTerms.__name__, oeisID, {}, pathTerms)
+
 @pytest.mark.parametrize('oeisID', ('A400429', pytest.param(' a400429 ', id='a400429Padded')))
 @pytest.mark.parametrize('pathTerms, valuesKnown, sequence, expected', (
 	pytest.param(None, {}, {2: 11}, '2 11\n', id='absent')
@@ -211,6 +306,7 @@ def test_updateTriangle(pathTerms: Path, valuesKnown: dict[int, int], oeisID: OE
 @pytest.mark.parametrize('valuesKnown, expected', (
 	pytest.param(sequenceHalf, {2: [601], 3: [607], 4: [613, 617], 5: [619]}, id='sequenceHalf')
 	, pytest.param({2: 11, 5: 19}, {2: [11]}, id='gapAfterFirst')
+	, pytest.param({5: 19}, {}, id='gapAtOffset')
 ), indirect=['valuesKnown'])
 def test_getTriangle(valuesKnown: dict[int, int], oeisID: OEISid, expected: 形Triangle) -> None:
 	"""Fill rows from A400429's offset through the first gap.
@@ -239,6 +335,7 @@ def test_getTriangleDiagonal(valuesKnown: dict[int, int], oeisID: OEISid, 次dia
 @pytest.mark.parametrize('valuesKnown, expected', (
 	pytest.param(sequenceHalf, {(2, 1): 601, (3, 1): 607, (4, 1): 613, (4, 2): 617, (5, 1): 619}, id='sequenceHalf')
 	, pytest.param({2: 11, 5: 19}, {(2, 1): 11, (4, 2): 19}, id='gapAfterFirst')
+	, pytest.param({5: 19}, {(4, 2): 19}, id='gapAtOffset')
 ), indirect=['valuesKnown'])
 def test_getTriangleCells(valuesKnown: dict[int, int], oeisID: OEISid, expected: dict[tuple[int, int], int]) -> None:
 	"""Keep cell coordinates across missing b-file indices.

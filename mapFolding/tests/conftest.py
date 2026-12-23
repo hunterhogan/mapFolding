@@ -117,7 +117,8 @@ def valuesKnown(request: pytest.FixtureRequest, oeisID: OEISid) -> Iterator[dict
 def pathTerms(request: pytest.FixtureRequest, oeisID: OEISid, tmp_path: Path) -> Path:
 	"""Terms directory, owned by one test, holding the b-file of `oeisID` with the contents in `request.param`, or no b-file if `request.param` is `None`."""
 	if request.param is not None:
-		writeText(request.param, makePathFilename_bFile(formatOEISid(oeisID), tmp_path))
+		pathFilename: Path = makePathFilename_bFile(formatOEISid(oeisID), tmp_path)
+		writeText(request.param, pathFilename)
 	return tmp_path
 
 @pytest.fixture

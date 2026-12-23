@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-from configparser import ConfigParser, SectionProxy, UNNAMED_SECTION
-from functools import partial
-from humpy_cytoolz import compose, groupby as toolz_groupby, valmap
-from itertools import chain, repeat, starmap
+from itertools import starmap
 from operator import itemgetter, methodcaller
 from typing import cast as ILiterallyPromiseLiteralLiterallyMeansLiteral, LiteralString, TYPE_CHECKING
 from Z0Z_tools import DOTitems
+import re as regex
 
 if TYPE_CHECKING:
-	from collections.abc import Mapping, Sequence
+	from collections.abc import Mapping
 	from mapFolding.oeis import OEISid
 
 def format_bFile(sequence: Mapping[int, int]) -> str:
@@ -33,22 +31,18 @@ def format_bFile(sequence: Mapping[int, int]) -> str:
 	#=SIN= sorted: b-file records must be written in ascending index order.
 	return ''.join(starmap('{} {}\n'.format, sorted(DOTitems(sequence))))
 
-def parse_bFile(oeisData: str) -> dict[int, int]:
-	parser: ConfigParser = ConfigParser(allow_unnamed_section=True, delimiters=(' ', '\t'), comment_prefixes=('#',)
-		, inline_comment_prefixes=('#',), interpolation=None)
-	parser.add_section(UNNAMED_SECTION)
-	parser.read_file(map(str.strip, oeisData.splitlines()))
-	section: SectionProxy = parser[UNNAMED_SECTION]
-	return dict(zip(map(int, section), map(int, section.values()), strict=True))
+def makeValuesKnown(entry: str) -> dict[int, int]:
+	return dict(enumerate(map(int, ''.join(parseEntry(entry, 'STU')).split(',')), parseOffset(entry)))
 
-def parseEntry(entry: str) -> dict[str, list[str]]:
-	return valmap(compose(list, partial(map, itemgetter(2))), toolz_groupby(itemgetter(0), map(methodcaller('split', None, 2), entry.splitlines())))
+def parse_bFile(contents: str) -> dict[int, int]:
+	boxOfRecords: tuple[list[str], ...] = tuple(filter(None, map(str.split, map(itemgetter(0), map(methodcaller('partition', '#'), contents.splitlines())))))
+	return dict(zip(map(int, map(itemgetter(0), boxOfRecords)), map(int, map(' '.join, map(itemgetter(slice(1, None)), boxOfRecords))), strict=True))
 
-def parseOffset(lookupField: Mapping[str, Sequence[str]]) -> int:
-	return int(lookupField['%O'][0].partition(',')[0])
+def parseEntry(entry: str, tags: str) -> list[str]:
+	return regex.findall(rf'^%[{tags}] A\d+ (.*)$', entry, regex.MULTILINE)
 
-def makeValuesKnown(lookupField: Mapping[str, Sequence[str]]) -> dict[int, int]:
-	return dict(enumerate(map(int, ''.join(chain.from_iterable(map(lookupField.get, ('%S', '%T', '%U'), repeat(())))).split(',')), parseOffset(lookupField)))
+def parseOffset(entry: str) -> int:
+	return int(parseEntry(entry, 'O')[0].partition(',')[0])
 
 def formatOEISid(oeisID: str) -> OEISid:
 	"""Uppercase an OEIS sequence identifier and strip surrounding whitespace.

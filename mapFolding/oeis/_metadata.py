@@ -5,12 +5,12 @@ from humpy_cytoolz import compose_left, cons, dissoc, get_in, merge
 from hunterMakesPy import errorL33T
 from itertools import chain, count, filterfalse, islice, repeat, takewhile
 from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, makeTriangle
-from mapFolding.kitFilesystem import readText, writeText
-from mapFolding.oeis import format_bFile, MetadataOEISid, settingsOEIS
-from mapFolding.oeis._beDRY import formatOEISid, formatOEISname, parse_bFile, parseEntry, parseOffset
+from mapFolding.kitFilesystem import readText
+from mapFolding.oeis import MetadataOEISid, settingsOEIS
+from mapFolding.oeis._beDRY import formatOEISid, formatOEISname, parseEntry, parseOffset
 from mapFolding.oeis._dataBaskets import MetadataOEISidTriangle
 from mapFolding.oeis._kitFilesystem import (
-	filterEntryAbsent, makePathFilename_bFile, makePathFilenameEntry, readValuesComputed, readValuesPublished)
+	filterEntryAbsent, makePathFilenameEntry, readTerms, readValuesComputed, readValuesPublished, updateTerms)
 from more_itertools import consume
 from operator import add, methodcaller
 from typing import TYPE_CHECKING
@@ -267,17 +267,8 @@ def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Pa
 	pathTerms = pathTerms or settingsOEIS.pathTerms
 	oeisID = formatOEISid(oeisID)
 	metadata: MetadataOEISid = getMetadata(oeisID)
-	pathFilename: Path = makePathFilename_bFile(oeisID, pathTerms)
-	contents: str = readText(pathFilename, default='')
-	terms: dict[int, int] = {}
-	if contents:
-		terms = parse_bFile(contents)
-	sequence = dissoc(sequence, *metadata['valuesKnown'], *terms)
-	if sequence:
-		terms.update(sequence)
-		contents = ''.join(map('{}\n'.format, filter(lambda record: record.lstrip().startswith('#'), contents.splitlines())))
-		writeText(contents + format_bFile(terms), pathFilename)
-	metadata['valuesKnown'].update(dissoc(terms, *metadata['valuesKnown']))
+	pathFilename: Path = updateTerms(oeisID, dissoc(sequence, *metadata['valuesKnown']), pathTerms)
+	metadata['valuesKnown'].update(dissoc(readTerms(oeisID, pathTerms), *metadata['valuesKnown']))
 	metadata['valueUnknown'] = max(metadata['valuesKnown'], default=metadata['offset'] - 1) + 1
 	return pathFilename
 
@@ -339,10 +330,10 @@ def _makeCoordinatesRow(metadata: MetadataOEISidTriangle, row: int) -> Iterator[
 	return zip(repeat(row), range(metadata['columnStart'], metadata['columnStart'] + metadata['rowLength'](row)))
 
 def _getMetadataOEISid(oeisID: OEISid) -> MetadataOEISid:
-	lookupField: dict[str, list[str]] = parseEntry(readText(makePathFilenameEntry(oeisID, settingsOEIS.path_oeisdata)))
+	entry: str = readText(makePathFilenameEntry(oeisID, settingsOEIS.path_oeisdata))
 	valuesKnown: dict[int, int] = readValuesPublished(oeisID, settingsOEIS.path_oeisdata)
 	valuesKnown.update(dissoc(readValuesComputed(oeisID, dict.fromkeys((*settingsOEIS.boxOfPathsTerms, settingsOEIS.pathTerms))), *valuesKnown))
-	return MetadataOEISid(boxOfCommonNames=lookupCommonNames.get(oeisID, ()), description=' '.join(lookupField['%N']), offset=parseOffset(lookupField), valuesKnown=valuesKnown, valueUnknown=max(valuesKnown) + 1)
+	return MetadataOEISid(boxOfCommonNames=lookupCommonNames.get(oeisID, ()), description=' '.join(parseEntry(entry, 'N')), offset=parseOffset(entry), valuesKnown=valuesKnown, valueUnknown=max(valuesKnown) + 1)
 
 def _makeMetadataOEISidTriangle(oeisID: OEISid, rowLength: Callable[[int], int], rowStart: int, columnStart: int) -> MetadataOEISidTriangle:
 	metadata: MetadataOEISid = dictionaryOEIS[oeisID]
