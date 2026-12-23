@@ -10,7 +10,7 @@ from __future__ import annotations
 from astToolkit import Be, Make, NodeTourist, Then
 from mapFolding.kitAST.oeis._exportFunctions import (
 	assertPlainly, conformCase, exportCallables, makeModulesExport, removeMapStrict, substituteNames, wrapDocstrings)
-from mapFolding.kitAST.oeis._exportSettings import defaultExport, headerExport
+from mapFolding.kitAST.oeis._exportSettings import defaultExport, docstringModule, docstringTests, headerExport
 from mapFolding.kitFilesystem import readText
 from mapFolding.tests import assertEqualTo
 from mapFolding.tests.dataSamples.sourcesPython import sourceImportsMapFolding
@@ -27,6 +27,9 @@ if TYPE_CHECKING:
 	from typing import Any, TypeIs
 
 markParametrizeIdentifiers: pytest.MarkDecorator = pytest.mark.parametrize('identifiers', (pytest.param(defaultExport, id='defaultExport'),), indirect=True)
+markParametrizeTriangleIndex: pytest.MarkDecorator = pytest.mark.parametrize('identifiers, expected', (
+	pytest.param({**defaultExport, 'module': {**defaultExport['module'], 'triangleIndex': 'compass'}}, 'src/oeis_tools/compass.py', id='triangleIndex'),
+), indirect=['identifiers'])
 
 @pytest.mark.parametrize('source, 名Callable, expected', (
 	pytest.param('assertEqualTo(north(east), west, north.__name__, east)', 'assertEqualTo', 'assert north(east) == west', id='argumentsExtra'),
@@ -136,6 +139,11 @@ def test_exportCallables(identifiers: Default, boxOfCallables: tuple[str, ...], 
 	assert source.startswith(headerExport), f'{exportCallables.__name__}(...) wrote a module that does not start with {headerExport!r}.'
 	assertEqualTo(ast.unparse(ast.parse(source)), expected, exportCallables.__name__, boxOfCallables, docstring)
 
+@markParametrizeTriangleIndex
+def test_exportCallablesIdentifiers(identifiers: Default, expected: str) -> None:
+	assertEqualTo(exportCallables(ast.parse(sourceImportsMapFolding), ('addRows',), 'Add.', identifiers)
+		, identifiers['filesystem']['pathRoot'] / expected, exportCallables.__name__, identifiers['module'])
+
 @markParametrizeIdentifiers
 @pytest.mark.parametrize('override, expected', (
 	pytest.param({}, 'src/oeis_tools/triangle_index.py', id='overrideAbsent'),
@@ -191,6 +199,24 @@ def test_makeModulesExport(identifiers: Default, identifier: str, arguments: tup
 	pathFilename: Path = Path(makeModulesExport(identifiers)[0])
 	assert 'mapFolding' not in readText(pathFilename), f'{makeModulesExport.__name__}(...) wrote `mapFolding` in {pathFilename}.'
 	assertEqualTo(run_path(str(pathFilename))[identifier](*arguments), expected, identifier, *arguments)
+
+@markParametrizeTriangleIndex
+def test_makeModulesExportIdentifiers(identifiers: Default, expected: str) -> None:
+	assertEqualTo(makeModulesExport(identifiers)[0], identifiers['filesystem']['pathRoot'] / expected, makeModulesExport.__name__
+		, identifiers['module'])
+
+@markParametrizeIdentifiers
+@pytest.mark.parametrize('次Module, expected', (
+	pytest.param(0, docstringModule.splitlines()[0], id='triangle_index'),
+	pytest.param(1, docstringTests, id='test_triangle_index'),
+))
+def test_makeModulesExportDocstring(identifiers: Default, 次Module: int, expected: str) -> None:
+	"""The header and the first line of the docstring begin each module. The export wraps the other lines.
+
+	(AI generated docstring)
+	"""
+	source: str = readText(Path(makeModulesExport(identifiers)[次Module]))
+	assert source.startswith(f'{headerExport}"""{expected}'), f'{makeModulesExport.__name__}(...)[{次Module}] does not start with the header and {expected!r}.'
 
 @markParametrizeIdentifiers
 @pytest.mark.parametrize('findThis, expected', (

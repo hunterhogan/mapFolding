@@ -36,29 +36,31 @@ from operator import add
 import math
 
 def findRow(triangle: 形Triangle) -> int:
-    """Find the first row.
+	"""Find the first row.
 
-    (AI generated docstring)
+	(AI generated docstring)
 
-    The rows of a triangle can have gaps, so the first row is the smallest
-    key.
+	The rows of a triangle can have gaps, so the first row is the smallest
+	key.
 
-    Parameters
-    ----------
-    triangle : 形Triangle
-        Rows by number.
-    """
-    return min(triangle)
+	Parameters
+	----------
+	triangle : 形Triangle
+		Rows by number.
+	"""
+	return min(triangle)
 
 def addRows(rowNorth: list[int], rowSouth: list[int]) -> list[int]:
-    return list(map(add, rowNorth, rowSouth, strict=True))
+	return list(map(add, rowNorth, rowSouth, strict=True))
 
 def sumRow() -> int:
-    return sum(triangleHalf[4])
+	return sum(triangleHalf[4])
 
 def computeArea(radius: int) -> float:
-    return math.pi * radius ** 2'''
+	return math.pi * radius ** 2'''
 """Functions that use a variable and a type alias of mapFolding, and a function, `computeArea`, that alone uses `math`.
 
 (AI generated docstring)
+
+Tabs indent this text, as in the modules of the package, so it is not in the format of `ast.unparse`.
 """
