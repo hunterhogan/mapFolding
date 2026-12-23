@@ -54,7 +54,7 @@ class IfThis(astToolkit_IfThis):
 		The module `mapFolding.kitAST.oeis._exportFunctions` uses this call.
 
 			```python
-			Be.Constant.valueIs(IfThis.isStrContaining(identifier))
+			Be.Constant.valueIs(IfThis.isStrContaining(名ValuesKnown))
 			```
 		"""
 		def workhorse(node: object) -> TypeGuard[str]:
