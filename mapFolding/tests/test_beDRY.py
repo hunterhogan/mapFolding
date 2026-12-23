@@ -75,49 +75,49 @@ def test_validateMapShapeError(mapShape: Sequence[Any], expected: type[Exception
 		validateMapShape(mapShape)
 
 #=SIN= Type-checker suppression: `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime through `globals()`, so its type is unknown.
-markNumbaThreadsFewerThan4: pytest.MarkDecorator = pytest.mark.skipif(NUMBA_NUM_THREADS < 4, reason='Numba has fewer than 4 threads.')
+markNumbaThreadsFewerThan3: pytest.MarkDecorator = pytest.mark.skipif(NUMBA_NUM_THREADS < 3, reason='Numba has fewer than 3 threads.')
 
 markParametrizeConcurrencyPackages: pytest.MarkDecorator = pytest.mark.parametrize('concurrencyPackage', (
 	pytest.param(None, id='None')
 	, pytest.param('multiprocessing', id='multiprocessing')
-	, pytest.param('numba', marks=markNumbaThreadsFewerThan4, id='numba')
+	, pytest.param('numba', marks=markNumbaThreadsFewerThan3, id='numba')
 	, pytest.param('unknown-package', id='unknownPackage')
 ))
 
 markParametrizeDefineProcessorLimit: pytest.MarkDecorator = pytest.mark.parametrize('CPUlimit, expected', (
-	pytest.param(None, 4, id='None')
-	, pytest.param(False, 4, id='False')
-	, pytest.param(0, 4, id='zero')
+	pytest.param(None, 3, id='None')
+	, pytest.param(False, 3, id='False')
+	, pytest.param(0, 3, id='zero')
 	, pytest.param(True, 1, id='True')
 	, pytest.param(1, 1, id='count1')
-	, pytest.param(3, 3, id='count3')
+	, pytest.param(2, 2, id='count2')
 	, pytest.param(2.5, 2, id='count2point5RoundsToEven')
 	, pytest.param(0.5, 2, id='fraction0point5')
-	, pytest.param(0.75, 3, id='fraction0point75')
+	, pytest.param(0.75, 2, id='fraction0point75')
 	, pytest.param(0.01, 1, id='fraction0point01Minimum')
-	, pytest.param(-0.25, 3, id='reserveFraction0point25')
-	, pytest.param(-0.5, 2, id='reserveFraction0point5')
-	, pytest.param(-1, 3, id='reserveCount1')
-	, pytest.param(-3, 1, id='reserveCount3')
+	, pytest.param(-0.25, 2, id='reserveFraction0point25')
+	, pytest.param(-0.5, 1, id='reserveFraction0point5')
+	, pytest.param(-1, 2, id='reserveCount1')
+	, pytest.param(-2, 1, id='reserveCount2')
 	, pytest.param(-21, 1, id='reserveCount21Minimum')
 ))
-"""No count exceeds the processor total of 4, because `'numba'` cannot set more threads than Numba has."""
+"""No count exceeds the processor total of 3, because `'numba'` cannot set more threads than Numba has, and a macOS runner has 3."""
 
-@pytest.mark.parametrize('cpuTotal', (4,), indirect=True)
+@pytest.mark.parametrize('cpuTotal', (3,), indirect=True)
 @markParametrizeConcurrencyPackages
 @markParametrizeDefineProcessorLimit
 def test_defineProcessorLimit(cpuTotal: int, CPUlimit: ConcurrencyLimit, concurrencyPackage: str | None, expected: int) -> None:
 	assertEqualTo(defineProcessorLimit(CPUlimit, concurrencyPackage), expected, defineProcessorLimit.__name__, CPUlimit, concurrencyPackage)
 
-@markNumbaThreadsFewerThan4
-@pytest.mark.parametrize('cpuTotal', (4,), indirect=True)
+@markNumbaThreadsFewerThan3
+@pytest.mark.parametrize('cpuTotal', (3,), indirect=True)
 @markParametrizeDefineProcessorLimit
 def test_defineProcessorLimitNumbaThreads(cpuTotal: int, CPUlimit: ConcurrencyLimit, expected: int) -> None:
 	"""Selecting `'numba'` sets the active Numba thread count to the result."""
 	defineProcessorLimit(CPUlimit, 'numba')
 	assertEqualTo(get_num_threads(), expected, defineProcessorLimit.__name__, CPUlimit, 'numba')
 
-@pytest.mark.parametrize('cpuTotal', (4,), indirect=True)
+@pytest.mark.parametrize('cpuTotal', (3,), indirect=True)
 @markParametrizeConcurrencyPackages
 @pytest.mark.parametrize('CPUlimit, expected', (
 	pytest.param([4], TypeError, id='list')
