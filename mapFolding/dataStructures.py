@@ -326,7 +326,7 @@ def makeConnectionGraph(
 #======== Triangles ================================================================================
 
 def flattenTriangle(triangle: 形Triangle, rowLength: Callable[[int], int], rowStart: int, offset: int) -> dict[int, int]:
-	"""Key the supplied triangle cells by their indices in the flat sequence.
+	"""Key the supplied triangle cells by their flat indices.
 
 	(AI generated docstring)
 
@@ -365,7 +365,7 @@ def flattenTriangle(triangle: 形Triangle, rowLength: Callable[[int], int], rowS
 	)))
 
 def locateIndex(index: int, rowLength: Callable[[int], int], rowStart: int, offset: int) -> tuple[int, int]:
-	"""Locate the row and zero-based column of an index in the flat sequence.
+	"""Locate the row and zero-based column of a flat index.
 
 	(AI generated docstring)
 
