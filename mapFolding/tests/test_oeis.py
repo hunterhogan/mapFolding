@@ -7,7 +7,7 @@ from mapFolding.oeis import (
 	format_bFile, getMetadata, getOEISids, getTotalFoldsKnown, getTriangle, getTriangleCells, getTriangleDiagonal, OEIS_for_n, oeisIDfor_n, updateTriangle,
 	updateValuesKnown)
 from mapFolding.oeis._beDRY import formatOEISid, makeValuesKnown, parse_bFile, parseEntry, parseOffset
-from mapFolding.oeis._kitFilesystem import makePathFilename_bFile, makePathFilenameEntry, readTerms, readValuesPublished, updateTerms
+from mapFolding.oeis._kitFilesystem import makePathFilename_bFile, makePathFilenameEntry, readTerms, readValuesPublished, removeTermsPublished, updateTerms
 from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.triangles import sequenceHalf, triangleHalf
 from pathlib import Path
@@ -247,6 +247,28 @@ def test_readValuesPublished(pathTerms: Path, oeisID: OEISid, entry: str, expect
 	writeText(entry, pathFilename)
 	assertEqualTo(pathFilename.relative_to(pathTerms), Path('seq', 'A400', 'A400429.seq'), makePathFilenameEntry.__name__, oeisID)
 	assertEqualTo(readValuesPublished(oeisID, pathTerms), expected, readValuesPublished.__name__, oeisID, pathTerms)
+
+@pytest.mark.parametrize('oeisID', ('A400429',))
+@pytest.mark.parametrize('entry', ('%S A400429 11,13\n%O A400429 2,1\n',), ids=['primes'])
+@pytest.mark.parametrize('pathTerms, expected', (
+	pytest.param('# primes\n2 11\n4 17\n', '# primes\n4 17\n', id='termPublished')
+	, pytest.param('2 11\n3 719\n', '3 719\n', id='valueDifferent')
+	, pytest.param('4 17\n', '4 17\n', id='nothingPublished')
+), indirect=['pathTerms'])
+def test_removeTermsPublished(pathTerms: Path, oeisID: OEISid, entry: str, expected: str) -> None:
+	"""Remove a stored term if its index and value are published."""
+	writeText(entry, makePathFilenameEntry(oeisID, pathTerms / 'oeisdata'))
+	pathFilename: Path = removeTermsPublished(oeisID, pathTerms / 'oeisdata', pathTerms)
+	assertEqualTo(pathFilename, makePathFilename_bFile(oeisID, pathTerms), removeTermsPublished.__name__, oeisID, pathTerms)
+	assertEqualTo(readText(pathFilename), expected, removeTermsPublished.__name__, oeisID, pathTerms)
+
+@pytest.mark.parametrize('oeisID', ('A400429',))
+@pytest.mark.parametrize('pathTerms', (None, '2 11\n'), indirect=True, ids=['absent', 'published'])
+def test_removeTermsPublishedAll(pathTerms: Path, oeisID: OEISid) -> None:
+	"""No file remains if every stored term is published."""
+	writeText('%S A400429 11,13\n%O A400429 2,1\n', makePathFilenameEntry(oeisID, pathTerms / 'oeisdata'))
+	pathFilename: Path = removeTermsPublished(oeisID, pathTerms / 'oeisdata', pathTerms)
+	assertEqualTo((*pathTerms.rglob(pathFilename.name),), (), removeTermsPublished.__name__, oeisID, pathTerms)
 
 @pytest.mark.parametrize('oeisID', ('A400429',))
 @pytest.mark.parametrize('pathTerms, expected', (

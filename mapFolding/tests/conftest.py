@@ -12,6 +12,7 @@ from humpy_cytoolz import compose_left, valfilter
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.parseParameters import defineConcurrencyLimit
 from importlib.metadata import packages_distributions, requires
+from importlib.util import find_spec
 from itertools import chain, product as CartesianProduct, repeat
 from mapFolding import kitFilesystem
 from mapFolding.dataBaskets import StateMapFolding
@@ -43,6 +44,11 @@ if TYPE_CHECKING:
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Default, Folding, 形Triangle
 	from typing import Any
+
+collect_ignore: list[str] = []
+"""Test modules of the `export` dependency group, which the `testing` group does not install."""
+if find_spec('astToolFactory') is None:
+	collect_ignore.append('test_exportFunctions.py')
 
 @pytest.fixture
 def expected(oeisID: OEISid, n: int) -> int:

@@ -17,7 +17,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from functools import partial
 from importlib import import_module
 from importlib.machinery import PathFinder
-from operator import attrgetter, itemgetter
+from operator import attrgetter, itemgetter, methodcaller
 from pkgutil import walk_packages
 from typing import override, TYPE_CHECKING
 import json
@@ -25,6 +25,7 @@ import sys
 import traceback
 
 if TYPE_CHECKING:
+	from _typeshed.importlib import MetaPathFinderProtocol
 	from collections.abc import Sequence
 	from importlib.machinery import ModuleSpec
 	from types import ModuleType
@@ -33,17 +34,21 @@ if __name__ == '__main__':
 	sys.path[0], identifierPackage, *importsAbsent = sys.argv[1:]
 
 	class PathFinderAbsent(PathFinder):
-		"""Find no module for an import name in `importsAbsent`, so Python raises the same exception as for a missing distribution."""
+		"""Find no module for an import name in `importsAbsent`, so Python raises the same exception as for a missing distribution.
+
+		An editable installation can have its own finder, so this class replaces each finder from `PathFinder` to the last.
+		"""
 
 		@classmethod
 		@override
 		def find_spec(cls, fullname: str, path: Sequence[str] | None = None, target: ModuleType | None = None) -> ModuleSpec | None:
 			spec: ModuleSpec | None = None
 			if fullname not in importsAbsent:
-				spec = super().find_spec(fullname, path, target)
+				spec = next(filter(None, map(methodcaller('find_spec', fullname, path, target), boxOfFinders)), None)
 			return spec
 
-	sys.meta_path[sys.meta_path.index(PathFinder)] = PathFinderAbsent
+	boxOfFinders: list[MetaPathFinderProtocol] = sys.meta_path[sys.meta_path.index(PathFinder):]
+	sys.meta_path[sys.meta_path.index(PathFinder):] = [PathFinderAbsent]
 	package: ModuleType = import_module(identifierPackage)
 	boxOfModule: list[str] = [*map(attrgetter('name'), walk_packages(package.__path__, f'{identifierPackage}.'))]
 	with ThreadPoolExecutor(max_workers=1) as executor:
