@@ -1,7 +1,7 @@
 """Triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code."""
 from __future__ import annotations
 
-from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, makeTriangle, ShapeSlicer
+from mapFolding.dataStructures import flattenTriangle, locateIndex, locateRow, makeLookupDiagonal, makeTriangle, ShapeSlicer
 from mapFolding.tests import assert_array_equal, assertEqualTo
 from mapFolding.tests.dataSamples.callables import assignShapeSlicersNumba
 from mapFolding.tests.dataSamples.triangles import triangleBeyondInt64, triangleDense, triangleInt64Edges
@@ -55,7 +55,27 @@ def test_makeTriangle(boxOfIntegers: Iterable[int], expected: dict[int, list[int
 		, 9223372036854775811: 19, 9223372036854775812: 23, 9223372036854775817: 29}, id='triangleDense-offsetBeyondInt64')
 ))
 def test_flattenTriangle(triangle: 形Triangle, rowLength: Callable[[int], int], rowStart: int, offset: int, expected: dict[int, int]) -> None:
+	"""Leave a gap in the indices for each absent row and cell."""
 	assertEqualTo(flattenTriangle(triangle, rowLength, rowStart, offset), expected, flattenTriangle.__name__, triangle, rowLength, rowStart, offset)
+
+@pytest.mark.parametrize('index, rowLength, rowStart, offset, expected', (
+	pytest.param(1, int, 2, 1, (2, 0), id='offset')
+	, pytest.param(5, int, 2, 1, (3, 2), id='rowEnd')
+	, pytest.param(6, int, 2, 1, (4, 0), id='rowFirst')
+	, pytest.param(7, (1, 2, 0, 3).__getitem__, 0, 4, (3, 0), id='afterRowEmpty')
+))
+def test_locateIndex(index: int, rowLength: Callable[[int], int], rowStart: int, offset: int, expected: tuple[int, int]) -> None:
+	"""Count columns from zero, and skip a row without cells."""
+	assertEqualTo(locateIndex(index, rowLength, rowStart, offset), expected, locateIndex.__name__, index, rowLength, rowStart, offset)
+
+@pytest.mark.parametrize('n, rowLength, rowStart, offset, expected', (
+	pytest.param(2, int, 2, 1, range(1, 3), id='rowFirst')
+	, pytest.param(4, int, 2, 1, range(6, 10), id='rowThird')
+	, pytest.param(2, (1, 2, 0, 3).__getitem__, 0, 4, range(7, 7), id='rowEmpty')
+))
+def test_locateRow(n: int, rowLength: Callable[[int], int], rowStart: int, offset: int, expected: range) -> None:
+	"""The range has one index for each cell of the complete row."""
+	assertEqualTo(locateRow(n, rowLength, rowStart, offset), expected, locateRow.__name__, n, rowLength, rowStart, offset)
 
 @pytest.mark.parametrize('length, indexes, values, expected', (
 	pytest.param(3, 5, (2, 3, 5), numpy.array([[0, 0, 1, 0, 0], [0, 0, 1, 3, 0], [0, 0, 2, 5, 0]], dtype=numpy.int64), id='shape3x5'),
