@@ -128,6 +128,7 @@ def test_addParameterTerms() -> None:
 	, pytest.param('readText(pathFilename)', "path_filename.read_text(encoding='utf-8')", id='readText')
 	, pytest.param("readText(pathFilename, default='')", "_read_text(path_filename, default='')", id='readTextDefault')
 	, pytest.param('map(f, a, b, strict=True)', 'map(f, a, b)', id='mapStrict')
+	, pytest.param('from re import findall, sub\nif TYPE_CHECKING:\n\tfrom pathlib import Path\nsub', 'from re import sub\nsub', id='importsUnused')
 	, pytest.param('import re as regex\nregex.sub', 'import re\nre.sub', id='alias')
 ))
 def test_conformModule(source: str, expected: str) -> None:

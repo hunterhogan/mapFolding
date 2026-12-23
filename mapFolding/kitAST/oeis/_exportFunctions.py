@@ -28,6 +28,8 @@ Transformations
 		Map each identifier to its snake case.
 	makeLookupTypes
 		Map each type to its replacement.
+	removeImportsUnused
+		Remove imported names that the module does not use.
 	renameIdentifiers
 		Rename each identifier, and each mention of it.
 	spliceSource
@@ -221,6 +223,18 @@ def renameIdentifiers(astAST: ast.AST, lookupIdentifiers: Mapping[str, str]) -> 
 		NodeChanger(Be.Constant.valueIs(IfThis.isStrContaining(identifier))
 			, Grab.valueAttribute(methodcaller('replace', identifier, lookupIdentifiers[identifier]))).visit(astAST)
 
+def removeImportsUnused(astModule: ast.Module) -> None:
+	"""Remove each imported name that `astModule` does not use, and each import statement or `if` block that has nothing left.
+
+	Ruff removes unused imports too, but it leaves `pass` in an empty block, and the parentheses around a name that was in a long list.
+	No import in `astModule` can have an alias.
+	"""
+	boxOfNames: set[str] = set()
+	NodeTourist(Be.Name, compose_left(DOT.id, boxOfNames.add)).visit(astModule)
+	NodeChanger(Be.alias.nameIs(compose_left(boxOfNames.__contains__, not_)), Then.removeIt).visit(astModule)
+	NodeChanger(IfThis.isAnyOf(Be.Import.namesIs(not_), Be.ImportFrom.namesIs(not_)), Then.removeIt).visit(astModule)
+	NodeChanger(Be.If.bodyIs(not_), Then.removeIt).visit(astModule)
+
 def substituteNames(astAST: ast.AST, lookupReplacements: Mapping[str, ast.expr | None]) -> None:
 	"""Replace each name in `astAST` that `lookupReplacements` maps with its replacement."""
 	NodeChanger(Be.Name.idIs(lookupReplacements.__contains__), compose_left(DOT.id, lookupReplacements.__getitem__)).visit(astAST)
@@ -277,6 +291,7 @@ def conformModule(astModule: ast.Module, identifiers: Default) -> None:
 
 	renameIdentifiers(astModule, makeLookupSnakeCase(astModule, lookupIdentifiersExport))
 	NodeChanger(Be.FunctionDef.nameIs(lookupDocstrings.__contains__), _setDocstring).visit(astModule)
+	removeImportsUnused(astModule)
 
 def conformTests(astModule: ast.Module, identifiers: Default) -> None:
 	"""Replace the assertions, samples, and fixtures of mapFolding that the receiving package lacks, then call `conformModule`.

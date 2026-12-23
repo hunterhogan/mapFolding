@@ -158,7 +158,7 @@ lookupDocstrings: Final[dict[str, Docstring]] = {
 		aDocument('Read the index of the first term in an entry.')
 		, Parameters={'entry': entry}
 		, Returns={'offset': aDocument('First number of the %O line.', 'int')})
-	, 'path_terms': Docstring(aDocument('Keep a b-file with the text `request.param`, unless it is None.'))
+	, 'path_terms': Docstring(aDocument('Store `request.param` as a b-file, unless it is None.'))
 	, 'read_terms': Docstring(
 		aDocument('Read the terms of a sequence from the store.')
 		, Parameters={'oeis_id': oeis_idHARDCODED, 'path_terms': path_terms}
