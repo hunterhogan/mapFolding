@@ -214,7 +214,7 @@ def test_format_bFile(sequence: Mapping[int, int], expected: str) -> None:
 	, pytest.param('%S A400429 11,13\n', 'U', [], id='tagAbsent')
 ))
 def test_parseEntry(entry: str, tags: str, expected: list[str]) -> None:
-	"""Return the content of each line that begins with one of the tags."""
+	"""Return the content of each line with one of the tags."""
 	assertEqualTo(parseEntry(entry, tags), expected, parseEntry.__name__, entry, tags)
 
 @pytest.mark.parametrize('entry, expected', (
@@ -222,7 +222,7 @@ def test_parseEntry(entry: str, tags: str, expected: list[str]) -> None:
 	, pytest.param('%S A400429 11,\n%T A400429 -13,\n%U A400429 0\n%O A400429 -1,2\n', {-1: 11, 0: -13, 1: 0}, id='tagsSTU')
 ))
 def test_makeValuesKnown(entry: str, expected: dict[int, int]) -> None:
-	"""Join the terms of the lines, and number them from the first offset."""
+	"""Join the terms of the lines, numbered from the first offset."""
 	assertEqualTo(parseOffset(entry), min(expected), parseOffset.__name__, entry)
 	assertEqualTo(makeValuesKnown(entry), expected, makeValuesKnown.__name__, entry)
 
