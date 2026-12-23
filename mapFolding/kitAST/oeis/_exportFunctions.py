@@ -28,7 +28,6 @@ Exports
 """
 from __future__ import annotations
 
-from astToolFactory.documentation import wrapDocstring
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.filesystem import parseLogicalPath2astModule
 from humpyToolz import compose_left, filterKey
@@ -43,6 +42,7 @@ from more_itertools import consume
 from operator import attrgetter, itemgetter, methodcaller
 from pydantic.alias_generators import to_snake
 from typing import TYPE_CHECKING
+from Z0Z_tools.documentation import wrapDocstring
 import ast
 import re as regex
 
