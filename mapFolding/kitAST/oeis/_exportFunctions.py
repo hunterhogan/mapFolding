@@ -31,7 +31,7 @@ from __future__ import annotations
 from astToolFactory.documentation import wrapDocstring
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.filesystem import parseLogicalPath2astModule
-from humpy_cytoolz import compose_left, keyfilter
+from humpyToolz import compose_left, filterKey
 from hunterMakesPy.kitFilesystem import writePython
 from inspect import cleandoc
 from itertools import chain, groupby, repeat
@@ -138,11 +138,11 @@ def exportCallables(astModule: ast.Module, boxOfCallables: Iterable[str], docstr
 	astModuleImported: ast.Module = Make.Module([*chain.from_iterable(map(DOT.body, map(parseLogicalPath2astModule, boxOfLogicalPaths)))])
 	lookupTypes: dict[str, ast.expr] = {}
 	NodeTourist(Be.TypeAlias, Then.updateKeyValueIn(compose_left(DOT.name, DOT.id), DOT.value, lookupTypes)).visit(astModuleImported)
-	lookupTypes = keyfilter(boxOfNames.__contains__, lookupTypes)
+	lookupTypes = filterKey(boxOfNames.__contains__, lookupTypes)
 	lookupVariables: dict[str, ast.expr] = {}
 	NodeTourist(Be.AnnAssign.targetIs(Be.Name), Then.updateKeyValueIn(attrgetter('target.id'), DOT.value, lookupVariables)).visit(astModuleImported)
 
-	substituteNames(astModule, {**keyfilter(boxOfNames.__contains__, lookupVariables), **lookupTypes})
+	substituteNames(astModule, {**filterKey(boxOfNames.__contains__, lookupVariables), **lookupTypes})
 	removeMapStrict(astModule)
 
 	ingredientsModule = IngredientsModule([*map(astModuleToIngredientsFunction, repeat(astModule), boxOfCallables)])

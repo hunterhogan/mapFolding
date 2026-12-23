@@ -31,7 +31,7 @@ from __future__ import annotations
 
 from astToolkit import Be, DOT, IfThis, Make, NodeChanger, NodeTourist, Then
 from functools import partial, reduce
-from humpy_cytoolz import compose, groupby as toolz_groupby, valmap
+from humpyToolz import compose, groupby as toolz_groupby, mapValue
 from hunterMakesPy import raiseIfNone
 from itertools import filterfalse, repeat, starmap
 from mapFolding.kitAST import IngredientsFunction, IngredientsModule, toDisk
@@ -504,7 +504,7 @@ def makeLookupSolutions() -> dict[OEISid, tuple[形Solution, ...]]:
 	`mapFolding.oeis.makeSolutionsSymbolic`
 		Obtain the sequence formulas and their applicability conditions.
 	"""
-	return valmap(_identifySolutions, dict(sorted(toolz_groupby(itemgetter(0), makeSolutionsSymbolic()).items())))
+	return mapValue(_identifySolutions, dict(sorted(toolz_groupby(itemgetter(0), makeSolutionsSymbolic()).items())))
 
 def makeByFormula(lookupSolutions: dict[OEISid, tuple[形Solution, ...]], identifiers: Default | None = None
 	, **override: Unpack[DefaultOverride]) -> PurePath:

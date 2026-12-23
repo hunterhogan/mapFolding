@@ -20,7 +20,7 @@ Functions
 from __future__ import annotations
 
 from astToolkit.filesystem import parseLogicalPath2astModule
-from humpy_cytoolz import get_in
+from humpyToolz import get_in
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST.theSSOT import default
 from mapFolding.kitFilesystem import makePathFilename

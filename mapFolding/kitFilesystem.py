@@ -67,7 +67,7 @@ Functions
 from __future__ import annotations
 
 from csv import reader as csv_reader, writer as csv_writer
-from humpy_cytoolz import compose
+from humpyToolz import compose
 from hunterMakesPy import errorL33T, oneIndexed
 from hunterMakesPy.kitFilesystem import writeStringToHere
 from itertools import chain, filterfalse, repeat, tee

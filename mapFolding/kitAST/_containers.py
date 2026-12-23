@@ -41,7 +41,7 @@ from astToolkit.changeDef import extractFunctionDef, removeUnusedParameters
 from astToolkit.filesystem import write_astModule
 from collections import defaultdict
 from collections.abc import Iterable
-from humpy_cytoolz.functoolz import compose, curry
+from humpyToolz.functoolz import compose, curry
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.dataStructures import updateExtendPolishDictionaryLists
 from itertools import chain, filterfalse, starmap

@@ -27,7 +27,7 @@ Functions
 from __future__ import annotations
 
 from functools import cache, partial
-from humpy_cytoolz import compose_left
+from humpyToolz import compose_left
 from itertools import chain, filterfalse, repeat
 from mapFolding.oeis import boxOfOEISidTriangle, getOEISid, getValuesKnown, settingsOEIS
 from operator import itemgetter

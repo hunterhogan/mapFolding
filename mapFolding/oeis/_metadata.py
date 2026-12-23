@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from functools import cache, partial
-from humpy_cytoolz import compose_left, cons, dissoc, get_in, merge
+from humpyToolz import compose_left, cons, dissociatePile, get_in, merge
 from hunterMakesPy import errorL33T
 from itertools import chain, count, filterfalse, islice, repeat, takewhile
 from mapFolding.dataStructures import flattenTriangle, makeLookupDiagonal, makeTriangle
@@ -267,8 +267,8 @@ def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Pa
 	pathTerms = pathTerms or settingsOEIS.pathTerms
 	oeisID = formatOEISid(oeisID)
 	metadata: MetadataOEISid = getMetadata(oeisID)
-	pathFilename: Path = updateTerms(oeisID, dissoc(sequence, *metadata['valuesKnown']), pathTerms)
-	metadata['valuesKnown'].update(dissoc(readTerms(oeisID, pathTerms), *metadata['valuesKnown']))
+	pathFilename: Path = updateTerms(oeisID, dissociatePile(sequence, *metadata['valuesKnown']), pathTerms)
+	metadata['valuesKnown'].update(dissociatePile(readTerms(oeisID, pathTerms), *metadata['valuesKnown']))
 	metadata['valueUnknown'] = max(metadata['valuesKnown'], default=metadata['offset'] - 1) + 1
 	return pathFilename
 
@@ -332,7 +332,7 @@ def _makeCoordinatesRow(metadata: MetadataOEISidTriangle, row: int) -> Iterator[
 def _getMetadataOEISid(oeisID: OEISid) -> MetadataOEISid:
 	entry: str = readText(makePathFilenameEntry(oeisID, settingsOEIS.path_oeisdata))
 	valuesKnown: dict[int, int] = readValuesPublished(oeisID, settingsOEIS.path_oeisdata)
-	valuesKnown.update(dissoc(readValuesComputed(oeisID, dict.fromkeys((*settingsOEIS.boxOfPathsTerms, settingsOEIS.pathTerms))), *valuesKnown))
+	valuesKnown.update(dissociatePile(readValuesComputed(oeisID, dict.fromkeys((*settingsOEIS.boxOfPathsTerms, settingsOEIS.pathTerms))), *valuesKnown))
 	return MetadataOEISid(boxOfCommonNames=lookupCommonNames.get(oeisID, ()), description=' '.join(parseEntry(entry, 'N')), offset=parseOffset(entry), valuesKnown=valuesKnown, valueUnknown=max(valuesKnown) + 1)
 
 def _makeMetadataOEISidTriangle(oeisID: OEISid, rowLength: Callable[[int], int], rowStart: int, columnStart: int) -> MetadataOEISidTriangle:

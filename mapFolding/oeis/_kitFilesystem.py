@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from functools import partial
-from humpy_cytoolz import first, juxt, merge_with
+from humpyToolz import first, juxt, merge_with
 from itertools import chain, filterfalse, repeat
 from mapFolding.kitFilesystem import filterPathAbsent, makePathFilename, readText, writeText
 from mapFolding.oeis import format_bFile
