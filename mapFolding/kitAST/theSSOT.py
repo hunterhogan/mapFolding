@@ -263,25 +263,57 @@ defaultOEIS: Default = deepcopy(default)
 
 The label `byFormula` names the formula module, `samples` the module and variable of the stored
 values that the tests read, `testsByFormula` the tests of the formulas, and `testsTriangle` the
-tests of the triangle relations.
+tests of the triangle relations. The label `export` names the package that receives the exported
+triangle functions, `triangles` their module, and `exportTests` the module of their tests. Each
+logical path whose label begins with `source` names a module that the export parses, and
+`exportBFile` names the class of the receiving package that reads a b-file.
 """
 defaultOEIS['function'].update({
-	'testsByFormula': 'test_byFormula'
+	'formatOEISid': 'formatOEISid'
+	, 'getMetadataTriangle': 'getMetadataTriangle'
+	, 'getTriangle': 'getTriangle'
+	, 'getTriangleCells': 'getTriangleCells'
+	, 'getTriangleDiagonal': 'getTriangleDiagonal'
+	, 'halfRoundedUp': '_halfRoundedUp'
+	, 'makeCoordinatesRow': '_makeCoordinatesRow'
+	, 'makeLookupDiagonal': 'makeLookupDiagonal'
+	, 'makeMetadataTriangle': '_makeMetadataOEISidTriangle'
+	, 'makeTriangle': 'makeTriangle'
+	, 'testsByFormula': 'test_byFormula'
 	, 'testsTriangle': 'test_relationsTriangle'
 })
 defaultOEIS['logicalPath'].update({
 	'byFormula': 'oeis'
+	, 'export': 'oeis_tools'
 	, 'samples': 'tests.dataSamples'
+	, 'sourceBeDRY': 'oeis._beDRY'
+	, 'sourceConftest': 'tests.conftest'
+	, 'sourceDataBaskets': 'oeis._dataBaskets'
+	, 'sourceDataStructures': 'dataStructures'
+	, 'sourceMetadata': 'oeis._metadata'
+	, 'sourceOEIS': 'oeis'
+	, 'sourceSamplesTriangles': 'tests.dataSamples.triangles'
+	, 'sourceTestsDataStructures': 'tests.test_dataStructures'
+	, 'sourceTestsOEIS': 'tests.test_oeis'
+	, 'sourceTypes': 'theTypes'
 	, 'tests': 'tests'
 })
 defaultOEIS['module'].update({
 	'byFormula': 'byFormula'
+	, 'exportTests': 'test_triangles'
+	, 'triangles': 'triangles'
 	, 'samples': 'oeis'
 	, 'testsByFormula': 'test_byFormula'
 	, 'testsTriangle': 'test_relationsTriangle'
 })
 defaultOEIS['variable'].update({
-	'samples': 'lookupValues'
+	'bFile': 'bFile'
+	, 'dictionaryTriangle': 'dictionaryTriangle'
+	, 'exportBFile': 'BFile'
+	, 'metadata': 'metadata'
+	, 'offset': 'offset'
+	, 'samples': 'lookupValues'
+	, 'valuesKnown': 'valuesKnown'
 })
 
 lookupMapFoldingEstimates: Final[dict[tuple[int, ...], int]] = {
