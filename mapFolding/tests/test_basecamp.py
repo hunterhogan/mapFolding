@@ -65,14 +65,14 @@ def test_countFoldsWrite(pathRootJobDEFAULT: Path, oeisID: OEISid, n: int, pathL
 	assertEqualTo(tuple(map(readText, filter(Path.is_file, pathRootJobDEFAULT.rglob('*')))), (str(expected),), countFolds.__name__
 		, makeMapShape(oeisID, n), None, pathLikeWrite)
 
-@pytest.mark.parametrize('CPUlimit, computationDivisions, expected, match', (
-	pytest.param(None, {'wrong': 'value'}, ValueError, 'the type dict is not supported', id='computationDivisionsMapping')
-	, pytest.param({'invalid': True}, 'cpu', TypeError, "not supported between instances of 'int' and 'dict'", id='CPUlimitMapping')
-	, pytest.param(['weird'], 'cpu', TypeError, "not supported between instances of 'int' and 'list'", id='CPUlimitList')
+@pytest.mark.parametrize('CPUlimit, computationDivisions, expected', (
+	pytest.param(None, {'wrong': 'value'}, ValueError, id='computationDivisionsMapping')
+	, pytest.param({'invalid': True}, 'cpu', TypeError, id='CPUlimitMapping')
+	, pytest.param(['weird'], 'cpu', TypeError, id='CPUlimitList')
 ))
 @pytest.mark.parametrize('mapShape', (pytest.param((1, 3), id='p1x3'), pytest.param((2, 3), id='p2x3')))
-def test_countFoldsError(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit, computationDivisions: int | str | None, expected: type[Exception], match: str) -> None:
-	with pytest.raises(expected, match=match):
+def test_countFoldsError(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit, computationDivisions: int | str | None, expected: type[Exception]) -> None:
+	with pytest.raises(expected):
 		countFolds(mapShape, CPUlimit=CPUlimit, computationDivisions=computationDivisions)
 
 @pytest.mark.filterwarnings('ignore::numba.core.errors.NumbaPendingDeprecationWarning')

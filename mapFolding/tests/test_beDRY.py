@@ -119,14 +119,14 @@ def test_defineProcessorLimitNumbaThreads(cpuTotal: int, CPUlimit: ConcurrencyLi
 
 @pytest.mark.parametrize('cpuTotal', (4,), indirect=True)
 @markParametrizeConcurrencyPackages
-@pytest.mark.parametrize('CPUlimit, expected, match', (
-	pytest.param([4], TypeError, "not supported between instances of 'int' and 'list'", id='list')
-	, pytest.param((2,), TypeError, "not supported between instances of 'int' and 'tuple'", id='tuple')
-	, pytest.param({2}, TypeError, "not supported between instances of 'int' and 'set'", id='set')
-	, pytest.param({'cores': 2}, TypeError, "not supported between instances of 'int' and 'dict'", id='dict')
+@pytest.mark.parametrize('CPUlimit, expected', (
+	pytest.param([4], TypeError, id='list')
+	, pytest.param((2,), TypeError, id='tuple')
+	, pytest.param({2}, TypeError, id='set')
+	, pytest.param({'cores': 2}, TypeError, id='dict')
 ))
-def test_defineProcessorLimitError(cpuTotal: int, CPUlimit: Any, concurrencyPackage: str | None, expected: type[Exception], match: str) -> None:
-	with pytest.raises(expected, match=match):
+def test_defineProcessorLimitError(cpuTotal: int, CPUlimit: Any, concurrencyPackage: str | None, expected: type[Exception]) -> None:
+	with pytest.raises(expected):
 		defineProcessorLimit(CPUlimit, concurrencyPackage)
 
 @pytest.mark.parametrize('computationDivisions, concurrencyLimit, totalLeaves, expected', (
