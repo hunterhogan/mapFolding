@@ -75,7 +75,6 @@ def test_validateMapShapeError(mapShape: Sequence[Any], expected: type[Exception
 		validateMapShape(mapShape)
 
 #=SIN= Type-checker suppression: `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime through `globals()`, so its type is unknown.
-markNumbaThreadsFewerThan2: pytest.MarkDecorator = pytest.mark.skipif(NUMBA_NUM_THREADS < 2, reason='Numba has 1 thread, so no limit is below the total.')
 markNumbaThreadsFewerThan3: pytest.MarkDecorator = pytest.mark.skipif(NUMBA_NUM_THREADS < 3, reason='Numba has fewer than 3 threads.')
 
 markParametrizeConcurrencyPackages: pytest.MarkDecorator = pytest.mark.parametrize('concurrencyPackage', (
@@ -120,7 +119,7 @@ def test_defineProcessorLimitNumbaThreads(cpuTotal: int, CPUlimit: ConcurrencyLi
 	defineProcessorLimit(CPUlimit, 'numba')
 	assertEqualTo(get_num_threads(), expected, defineProcessorLimit.__name__, CPUlimit, 'numba')
 
-@markNumbaThreadsFewerThan2
+@pytest.mark.skipif(NUMBA_NUM_THREADS < 2, reason='Numba has 1 thread, so no limit is below the total.')
 @pytest.mark.parametrize('cpuTotal', (3,), indirect=True)
 @pytest.mark.parametrize('concurrencyPackage', (
 	pytest.param(None, id='None')
