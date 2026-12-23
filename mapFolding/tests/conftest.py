@@ -50,7 +50,7 @@ collect_ignore: list[str] = []
 
 (AI generated docstring)
 """
-if find_spec('astToolFactory') is None:
+if find_spec('pydantic') is None:
 	collect_ignore.append('test_exportFunctions.py')
 
 @pytest.fixture

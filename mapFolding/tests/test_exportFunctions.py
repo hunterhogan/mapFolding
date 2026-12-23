@@ -2,7 +2,7 @@
 
 (AI generated docstring)
 
-The dependency group `testing` does not install the group `export`, so without astToolFactory, `conftest.py` excludes this module.
+The dependency group `testing` does not install the group `export`, so without pydantic, `conftest.py` excludes this module.
 `ast.unparse` formats every expected source of a transformation of syntax.
 """
 from __future__ import annotations

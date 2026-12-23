@@ -40,6 +40,7 @@ classifiers = [
 ]
 scripts = { OEIS_for_n = "mapFolding.oeis:OEIS_for_n", getOEISids = "mapFolding.oeis:getOEISids" }
 dependencies = [
+  "Z0Z_tools>=5.0.0",
   "anyascii>=0.3.3",
   "astToolkit>=0.17.1",
   "dulwich>=1.2.21",
@@ -84,7 +85,7 @@ Repository = "https://github.com/hunterhogan/mapFolding.git"
 
 [dependency-groups]
 development = ["ipykernel>=6.30.1", "ipywidgets>=8.1.7", "matplotlib>=3.10.6", "memray>=1.18.0; sys_platform == 'linux'", "numba_progress @ git+https://github.com/hunterhogan/numba-progress@add-type-stubs", "py-spy>=0.4.1", "pytest-cov>=7.0.0"]
-export = ["astToolFactory @ git+https://github.com/hunterhogan/astToolFactory", "black>=26.1.0", "pydantic>=2.12.0"]  # `mapFolding.kitAST.oeis._exportFunctions` needs astToolFactory, which is not on PyPI, so this cannot be an extra.
+export = ["black>=26.1.0", "pydantic>=2.12.0"]
 mcp = ["mcp<2", "polars-mcp>=0.2.1"]  # polars-mcp imports the MCP SDK 1.x FastMCP API.
 stubs = ["gmpy2-stubs>=2.2.1.5", "pandas-stubs>=2.3.2.250926", "types-tqdm>=4.67.0.20250809"]
 testing = ["mapFolding[testing]", "polars>=1.44.2", "pytest-env>=1.1.5"]
@@ -377,7 +378,7 @@ filenameCitationDOTcff = "CITATION.cff"
 pathFilenameCitationSSOT = "citations/CITATION.cff"
 
 [tool.deptry]
-per_rule_ignores = { DEP001 = ["astToolFactory"], DEP004 = ["black", "pydantic"] }  # The dependency group `export`.
+per_rule_ignores = { DEP004 = ["black", "pydantic"] }  # The dependency group `export`.
 
 [tool.wheelTest]
-modulesOptional = { "mapFolding.algorithms.matrixMeandersPandas" = "pandas", "mapFolding.algorithms.matrixMeandersPolars" = "polars", "mapFolding.kitAST.linux" = "lief", "mapFolding.kitAST.oeis._exportFunctions" = "astToolFactory", "mapFolding.kitAST.oeis._exportSettings" = "astToolFactory", "mapFolding.synthesized.matrixMeanders.prunePandas" = "pandas" }
+modulesOptional = { "mapFolding.algorithms.matrixMeandersPandas" = "pandas", "mapFolding.algorithms.matrixMeandersPolars" = "polars", "mapFolding.kitAST.linux" = "lief", "mapFolding.kitAST.oeis._exportFunctions" = "pydantic", "mapFolding.synthesized.matrixMeanders.prunePandas" = "pandas" }

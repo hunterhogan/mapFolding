@@ -24,11 +24,11 @@ Variables
 """
 from __future__ import annotations
 
-from astToolFactory import ManufacturedPackageSettings
 from copy import deepcopy
 from mapFolding.kitAST.theSSOT import default
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 from typing import Final, TYPE_CHECKING
+from Z0Z_tools.documentation import DocstringSettings
 
 if TYPE_CHECKING:
 	from hunterMakesPy import Parameters_writePython
@@ -83,5 +83,5 @@ headerExport: Final[str] = """\
 """
 """Comments that begin each file of the receiving package. An AST has no comments."""
 
-settingsExport = ManufacturedPackageSettings('oeis_tools', Path('/clones/oeis-tools/src/oeis_tools'), docstringIndentation='    ', docstringWidth=72)
+settingsExport: DocstringSettings = DocstringSettings(docstringIndentation='    ', docstringWidth=72)
 """Settings of the receiving package for `astToolFactory.documentation.wrapDocstring`."""
