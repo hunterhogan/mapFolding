@@ -33,7 +33,6 @@ from __future__ import annotations
 from ast import literal_eval
 from astToolkit import Be, DOT, IfThis, Make, NodeTourist
 from astToolkit.filesystem import parsePathFilename2astModule
-from humpy_cytoolz import unique
 from hunterMakesPy import raiseIfNone
 from itertools import filterfalse, repeat, starmap
 from mapFolding.kitAST import IngredientsFunction, IngredientsModule, resolvePathFilenameModule, toDisk
@@ -42,6 +41,7 @@ from mapFolding.kitAST.oeis._parametersTest import makeIdentifier_f
 from mapFolding.kitAST.paths import getLogicalPath
 from mapFolding.kitAST.theSSOT import defaultOEIS
 from mapFolding.oeis import getValuesKnown, settingsOEIS
+from more_itertools import unique_everseen
 from pathlib import Path
 from sympy import Add, Integer, Mul, Pow, Rational
 from sympy.core.function import AppliedUndef
@@ -344,7 +344,7 @@ def makeSamples(boxOfReferences: Iterable[形Reference], identifiers: Default | 
 	if Path(pathFilename).exists():
 		lookupSamples = literal_eval(raiseIfNone(NodeTourist(Be.AnnAssign.targetIs(IfThis.isNameIdentifier(名Samples)), DOT.value
 			).captureLastMatch(parsePathFilename2astModule(pathFilename))))
-	boxOfMissing: tuple[形Reference, ...] = tuple(unique(filterfalse(lookupSamples.__contains__, boxOfReferences)))
+	boxOfMissing: tuple[形Reference, ...] = tuple(unique_everseen(filterfalse(lookupSamples.__contains__, boxOfReferences)))
 	lookupSamples.update(zip(boxOfMissing, starmap(getValueKnown, boxOfMissing), strict=True))
 
 	ingredientsModule = IngredientsModule()

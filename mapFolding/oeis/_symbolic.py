@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from functools import cache, partial
-from humpy_cytoolz import compose_left, flip, juxt, pluck, unique
+from humpyToolz import compose_left, flip, juxt, pluck
 from itertools import chain, compress, filterfalse, starmap
 from mapFolding.dataStructures import locateIndex, locateRow
 from mapFolding.oeis import (
 	boxOfRelations, getMetadata, getTriangle, getTriangleCells, getValuesKnown, OEISid, settingsOEIS, updateValuesKnown)
 from mapFolding.oeis._metadata import dictionaryTriangle, getMetadataTriangle
+from more_itertools import unique_everseen
 from operator import attrgetter, is_not, itemgetter, methodcaller
 from sympy import (
 	And, Basic, ceiling, Dummy, Eq, Equality, Expr, FiniteSet, floor, fraction, Ge, Integer, Le, Mod, Piecewise, piecewise_fold, Poly, roots,
@@ -288,7 +289,8 @@ def solveValuesUnknown() -> tuple[tuple[OEISid, int, int], ...]:
 	boxOfSequences: tuple[type[AppliedUndef], ...] = tuple(filter(Tuple(*pluck(0, boxOfRelations)).has
 		, filterfalse(compose_left(settingsOEIS.lookupID.__getitem__, makeOEISidCalculable().__contains__), settingsOEIS.lookupSymbolic.values())))
 	boxOfEquations: dict[Boolean, None] = dict.fromkeys(chain.from_iterable(map(bindValueUnknown, tqdm(boxOfSequences, leave=False, unit='sequence'))))
-	return tuple(unique(filter(None, map(solveValueUnknown, tqdm(boxOfEquations, leave=False, unit='equation'))), key=itemgetter(0, 1)))
+	return tuple(unique_everseen(filter(None, map(solveValueUnknown, tqdm(boxOfEquations, leave=False, unit='equation')))
+		, key=itemgetter(0, 1)))
 
 def valueNext吗(term: tuple[OEISid, int, int]) -> bool:
 	oeisID, index, _value = term

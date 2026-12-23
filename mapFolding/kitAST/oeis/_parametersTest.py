@@ -74,7 +74,7 @@ from __future__ import annotations
 
 from collections import deque
 from functools import partial
-from humpy_cytoolz import compose_left, first, groupby as toolz_groupby, unique
+from humpyToolz import compose_left, first, groupby as toolz_groupby
 from hunterMakesPy import raiseIfNone
 from itertools import chain, count, filterfalse, product as CartesianProduct, repeat, starmap
 from mapFolding.kitAST.oeis._byFormula import make_f
@@ -82,6 +82,7 @@ from mapFolding.kitAST.oeis._formulaDefault import formulaApplies吗, formulaTri
 from mapFolding.oeis import (
 	boxOfOEISidTriangle, boxOfRelations, callStored吗, getMetadata, getOEISid, getValuesKnown, makeIndicesCall, makeInstancesRelation,
 	makeTermLast, settingsOEIS)
+from more_itertools import unique_everseen
 from operator import eq, itemgetter
 from sympy import Equality, Expr, Integer, oo, Range, Sum, true
 from sympy.core.function import AppliedUndef
@@ -329,7 +330,7 @@ def makeParametersFormulaSequence(oeisID: OEISid, boxOfSolutions: tuple[形Solut
 	"""
 	offset: int = getMetadata(oeisID)['offset']
 	boxOfIndices: tuple[int, ...] = tuple(filter(getValuesKnown(oeisID).__contains__
-		, unique((*range(offset, offset + countIndicesFirst), *boxOfIndicesLarge))))
+		, unique_everseen((*range(offset, offset + countIndicesFirst), *boxOfIndicesLarge))))
 	boxOfSelectors: tuple[str | None, ...] = (*filter(None, map(itemgetter(0), boxOfSolutions)), None)
 	return chain(CartesianProduct((oeisID,), boxOfIndices, boxOfSelectors)
 		, chain.from_iterable(map(partial(makeParametersFormulaTriangle, oeisID)
@@ -346,7 +347,7 @@ def makeParametersFormula(lookupSolutions: dict[OEISid, tuple[形Solution, ...]]
 	message: str = 'I am selecting formula test parameters'
 	with tqdm(lookupSolutions.items(), desc=message, leave=False, unit='sequence') as statusBar:
 		boxOfParameters: Iterator[形ParameterFormula] = chain.from_iterable(starmap(makeParametersFormulaSequence, statusBar))
-		return tuple(filter(partial(formulaBounded吗, lookupSolutions, makeLookupDefault(lookupSolutions)), unique(boxOfParameters)))
+		return tuple(filter(partial(formulaBounded吗, lookupSolutions, makeLookupDefault(lookupSolutions)), unique_everseen(boxOfParameters)))
 
 def makeIdentifier_f(f: str | None) -> str:
 	"""Make the formula selector's contribution to a pytest parameter ID.

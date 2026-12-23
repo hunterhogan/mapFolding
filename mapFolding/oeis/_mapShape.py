@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from functools import partial
-from humpy_cytoolz import keymap, merge
+from humpyToolz import mapKey, merge
 from mapFolding.oeis import getValuesKnown, settingsOEIS
 from mapFolding.oeis._metadata import dictionaryOEIS
 from more_itertools import loops
@@ -70,7 +70,7 @@ def makeLookupTotalFoldsKnown() -> dict[tuple[int, ...], int]:
 	Only registered map-folding sequences contribute values. `A007822`, which counts symmetric
 	foldings, is excluded. This function does not filter retrieval sentinels before shape conversion.
 	"""
-	return merge(*[keymap(partial(makeMapShape, oeisID), getValuesKnown(oeisID)) for oeisID in settingsOEIS.boxOfIDsMapFolding])
+	return merge(*[mapKey(partial(makeMapShape, oeisID), getValuesKnown(oeisID)) for oeisID in settingsOEIS.boxOfIDsMapFolding])
 
 def makeMapShape(oeisID: LiteralString | Literal['A000136', 'A001415', 'A001416', 'A001417', 'A195646', 'A001418', 'A007822'], n: int) -> tuple[int, ...]:
 	"""Convert a supported OEIS sequence identifier and index to map dimensions.

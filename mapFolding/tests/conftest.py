@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from contextlib import ExitStack
 from functools import partial
-from humpy_cytoolz import compose_left, valfilter
+from humpyToolz import compose_left, filterValue
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.parseParameters import defineConcurrencyLimit
 from importlib.metadata import packages_distributions, requires
@@ -201,4 +201,4 @@ def commandImport(extra: str, pytestconfig: pytest.Config) -> list[str]:
 			boxOfPending.update(set(CartesianProduct(requires(requirement.name) or (), ('', *requirement.extras))) - boxOfRequirement)
 	return [sys.executable, '-X', 'utf8', str(settingsPackage.pathPackage / 'tests' / 'importModules.py')
 		, str(settingsPackage.pathPackage.parent), settingsPackage.identifierPackage
-		, *valfilter(compose_left(partial(map, canonicalize_name), boxOfDistribution.isdisjoint), packages_distributions())]
+		, *filterValue(compose_left(partial(map, canonicalize_name), boxOfDistribution.isdisjoint), packages_distributions())]
