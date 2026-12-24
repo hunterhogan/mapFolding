@@ -31,7 +31,8 @@ class MapFoldingPackageSettings(PackageSettings):
 
 	You can use this class to extend `hunterMakesPy.PackageSettings` with settings required by
 	folding computations. Construction resolves package metadata through the inherited initializer
-	and derives the bundled sample-data directory.
+	and derives each data directory that you do not supply. Each entry below is also a parameter of
+	the constructor.
 
 	Attributes
 	----------
@@ -40,23 +41,26 @@ class MapFoldingPackageSettings(PackageSettings):
 	pathPackage : Path
 		Package directory resolved by the inherited initialization when the default path is supplied.
 	identifierPackage : str = ''
-		Package name resolved by the inherited initialization when a fallback is supplied.
-	fileExtension : str = '.py'
-		Default extension for package source files.
+		Package name. When you omit `identifierPackage`, the inherited initialization resolves the
+		name.
+	fileExtension : str
+		Default extension for package source files. When you omit `fileExtension`,
+		`hunterMakesPy.PackageSettings` selects the extension, which is `'.py'` for mapFolding.
 	concurrencyPackage : str = 'multiprocessing'
 		Default backend label for processor-limit resolution.
 	pathDataSamples : Path
-		Derived directory `pathPackage / 'tests' / 'dataSamples'`. Initialization does not create
-		the directory.
+		Directory of the sample data. The default is `pathPackage / 'tests' / 'dataSamples'`.
+		Initialization does not create the directory.
 	pathDataRoot : Path
 		Directory that holds the local copy of each data repository. The default is `C:/data` on
-		Hunter's Windows computer and the user-data directory of `identifierPackage` elsewhere.
-		Initialization does not create the directory.
+		Hunter's Windows computer and the user-data directory of `mapFolding` elsewhere. The default
+		does not depend on `identifierPackage`, so packages that build on mapFolding share one local
+		copy. Initialization does not create the directory.
 	repo_idAlbum : str = 'hunterhogan/mapFoldingAlbums'
 		Hugging Face dataset repository of the albums and of the semi-meander permutations.
 	pathAlbum : Path
-		Local copy of `repo_idAlbum`, shared by the readers and writers of its files. The directory
-		is `pathDataRoot` joined with the name of the repository.
+		Local copy of `repo_idAlbum`, shared by the readers and writers of its files. The default is
+		`getPathRepository(repo_idAlbum)`.
 
 	Examples
 	--------
@@ -118,6 +122,20 @@ class MapFoldingPackageSettings(PackageSettings):
 		"""Locate the local copy of the data repository `repo_id` in `pathDataRoot`.
 
 		(AI generated docstring)
+
+		You can use this method to get the same directory for a data repository wherever you read or
+		write its files. The method does not create the directory.
+
+		Parameters
+		----------
+		repo_id : str
+			Dataset repository in the form `'owner/name'`.
+
+		Returns
+		-------
+		pathRepository : Path
+			`pathDataRoot` joined with the name of the repository, without the owner. Repositories
+			that have the same name and different owners therefore share one directory.
 		"""
 		return self.pathDataRoot / PurePosixPath(repo_id).name
 
