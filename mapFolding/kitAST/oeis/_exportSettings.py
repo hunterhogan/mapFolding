@@ -20,7 +20,7 @@ Variables
 	headerExport
 		Comments that begin each file of the receiving package.
 	settingsExport
-		Settings of the receiving package for `astToolFactory.documentation.wrapDocstring`.
+		Settings of the receiving package for `Z0Z_tools.documentation.wrapDocstring`.
 """
 from __future__ import annotations
 
@@ -84,4 +84,4 @@ headerExport: Final[str] = """\
 """Comments that begin each file of the receiving package. An AST has no comments."""
 
 settingsExport: DocstringSettings = DocstringSettings(docstringIndentation='    ', docstringWidth=72)
-"""Settings of the receiving package for `astToolFactory.documentation.wrapDocstring`."""
+"""Settings of the receiving package for `Z0Z_tools.documentation.wrapDocstring`."""

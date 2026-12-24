@@ -50,7 +50,10 @@ def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path | None 
 		Path of the file relative to the root of the repository.
 	pathRepository : Path
 		Directory of the local copy. A download creates the directory when the directory is absent.
-	repo_id : str
+		When you omit `pathRepository` and `repo_id`, the directory is
+		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.getPathRepository(repo_id)`.
+	repo_id : str = settingsPackage.repo_idAlbum
 		Dataset repository in the form `'owner/name'`.
 
 	Returns
@@ -73,7 +76,9 @@ def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path | None 
 	-----------------
 	This function propagates `huggingface_hub.errors.EntryNotFoundError` if neither the local copy
 	nor the repository has the file, or if the local copy lacks the file and Hugging Face is
-	unavailable.
+	unavailable. If the local copy lacks the file and Hugging Face answers that the repository does
+	not exist, or that your account cannot read the repository, this function propagates
+	`huggingface_hub.errors.RepositoryNotFoundError`.
 
 	Examples
 	--------
@@ -103,7 +108,10 @@ def locatePathFAILearly(relativePath: PurePosixPath, pathRepository: Path | None
 		Path of the file relative to the root of the repository.
 	pathRepository : Path
 		Directory of the local copy. This function does not create the directory.
-	repo_id : str
+		When you omit `pathRepository` and `repo_id`, the directory is
+		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.getPathRepository(repo_id)`.
+	repo_id : str = settingsPackage.repo_idAlbum
 		Dataset repository in the form `'owner/name'`.
 
 	Returns
@@ -120,6 +128,11 @@ def locatePathFAILearly(relativePath: PurePosixPath, pathRepository: Path | None
 	--------
 	`pathExists吗`
 		Test for the file and learn how offline mode and connection failures affect the test.
+
+	Repository Failures
+	-------------------
+	If `pathExists吗` asks Hugging Face about a repository that does not exist, or that your account
+	cannot read, this function propagates `huggingface_hub.errors.RepositoryNotFoundError`.
 
 	Examples
 	--------
@@ -142,15 +155,18 @@ def pathExists吗(relativePath: PurePosixPath, pathRepository: Path | None = Non
 	(AI generated docstring)
 
 	You can use this function before computing a file. The function does not download the file, and
-	it asks Hugging Face only when the local copy lacks the file.
+	it asks Hugging Face only when the local copy lacks the file. A directory at `relativePath`
+	also counts.
 
 	Parameters
 	----------
 	relativePath : PurePosixPath
 		Path of the file relative to the root of the repository.
 	pathRepository : Path
-		Directory of the local copy.
-	repo_id : str
+		Directory of the local copy. When you omit `pathRepository` and `repo_id`, the directory is
+		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.getPathRepository(repo_id)`.
+	repo_id : str = settingsPackage.repo_idAlbum
 		Dataset repository in the form `'owner/name'`.
 
 	Returns
@@ -167,7 +183,9 @@ def pathExists吗(relativePath: PurePosixPath, pathRepository: Path | None = Non
 	------------
 	If you set the environment variable `HF_HUB_OFFLINE` to `1`, the result describes only the local
 	copy. Otherwise, a connection failure propagates, because an unavailable repository does not
-	prove that the file is absent.
+	prove that the file is absent. If this function asks Hugging Face about a repository that does
+	not exist, or that your account cannot read, this function propagates
+	`huggingface_hub.errors.RepositoryNotFoundError`.
 	"""
 	pathRepository, repo_id = _getRepository(pathRepository, repo_id)
 	return ((pathRepository / relativePath).exists()
@@ -187,10 +205,12 @@ def uploadPaths(boxOfRelativePath: Iterable[PurePosixPath], pathRepository: Path
 	boxOfRelativePath : Iterable[PurePosixPath]
 		Paths of existing files relative to both `pathRepository` and the root of the repository.
 	pathRepository : Path
-		Directory of the local copy.
-	repo_id : str
+		Directory of the local copy. When you omit `pathRepository` and `repo_id`, the directory is
+		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.getPathRepository(repo_id)`.
+	repo_id : str = settingsPackage.repo_idAlbum
 		Existing dataset repository in the form `'owner/name'`.
-	commit_message : str
+	commit_message : str = 'Update data'
 		Summary of the commit.
 
 	Returns
