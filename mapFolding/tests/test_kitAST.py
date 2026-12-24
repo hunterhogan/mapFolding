@@ -8,8 +8,8 @@ from __future__ import annotations
 from astToolkit import Make
 from collections import Counter
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, removeFunctionDef, renameFunctionDef,
-	renameName)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, removeDocstringModule, removeFunctionDef,
+	renameFunctionDef, renameName, setDatatypeViaImport, Settings形)
 from mapFolding.kitAST.mapFolding.makeModules import makeModulesMapFolding
 from mapFolding.kitAST.mapFoldingSymmetric.makeModules import makeModulesFoldsSymmetric
 from mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous import makeModulesFoldsSymmetricAsynchronous
@@ -61,6 +61,27 @@ def test_LedgerOfImportsExtractImports(source: str, expectedBody: str, expectedI
 	assertEqualTo(ast.unparse(astModule), expectedBody, LedgerOfImports.extractImports.__name__, source)
 	assertEqualTo(Counter(map(ast.unparse, ledger.makeList_ast())), expectedImports, LedgerOfImports.extractImports.__name__, source)
 
+@pytest.mark.parametrize('dotModule, name, asName, expected', (
+	pytest.param('coop', None, None, Counter(('from barn import hen', 'import numpy')), id='module'),
+	pytest.param('coop', 'hen', None, Counter(('from barn import hen', 'from coop import chicken as rooster, egg, rooster as hen', 'import numpy'))
+		, id='name'),
+	pytest.param('coop', 'rooster', None, Counter(('from barn import hen', 'from coop import chicken as rooster, egg, hen, rooster as hen'
+		, 'import numpy')), id='nameHasAlias'),
+	pytest.param('coop', 'rooster', 'hen', Counter(('from barn import hen', 'from coop import chicken as rooster, egg, hen', 'import numpy'))
+		, id='nameAndAlias'),
+	pytest.param('coop', None, 'hen', Counter(('from barn import hen', 'from coop import chicken as rooster, egg', 'import numpy')), id='alias'),
+	pytest.param('numpy', None, None, Counter(('from barn import hen', 'from coop import chicken as rooster, egg, hen, rooster as hen'))
+		, id='moduleImport'),
+))
+def test_LedgerOfImportsRemoveImportFrom(dotModule: str, name: str | None, asName: str | None, expected: Counter[str]) -> None:
+	"""`name` without `asName` keeps an import that has an alias, and `asName` without `name` removes each import that binds `asName`.
+
+	(AI generated docstring)
+	"""
+	ledger = LedgerOfImports(ast.parse('from barn import hen\nfrom coop import chicken as rooster, egg, hen, rooster as hen\nimport numpy'))
+	ledger.removeImportFrom(dotModule, name, asName)
+	assertEqualTo(Counter(map(ast.unparse, ledger.makeList_ast())), expected, LedgerOfImports.removeImportFrom.__name__, dotModule, name, asName)
+
 @pytest.mark.parametrize('identifier, expectedFunctionDef, expectedImports', (
 	pytest.param('chicken', 'def chicken(egg: Path):\n    import math\n    return deque((math.pi, egg))', Counter((
 		'from __future__ import annotations', 'from collections import deque', 'from typing import TYPE_CHECKING', 'import numpy'
@@ -101,6 +122,17 @@ def test_IngredientsModuleTypeIgnores(source: str) -> None:
 	ingredientsModule.appendPrologue(ast.parse(source, type_comments=True))
 	assertEqualTo(len(ingredientsModule.type_ignores), len(ingredientsModule.type_ignores), 'IngredientsModule.type_ignores', source)
 
+@pytest.mark.parametrize('source, expected', (
+	pytest.param('"""Raise chickens."""\nchicken = 13', 'chicken = 13', id='docstring'),
+	pytest.param("chicken = 13\n'hen'", "chicken = 13\n'hen'", id='stringNotFirst'),
+	pytest.param('13\nchicken = 13', '13\nchicken = 13', id='integerFirst'),
+	pytest.param('def hen():\n    """Lay an egg."""', 'def hen():\n    """Lay an egg."""', id='docstringFunction'),
+))
+def test_removeDocstringModule(source: str, expected: str) -> None:
+	astModule: ast.Module = ast.parse(source)
+	removeDocstringModule(astModule)
+	assertEqualTo(ast.unparse(astModule), expected, removeDocstringModule.__name__, source)
+
 @pytest.mark.parametrize('identifier, expected', (
 	pytest.param('chicken', 'def coop():\n    return chicken', id='chicken'),
 	pytest.param('rooster', sourceFunctionsChicken, id='rooster'),
@@ -128,6 +160,24 @@ def test_renameName(identifier: str, identifierNew: str, expected: str) -> None:
 	renameName(identifier, identifierNew, astModule)
 	assertEqualTo(ast.unparse(astModule), expected, renameName.__name__, identifier, identifierNew)
 
+@pytest.mark.parametrize('source, boxOfSettings形, expected', (
+	pytest.param('from coop import egg, 形Chicken', [Settings形('形Chicken', 'numpy', 'uint8', '形Chicken')]
+		, Counter(('from coop import egg', 'from numpy import uint8 as 形Chicken')), id='typeAlias'),
+	pytest.param('from numpy import uint8 as 形Chicken', [Settings形('形Chicken', 'numpy', 'uint16', '形Chicken')]
+		, Counter(('from numpy import uint16 as 形Chicken',)), id='typeAliasAgain'),
+	pytest.param('from coop import 形Chicken, 形Hen', [Settings形('形Chicken', 'numpy', 'uint8', '形Chicken'), Settings形('形Hen', 'numba', 'uint16', '形Hen')]
+		, Counter(('from numba import uint16 as 形Hen', 'from numpy import uint8 as 形Chicken')), id='typeAliases'),
+))
+def test_setDatatypeViaImport(source: str, boxOfSettings形: list[Settings形], expected: Counter[str]) -> None:
+	"""The function and the module lose each import that binds the abstract name, and the function gains the import of the datatype.
+
+	(AI generated docstring)
+	"""
+	ingredientsFunction, ingredientsModule = setDatatypeViaImport(IngredientsFunction(Make.FunctionDef('hen'), LedgerOfImports(ast.parse(source)))
+		, IngredientsModule(imports=LedgerOfImports(ast.parse('from barn import 形Chicken\nimport numpy'))), boxOfSettings形)
+	assertEqualTo(Counter(map(ast.unparse, ingredientsFunction.imports.makeList_ast())), expected, setDatatypeViaImport.__name__, source, boxOfSettings形)
+	assertEqualTo([*map(ast.unparse, ingredientsModule.imports.makeList_ast())], ['import numpy'], setDatatypeViaImport.__name__, source, boxOfSettings形)
+
 @pytest.mark.parametrize('identifierPackage, logicalPathInfix, identifierModule, expected', (
 	pytest.param('mapFolding', 'kitAST.numba', ('makeJob',), 'mapFolding.kitAST.numba.makeJob', id='packageInfixModule'),
 	pytest.param(None, None, ('chicken',), 'chicken', id='moduleOnly'),
@@ -145,6 +195,16 @@ def test_getLogicalPath(identifierPackage: str | None, logicalPathInfix: str | N
 def test_getPathFilename(pathRoot: PurePath | None, logicalPathInfix: str | None, identifierModule: str, fileExtension: str, expected: PurePath) -> None:
 	assertEqualTo(makePathFilenameModule(pathRoot, logicalPathInfix, identifierModule, fileExtension), expected, makePathFilenameModule.__name__
 		, pathRoot, logicalPathInfix, identifierModule, fileExtension)
+
+@pytest.mark.parametrize('node, expected', (
+	pytest.param('chicken', True, id='inside'),
+	pytest.param('chick', True, id='equal'),
+	pytest.param('egg', False, id='absent'),
+	pytest.param(['chick'], False, id='listOfStr'),
+	pytest.param(13, False, id='integer'),
+))
+def test_IfThisIsStrContaining(node: object, expected: bool) -> None:
+	assert IfThis.isStrContaining('chick')(node) is expected, f'{IfThis.isStrContaining.__name__}(chick)({node!r}) is not {expected}.'
 
 @pytest.mark.parametrize('predicate, source, expected', (
 	pytest.param(IfThis.is0LessThanAttributeNamespaceIdentifier, '0 < state.leaf', True, id='is0LessThan-zeroLessThanLeaf'),

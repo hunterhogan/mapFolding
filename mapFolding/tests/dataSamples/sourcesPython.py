@@ -5,6 +5,23 @@ Consumers parse a text into a new tree before transforming it, and do not mutate
 """
 from __future__ import annotations
 
+sourceDocstringModule: str = '''"""Raise chickens."""
+from __future__ import annotations
+import numpy
+
+def chicken(egg):
+
+    def hen():
+        return numpy.sqrt(egg)
+    return hen()
+
+def hen(egg):
+    return egg'''
+"""A module docstring, an import from `__future__`, and a nested function and a module-level function that share the identifier `hen`.
+
+(AI generated docstring)
+"""
+
 sourceFunctionsChicken: str = """def chicken(egg):
     return chicken.feathers + rooster.chicken + egg
 
@@ -56,11 +73,18 @@ def addRows(rowNorth: list[int], rowSouth: list[int]) -> list[int]:
 def sumRow() -> int:
 	return sum(triangleHalf[4])
 
+def makeTriangleDense(rowTotal: int) -> list[range]:
+	triangleDense = [*map(range, range(rowTotal))]
+	return triangleDense
+
 def computeArea(radius: int) -> float:
 	return math.pi * radius ** 2'''
 """Functions that use a variable and a type alias of mapFolding, and a function, `computeArea`, that alone uses `math`.
 
 (AI generated docstring)
+
+`makeTriangleDense` has a local variable with the identifier of a variable in the module of `triangleHalf`, which this text does not
+import.
 
 Tabs indent this text, as in the modules of the package, so it is not in the format of `ast.unparse`.
 """
