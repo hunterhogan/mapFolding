@@ -202,6 +202,14 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	For sequence index `n`, supply strip dimensions `(1, 2 * n)`. The algorithm uses this even strip
 	shape although the sequence describes symmetric foldings of an odd-length strip.
 
+	Restricted Flows
+	----------------
+	The `'theorem2…'`, `'pruneTheorem2…'`, and `'matrixAxis…'` flows accept only a strip with an even
+	number of leaves, such as `(1, 2 * n)`. The Theorem 2 flows count one of two groups of foldings,
+	and the groups have equal sizes only for a strip. The `'matrixAxis…'` flows count symmetric
+	meanders, which correspond to the foldings of such a strip. `'algorithm'`, `'algorithmNumba'`,
+	`'asynchronous'`, and `'prune'` accept every map.
+
 	Output Files
 	------------
 	`mapFolding.kitFilesystem.saveTotalFAILearly` leaves a test file before counting.
@@ -215,7 +223,7 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	flow : LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'theorem2', 'theorem2Numba', 'theorem2Trimmed', ''] = ''
 		Algorithm preference. `'asynchronous'` enables concurrent execution. Each named variant
 		selects the corresponding generated module. `'algorithm'`, the empty string, and
-		unrecognized values select the standard algorithm.
+		unrecognized values select the standard algorithm. See Restricted Flows.
 	pathLikeWrite : PathLike[str] | None = None
 		Optional output file or existing directory. `None` disables saving.
 	CPUlimit : ConcurrencyLimit = None
@@ -228,6 +236,12 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	-------
 	symmetricFolds : int
 		Number of foldings satisfying the rotational-symmetry constraint.
+
+	Raises
+	------
+	NotImplementedError
+		If `flow` is restricted and `mapShape` is not a strip with an even number of leaves. The
+		function raises the exception before it creates an output file.
 
 	Examples
 	--------
@@ -244,6 +258,19 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	"""
 	mapShape = validateMapShape(mapShape)
 
+	#================== Restricted flows ==========================================================
+
+	match flow:
+		case ('matrixAxisPileDeadEnd' | 'matrixAxisPileDeadEndOrbit' | 'matrixAxisStrip' | 'matrixAxisStripOrbit'
+			| 'pruneTheorem2' | 'pruneTheorem2Numba' | 'pruneTheorem2Trimmed' | 'theorem2' | 'theorem2Numba' | 'theorem2Trimmed'
+			) if max(mapShape) < getTotalLeaves(mapShape) or getTotalLeaves(mapShape) % 2:
+			message: str = (f"`{flow = }` is restricted to a strip with an even number of leaves, such as `mapShape` = (1, 2 * n), but I received "
+				f"`{mapShape = }`. This flow uses relations that are true only for such a strip, so it could return a wrong count. "
+				"`flow = 'algorithm'` counts every map.")
+			raise NotImplementedError(message)
+		case _:
+			pass
+
 	#================== memorialization instructions ==============================================
 
 	if pathLikeWrite is None:
@@ -259,16 +286,16 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 		totalFolds = doTheNeedful(StateMapFoldingSymmetric(mapShape), defineProcessorLimit(CPUlimit)).symmetricFolds
 	elif flow == 'matrixAxisStrip':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisStrip import doTheNeedful
-		totalFolds = doTheNeedful(StateMeandersAxis(mapShape[-1] // 2 - 1, 'strip')).totalMeanders
+		totalFolds = doTheNeedful(StateMeandersAxis(max(mapShape) // 2 - 1, 'strip')).totalMeanders
 	elif flow == 'matrixAxisStripOrbit':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisStripOrbit import doTheNeedful
-		totalFolds = doTheNeedful(StateMeandersAxis(mapShape[-1] // 2 - 1, 'strip')).totalMeanders
+		totalFolds = doTheNeedful(StateMeandersAxis(max(mapShape) // 2 - 1, 'strip')).totalMeanders
 	elif flow == 'matrixAxisPileDeadEnd':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisPileDeadEnd import doTheNeedful
-		totalFolds = doTheNeedful(StateMeandersAxis(mapShape[-1] // 2 - 1, 'pileDeadEnd')).totalMeanders
+		totalFolds = doTheNeedful(StateMeandersAxis(max(mapShape) // 2 - 1, 'pileDeadEnd')).totalMeanders
 	elif flow == 'matrixAxisPileDeadEndOrbit':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisPileDeadEndOrbit import doTheNeedful
-		totalFolds = doTheNeedful(StateMeandersAxis(mapShape[-1] // 2 - 1, 'pileDeadEnd')).totalMeanders
+		totalFolds = doTheNeedful(StateMeandersAxis(max(mapShape) // 2 - 1, 'pileDeadEnd')).totalMeanders
 	else:
 		match flow:
 			case 'algorithmNumba':
