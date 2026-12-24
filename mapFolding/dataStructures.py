@@ -54,7 +54,6 @@ from functools import partial
 from hunterMakesPy import inclusive
 from itertools import accumulate, chain, count, takewhile, tee
 from mapFolding.kitFilesystem import openFileTemporary
-from mapFolding.theTypes import 形NumPyTotalLeaves
 from more_itertools import split_into
 from numba import jit
 from numpy import dtype, memmap
@@ -63,8 +62,8 @@ import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
-	from mapFolding.theTypes import 形ArrayArcCode, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves2D, 形ArrayTotalLeaves3D, 形NumPyInteger, 形Triangle
-	from numpy import dtype as numpy_dtype, ndarray
+	from mapFolding.theTypes import 形Array1Dint64, 形Array2Dint64, 形ArrayArcCode, 形NumPyInteger, 形Triangle
+	from numpy import dtype as numpy_dtype, int64 as numpy_int64, ndarray
 	from types import EllipsisType
 	from typing import Any
 
@@ -226,7 +225,7 @@ def make_zeros(
 
 #======== Connection graphs ========================================================================
 
-def _makeConnectionGraph(mapShape: tuple[int, ...], totalLeaves: int) -> 形ArrayTotalLeaves3D:
+def _makeConnectionGraph(mapShape: tuple[int, ...], totalLeaves: int) -> ndarray[tuple[int, int, int], numpy_dtype[numpy_int64]]:
 	"""Implement connection graph generation for map folding.
 
 	Parameters
@@ -238,7 +237,7 @@ def _makeConnectionGraph(mapShape: tuple[int, ...], totalLeaves: int) -> 形Arra
 
 	Returns
 	-------
-	connectionGraph : 形ArrayTotalLeaves3D
+	connectionGraph : ndarray[tuple[int, int, int], numpy_dtype[numpy_int64]]
 		A 3D NumPy array with shape (`totalDimensions`, `totalLeaves`+1, `totalLeaves`+1) where each
 		entry [d,i,j] represents the leaf that would be connected to leaf j when inserting leaf i in
 		dimension d.
@@ -252,14 +251,14 @@ def _makeConnectionGraph(mapShape: tuple[int, ...], totalLeaves: int) -> 形Arra
 	rules, boundary conditions, and dimensional constraints.
 	"""
 	totalDimensions: int = len(mapShape)
-	cumulativeProduct: 形ArrayTotalLeaves1D = numpy.multiply.accumulate([1, *list(mapShape)], dtype=形NumPyTotalLeaves)
-	arrayDimensions: 形ArrayTotalLeaves1D = numpy.array(mapShape, dtype=形NumPyTotalLeaves)
-	coordinateSystem: 形ArrayTotalLeaves2D = numpy.zeros((totalDimensions, totalLeaves + 1), dtype=形NumPyTotalLeaves)
+	cumulativeProduct: 形Array1Dint64 = numpy.multiply.accumulate([1, *list(mapShape)], dtype=numpy.int64)
+	arrayDimensions: 形Array1Dint64 = numpy.array(mapShape, dtype=numpy.int64)
+	coordinateSystem: 形Array2Dint64 = numpy.zeros((totalDimensions, totalLeaves + 1), dtype=numpy.int64)
 	for 次Dimension in range(totalDimensions):
 		for leaf1ndex in range(1, totalLeaves + inclusive):
 			coordinateSystem[次Dimension, leaf1ndex] = (((leaf1ndex - 1) // cumulativeProduct[次Dimension]) % arrayDimensions[次Dimension] + 1)
 
-	connectionGraph: 形ArrayTotalLeaves3D = numpy.zeros((totalDimensions, totalLeaves + 1, totalLeaves + 1), dtype=形NumPyTotalLeaves)
+	connectionGraph: ndarray[tuple[int, int, int], numpy_dtype[numpy_int64]] = numpy.zeros((totalDimensions, totalLeaves + 1, totalLeaves + 1), dtype=numpy.int64)
 	for 次Dimension in range(totalDimensions):
 		for activeLeaf1ndex in range(1, totalLeaves + inclusive):
 			for connectee1ndex in range(1, activeLeaf1ndex + inclusive):
@@ -290,9 +289,8 @@ def makeConnectionGraph(
 	Graph Storage
 	-------------
 	The shape is `(len(mapShape), totalLeaves + 1, totalLeaves + 1)`. Leaf labels start at one.
-	Unused entries remain zero. Construction first uses `mapFolding.theTypes.形NumPyTotalLeaves`,
-	currently an unsigned 8-bit datatype, before casting to `datatype`. A wider output datatype
-	does not widen intermediate graph construction.
+	Unused entries remain zero. Construction uses 64-bit integers before casting to `datatype`, so
+	select a `datatype` that can hold `totalLeaves`.
 
 	Parameters
 	----------
@@ -320,8 +318,7 @@ def makeConnectionGraph(
 		```
 
 	"""
-	connectionGraph: 形ArrayTotalLeaves3D = _makeConnectionGraph(mapShape, totalLeaves)
-	return connectionGraph.astype(datatype)
+	return _makeConnectionGraph(mapShape, totalLeaves).astype(datatype)
 
 #======== Triangles ================================================================================
 
