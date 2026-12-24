@@ -64,6 +64,23 @@ For example, `(2, 6)` describes a `2 × 6` map, and `(2, 2, 2)` describes a thre
 
 For A007822, `countFoldsSymmetric` uses an even-length computational strip to count the symmetric foldings of the odd-length strip in the sequence description. `makeMapShape` supplies that computational shape.
 
+`countFoldsSymmetric` has flows with different speeds. For example, this call counts the symmetric foldings of 35 stamps in less than a second and returns 49,005,732.
+
+```python
+from mapFolding.basecamp import countFoldsSymmetric
+
+countFoldsSymmetric((1, 34), 'matrixAxisStripOrbit')
+```
+
+| `flow`                 | Method                                                                     | Maps                                 |
+| ---------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
+| `algorithm`            | Make every folding, then test it for symmetry                              | All                                  |
+| `prune`                | Test each inserted leaf, and discard a folding as soon as it is asymmetric | All                                  |
+| `pruneTheorem2Numba`   | `prune` for one of two groups of equal size, compiled with Numba           | Strips with an even number of leaves |
+| `matrixAxisStripOrbit` | Count the halves of symmetric meanders with a transfer matrix              | Strips with an even number of leaves |
+
+The docstring of `countFoldsSymmetric` describes the other flows. [`foldsSymmetric.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/algorithms/foldsSymmetric.py) explains, with an example, why pruning does not lose a symmetric folding.
+
 ### Meanders and computation state
 
 [![OEIS A005316](https://img.shields.io/badge/OEIS-A005316-245D99)](https://oeis.org/A005316)

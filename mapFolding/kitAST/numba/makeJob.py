@@ -10,9 +10,6 @@ Contents
 Functions
 	makeJobNumba
 		Write a specialized Numba counting job for an initialized map shape.
-Variables
-	boxOfSettings形
-		Access the fixed datatype substitutions used during job compilation.
 """
 from __future__ import annotations
 
@@ -46,7 +43,8 @@ def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **o
 	-----------------
 	Progress tracking enables `nogil` in a local copy of the compiler settings. Inferred local
 	types are supplied unless `parametersNumba` explicitly includes `locals`. Supplied mappings
-	and shared presets are unchanged. Datatype substitutions default to `boxOfSettings形`.
+	and shared presets are unchanged. The datatypes come from
+	`mapFolding.kitAST.RecipeJob.工boxOfSettings形`, which selects them for the map shape of `job`.
 
 	Parameters
 	----------
@@ -57,7 +55,8 @@ def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **o
 	**override : Unpack[DefaultOverride]
 		`useNumbaProgressBar` defaults to `True`; `parametersNumba` defaults to
 		`parametersNumbaDefault`. `名ProgressBar` selects the progress argument identifier.
-		Compiler import overrides and `boxOfSettings形` are also accepted.
+		Compiler import overrides are also accepted. `boxOfSettings形` replaces the datatypes that
+		`工boxOfSettings形` selects.
 
 	Returns
 	-------
