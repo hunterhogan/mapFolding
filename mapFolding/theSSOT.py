@@ -76,7 +76,7 @@ class MapFoldingPackageSettings(PackageSettings):
 	"""Package identifier for concurrent execution operations."""
 
 	pathDataSamples: Path = dataclasses.field(default_factory=Path)
-	"""Locate bundled sample data under `pathPackage / 'tests' / 'dataSamples'`.
+	"""Locate the sample data, by default under `pathPackage / 'tests' / 'dataSamples'`.
 
 	(AI generated docstring)
 	"""
@@ -96,16 +96,16 @@ class MapFoldingPackageSettings(PackageSettings):
 
 		This method completes initialization of `MapFoldingPackageSettings`. This method delegates
 		package discovery and package-root resolution to the inherited initialization logic using
-		`identifierPackageFALLBACK`. This method then sets `pathDataSamples` to
-		`pathPackage / 'tests' / 'dataSamples'` so the package can locate bundled sample data. This
-		method selects the default `pathDataRoot` if you did not supply one, and derives the local
-		copy of each data repository from `pathDataRoot`.
+		`identifierPackageFALLBACK`. This method then selects a default for each of `pathDataSamples`,
+		`pathDataRoot`, and `pathAlbum` that you did not supply. The default `pathDataSamples` is
+		`pathPackage / 'tests' / 'dataSamples'`, so the package can locate bundled sample data. The
+		default `pathAlbum` is a directory in `pathDataRoot`.
 
 		Parameters
 		----------
 		identifierPackageFALLBACK : str
-			Fallback package identifier used when automatic package discovery cannot resolve the
-			package name during initialization.
+			Identifier that `hunterMakesPy.PackageSettings` uses to resolve the package name when you
+			do not supply `identifierPackage`.
 		"""
 		super().__post_init__(identifierPackageFALLBACK)
 		if self.pathDataSamples == Path():
