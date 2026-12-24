@@ -26,21 +26,11 @@ def filterAsymmetricFolds(state: StateMapFoldingSymmetric) -> StateMapFoldingSym
 		The same state with `state.symmetricFolds` increased by the number of candidate symmetries
 		that hold.
 	"""
-	state.次Leaf = 1
-	state.leafComparison[0] = 1
-	state.leafConnectee = 1
-	while state.leafConnectee <= state.totalLeaves:
-		state.次MiniGap = state.leafBelow[state.次Leaf]
-		state.leafComparison[state.leafConnectee] = (state.totalLeaves + state.次MiniGap - state.次Leaf) % state.totalLeaves
-		state.次Leaf = state.次MiniGap
-		state.leafConnectee += 1
-	for arrayOfTuples in state.indices:
-		state.leafConnectee = 1
-		for 次Left, 次Right in arrayOfTuples:
-			if state.leafComparison[次Left] != state.leafComparison[次Right]:
-				state.leafConnectee = 0
-				break
-		state.symmetricFolds += state.leafConnectee
+	state.次Leaf = state.totalLeaves
+	while state.次Leaf and state.leafBelow[state.totalLeaves - state.leafBelow[state.次Leaf]] == state.totalLeaves - state.次Leaf:
+		state.次Leaf -= 1
+	if state.次Leaf == 0:
+		state.symmetricFolds += 1 + state.totalLeaves % 2
 	return state
 
 def activeLeafGreaterThan0(state: StateMapFoldingSymmetric) -> bool:

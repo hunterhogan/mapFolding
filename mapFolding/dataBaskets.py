@@ -38,7 +38,6 @@ import dataclasses
 import numpy
 
 if TYPE_CHECKING:
-	from mapFolding.theTypes import 形ArraySelector
 	from typing import Literal, LiteralString
 
 @dataclasses.dataclass(slots=True)
@@ -321,33 +320,6 @@ class StateMapFoldingSymmetric(StateMapFolding):
 
 	symmetricFolds: 形TotalFolds = dataclasses.field(default=形TotalFolds(0), metadata={'theCountingIdentifier': True})
 	"""Current count of symmetric folds."""
-
-	leafComparison: 形ArrayTotalLeaves1D = dataclasses.field(default_factory=lambda: 形ArrayTotalLeaves1D([]), init=True, metadata={'dtype': get_args(get_args(形ArrayTotalLeaves1D)[1])[0]})
-	"""Array for finding symmetric folds."""
-
-	indices: 形ArrayTotalLeaves3D = dataclasses.field(init=False, metadata={'dtype': get_args(get_args(形ArrayTotalLeaves3D)[1])[0]})
-	"""Precomputed index pairs for symmetric fold checking."""
-
-	def __post_init__(self) -> None:
-		"""Ensure all fields have a value.
-
-		(AI generated docstring)
-
-		The inherited search arrays and map-derived values are initialized. `indices` receives
-		cyclic comparison pairs with shape `(totalLeaves + 1, totalLeaves // 2, 2)`.
-		A zero-dimensional `leafComparison` is replaced with `totalLeaves + 1` entries.
-		Supplied arrays with one or more dimensions are retained, including empty arrays.
-		"""
-		super(StateMapFoldingSymmetric, self).__post_init__()
-		totalLeavesAsInt = int(self.totalLeaves)
-
-		arrayIndexCoordinates: 形ArraySelector = numpy.indices((totalLeavesAsInt + 1, totalLeavesAsInt // 2))
-		self.indices = numpy.stack(((arrayIndexCoordinates[1] + arrayIndexCoordinates[0]) % (totalLeavesAsInt + 1)
-							, (-2 - arrayIndexCoordinates[1] + arrayIndexCoordinates[0]) % (totalLeavesAsInt + 1))
-							, axis=2).astype(self.__dataclass_fields__['indices'].metadata['dtype'], copy=False)
-
-		if self.leafComparison.ndim == 0:
-			self.leafComparison = makeDataContainer(totalLeavesAsInt + 1, self.__dataclass_fields__['leafComparison'].metadata['dtype'])
 
 @dataclasses.dataclass(slots=True)
 class StateMeanders:

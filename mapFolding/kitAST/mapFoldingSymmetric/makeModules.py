@@ -79,13 +79,11 @@ def addSymmetryCheck(astModule: ast.Module, identifiers: Default | None = None, 
 	名CallableDispatcher: str = override.get('名CallableDispatcher') or identifiers['function']['dispatcher']
 	名CountingSource: str = override.get('名CountingSource') or identifiers['variable'].get('countingSource') or defaultMapFolding['variable']['counting']
 	名Counting: str = override.get('名Counting') or identifiers['variable']['counting']
-	名Indices: str = override.get('名Indices') or identifiers['variable']['indices']
 	名CallableFilterAsymmetricFoldsSource: str = override.get('名CallableFilterAsymmetricFoldsSource') or identifiers['function'].get('filterAsymmetricFoldsSource') or defaultMapFoldingSymmetric['function']['filterAsymmetricFolds']
 	名CallableFilterAsymmetricFolds: str = override.get('名CallableFilterAsymmetricFolds') or identifiers['function']['filterAsymmetricFolds']
 	名DataclassFilterSource: str = override.get('名DataclassFilterSource') or identifiers['variable'].get('stateDataclassFilterSource') or defaultMapFoldingSymmetric['variable']['stateDataclass']
 	名DataclassInstanceFilterSource: str = override.get('名DataclassInstanceFilterSource') or identifiers['variable'].get('stateInstanceFilterSource') or defaultMapFoldingSymmetric['variable']['stateInstance']
 	名CountingFilterSource: str = override.get('名CountingFilterSource') or identifiers['variable'].get('countingFilterSource') or defaultMapFoldingSymmetric['variable']['counting']
-	名IndicesFilterSource: str = override.get('名IndicesFilterSource') or identifiers['variable'].get('indicesFilterSource') or defaultMapFoldingSymmetric['variable']['indices']
 	名PackageSource: str = override.get('名PackageSource') or identifiers['module'].get('名PackageSource') or defaultMapFoldingSymmetric['module']['package']
 	logicalPathSource: identifierDotAttribute = override.get('logicalPathSource') or identifiers['logicalPath']['algorithm']
 	名ModuleSource: str = override.get('名ModuleSource') or identifiers['module']['algorithmSource']
@@ -165,9 +163,6 @@ def addSymmetryCheck(astModule: ast.Module, identifiers: Default | None = None, 
 		).visit(FunctionDef_filterAsymmetricFolds)
 	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(名CountingFilterSource))
 			, Grab.attrAttribute(Then.replaceWith(名Counting))
-		).visit(FunctionDef_filterAsymmetricFolds)
-	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(名IndicesFilterSource))
-			, Grab.attrAttribute(Then.replaceWith(名Indices))
 		).visit(FunctionDef_filterAsymmetricFolds)
 	ingredientsModule = IngredientsModule(imports=imports, prologue=Make.Module([FunctionDef_filterAsymmetricFolds]))
 	removeDocstringModule(astModule)

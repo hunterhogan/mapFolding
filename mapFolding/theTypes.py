@@ -407,6 +407,8 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableFilterAsymmetricFoldsPrivate: str
 	名CallableFilterAsymmetricFoldsPrivateAnnexSource: str
 	名CallableFilterAsymmetricFoldsSource: str
+	名CallableFindNeighbors: str
+	名CallableFindNeighborsSource: str
 	名CallableFlip: str
 	名CallableGetSymmetricTotalFolds: str
 	名CallableGetSymmetricTotalFoldsAnnexSource: str
@@ -415,6 +417,8 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableInitializeState: str
 	名CallableIsHalfJoined: str
 	名CallableModule: str
+	名CallableNeighborsAreSymmetric: str
+	名CallableNeighborsAreSymmetricSource: str
 	名CallablePrune: str
 	名CallablePruneArray: str
 	名CallablePruneDataFrame: str
@@ -436,8 +440,6 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名DataclassParallel: str
 	名DataclassSource: str
 	名DataframeAnalyzed: str
-	名Indices: str
-	名IndicesFilterSource: str
 	名IntWithExtra_0b1: str
 	名MaximumWorkers: str
 	名MaximumWorkersAnnexSource: str

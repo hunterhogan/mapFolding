@@ -24,8 +24,6 @@ def count(
 	totalDimensions: 形TotalLeaves,
 	totalLeaves: 形TotalLeaves,
 	symmetricFolds: 形TotalFolds,
-	leafComparison: 形ArrayTotalLeaves1D,
-	indices: 形ArrayTotalLeaves3D,
 ) -> tuple[
 	形Elephino,
 	形Elephino,
@@ -44,8 +42,6 @@ def count(
 	形TotalLeaves,
 	形TotalLeaves,
 	形TotalFolds,
-	形ArrayTotalLeaves1D,
-	形ArrayTotalLeaves3D,
 ]:
 	"""Count the groups of foldings by inserting and removing leaves.
 
@@ -60,21 +56,11 @@ def count(
 	while leaf1ndex > 4:
 		if leafBelow[0] == 1:
 			if leaf1ndex > totalLeaves:
-				次Leaf = 1
-				leafComparison[0] = 1
-				leafConnectee = 1
-				while leafConnectee <= totalLeaves:
-					次MiniGap = leafBelow[次Leaf]
-					leafComparison[leafConnectee] = (totalLeaves + 次MiniGap - 次Leaf) % totalLeaves
-					次Leaf = 次MiniGap
-					leafConnectee += 1
-				for arrayOfTuples in indices:
-					leafConnectee = 1
-					for 次Left, 次Right in arrayOfTuples:
-						if leafComparison[次Left] != leafComparison[次Right]:
-							leafConnectee = 0
-							break
-					symmetricFolds += leafConnectee
+				次Leaf = totalLeaves
+				while 次Leaf and leafBelow[totalLeaves - leafBelow[次Leaf]] == totalLeaves - 次Leaf:
+					次Leaf -= 1
+				if 次Leaf == 0:
+					symmetricFolds += 1 + totalLeaves % 2
 			else:
 				dimensionsUnconstrained = totalDimensions
 				gap1ndexCeiling = gapRangeStart[leaf1ndex - 1]
@@ -130,8 +116,6 @@ def count(
 		totalDimensions,
 		totalLeaves,
 		symmetricFolds,
-		leafComparison,
-		indices,
 	)
 
 def doTheNeedful(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
@@ -169,8 +153,6 @@ def doTheNeedful(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 	totalDimensions: 形TotalLeaves = state.totalDimensions
 	totalLeaves: 形TotalLeaves = state.totalLeaves
 	symmetricFolds: 形TotalFolds = state.symmetricFolds
-	leafComparison: 形ArrayTotalLeaves1D = state.leafComparison
-	indices: 形ArrayTotalLeaves3D = state.indices
 	(
 		gap1ndex,
 		gap1ndexCeiling,
@@ -189,8 +171,6 @@ def doTheNeedful(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 		totalDimensions,
 		totalLeaves,
 		symmetricFolds,
-		leafComparison,
-		indices,
 	) = count(
 		gap1ndex,
 		gap1ndexCeiling,
@@ -209,8 +189,6 @@ def doTheNeedful(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 		totalDimensions,
 		totalLeaves,
 		symmetricFolds,
-		leafComparison,
-		indices,
 	)
 	state = StateMapFoldingSymmetric(
 		mapShape=mapShape,
@@ -229,6 +207,5 @@ def doTheNeedful(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 		leafAbove=leafAbove,
 		leafBelow=leafBelow,
 		symmetricFolds=symmetricFolds,
-		leafComparison=leafComparison,
 	)
 	return state
