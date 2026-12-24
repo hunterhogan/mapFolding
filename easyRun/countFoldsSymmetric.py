@@ -22,6 +22,10 @@ if __name__ == '__main__':
 	flow = 'algorithm'
 	flow = 'algorithmNumba'
 	flow = 'theorem2Numba'
+	flow = 'prune'
+	flow = 'pruneTheorem2'
+	flow = 'pruneTheorem2Trimmed'
+	flow = 'pruneTheorem2Numba'
 
 	printEasyRunHeader(oeisID, flow)
 	ratio: int = 0

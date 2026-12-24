@@ -193,7 +193,7 @@ def countFolds(mapShape: Sequence[int]
 
 	return totalFolds
 
-def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip', 'matrixAxisStripOrbit', 'theorem2', 'theorem2Numba', 'theorem2Trimmed', ''] = '', pathLikeWrite: PathLike[str] | None = None, *, CPUlimit: ConcurrencyLimit = None, suffix: str = ".totalFolds") -> int:
+def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip', 'matrixAxisStripOrbit', 'prune', 'pruneTheorem2', 'pruneTheorem2Numba', 'pruneTheorem2Trimmed', 'theorem2', 'theorem2Numba', 'theorem2Trimmed', ''] = '', pathLikeWrite: PathLike[str] | None = None, *, CPUlimit: ConcurrencyLimit = None, suffix: str = ".totalFolds") -> int:
 	"""Count foldings constrained by rotational symmetry.
 
 	(AI generated docstring)
@@ -273,6 +273,14 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 		match flow:
 			case 'algorithmNumba':
 				from mapFolding.synthesized.mapFoldingSymmetric.algorithmNumba import doTheNeedful
+			case 'prune':
+				from mapFolding.synthesized.mapFoldingSymmetric.prune import doTheNeedful
+			case 'pruneTheorem2':
+				from mapFolding.synthesized.mapFoldingSymmetric.pruneTheorem2 import doTheNeedful
+			case 'pruneTheorem2Numba':
+				from mapFolding.synthesized.mapFoldingSymmetric.pruneTheorem2Numba import doTheNeedful
+			case 'pruneTheorem2Trimmed':
+				from mapFolding.synthesized.mapFoldingSymmetric.pruneTheorem2Trimmed import doTheNeedful
 			case 'theorem2':
 				from mapFolding.synthesized.mapFoldingSymmetric.theorem2 import doTheNeedful
 			case 'theorem2Numba':

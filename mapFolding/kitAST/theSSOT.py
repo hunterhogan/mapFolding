@@ -135,9 +135,11 @@ defaultMapFoldingSymmetric['function'].update({
 	'_processCompletedFutures': '_processCompletedFutures'
 	, 'activeLeafGreaterThan0': 'activeLeafGreaterThan0'
 	, 'filterAsymmetricFolds': 'filterAsymmetricFolds'
+	, 'findNeighbors': 'findNeighbors'
 	, 'getSymmetricTotalFolds': 'getSymmetricTotalFolds'
 	, 'initializeConcurrencyManager': 'initializeConcurrencyManager'
 	, 'initializeState': defaultMapFolding['function']['initializeState']
+	, 'neighborsAreSymmetric': 'neighborsAreSymmetric吗'
 })
 defaultMapFoldingSymmetric['logicalPath']['synthetic'] += '.mapFoldingSymmetric'
 defaultMapFoldingSymmetric['logicalPath'].update({'assembly': 'kitAST.mapFoldingSymmetric'})
@@ -147,10 +149,13 @@ defaultMapFoldingSymmetric['module'].update({
 	, 'algorithmSource': 'foldsSymmetric'
 	, 'asynchronous': 'asynchronous'
 	, 'asynchronousAnnex': '_asynchronousAnnex'
+	, 'prune': 'prune'
+	, 'pruneTheorem2': 'pruneTheorem2'
+	, 'pruneTheorem2Numba': 'pruneTheorem2Numba'
+	, 'pruneTheorem2Trimmed': 'pruneTheorem2Trimmed'
 })
 defaultMapFoldingSymmetric['variable'].update({
 	'counting': 'symmetricFolds'
-	, 'indices': 'indices'
 	, 'maxWorkers': 'maxWorkers'
 	, 'stateDataclass': 'StateMapFoldingSymmetric'
 })
