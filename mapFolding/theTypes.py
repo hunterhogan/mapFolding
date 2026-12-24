@@ -408,6 +408,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableFilterAsymmetricFoldsPrivateAnnexSource: str
 	名CallableFilterAsymmetricFoldsSource: str
 	名CallableFindNeighbors: str
+	名CallableFindNeighborsSource: str
 	名CallableFlip: str
 	名CallableGetSymmetricTotalFolds: str
 	名CallableGetSymmetricTotalFoldsAnnexSource: str
@@ -417,6 +418,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableIsHalfJoined: str
 	名CallableModule: str
 	名CallableNeighborsAreSymmetric: str
+	名CallableNeighborsAreSymmetricSource: str
 	名CallablePrune: str
 	名CallablePruneArray: str
 	名CallablePruneDataFrame: str

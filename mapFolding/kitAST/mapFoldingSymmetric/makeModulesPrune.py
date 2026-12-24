@@ -20,7 +20,7 @@ from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import extractFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import IfThis, IngredientsModule, removeDocstringModule, renameName, toDisk
+from mapFolding.kitAST import IfThis, IngredientsModule, removeDocstringModule, renameFunctionDef, renameName, toDisk
 from mapFolding.kitAST.mapFolding._count import makeTheorem2, makeTheorem2Numba, trimTheorem2
 from mapFolding.kitAST.paths import getModule
 from mapFolding.kitAST.theSSOT import defaultMapFoldingSymmetric
@@ -72,7 +72,9 @@ def addSymmetryPrune(astModule: ast.Module, identifiers: Default | None = None, 
 	名CallableFilterAsymmetricFolds: str = override.get('名CallableFilterAsymmetricFolds') or identifiers['function']['filterAsymmetricFolds']
 	名CallableFilterAsymmetricFoldsSource: str = override.get('名CallableFilterAsymmetricFoldsSource') or defaultMapFoldingSymmetric['function']['filterAsymmetricFolds']
 	名CallableFindNeighbors: str = override.get('名CallableFindNeighbors') or identifiers['function']['findNeighbors']
+	名CallableFindNeighborsSource: str = override.get('名CallableFindNeighborsSource') or defaultMapFoldingSymmetric['function']['findNeighbors']
 	名CallableNeighborsAreSymmetric: str = override.get('名CallableNeighborsAreSymmetric') or identifiers['function']['neighborsAreSymmetric']
+	名CallableNeighborsAreSymmetricSource: str = override.get('名CallableNeighborsAreSymmetricSource') or defaultMapFoldingSymmetric['function']['neighborsAreSymmetric']
 	名CountingFilterSource: str = override.get('名CountingFilterSource') or defaultMapFoldingSymmetric['variable']['counting']
 	名Counting: str = override.get('名Counting') or identifiers['variable']['counting']
 	名DataclassFilterSource: str = override.get('名DataclassFilterSource') or defaultMapFoldingSymmetric['variable']['stateDataclass']
@@ -112,11 +114,13 @@ def addSymmetryPrune(astModule: ast.Module, identifiers: Default | None = None, 
 		, doThat=Then.replaceWith(astAugAssignCounting)
 	).visit(astModule)
 
+	astFunctionDefFindNeighbors: ast.FunctionDef = raiseIfNone(extractFunctionDef(astModuleSource, 名CallableFindNeighborsSource))
+	renameFunctionDef(名CallableFindNeighborsSource, 名CallableFindNeighbors, astFunctionDefFindNeighbors)
+	astFunctionDefNeighborsAreSymmetric: ast.FunctionDef = raiseIfNone(extractFunctionDef(astModuleSource, 名CallableNeighborsAreSymmetricSource))
+	renameFunctionDef(名CallableNeighborsAreSymmetricSource, 名CallableNeighborsAreSymmetric, astFunctionDefNeighborsAreSymmetric)
 	NodeChanger(
 		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableFilterAsymmetricFolds))
-		, doThat=Then.replaceWith([
-			raiseIfNone(extractFunctionDef(astModuleSource, 名CallableFindNeighbors))
-			, raiseIfNone(extractFunctionDef(astModuleSource, 名CallableNeighborsAreSymmetric))])
+		, doThat=Then.replaceWith([astFunctionDefFindNeighbors, astFunctionDefNeighborsAreSymmetric])
 	).visit(astModule)
 
 	removeDocstringModule(astModule)
