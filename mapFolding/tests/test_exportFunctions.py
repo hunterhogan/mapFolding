@@ -129,11 +129,19 @@ def find_row(triangle: Mapping[int, Sequence[int]]) -> int:
         Rows by number.
     """
     return min(triangle)''', id='sourceImportsMapFolding'),
+	pytest.param(('makeTriangleDense',), 'Make a triangle.', '''"""Make a triangle."""
+from __future__ import annotations
+
+def make_triangle_dense(row_total: int) -> list[range]:
+    triangle_dense = [*map(range, range(row_total))]
+    return triangle_dense''', id='makeTriangleDense'),
 ))
 def test_exportCallables(identifiers: Default, boxOfCallables: tuple[str, ...], docstring: str, expected: str) -> None:
 	"""The module has the header, and only the functions in `boxOfCallables`, in that order, with the imports that they need.
 
 	(AI generated docstring)
+
+	Only a name that the source module imports from mapFolding changes to its value.
 	"""
 	source: str = readText(Path(exportCallables(ast.parse(sourceImportsMapFolding), boxOfCallables, docstring, identifiers)))
 	assert source.startswith(headerExport), f'{exportCallables.__name__}(...) wrote a module that does not start with {headerExport!r}.'
@@ -201,9 +209,19 @@ def test_makeModulesExport(identifiers: Default, identifier: str, arguments: tup
 	assertEqualTo(run_path(str(pathFilename))[identifier](*arguments), expected, identifier, *arguments)
 
 @markParametrizeTriangleIndex
-def test_makeModulesExportIdentifiers(identifiers: Default, expected: str) -> None:
-	assertEqualTo(makeModulesExport(identifiers)[0], identifiers['filesystem']['pathRoot'] / expected, makeModulesExport.__name__
-		, identifiers['module'])
+@pytest.mark.parametrize('expectedImport', (
+	pytest.param('from oeis_tools.compass import flatten_triangle, locate_index, locate_row', id='importCompass'),
+))
+def test_makeModulesExportIdentifiers(identifiers: Default, expected: str, expectedImport: str) -> None:
+	"""`triangleIndex` names the exported module, and the exported tests import the functions from that module.
+
+	(AI generated docstring)
+	"""
+	pathFilename, pathFilenameTests = makeModulesExport(identifiers)
+	assertEqualTo(pathFilename, identifiers['filesystem']['pathRoot'] / expected, makeModulesExport.__name__, identifiers['module'])
+	boxOf_ast_stmt: list[ast.stmt] = []
+	NodeTourist(Be.ImportFrom, Then.appendTo(boxOf_ast_stmt)).visit(ast.parse(readText(Path(pathFilenameTests))))
+	assert expectedImport in map(ast.unparse, boxOf_ast_stmt), f'{makeModulesExport.__name__}(...) did not write {expectedImport!r} in {pathFilenameTests}.'
 
 @markParametrizeIdentifiers
 @pytest.mark.parametrize('次Module, expected', (
