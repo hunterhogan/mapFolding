@@ -48222,6 +48222,27 @@ if TYPE_CHECKING:
 		pytest.param('A259689_2', 24, 40962, lookupValues['A259689', 144], id='A259689_2-24'),
 		pytest.param('A259689_2', 25, 86018, lookupValues['A259689', 156], id='A259689_2-25'),
 		pytest.param('A259689_2', 26, 90114, lookupValues['A259689', 169], id='A259689_2-26'),
+		pytest.param('A259689_3', 6, 10, lookupValues['A259689', 8], id='A259689_3-6'),
+		pytest.param('A259689_3', 7, 32, lookupValues['A259689', 11], id='A259689_3-7'),
+		pytest.param('A259689_3', 8, 64, lookupValues['A259689', 15], id='A259689_3-8'),
+		pytest.param('A259689_3', 9, 186, lookupValues['A259689', 19], id='A259689_3-9'),
+		pytest.param('A259689_3', 10, 276, lookupValues['A259689', 24], id='A259689_3-10'),
+		pytest.param('A259689_3', 11, 744, lookupValues['A259689', 29], id='A259689_3-11'),
+		pytest.param('A259689_3', 12, 980, lookupValues['A259689', 35], id='A259689_3-12'),
+		pytest.param('A259689_3', 13, 2498, lookupValues['A259689', 41], id='A259689_3-13'),
+		pytest.param('A259689_3', 14, 3088, lookupValues['A259689', 48], id='A259689_3-14'),
+		pytest.param('A259689_3', 15, 7552, lookupValues['A259689', 55], id='A259689_3-15'),
+		pytest.param('A259689_3', 16, 8976, lookupValues['A259689', 63], id='A259689_3-16'),
+		pytest.param('A259689_3', 17, 21282, lookupValues['A259689', 71], id='A259689_3-17'),
+		pytest.param('A259689_3', 18, 24628, lookupValues['A259689', 80], id='A259689_3-18'),
+		pytest.param('A259689_3', 19, 57032, lookupValues['A259689', 89], id='A259689_3-19'),
+		pytest.param('A259689_3', 20, 64732, lookupValues['A259689', 99], id='A259689_3-20'),
+		pytest.param('A259689_3', 21, 147186, lookupValues['A259689', 109], id='A259689_3-21'),
+		pytest.param('A259689_3', 22, 164616, lookupValues['A259689', 120], id='A259689_3-22'),
+		pytest.param('A259689_3', 23, 368928, lookupValues['A259689', 131], id='A259689_3-23'),
+		pytest.param('A259689_3', 24, 407864, lookupValues['A259689', 143], id='A259689_3-24'),
+		pytest.param('A259689_3', 25, 903506, lookupValues['A259689', 155], id='A259689_3-25'),
+		pytest.param('A259689_3', 26, 989548, lookupValues['A259689', 168], id='A259689_3-26'),
 		pytest.param('A000682_and_A259698_1', 2, lookupValues['A259698', 2], lookupValues['A000682', 2], id='A000682_and_A259698_1-2'),
 		pytest.param(
 			'A000682_and_A259698_1',
@@ -49708,6 +49729,280 @@ if TYPE_CHECKING:
 			lookupValues['A322507', 26],
 			id='A259689_A301620_and_A322507_1-26',
 		),
+		pytest.param('A259698_1', 2, 1, lookupValues['A259698', 2], id='A259698_1-2'),
+		pytest.param('A259698_1', 3, 1, lookupValues['A259698', 3], id='A259698_1-3'),
+		pytest.param('A259698_1', 4, 1, lookupValues['A259698', 5], id='A259698_1-4'),
+		pytest.param('A259698_1', 5, 1, lookupValues['A259698', 8], id='A259698_1-5'),
+		pytest.param('A259698_1', 6, 1, lookupValues['A259698', 12], id='A259698_1-6'),
+		pytest.param('A259698_1', 7, 1, lookupValues['A259698', 17], id='A259698_1-7'),
+		pytest.param('A259698_1', 8, 1, lookupValues['A259698', 23], id='A259698_1-8'),
+		pytest.param('A259698_1', 9, 1, lookupValues['A259698', 30], id='A259698_1-9'),
+		pytest.param('A259698_1', 10, 1, lookupValues['A259698', 38], id='A259698_1-10'),
+		pytest.param('A259698_1', 11, 1, lookupValues['A259698', 47], id='A259698_1-11'),
+		pytest.param('A259698_1', 12, 1, lookupValues['A259698', 57], id='A259698_1-12'),
+		pytest.param('A259698_2', 2, 1, lookupValues['A259698', 2], id='A259698_2-2'),
+		pytest.param('A259698_2', 3, 1, lookupValues['A259698', 4], id='A259698_2-3'),
+		pytest.param('A259698_2', 4, 1, lookupValues['A259698', 7], id='A259698_2-4'),
+		pytest.param('A259698_2', 5, 1, lookupValues['A259698', 11], id='A259698_2-5'),
+		pytest.param('A259698_2', 6, 1, lookupValues['A259698', 16], id='A259698_2-6'),
+		pytest.param('A259698_2', 7, 1, lookupValues['A259698', 22], id='A259698_2-7'),
+		pytest.param('A259698_2', 8, 1, lookupValues['A259698', 29], id='A259698_2-8'),
+		pytest.param('A259698_2', 9, 1, lookupValues['A259698', 37], id='A259698_2-9'),
+		pytest.param('A259698_2', 10, 1, lookupValues['A259698', 46], id='A259698_2-10'),
+		pytest.param('A259698_2', 11, 1, lookupValues['A259698', 56], id='A259698_2-11'),
+		pytest.param('A259698_2', 12, 1, lookupValues['A259698', 67], id='A259698_2-12'),
+		pytest.param('A259698_3', 3, 1, lookupValues['A259698', 4], id='A259698_3-3'),
+		pytest.param('A259698_3', 4, 2, lookupValues['A259698', 6], id='A259698_3-4'),
+		pytest.param('A259698_3', 5, 4, lookupValues['A259698', 9], id='A259698_3-5'),
+		pytest.param('A259698_3', 6, 6, lookupValues['A259698', 13], id='A259698_3-6'),
+		pytest.param('A259698_3', 7, 10, lookupValues['A259698', 18], id='A259698_3-7'),
+		pytest.param('A259698_3', 8, 14, lookupValues['A259698', 24], id='A259698_3-8'),
+		pytest.param('A259698_3', 9, 22, lookupValues['A259698', 31], id='A259698_3-9'),
+		pytest.param('A259698_3', 10, 30, lookupValues['A259698', 39], id='A259698_3-10'),
+		pytest.param('A259698_3', 11, 46, lookupValues['A259698', 48], id='A259698_3-11'),
+		pytest.param('A259698_3', 12, 62, lookupValues['A259698', 58], id='A259698_3-12'),
+		pytest.param('A259698_4', 4, 1, lookupValues['A259698', 7], id='A259698_4-4'),
+		pytest.param('A259698_4', 5, 4, lookupValues['A259698', 10], id='A259698_4-5'),
+		pytest.param('A259698_4', 6, 10, lookupValues['A259698', 14], id='A259698_4-6'),
+		pytest.param('A259698_4', 7, 23, lookupValues['A259698', 19], id='A259698_4-7'),
+		pytest.param('A259698_4', 8, 44, lookupValues['A259698', 25], id='A259698_4-8'),
+		pytest.param('A259698_4', 9, 87, lookupValues['A259698', 32], id='A259698_4-9'),
+		pytest.param('A259698_4', 10, 151, lookupValues['A259698', 40], id='A259698_4-10'),
+		pytest.param('A259698_4', 11, 280, lookupValues['A259698', 49], id='A259698_4-11'),
+		pytest.param('A259698_4', 12, 464, lookupValues['A259698', 59], id='A259698_4-12'),
+		pytest.param('A259698_5', 3, 1, lookupValues['A259698', 3], id='A259698_5-3'),
+		pytest.param('A259698_5', 4, 2, lookupValues['A259698', 6], id='A259698_5-4'),
+		pytest.param('A259698_5', 5, 4, lookupValues['A259698', 10], id='A259698_5-5'),
+		pytest.param('A259698_5', 6, 6, lookupValues['A259698', 15], id='A259698_5-6'),
+		pytest.param('A259698_5', 7, 9, lookupValues['A259698', 21], id='A259698_5-7'),
+		pytest.param('A259698_5', 8, 12, lookupValues['A259698', 28], id='A259698_5-8'),
+		pytest.param('A259698_5', 9, 16, lookupValues['A259698', 36], id='A259698_5-9'),
+		pytest.param('A259698_5', 10, 20, lookupValues['A259698', 45], id='A259698_5-10'),
+		pytest.param('A259698_5', 11, 25, lookupValues['A259698', 55], id='A259698_5-11'),
+		pytest.param('A259698_5', 12, 30, lookupValues['A259698', 66], id='A259698_5-12'),
+		pytest.param('A259698_6', 3, 0, -1 * lookupValues['A259698', 3] + lookupValues['A259698', 4], id='A259698_6-3'),
+		pytest.param(
+			'A259698_6',
+			4,
+			0,
+			-1 * lookupValues['A259698', 5] + -1 * lookupValues['A259698', 7] + lookupValues['A259698', 6],
+			id='A259698_6-4',
+		),
+		pytest.param(
+			'A259698_6',
+			5,
+			0,
+			-1 * lookupValues['A259698', 8] + -1 * lookupValues['A259698', 10] + lookupValues['A259698', 9] + lookupValues['A259698', 11],
+			id='A259698_6-5',
+		),
+		pytest.param(
+			'A259698_6',
+			6,
+			0,
+			-1 * lookupValues['A259698', 12]
+			+ -1 * lookupValues['A259698', 14]
+			+ -1 * lookupValues['A259698', 16]
+			+ lookupValues['A259698', 13]
+			+ lookupValues['A259698', 15],
+			id='A259698_6-6',
+		),
+		pytest.param(
+			'A259698_6',
+			7,
+			0,
+			-1 * lookupValues['A259698', 17]
+			+ -1 * lookupValues['A259698', 19]
+			+ -1 * lookupValues['A259698', 21]
+			+ lookupValues['A259698', 18]
+			+ lookupValues['A259698', 20]
+			+ lookupValues['A259698', 22],
+			id='A259698_6-7',
+		),
+		pytest.param(
+			'A259698_6',
+			8,
+			0,
+			-1 * lookupValues['A259698', 23]
+			+ -1 * lookupValues['A259698', 25]
+			+ -1 * lookupValues['A259698', 27]
+			+ -1 * lookupValues['A259698', 29]
+			+ lookupValues['A259698', 24]
+			+ lookupValues['A259698', 26]
+			+ lookupValues['A259698', 28],
+			id='A259698_6-8',
+		),
+		pytest.param(
+			'A259698_6',
+			9,
+			0,
+			-1 * lookupValues['A259698', 30]
+			+ -1 * lookupValues['A259698', 32]
+			+ -1 * lookupValues['A259698', 34]
+			+ -1 * lookupValues['A259698', 36]
+			+ lookupValues['A259698', 31]
+			+ lookupValues['A259698', 33]
+			+ lookupValues['A259698', 35]
+			+ lookupValues['A259698', 37],
+			id='A259698_6-9',
+		),
+		pytest.param(
+			'A259698_6',
+			10,
+			0,
+			-1 * lookupValues['A259698', 38]
+			+ -1 * lookupValues['A259698', 40]
+			+ -1 * lookupValues['A259698', 42]
+			+ -1 * lookupValues['A259698', 44]
+			+ -1 * lookupValues['A259698', 46]
+			+ lookupValues['A259698', 39]
+			+ lookupValues['A259698', 41]
+			+ lookupValues['A259698', 43]
+			+ lookupValues['A259698', 45],
+			id='A259698_6-10',
+		),
+		pytest.param(
+			'A259698_6',
+			11,
+			0,
+			-1 * lookupValues['A259698', 47]
+			+ -1 * lookupValues['A259698', 49]
+			+ -1 * lookupValues['A259698', 51]
+			+ -1 * lookupValues['A259698', 53]
+			+ -1 * lookupValues['A259698', 55]
+			+ lookupValues['A259698', 48]
+			+ lookupValues['A259698', 50]
+			+ lookupValues['A259698', 52]
+			+ lookupValues['A259698', 54]
+			+ lookupValues['A259698', 56],
+			id='A259698_6-11',
+		),
+		pytest.param(
+			'A259698_6',
+			12,
+			0,
+			-1 * lookupValues['A259698', 57]
+			+ -1 * lookupValues['A259698', 59]
+			+ -1 * lookupValues['A259698', 61]
+			+ -1 * lookupValues['A259698', 63]
+			+ -1 * lookupValues['A259698', 65]
+			+ -1 * lookupValues['A259698', 67]
+			+ lookupValues['A259698', 58]
+			+ lookupValues['A259698', 60]
+			+ lookupValues['A259698', 62]
+			+ lookupValues['A259698', 64]
+			+ lookupValues['A259698', 66],
+			id='A259698_6-12',
+		),
+		pytest.param('A259703_1', 2, 1, lookupValues['A259703', 2], id='A259703_1-2'),
+		pytest.param('A259703_1', 3, 1, lookupValues['A259703', 4], id='A259703_1-3'),
+		pytest.param('A259703_1', 4, 1, lookupValues['A259703', 7], id='A259703_1-4'),
+		pytest.param('A259703_1', 5, 1, lookupValues['A259703', 11], id='A259703_1-5'),
+		pytest.param('A259703_1', 6, 1, lookupValues['A259703', 16], id='A259703_1-6'),
+		pytest.param('A259703_1', 7, 1, lookupValues['A259703', 22], id='A259703_1-7'),
+		pytest.param('A259703_1', 8, 1, lookupValues['A259703', 29], id='A259703_1-8'),
+		pytest.param('A259703_1', 9, 1, lookupValues['A259703', 37], id='A259703_1-9'),
+		pytest.param('A259703_1', 10, 1, lookupValues['A259703', 46], id='A259703_1-10'),
+		pytest.param('A259703_1', 11, 1, lookupValues['A259703', 56], id='A259703_1-11'),
+		pytest.param('A259703_1', 12, 1, lookupValues['A259703', 67], id='A259703_1-12'),
+		pytest.param('A259703_1', 13, 1, lookupValues['A259703', 79], id='A259703_1-13'),
+		pytest.param('A259703_1', 14, 1, lookupValues['A259703', 92], id='A259703_1-14'),
+		pytest.param('A259703_1', 15, 1, lookupValues['A259703', 106], id='A259703_1-15'),
+		pytest.param('A259703_1', 16, 1, lookupValues['A259703', 121], id='A259703_1-16'),
+		pytest.param('A259703_1', 17, 1, lookupValues['A259703', 137], id='A259703_1-17'),
+		pytest.param('A259703_1', 18, 1, lookupValues['A259703', 154], id='A259703_1-18'),
+		pytest.param('A259703_1', 19, 1, lookupValues['A259703', 172], id='A259703_1-19'),
+		pytest.param('A259703_1', 20, 1, lookupValues['A259703', 191], id='A259703_1-20'),
+		pytest.param('A259703_1', 21, 1, lookupValues['A259703', 211], id='A259703_1-21'),
+		pytest.param('A259703_1', 22, 1, lookupValues['A259703', 232], id='A259703_1-22'),
+		pytest.param('A259703_1', 23, 1, lookupValues['A259703', 254], id='A259703_1-23'),
+		pytest.param('A259703_1', 24, 1, lookupValues['A259703', 277], id='A259703_1-24'),
+		pytest.param('A259703_1', 25, 1, lookupValues['A259703', 301], id='A259703_1-25'),
+		pytest.param('A259703_2', 3, 1, lookupValues['A259703', 3], id='A259703_2-3'),
+		pytest.param('A259703_2', 4, 1, lookupValues['A259703', 6], id='A259703_2-4'),
+		pytest.param('A259703_2', 5, 2, lookupValues['A259703', 10], id='A259703_2-5'),
+		pytest.param('A259703_2', 6, 2, lookupValues['A259703', 15], id='A259703_2-6'),
+		pytest.param('A259703_2', 7, 3, lookupValues['A259703', 21], id='A259703_2-7'),
+		pytest.param('A259703_2', 8, 3, lookupValues['A259703', 28], id='A259703_2-8'),
+		pytest.param('A259703_2', 9, 4, lookupValues['A259703', 36], id='A259703_2-9'),
+		pytest.param('A259703_2', 10, 4, lookupValues['A259703', 45], id='A259703_2-10'),
+		pytest.param('A259703_2', 11, 5, lookupValues['A259703', 55], id='A259703_2-11'),
+		pytest.param('A259703_2', 12, 5, lookupValues['A259703', 66], id='A259703_2-12'),
+		pytest.param('A259703_2', 13, 6, lookupValues['A259703', 78], id='A259703_2-13'),
+		pytest.param('A259703_2', 14, 6, lookupValues['A259703', 91], id='A259703_2-14'),
+		pytest.param('A259703_2', 15, 7, lookupValues['A259703', 105], id='A259703_2-15'),
+		pytest.param('A259703_2', 16, 7, lookupValues['A259703', 120], id='A259703_2-16'),
+		pytest.param('A259703_2', 17, 8, lookupValues['A259703', 136], id='A259703_2-17'),
+		pytest.param('A259703_2', 18, 8, lookupValues['A259703', 153], id='A259703_2-18'),
+		pytest.param('A259703_2', 19, 9, lookupValues['A259703', 171], id='A259703_2-19'),
+		pytest.param('A259703_2', 20, 9, lookupValues['A259703', 190], id='A259703_2-20'),
+		pytest.param('A259703_2', 21, 10, lookupValues['A259703', 210], id='A259703_2-21'),
+		pytest.param('A259703_2', 22, 10, lookupValues['A259703', 231], id='A259703_2-22'),
+		pytest.param('A259703_2', 23, 11, lookupValues['A259703', 253], id='A259703_2-23'),
+		pytest.param('A259703_2', 24, 11, lookupValues['A259703', 276], id='A259703_2-24'),
+		pytest.param('A259703_2', 25, 12, lookupValues['A259703', 300], id='A259703_2-25'),
+		pytest.param('A259703_3', 4, 2, lookupValues['A259703', 5], id='A259703_3-4'),
+		pytest.param('A259703_3', 5, 2, lookupValues['A259703', 9], id='A259703_3-5'),
+		pytest.param('A259703_3', 6, 4, lookupValues['A259703', 14], id='A259703_3-6'),
+		pytest.param('A259703_3', 7, 4, lookupValues['A259703', 20], id='A259703_3-7'),
+		pytest.param('A259703_3', 8, 6, lookupValues['A259703', 27], id='A259703_3-8'),
+		pytest.param('A259703_3', 9, 6, lookupValues['A259703', 35], id='A259703_3-9'),
+		pytest.param('A259703_3', 10, 8, lookupValues['A259703', 44], id='A259703_3-10'),
+		pytest.param('A259703_3', 11, 8, lookupValues['A259703', 54], id='A259703_3-11'),
+		pytest.param('A259703_3', 12, 10, lookupValues['A259703', 65], id='A259703_3-12'),
+		pytest.param('A259703_3', 13, 10, lookupValues['A259703', 77], id='A259703_3-13'),
+		pytest.param('A259703_3', 14, 12, lookupValues['A259703', 90], id='A259703_3-14'),
+		pytest.param('A259703_3', 15, 12, lookupValues['A259703', 104], id='A259703_3-15'),
+		pytest.param('A259703_3', 16, 14, lookupValues['A259703', 119], id='A259703_3-16'),
+		pytest.param('A259703_3', 17, 14, lookupValues['A259703', 135], id='A259703_3-17'),
+		pytest.param('A259703_3', 18, 16, lookupValues['A259703', 152], id='A259703_3-18'),
+		pytest.param('A259703_3', 19, 16, lookupValues['A259703', 170], id='A259703_3-19'),
+		pytest.param('A259703_3', 20, 18, lookupValues['A259703', 189], id='A259703_3-20'),
+		pytest.param('A259703_3', 21, 18, lookupValues['A259703', 209], id='A259703_3-21'),
+		pytest.param('A259703_3', 22, 20, lookupValues['A259703', 230], id='A259703_3-22'),
+		pytest.param('A259703_3', 23, 20, lookupValues['A259703', 252], id='A259703_3-23'),
+		pytest.param('A259703_3', 24, 22, lookupValues['A259703', 275], id='A259703_3-24'),
+		pytest.param('A259703_3', 25, 22, lookupValues['A259703', 299], id='A259703_3-25'),
+		pytest.param('A259703_4', 5, 5, lookupValues['A259703', 8], id='A259703_4-5'),
+		pytest.param('A259703_4', 6, 5, lookupValues['A259703', 13], id='A259703_4-6'),
+		pytest.param('A259703_4', 7, 12, lookupValues['A259703', 19], id='A259703_4-7'),
+		pytest.param('A259703_4', 8, 12, lookupValues['A259703', 26], id='A259703_4-8'),
+		pytest.param('A259703_4', 9, 21, lookupValues['A259703', 34], id='A259703_4-9'),
+		pytest.param('A259703_4', 10, 21, lookupValues['A259703', 43], id='A259703_4-10'),
+		pytest.param('A259703_4', 11, 32, lookupValues['A259703', 53], id='A259703_4-11'),
+		pytest.param('A259703_4', 12, 32, lookupValues['A259703', 64], id='A259703_4-12'),
+		pytest.param('A259703_4', 13, 45, lookupValues['A259703', 76], id='A259703_4-13'),
+		pytest.param('A259703_4', 14, 45, lookupValues['A259703', 89], id='A259703_4-14'),
+		pytest.param('A259703_4', 15, 60, lookupValues['A259703', 103], id='A259703_4-15'),
+		pytest.param('A259703_4', 16, 60, lookupValues['A259703', 118], id='A259703_4-16'),
+		pytest.param('A259703_4', 17, 77, lookupValues['A259703', 134], id='A259703_4-17'),
+		pytest.param('A259703_4', 18, 77, lookupValues['A259703', 151], id='A259703_4-18'),
+		pytest.param('A259703_4', 19, 96, lookupValues['A259703', 169], id='A259703_4-19'),
+		pytest.param('A259703_4', 20, 96, lookupValues['A259703', 188], id='A259703_4-20'),
+		pytest.param('A259703_4', 21, 117, lookupValues['A259703', 208], id='A259703_4-21'),
+		pytest.param('A259703_4', 22, 117, lookupValues['A259703', 229], id='A259703_4-22'),
+		pytest.param('A259703_4', 23, 140, lookupValues['A259703', 251], id='A259703_4-23'),
+		pytest.param('A259703_4', 24, 140, lookupValues['A259703', 274], id='A259703_4-24'),
+		pytest.param('A259703_4', 25, 165, lookupValues['A259703', 298], id='A259703_4-25'),
+		pytest.param('A259703_5', 6, 12, lookupValues['A259703', 12], id='A259703_5-6'),
+		pytest.param('A259703_5', 7, 13, lookupValues['A259703', 18], id='A259703_5-7'),
+		pytest.param('A259703_5', 8, 30, lookupValues['A259703', 25], id='A259703_5-8'),
+		pytest.param('A259703_5', 9, 32, lookupValues['A259703', 33], id='A259703_5-9'),
+		pytest.param('A259703_5', 10, 54, lookupValues['A259703', 42], id='A259703_5-10'),
+		pytest.param('A259703_5', 11, 57, lookupValues['A259703', 52], id='A259703_5-11'),
+		pytest.param('A259703_5', 12, 84, lookupValues['A259703', 63], id='A259703_5-12'),
+		pytest.param('A259703_5', 13, 88, lookupValues['A259703', 75], id='A259703_5-13'),
+		pytest.param('A259703_5', 14, 120, lookupValues['A259703', 88], id='A259703_5-14'),
+		pytest.param('A259703_5', 15, 125, lookupValues['A259703', 102], id='A259703_5-15'),
+		pytest.param('A259703_5', 16, 162, lookupValues['A259703', 117], id='A259703_5-16'),
+		pytest.param('A259703_5', 17, 168, lookupValues['A259703', 133], id='A259703_5-17'),
+		pytest.param('A259703_5', 18, 210, lookupValues['A259703', 150], id='A259703_5-18'),
+		pytest.param('A259703_5', 19, 217, lookupValues['A259703', 168], id='A259703_5-19'),
+		pytest.param('A259703_5', 20, 264, lookupValues['A259703', 187], id='A259703_5-20'),
+		pytest.param('A259703_5', 21, 272, lookupValues['A259703', 207], id='A259703_5-21'),
+		pytest.param('A259703_5', 22, 324, lookupValues['A259703', 228], id='A259703_5-22'),
+		pytest.param('A259703_5', 23, 333, lookupValues['A259703', 250], id='A259703_5-23'),
+		pytest.param('A259703_5', 24, 390, lookupValues['A259703', 273], id='A259703_5-24'),
+		pytest.param('A259703_5', 25, 400, lookupValues['A259703', 297], id='A259703_5-25'),
 		pytest.param('A000682_and_A400429_1', 2, lookupValues['A400429', 2], lookupValues['A000682', 2], id='A000682_and_A400429_1-2'),
 		pytest.param('A000682_and_A400429_1', 3, lookupValues['A400429', 3], lookupValues['A000682', 3], id='A000682_and_A400429_1-3'),
 		pytest.param(

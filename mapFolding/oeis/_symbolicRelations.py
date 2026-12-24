@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from mapFolding.oeis import settingsOEIS
-from sympy import ceiling, Eq, factorial, floor, Mod, oo, Piecewise, Range, Sum
+from sympy import ceiling, Eq, factorial, fibonacci, floor, Mod, oo, Piecewise, Range, Sum
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -210,6 +210,20 @@ boxOfRelationsOverlaps: tuple[形Relation, ...] = (
 	, (Eq(A259700(n), Sum(k * A259698(n, k), (k, 1, n - 1))), Range(2, oo))
 	, (Eq(A322507(n), A301620(n + 1) - Sum(k * (k - 1) * A259689(n, k), (k, 2, floor(n / 2) + 1))), Range(2, oo))
 	, (Eq(A259702(n), 0), Range(2, 3))
+	, (Eq(A259689(n, floor(n / 2) - 1), (2 ** floor((n - 1) / 2) * (2 * n ** 2 - 15 * n + 4 + 3 * Mod(n, 2))
+		+ 2 * n ** 2 + 4 * n + 2 * Mod(n, 2)) / 4), Range(6, oo))
+	, (Eq(A259698(n, 1), 1), Range(2, oo))
+	, (Eq(A259698(n, n - 1), 1), Range(2, oo))
+	, (Eq(A259698(n, 2), (2 + Mod(n, 2)) * 2 ** (floor(n / 2) - 1) - 2), Range(3, oo))
+	, (Eq(A259698(n, 3), (1 + 2 * Mod(n, 2)) * fibonacci(n + 1) + 3 * (1 - Mod(n, 2)) * fibonacci(n)
+		- 3 * (2 + Mod(n, 2)) * 2 ** (floor(n / 2) - 1) - n + 3), Range(4, oo))
+	, (Eq(A259698(n, n - 2), floor(n / 2) * floor((n - 1) / 2)), Range(3, oo))
+	, (Eq(Sum((-1) ** k * A259698(n, k), (k, 1, n - 1)), 0), Range(3, oo))
+	, (Eq(A259703(n, n - 1), 1), Range(2, oo))
+	, (Eq(A259703(n, n - 2), floor((n - 1) / 2)), Range(3, oo))
+	, (Eq(A259703(n, n - 3), 2 * floor((n - 2) / 2)), Range(4, oo))
+	, (Eq(A259703(n, n - 4), floor((n - 3) / 2) * (floor((n - 3) / 2) + 4)), Range(5, oo))
+	, (Eq(A259703(n, n - 5), 3 * floor((n - 4) / 2) * (floor((n - 4) / 2) + 3) + floor((n - 5) / 2) * Mod(n, 2)), Range(6, oo))
 )
 
 A006661 = settingsOEIS.lookupSymbolic['A006661']
