@@ -377,6 +377,9 @@ exclude = ["archive"]
 filenameCitationDOTcff = "CITATION.cff"
 pathFilenameCitationSSOT = "citations/CITATION.cff"
 
+[tool.uv.sources]
+mapFolding = { workspace = true }
+
 [tool.deptry]
 per_rule_ignores = { DEP004 = ["black", "pydantic"] }  # The dependency group `export`.
 
