@@ -21,8 +21,8 @@ from __future__ import annotations
 from astToolkit import Be, Grab, Make, NodeChanger, Then
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, setDatatypeViaImport, Settings形)
-from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, RecipeJobTheorem2, replaceStaticScalars
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, setDatatypeViaImport)
+from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形
 from pathlib import Path
 from typing import cast, TYPE_CHECKING
 import sys
@@ -31,22 +31,6 @@ if TYPE_CHECKING:
 	from mapFolding.theTypes import 形TotalLeaves
 	from pathlib import PurePosixPath
 	import ast
-
-boxOfSettings形: list[Settings形] = [
-	Settings形(名TypeOriginal='形TotalLeaves', dotModule='numpy', 名Type='uint8', 名TypeAlias='形TotalLeaves'),
-	Settings形(名TypeOriginal='形Elephino', dotModule='numpy', 名Type='uint8', 名TypeAlias='形Elephino'),
-	Settings形(名TypeOriginal='形TotalFolds', dotModule='numpy', 名Type='uint64', 名TypeAlias='形TotalFolds'),
-	Settings形(名TypeOriginal='形ArrayTotalLeaves1D', dotModule='numpy', 名Type='uint8', 名TypeAlias='形ArrayTotalLeaves1D'),
-	Settings形(名TypeOriginal='形ArrayElephino1D', dotModule='numpy', 名Type='uint8', 名TypeAlias='形ArrayElephino1D'),
-	Settings形(名TypeOriginal='形ArrayTotalLeaves3D', dotModule='numpy', 名Type='uint8', 名TypeAlias='形ArrayTotalLeaves3D'),
-]
-"""Access the fixed datatype substitutions used during source preparation.
-
-(AI generated docstring)
-
-This list records imported scalar types and array element types while preserving abstract
-aliases used by the source algorithm.
-"""
 
 def makeJob(job: RecipeJobTheorem2) -> PurePosixPath:
 	"""Write a specialized counting job and compile the source on Linux.
@@ -87,7 +71,7 @@ def makeJob(job: RecipeJobTheorem2) -> PurePosixPath:
 	ingredientsCount = variableCompatibility(ingredientsCount, job)
 	ingredientsCount = move_argToBody(ingredientsCount, job)
 
-	ingredientsCount, ingredientsModule = setDatatypeViaImport(ingredientsCount, ingredientsModule, boxOfSettings形)
+	ingredientsCount, ingredientsModule = setDatatypeViaImport(ingredientsCount, ingredientsModule, 工boxOfSettings形(job.state, 'numpy', 'uint64'))
 
 	ingredientsModule.appendIngredientsFunction(ingredientsCount)
 

@@ -18,9 +18,9 @@ from __future__ import annotations
 
 from astToolkit import Be, DOT, NodeTourist, Then
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsModule, setDatatypeViaImport, Settings形
+from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsModule, setDatatypeViaImport
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba, ParametersNumba, parametersNumbaDefault
-from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, moveStaticArrays, RecipeJobTheorem2, replaceStaticScalars
+from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, moveStaticArrays, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形
 from mapFolding.kitAST.theSSOT import defaultMapFolding
 from operator import attrgetter, itemgetter
 from typing import TYPE_CHECKING
@@ -31,25 +31,6 @@ if TYPE_CHECKING:
 	from mapFolding.theTypes import Default, DefaultOverride, 形TotalLeaves
 	from pathlib import Path
 	from typing import Unpack
-
-# IMPROVEMENT Dynamically calculate the bitwidth of each datatype. I delayed dynamic calculation because I
-# didn't know how to calculate what 'elephino' needs. I now have a safe upper bound for that in a
-# notebook somewhere.
-boxOfSettings形: list[Settings形] = [
-	Settings形(名TypeOriginal='形TotalLeaves', dotModule='numba', 名Type='uint8', 名TypeAlias='形TotalLeaves'),
-	Settings形(名TypeOriginal='形Elephino', dotModule='numba', 名Type='uint16', 名TypeAlias='形Elephino'),
-	Settings形(名TypeOriginal='形TotalFolds', dotModule='numba', 名Type='int64', 名TypeAlias='形TotalFolds'),
-	Settings形(名TypeOriginal='形ArrayTotalLeaves1D', dotModule='numpy', 名Type='uint8', 名TypeAlias='形ArrayTotalLeaves1D'),
-	Settings形(名TypeOriginal='形ArrayElephino1D', dotModule='numpy', 名Type='uint16', 名TypeAlias='形ArrayElephino1D'),
-	Settings形(名TypeOriginal='形ArrayTotalLeaves3D', dotModule='numpy', 名Type='uint8', 名TypeAlias='形ArrayTotalLeaves3D'),
-]
-"""Access the fixed datatype substitutions used during job compilation.
-
-(AI generated docstring)
-
-This list records imported scalar types and array element types while preserving abstract
-aliases used by the source algorithm.
-"""
 
 def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> Path:
 	"""Write a specialized Numba counting job for an initialized map shape.
@@ -107,7 +88,7 @@ def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **o
 
 	ingredientsFunction = move_argToBody(ingredientsFunction, job)
 	ingredientsFunction, ingredientsModule = moveStaticArrays(job, ingredientsFunction, ingredientsModule)
-	ingredientsFunction, ingredientsModule = setDatatypeViaImport(ingredientsFunction, ingredientsModule, override.get('boxOfSettings形', boxOfSettings形))
+	ingredientsFunction, ingredientsModule = setDatatypeViaImport(ingredientsFunction, ingredientsModule, override.get('boxOfSettings形') or 工boxOfSettings形(job.state, 'numba', 'int64'))
 
 	boxOfAssign: list[ast.Assign] = []
 	NodeTourist[ast.Assign, ast.Assign](
