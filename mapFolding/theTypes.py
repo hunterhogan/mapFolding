@@ -88,19 +88,21 @@ Managing values with defaults
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from numpy import dtype, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16, uint64 as numpy_uint64
+from numpy import (
+	dtype, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16, uint32 as numpy_uint32,
+	uint64 as numpy_uint64)
 from typing import NamedTuple, TYPE_CHECKING, TypeVar
 from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit, identifierDotAttribute
 	from mapFolding.kitAST import Settings形
-	import polars
 	from mapFolding.kitAST.numba.kitNumba import ParametersNumba
 	from numpy import bool as numpy_bool, intp as numpy_intp
 	from os import PathLike
 	from pathlib import PurePath, PurePosixPath
 	from typing import Any, LiteralString, TypeAlias
+	import polars
 
 type Folding = tuple[Leaf, ...]
 """`leaf` indexed to `pile`; length must be `totalLeaves`."""
@@ -280,11 +282,11 @@ Colossal values are found with the cross humpy inequality:
 
 #-------- Additional `TypeAlias` with NumPy types as their default --------------------------------
 
-形NumPyTotalLeaves: TypeAlias = numpy_uint8
+形NumPyTotalLeaves: TypeAlias = numpy_uint16
 """Use in NumPy data structures whose elements are unsigned integers that will never exceed the magnitude of `totalLeaves`."""
 
 # 16 bits hold every offset of a map that `形NumPyTotalLeaves` can represent: the maximum is at most `totalLeaves * (totalLeaves - 1) // 2 + 1`.
-形NumPyElephino: TypeAlias = numpy_uint16
+形NumPyElephino: TypeAlias = numpy_uint32
 """Use in NumPy data structures whose elements are unsigned integers that might exceed the magnitude of `totalLeaves` but that are not 'colossal.'"""
 
 形NumPyTotalFolds: TypeAlias = numpy_uint64

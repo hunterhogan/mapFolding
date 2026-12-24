@@ -21,13 +21,14 @@ contact:
 - given-names: Hunter
   family-names: Hogan
   email: HunterHogan@pm.me
-date-released: '2026-12-23'
+date-released: '2026-12-24'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.2
-  description: The URL for mapFolding 0.45.2.
+  value: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.3
+  description: The URL for mapFolding 0.45.3.
 keywords:
 - A001415
+- A001417
 - A400429
 - OEIS
 - combinatorial geometry
@@ -40,9 +41,9 @@ keywords:
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/mapFolding.git
-repository-artifact: https://pypi.org/project/mapfolding/0.45.2/
-repository-code: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.2
+repository-artifact: https://pypi.org/project/mapfolding/0.45.3/
+repository-code: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.3
 title: mapFolding
 type: software
 url: https://github.com/hunterhogan/mapFolding
-version: 0.45.2
+version: 0.45.3

@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "mapFolding"
-version = "0.45.2"
+version = "0.45.3"
 description = "Map folding, meanders, stamp folding, semi-meanders. Experiment with algorithm transformations, and analyze computational states."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -11,6 +11,7 @@ authors = [{ name = "Hunter Hogan", email = "HunterHogan@pm.me" }]
 maintainers = [{ name = "Hunter Hogan", email = "HunterHogan@pm.me" }]
 keywords = [
   "A001415",
+  "A001417",
   "A400429",
   "OEIS",
   "combinatorial geometry",
