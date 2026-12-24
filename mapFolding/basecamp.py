@@ -202,6 +202,16 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	For sequence index `n`, supply strip dimensions `(1, 2 * n)`. The algorithm uses this even strip
 	shape although the sequence describes symmetric foldings of an odd-length strip.
 
+	Symmetry
+	--------
+	A folding is symmetric when the exchange of each leaf `x` with `totalLeaves - x` reverses the
+	circular order of the leaves. The circular order includes leaf 0, the sentinel, which is exchanged
+	with leaf `totalLeaves`. Only the foldings with leaf 1 first are examined.
+
+	For an even number of leaves, `'algorithm'` returns half of the symmetric foldings, as A007822
+	requires. If their number is odd, as for `(6, 2)`, which has 5, the half is rounded up. For an odd
+	number of leaves, `'algorithm'` returns all of the symmetric foldings, such as 10 for `(1, 9)`.
+
 	Restricted Flows
 	----------------
 	The `'theorem2…'`, `'pruneTheorem2…'`, and `'matrixAxis…'` flows accept only a strip with an even
@@ -235,7 +245,8 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	Returns
 	-------
 	symmetricFolds : int
-		Number of foldings satisfying the rotational-symmetry constraint.
+		For an even number of leaves, half of the symmetric foldings, rounded up. For an odd number of
+		leaves, all of the symmetric foldings.
 
 	Raises
 	------
