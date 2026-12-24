@@ -215,10 +215,21 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	Restricted Flows
 	----------------
 	The `'theorem2…'`, `'pruneTheorem2…'`, and `'matrixAxis…'` flows accept only a strip with an even
-	number of leaves, such as `(1, 2 * n)`. The Theorem 2 flows count one of two groups of foldings,
-	and the groups have equal sizes only for a strip. The `'matrixAxis…'` flows count symmetric
-	meanders, which correspond to the foldings of such a strip. `'algorithm'`, `'algorithmNumba'`,
-	`'asynchronous'`, and `'prune'` accept every map.
+	number of leaves, such as `(1, 2 * n)`. `'algorithm'`, `'algorithmNumba'`, `'asynchronous'`, and
+	`'prune'` accept every map.
+
+	The Theorem 2 flows separate the foldings into two groups: leaf 2 is before leaf 3, or leaf 3 is
+	before leaf 2. They count the symmetric foldings of one group and use the result for both groups.
+
+	- The map must be a strip. For other maps, the groups can have different sizes. For example,
+		`(4, 3)` has 3 symmetric foldings in one group and 1 in the other. The groups have equal sizes
+		for every strip with 4 to 12 leaves.
+	- The number of leaves must be even. For an odd number, each symmetric folding counts as 2,
+		but the function that finds the first folding already divides that 2 by 2. The result is 1 too
+		small.
+
+	The `'matrixAxis…'` flows count symmetric meanders, which correspond to the foldings of such a
+	strip.
 
 	Output Files
 	------------
@@ -230,10 +241,27 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	----------
 	mapShape : tuple[int, ...]
 		Strip dimensions for the symmetric-folding calculation.
-	flow : LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'theorem2', 'theorem2Numba', 'theorem2Trimmed', ''] = ''
-		Algorithm preference. `'asynchronous'` enables concurrent execution. Each named variant
-		selects the corresponding generated module. `'algorithm'`, the empty string, and
-		unrecognized values select the standard algorithm. See Restricted Flows.
+	flow : LiteralString = 'algorithm'
+		Algorithm preference. The empty string and unrecognized values select `'algorithm'`. See
+		Restricted Flows.
+
+		- `'algorithm'`: make every folding, and test each complete folding for symmetry.
+		- `'algorithmNumba'`: `'algorithm'`, compiled with Numba.
+		- `'asynchronous'`: `'algorithm'`, with the symmetry tests in concurrent workers.
+		- `'prune'`: test each inserted leaf, and discard a folding as soon as it is asymmetric.
+			`mapFolding.algorithms.foldsSymmetric` explains why no symmetric folding is lost.
+		- `'theorem2'`, `'theorem2Trimmed'`, `'theorem2Numba'`: count one of the two groups of
+			Theorem 2. `'theorem2Trimmed'` removes the statements for a leaf that no dimension
+			constrains, and `'theorem2Numba'` compiles the result with Numba.
+		- `'pruneTheorem2'`, `'pruneTheorem2Trimmed'`, `'pruneTheorem2Numba'`: the same three
+			variants of `'prune'`. `'pruneTheorem2Numba'` is the fastest flow that makes foldings one
+			at a time.
+		- `'matrixAxisStrip'`, `'matrixAxisPileDeadEnd'`: count the halves of symmetric meanders
+			with a transfer matrix. The strip flow cuts each meander across the strip, and the pile
+			flow cuts along the road. `mapFolding.algorithms.matrixAxis` explains the cuts.
+		- `'matrixAxisStripOrbit'`, `'matrixAxisPileDeadEndOrbit'`: the same counts, but a half
+			and its reflection share one entry. `'matrixAxisStripOrbit'` is the fastest flow for a
+			long strip.
 	pathLikeWrite : PathLike[str] | None = None
 		Optional output file or existing directory. `None` disables saving.
 	CPUlimit : ConcurrencyLimit = None

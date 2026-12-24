@@ -29,7 +29,7 @@ codon
 mapFolding
 	Generate multidimensional counting variants.
 mapFoldingSymmetric
-	Generate synchronous and asynchronous symmetric variants.
+	Generate synchronous, asynchronous, and pruning symmetric variants.
 matrixMeanders
 	Generate matrix-meander counting variants.
 numba

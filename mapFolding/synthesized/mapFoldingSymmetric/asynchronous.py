@@ -120,14 +120,13 @@ def getSymmetricTotalFolds() -> 形TotalFolds:
 	return symmetricTotalFolds
 
 def _filterAsymmetricFolds(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
-	"""Add the symmetric foldings in the group of `state.leafBelow` to `state.symmetricFolds`.
+	"""Add the folding in `state.leafBelow` to `state.symmetricFolds` if the folding is symmetric.
 
 	(AI generated docstring)
 
-	`state.leafComparison` receives, for each position in the stack, the difference modulo
-	`state.totalLeaves` between successive leaves. Each array of index pairs in `state.indices`
-	describes one candidate symmetry, and a folding of the group has that symmetry when every pair of
-	`state.leafComparison` entries is equal.
+	You can test one complete folding. A folding is symmetric when the exchange of each leaf `x` with
+	`state.totalLeaves - x` reverses the circular order of the leaves. The circular order includes
+	leaf 0, the sentinel, which is exchanged with the last leaf.
 
 	Parameters
 	----------
@@ -137,8 +136,10 @@ def _filterAsymmetricFolds(state: StateMapFoldingSymmetric) -> StateMapFoldingSy
 	Returns
 	-------
 	state : StateMapFoldingSymmetric
-		The same state with `state.symmetricFolds` increased by the number of candidate symmetries
-		that hold.
+		The same state. For a symmetric folding, `state.symmetricFolds` increases by 1 if
+		`state.totalLeaves` is even, and by 2 if `state.totalLeaves` is odd. The counting functions
+		divide the sum by 2, so the final count has half of the symmetric foldings for an even number
+		of leaves, and all of them for an odd number.
 	"""
 	state.次Leaf = state.totalLeaves
 	while state.次Leaf and state.leafBelow[state.totalLeaves - state.leafBelow[state.次Leaf]] == state.totalLeaves - state.次Leaf:

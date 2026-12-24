@@ -22,9 +22,34 @@ Bulk Changes
 	replaceStaticScalars
 		Replace static scalar names with values from the job state.
 
+Datatypes
+	工boxOfSettings形
+		Select the datatypes of a job for its map shape.
+	工ceilingElephino
+		Compute an upper bound of the offsets in a count of the map.
+
 Launchers
 	addLauncher
 		Append a standalone counting launcher and result-file writer.
+
+Datatype Widths
+---------------
+A job stores leaves and offsets in the narrowest unsigned integers that hold every value. An offset is
+a position in the list of gaps, such as `gap1ndex`, and it can be much larger than the number of
+leaves. If an offset is too large for its datatype, the value starts again at 0, a gap is overwritten,
+and the job gives a wrong count without an error. An 8-bit offset holds at most 255, but a count of
+the 2 × 22 map reaches an offset of at least 274.
+
+The widths therefore depend on the map shape. They make each job correct, and they do not make a job
+faster. For six maps, the time of a Numba job with 8-bit offsets was 0.95 to 1.01 times the time with
+16-bit offsets.
+
+- 2 × 14: no offset is more than 229, so the job uses `uint8` offsets.
+- 3 × 3 × 3: the limit is 259, so the job uses `uint16` offsets.
+- 2 × 22: the limit is 537, so the job uses `uint16` offsets.
+
+The limit is an upper bound, and `工ceilingElephino` has the proof. The folding count always uses 64
+bits.
 """
 from __future__ import annotations
 
@@ -495,6 +520,9 @@ def 工ceilingElephino(connectionGraph: 形ArrayTotalLeaves3D) -> int:
 		`gap1ndexCeiling <= (k(1) - 1) + (k(2) - 1) + ... + (k(n - 1) - 1) + n = k(1) + k(2) + ... + k(n - 1) + 1`
 
 	`k(l) <= l`, so the bound is never more than `n * (n - 1) / 2 + 1`.
+
+	For example, a 2 × 2 map has four leaves, and `k(1)`, `k(2)`, and `k(3)` are 1, 2, and 3. The
+	bound is `1 + 2 + 3 + 1 = 7`.
 
 	Parameters
 	----------

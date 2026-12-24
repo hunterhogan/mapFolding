@@ -3,7 +3,8 @@
 (AI generated docstring)
 
 You can use this module to embed state values and insert datatype conversions for generated
-counting jobs. On Linux, generation also calls `mapFolding.kitAST.linux.toCodon`.
+counting jobs. `mapFolding.kitAST.RecipeJob.工boxOfSettings形` selects the datatypes for the map
+shape. On Linux, generation also calls `mapFolding.kitAST.linux.toCodon`.
 
 Contents
 --------
@@ -12,9 +13,6 @@ Functions
 		Write a specialized counting job and compile the source on Linux.
 	variableCompatibility
 		Insert datatype conversions around selected field operations.
-Variables
-	boxOfSettings形
-		Access the fixed datatype substitutions used during source preparation.
 """
 from __future__ import annotations
 

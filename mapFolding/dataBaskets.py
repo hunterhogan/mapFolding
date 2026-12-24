@@ -14,7 +14,7 @@ Folding state
 	StateMapFoldingParallel
 		Extend insertion-search state with task-division fields.
 	StateMapFoldingSymmetric
-		Store insertion-search state and symmetric-fold comparison indices.
+		Store insertion-search state and count symmetric foldings.
 Meander state
 	StateMeanders
 		Store transfer counts, boundary position, and integer-width limits.
@@ -268,11 +268,6 @@ class StateMapFoldingSymmetric(StateMapFolding):
 	one entry per leaf plus a zero sentinel. The gap workspace normally has the square of the leaf
 	count plus one entry. Explicit arrays are retained without shape validation.
 
-	Symmetry Index Layout
-	---------------------
-	`indices` has shape `(totalLeaves + 1, totalLeaves // 2, 2)`. The last axis stores pairs of
-	positions used to compare a leaf sequence with its reversed cyclic alignment.
-
 	Attributes
 	----------
 	mapShape : tuple[形TotalLeaves, ...]
@@ -311,10 +306,6 @@ class StateMapFoldingSymmetric(StateMapFolding):
 		Inspect the dimension count derived from `mapShape`.
 	totalLeaves : 形TotalLeaves
 		Inspect the leaf count derived from `mapShape`.
-	leafComparison : 形ArrayTotalLeaves1D
-		Store the leaf sequence used for symmetric-fold comparisons.
-	indices : 形ArrayTotalLeaves3D
-		Inspect precomputed pairs of positions for symmetric-fold comparisons.
 
 	"""
 
