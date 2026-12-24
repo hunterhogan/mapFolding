@@ -263,7 +263,6 @@ type 形DatatypePolars = type[polars.UInt64 | polars.UInt128]
 形TotalLeaves: TypeAlias = int
 """Use on unsigned integers that will never exceed the magnitude of `totalLeaves`."""
 
-# IMPROVEMENT use lessons from mapFolding\reference\multiDimensionalMapFolding\elephinoIntegerWidthAnalysis.ipynb.
 形Elephino: TypeAlias = int
 """Use on unsigned integers that will exceed the magnitude of `totalLeaves` but that are not "colossal."
 
@@ -284,7 +283,7 @@ Colossal values are found with the cross humpy inequality:
 形NumPyTotalLeaves: TypeAlias = numpy_uint8
 """Use in NumPy data structures whose elements are unsigned integers that will never exceed the magnitude of `totalLeaves`."""
 
-# IMPROVEMENT use lessons from mapFolding\reference\multiDimensionalMapFolding\elephinoIntegerWidthAnalysis.ipynb.
+# 16 bits hold every offset of a map that `形NumPyTotalLeaves` can represent: the maximum is at most `totalLeaves * (totalLeaves - 1) // 2 + 1`.
 形NumPyElephino: TypeAlias = numpy_uint16
 """Use in NumPy data structures whose elements are unsigned integers that might exceed the magnitude of `totalLeaves` but that are not 'colossal.'"""
 
