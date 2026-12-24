@@ -64,7 +64,8 @@ def assertPlainly(astModule: ast.Module, 名Callable: str) -> None:
 
 def removeMapStrict(astModule: ast.Module) -> None:
 	"""Remove the parameter `strict` of `map`, which Python 3.14 added."""
-	NodeChanger(IfThis.isAllOf(IfThis.isCallIdentifier('map'), Be.Call.keywordsIs(bool)), Grab.keywordsAttribute(Then.replaceWith([]))).visit(astModule)
+	#=SIN= `NodeTourist` changes nodes: `NodeChanger` does not descend into a matched `map`, which can contain another `map`.
+	NodeTourist(IfThis.isAllOf(IfThis.isCallIdentifier('map'), Be.Call.keywordsIs(bool)), Grab.keywordsAttribute(Then.replaceWith([]))).visit(astModule)
 
 def substituteNames(astModule: ast.Module, lookupReplacements: Mapping[str, ast.expr]) -> None:
 	"""Replace each name in `astModule` that `lookupReplacements` maps with its replacement."""

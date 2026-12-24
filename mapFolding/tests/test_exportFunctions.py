@@ -47,8 +47,7 @@ def test_assertPlainly(source: str, 名Callable: str, expected: str) -> None:
 	pytest.param('map(north, east, west, strict=True)', 'map(north, east, west)', id='map'),
 	pytest.param('map(north, east)', 'map(north, east)', id='strictAbsent'),
 	pytest.param('zip(map(north, east, strict=True), west, strict=True)', 'zip(map(north, east), west, strict=True)', id='mapInsideZip'),
-	pytest.param('map(north, map(south, east, west, strict=True), strict=True)', 'map(north, map(south, east, west))', id='mapInsideMap'
-		, marks=pytest.mark.xfail(strict=True, reason='`NodeChanger` does not descend into a `map` that has `strict`, so an inner `map` keeps the parameter.')),
+	pytest.param('map(north, map(south, east, west, strict=True), strict=True)', 'map(north, map(south, east, west))', id='mapInsideMap'),
 ))
 def test_removeMapStrict(source: str, expected: str) -> None:
 	astModule: ast.Module = ast.parse(source)
