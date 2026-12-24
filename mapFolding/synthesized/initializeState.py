@@ -16,7 +16,7 @@ def transitionOnGroupsOfFolds(state: StateMapFolding) -> StateMapFolding:
 	`mapFolding.kitAST` replace the `StateMapFolding` parameter of this function with its fields, so
 	this description names the fields directly.
 	"""
-	while state.groupsOfFolds == 0:
+	while state.groupsOfFolds == 0 and state.leaf1ndex > 0:
 		if state.leaf1ndex <= 1 or state.leafBelow[0] == 1:
 			if state.leaf1ndex > state.totalLeaves:
 				state.groupsOfFolds += 1

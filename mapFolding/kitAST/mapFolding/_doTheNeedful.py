@@ -13,8 +13,9 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Grab, Make, NodeChanger, Then
+from astToolkit import Make, NodeTourist, Then
 from astToolkit.changeDef import inlineFunctionDef
+from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, toDisk
 from mapFolding.kitAST.theSSOT import default
 from typing import TYPE_CHECKING
@@ -32,8 +33,9 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	(AI generated docstring)
 
 	You can use this function to inline source counting and derive a state-initialization function.
-	The transformation replaces the selected active-leaf loop condition with a comparison of the
-	counting field against zero, renames the function, and writes the resulting module.
+	The transformation adds a comparison of the counting field against zero to the selected
+	active-leaf loop condition, renames the function, and writes the resulting module. The loop also
+	stops when no leaf is active, because then the search is complete without a count.
 
 	Loop Selection
 	--------------
@@ -72,11 +74,13 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	名Counting: identifierDotAttribute = override.get('名Counting') or identifiers['variable']['counting']
 
-	NodeChanger(findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
-		, doThat=Grab.testAttribute(Grab.andDoAllOf([
-			Grab.opsAttribute(Then.replaceWith([Make.Eq()]))
-			, Grab.leftAttribute(Grab.attrAttribute(Then.replaceWith(名Counting)))]))
-	).visit(ingredientsFunction.astFunctionDef)
+	astWhile: ast.While = raiseIfNone(NodeTourist(
+		findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
+		, doThat=Then.extractIt
+	).captureLastMatch(ingredientsFunction.astFunctionDef))
+	astWhile.test = Make.And.join([
+		Make.Compare(Make.Attribute(Make.Name(名DataclassInstance), 名Counting), [Make.Eq()], [Make.Constant(0)])
+		, astWhile.test])
 
 	ingredientsModule = IngredientsModule(ingredientsFunction)
 
