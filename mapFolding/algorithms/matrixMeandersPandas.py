@@ -19,13 +19,15 @@ from __future__ import annotations
 from gc import collect as goByeBye
 from mapFolding.algorithms.matrixMeandersShare import getTotalBuckets, integersWide吗
 from mapFolding.synthesized.matrixMeanders.matrixMeandersShare import countBigInt, flipDyckEndpoint, integersWidePandas吗
-from mapFolding.theTypes import 形ArcCode, 形Meanders
+from mapFolding.theWidths import 工datatype
 from typing import TYPE_CHECKING
 from warnings import warn
 import pandas
 
 if TYPE_CHECKING:
 	from mapFolding.dataBaskets import StateMeanders
+	from numpy import dtype
+	from typing import Any
 
 def count(state: StateMeanders) -> StateMeanders:
 	"""Count meanders with matrix transfer algorithm using pandas DataFrame.
@@ -40,9 +42,11 @@ def count(state: StateMeanders) -> StateMeanders:
 	state : StateMeanders
 		Updated state with new `boundary` and `lookupMeanders`.
 	"""
+	datatypeArcCode: dtype[Any] = 工datatype('形ArcCode', state)
+	datatypeMeanders: dtype[Any] = 工datatype('形Meanders', state)
 	dataframeAnalyzed = pandas.DataFrame({
-		'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=state.lookupMeanders.keys(), copy=False, dtype=形ArcCode)
-		, 'meanders': pandas.Series(name='meanders', data=state.lookupMeanders.values(), copy=False, dtype=形Meanders)
+		'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=state.lookupMeanders.keys(), copy=False, dtype=datatypeArcCode)
+		, 'meanders': pandas.Series(name='meanders', data=state.lookupMeanders.values(), copy=False, dtype=datatypeMeanders)
 		}
 	)
 	state.lookupMeanders.clear()
@@ -152,7 +156,7 @@ def count(state: StateMeanders) -> StateMeanders:
 
 			# `if bitsAlfaIsEven and not bitsZuluIsEven`, modify `bitsAlfaPairedToOdd`
 			bitsAlfa.loc[(0 < dataframeMeanders['arcCodeAnalysis'])] = (
-				flipDyckEndpoint(bitsAlfa.loc[(0 < dataframeMeanders['arcCodeAnalysis'])]).astype(形ArcCode)
+				flipDyckEndpoint(bitsAlfa.loc[(0 < dataframeMeanders['arcCodeAnalysis'])]).astype(dataframeMeanders['arcCode'].dtype)
 			)
 
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = dataframeMeanders['arcCode'].copy()
@@ -161,7 +165,7 @@ def count(state: StateMeanders) -> StateMeanders:
 
 			# `if bitsZuluIsEven and not bitsAlfaIsEven`, modify `bitsZuluPairedToOdd`
 			dataframeMeanders.loc[(0 < (dataframeMeanders.loc[:, 'arcCode'] & 1)), 'arcCodeAnalysis'] = (
-				flipDyckEndpoint(dataframeMeanders.loc[(0 < (dataframeMeanders.loc[:, 'arcCode'] & 1)), 'arcCodeAnalysis']).astype(形ArcCode)
+				flipDyckEndpoint(dataframeMeanders.loc[(0 < (dataframeMeanders.loc[:, 'arcCode'] & 1)), 'arcCodeAnalysis']).astype(dataframeMeanders['arcCode'].dtype)
 			)
 
 			#--------- Step 3 compute `arcCode` -------------------------------
@@ -280,12 +284,12 @@ def count(state: StateMeanders) -> StateMeanders:
 
 				dataframeAnalyzed.loc[state.次Target:次StopAnalyzed - 1, ['arcCodeAnalysis']] = (
 					dataframeMeanders.loc[(0 < dataframeMeanders['arcCodeAnalysis']), ['arcCodeAnalysis']
-								].to_numpy(dtype=形ArcCode, copy=False)
+								].to_numpy()
 				)
 
 				dataframeAnalyzed.loc[state.次Target:次StopAnalyzed - 1, ['meanders']] = (
 					dataframeMeanders.loc[(0 < dataframeMeanders['arcCodeAnalysis']), ['meanders']
-								].to_numpy(dtype=形Meanders, copy=False)
+								].to_numpy()
 				)
 
 				state.次Target = 次StopAnalyzed
@@ -294,22 +298,23 @@ def count(state: StateMeanders) -> StateMeanders:
 
 			return dataframeMeanders
 
+		datatypeArcCode = 工datatype('形ArcCode', state)
+		datatypeMeanders = 工datatype('形Meanders', state)
 		dataframeMeanders: pandas.DataFrame = pandas.DataFrame({
-			'arcCode': pandas.Series(name='arcCode', data=dataframeAnalyzed['arcCodeAnalysis'], copy=False, dtype=形ArcCode)
-			, 'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, dtype=形ArcCode)
-			, 'meanders': pandas.Series(name='meanders', data=dataframeAnalyzed['meanders'], copy=False, dtype=形Meanders)
+			'arcCode': pandas.Series(name='arcCode', data=dataframeAnalyzed['arcCodeAnalysis'], copy=False, dtype=datatypeArcCode)
+			, 'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, dtype=datatypeArcCode)
+			, 'meanders': pandas.Series(name='meanders', data=dataframeAnalyzed['meanders'], copy=False, dtype=datatypeMeanders)
 			}
 		)
 
 		del dataframeAnalyzed
 		goByeBye()
 
-		state.bitWidthArcCode = int(dataframeMeanders['arcCode'].max()).bit_length()
 		state.setBitsLocator()
 		length: int = getTotalBuckets(state, len(dataframeMeanders.index))
 		dataframeAnalyzed = pandas.DataFrame({
-			'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, index=pandas.RangeIndex(length), dtype=形ArcCode)
-			, 'meanders': pandas.Series(name='meanders', data=0, index=pandas.RangeIndex(length), dtype=形Meanders)
+			'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, index=pandas.RangeIndex(length), dtype=datatypeArcCode)
+			, 'meanders': pandas.Series(name='meanders', data=0, index=pandas.RangeIndex(length), dtype=datatypeMeanders)
 			}, index=pandas.RangeIndex(length)
 		)
 

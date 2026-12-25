@@ -27,6 +27,7 @@ from __future__ import annotations
 
 from mapFolding.dataBaskets import StateMeanders
 from mapFolding.oeis import boxOfDiagonals
+from mapFolding.theWidths import 工ceilingArrayArcCode
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -48,18 +49,18 @@ def integersWide吗(state: StateMeanders) -> bool:
 
 	(AI generated docstring)
 
-	The current NumPy and pandas formulas need up to four bits beyond the widest `arcCode`.
-	Each input produces at most four contributions, so four times the sum of active counts
-	bounds every aggregated count in the next step. This bound can select Python integers
-	earlier than an exact analysis of each output bucket would.
+	This function records the width of the widest `arcCode` and the sum of the active counts in
+	`state`. `mapFolding.theWidths` computes the limits from these two values, and
+	`mapFolding.theWidths.工datatype` selects the array datatypes from the same limits. The limits can
+	select Python integers earlier than an exact analysis of each output bucket would.
 
 	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit
 	integers provide 64 value bits and signed 128-bit integers provide 127. The boundary
 	threshold `state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
 	"""
-	bitWidthArcCode: int = max(state.lookupMeanders, default=0).bit_length() + 4
-	bitWidthMeanders: int = (4 * sum(state.lookupMeanders.values())).bit_length()
-	return state.bitWidthLimit < max(bitWidthArcCode, bitWidthMeanders)
+	state.bitWidthArcCode = max(state.lookupMeanders, default=0).bit_length()
+	state.meandersActive = sum(state.lookupMeanders.values())
+	return state.bitWidthLimit < 工ceilingArrayArcCode(state).bit_length()
 
 def makeLookupMeanders(kind: Literal['closed', 'meanders', 'semi'] | LiteralString, n: int, boundary: int = 0) -> dict[int, int]:
 	"""Create the starting `lookupMeanders` for a matrix meander count.

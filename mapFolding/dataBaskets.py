@@ -337,8 +337,9 @@ class StateMeanders:
 
 	The default capacity is the usable nonnegative value bits shared by
 	`mapFolding.theTypes.形ArcCode` and `mapFolding.theTypes.形Meanders`, using NumPy
-	datatype limits [1]. A supplied `bitWidthLimit` replaces that capacity. Transfer-step
-	intermediate values and count aggregation are accounted for by the width predicates.
+	datatype limits [1]. A supplied `bitWidthLimit` replaces that capacity. The array widths are not
+	settings: `mapFolding.theWidths` computes them for each transfer, including the intermediate
+	values and the count aggregation, and the width predicates use the same limits.
 
 	Attributes
 	----------
@@ -352,6 +353,8 @@ class StateMeanders:
 		Arch codes mapped to active counts, using Python integers without a fixed-width limit.
 	bitWidthArcCode : int = 0
 		Number of bits in the largest active arch code, recomputed during initialization.
+	meandersActive : int = 0
+		Sum of the active counts, recomputed during initialization and by each width check.
 	bitsLocator : int = 0
 		Mask selecting bit positions zero, two, four, and so on below the current width.
 	arcCodeMaximum : int = 0
@@ -398,6 +401,8 @@ class StateMeanders:
 
 	bitWidthArcCode: int = 0
 	"""The bit length of the largest active arch code."""
+	meandersActive: int = 0
+	"""The sum of the active counts. `mapFolding.theWidths` computes the width of the counts from it."""
 	bitsLocator: int = 0
 	"""An odd-parity bit-mask with `bitWidthArcCode` bits."""
 	arcCodeMaximum: int = 0
@@ -515,6 +520,7 @@ class StateMeanders:
 			self.lookupMeanders = makeLookupMeanders(self.kind, self.n, self.boundary)
 
 		self._setBitWidth()
+		self.meandersActive = sum(self.lookupMeanders.values())
 		self.setBitsLocator()
 		self.set_arcCodeMaximum()
 

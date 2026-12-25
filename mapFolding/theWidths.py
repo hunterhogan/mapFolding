@@ -2,7 +2,7 @@
 
 (AI generated docstring)
 
-You can use this module to find the narrowest datatype for a map. The width is mathematics, not a
+You can use this module to find the narrowest datatype for a map or for a meander transfer. The width is mathematics, not a
 setting: a narrower datatype gives wrong counts without an error.
 
 The name of the datatype finds the computation. Every module, also a module that a generator in
@@ -16,8 +16,14 @@ Contents
 --------
 lookupCeiling
 	Datatype names mapped to the functions that compute the largest value.
+工ceilingArcCode
+	Compute an upper bound of the arch codes in the next transfer.
+工ceilingArrayArcCode
+	Compute an upper bound for an array that has both arch codes and counts.
 工ceilingElephino
 	Compute an upper bound of the offsets in a count of the map.
+工ceilingMeanders
+	Compute an upper bound of the counts in the next transfer.
 工ceilingTotalLeaves
 	Compute the largest leaf value.
 工datatype
@@ -32,9 +38,25 @@ import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable
-	from mapFolding.dataBaskets import StateMapFolding
+	from mapFolding.dataBaskets import StateMapFolding, StateMeanders
 	from mapFolding.theTypes import 形ArrayInteger, 形ArraySelector1D, 形ArrayTotalLeaves3D
 	from numpy import dtype, unsignedinteger
+	from typing import Any
+
+def 工ceilingArcCode(state: StateMeanders) -> int:
+	"""Compute an upper bound of every `形ArcCode` value in the next transfer, including the intermediate values.
+
+	(AI generated docstring)
+
+	An arch code of `w` bits has a `bitsZulu` that is less than `2^(w - 1)`. The widest intermediate value of the NumPy, pandas,
+	and Polars formulas is `bitsZulu << 5`, in "drag an end down", before the last shift to the right. Its lower bits do not
+	carry, so it is less than `2^(w + 4)`.
+	"""
+	return (1 << (state.bitWidthArcCode + 4)) - 1
+
+def 工ceilingArrayArcCode(state: StateMeanders) -> int:
+	"""Compute an upper bound for an array that has a column of `形ArcCode` values and a column of `形Meanders` values."""
+	return max(工ceilingArcCode(state), 工ceilingMeanders(state))
 
 def 工ceilingElephino(state: StateMapFolding) -> int:
 	"""Compute an upper bound of every `形Elephino` value in a count of the map in `state`.
@@ -83,23 +105,37 @@ def 工ceilingElephino(state: StateMapFolding) -> int:
 		, leaves, (leavesUnpaired + leaves + inclusive) // 2).min(axis=0)
 	return int(gapsMaximum[:-1].sum()) + oneIndexed
 
+def 工ceilingMeanders(state: StateMeanders) -> int:
+	"""Compute an upper bound of every `形Meanders` value in the next transfer.
+
+	(AI generated docstring)
+
+	Each arch code has at most four successors, so the sum of all counts after the transfer is at most four times the sum before
+	it. No count is more than the sum.
+	"""
+	return 4 * state.meandersActive
+
 def 工ceilingTotalLeaves(state: StateMapFolding) -> int:
 	"""Compute the largest leaf value: `leaf1ndex` is `totalLeaves + 1` when every leaf is in the folding."""
 	return state.totalLeaves + oneIndexed
 
-lookupCeiling: dict[str, Callable[[StateMapFolding], int]] = {
+lookupCeiling: dict[str, Callable[[Any], int]] = {
+	'形ArcCode': 工ceilingArcCode,
+	'形ArrayArcCode': 工ceilingArrayArcCode,
+	'形ArrayArcCode1D': 工ceilingArrayArcCode,
 	'形ArrayElephino1D': 工ceilingElephino,
 	'形ArrayTotalLeaves1D': 工ceilingTotalLeaves,
 	'形ArrayTotalLeaves2D': 工ceilingTotalLeaves,
 	'形ArrayTotalLeaves3D': 工ceilingTotalLeaves,
 	'形Elephino': 工ceilingElephino,
+	'形Meanders': 工ceilingMeanders,
 	'形NumPyElephino': 工ceilingElephino,
 	'形NumPyTotalLeaves': 工ceilingTotalLeaves,
 	'形TotalLeaves': 工ceilingTotalLeaves,
 }
 
-def 工datatype(名Type: str, state: StateMapFolding) -> dtype[unsignedinteger]:
-	"""Select the narrowest unsigned datatype that holds every value of `名Type` in a count of the map in `state`.
+def 工datatype(名Type: str, state: StateMapFolding | StateMeanders) -> dtype[unsignedinteger]:
+	"""Select the narrowest unsigned datatype that holds every value of `名Type` in the computation in `state`.
 
 	(AI generated docstring)
 
@@ -110,8 +146,9 @@ def 工datatype(名Type: str, state: StateMapFolding) -> dtype[unsignedinteger]:
 	----------
 	名Type : str
 		Key of `lookupCeiling`.
-	state : StateMapFolding
-		Folding state. The offsets need `connectionGraph`.
+	state : StateMapFolding | StateMeanders
+		Computation state. The offsets of a folding state need `connectionGraph`. The widths of a meander state are for the next
+		transfer, and they need the current `bitWidthArcCode` and `meandersActive`.
 
 	Returns
 	-------
