@@ -24,6 +24,11 @@ if TYPE_CHECKING:
 	, pytest.param((31,), 270, id='p31')
 	, pytest.param((2, 2), 7, id='p2x2')
 	, pytest.param((1, 4), 7, id='p1x4')
+	, pytest.param((3, 3), 32, id='p3x3')
+	, pytest.param((2, 7), 65, id='p2x7')
+	, pytest.param((5, 7), 384, id='p5x7')
+	, pytest.param((2, 2, 2), 24, id='p2x2x2')
+	, pytest.param((2,) * 7, 4352, id='mapShape2上7Dimensional')
 ))
 def test_工ceilingElephino(mapShape: tuple[int, ...], expected: int) -> None:
 	"""In one dimension, `k(1)` is 1, and `k(l)` is `(l + 3) // 2` for each larger `l`. A dimension of length 1 constrains no leaf."""
