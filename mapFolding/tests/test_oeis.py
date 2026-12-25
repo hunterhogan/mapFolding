@@ -91,7 +91,7 @@ def test_oeisIDfor_n(oeisID: OEISid, n: int, f: LiteralString | None, expected: 
 	, CartesianProduct(('A005316',), (0, 3), boxOfFlowsMeanders)
 	, CartesianProduct(('A007822',), (1, 3), (
 		'algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip'
-		, 'matrixAxisStripOrbit', 'theorem2', 'theorem2Numba', 'theorem2Trimmed'))
+		, 'matrixAxisStripOrbit', 'prune', 'pruneTheorem2', 'pruneTheorem2Numba', 'pruneTheorem2Trimmed', 'theorem2', 'theorem2Numba', 'theorem2Trimmed'))
 	, CartesianProduct(('A223096',), (0, 3), ('matrixAxisPile', 'matrixAxisPileNumPy', 'matrixAxisPileOrbit'))
 	, CartesianProduct(('A223096',), (0, 3), ('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'))
 	, CartesianProduct(('A223096',), (0, 3), ('matrixAxisStripGap', 'matrixAxisStripGapOrbit'))

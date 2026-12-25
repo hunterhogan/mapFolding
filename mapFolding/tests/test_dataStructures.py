@@ -1,7 +1,8 @@
-"""Triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code."""
+"""Connections between leaves, triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code."""
 from __future__ import annotations
 
-from mapFolding.dataStructures import flattenTriangle, locateIndex, locateRow, makeLookupDiagonal, makeTriangle, ShapeSlicer
+from mapFolding.dataStructures import (
+	flattenTriangle, locateIndex, locateRow, makeConnectionGraph, makeLookupDiagonal, makeTriangle, ShapeSlicer)
 from mapFolding.tests import assert_array_equal, assertEqualTo
 from mapFolding.tests.dataSamples.callables import assignShapeSlicersNumba
 from mapFolding.tests.dataSamples.triangles import triangleBeyondInt64, triangleDense, triangleInt64Edges
@@ -12,6 +13,27 @@ import pytest
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.theTypes import 形Array2Dint64, 形Triangle
+	from numpy import unsignedinteger
+
+@pytest.mark.parametrize('mapShape, totalLeaves, expected', (
+	pytest.param((3,), 3, [[[0, 0, 0, 0], [0, 1, 0, 0], [0, 2, 1, 0], [0, 1, 3, 2]]], id='p3')
+	, pytest.param((2, 2), 4, [
+		[[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 2, 1, 0, 0], [0, 1, 2, 3, 0], [0, 2, 1, 4, 3]]
+		, [[0, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 1, 2, 0, 0], [0, 3, 2, 1, 0], [0, 3, 4, 1, 2]]], id='p2x2')
+))
+def test_makeConnectionGraph(mapShape: tuple[int, ...], totalLeaves: int, expected: list[list[list[int]]]) -> None:
+	assert_array_equal(makeConnectionGraph(mapShape, totalLeaves, numpy.dtype(numpy.uint8)), numpy.array(expected, dtype=numpy.uint8), makeConnectionGraph.__name__
+		, mapShape, totalLeaves, numpy.uint8)
+
+@pytest.mark.parametrize('mapShape, totalLeaves, datatype', (
+	pytest.param((255,), 255, numpy.dtype(numpy.uint8), id='p255')
+	, pytest.param((256,), 256, numpy.dtype(numpy.uint16), id='p256')
+	, pytest.param((257,), 257, numpy.dtype(numpy.uint16), id='p257')
+))
+def test_makeConnectionGraphLeafLast(mapShape: tuple[int, ...], totalLeaves: int, datatype: numpy.dtype[unsignedinteger]) -> None:
+	"""In a strip, the last leaf and the leaf before it are connected, and the labels are correct on both sides of 255 leaves."""
+	assert_array_equal(makeConnectionGraph(mapShape, totalLeaves, datatype)[0, totalLeaves, totalLeaves - 1:]
+		, numpy.array([totalLeaves, totalLeaves - 1], dtype=datatype), makeConnectionGraph.__name__, mapShape, totalLeaves, datatype)
 
 @pytest.mark.parametrize('triangle, 次diagonal, rowLength, expected', (
 	pytest.param(triangleDense, 1, int, {2: 13, 3: 23}, id='triangleDense-1')

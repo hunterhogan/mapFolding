@@ -7,6 +7,7 @@ from __future__ import annotations
 from collections import Counter
 from itertools import chain, product as CartesianProduct, repeat
 from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, enumerateSequences
+from mapFolding.dataBaskets import StateMeanders
 from mapFolding.kitFilesystem import readAlbum, readText
 from mapFolding.oeis import makeMapShape
 from mapFolding.tests import assertEqualTo, messageTestFailure
@@ -77,14 +78,36 @@ def test_countFoldsError(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit, 
 
 @pytest.mark.filterwarnings('ignore::numba.core.errors.NumbaPendingDeprecationWarning')
 @pytest.mark.parametrize('oeisID, n, flow', tuple(chain(
-	CartesianProduct(('A007822',), (2, 7), ('numba', 'theorem2Numba', 'algorithmNumba'))
-	, CartesianProduct(('A007822',), (2, 5), ('algorithm', 'theorem2', 'theorem2Trimmed'))
+	CartesianProduct(('A007822',), (2, 7), ('algorithmNumba', 'pruneTheorem2Numba', 'theorem2Numba'))
+	, CartesianProduct(('A007822',), (14,), ('pruneTheorem2Numba',))
+	, CartesianProduct(('A007822',), (1,), ('algorithm', 'prune'))
+	, CartesianProduct(('A007822',), (2, 5), ('algorithm', 'prune', 'pruneTheorem2', 'pruneTheorem2Trimmed', 'theorem2', 'theorem2Trimmed'))
 	, CartesianProduct(('A007822',), (1, 2, 5, 17), ('matrixAxisStrip', 'matrixAxisStripOrbit'))
 	, CartesianProduct(('A007822',), (1, 2, 5, 17), ('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'))
 )))
 def test_countFoldsSymmetric(oeisID: OEISid, n: int, flow: LiteralString, expected: int) -> None:
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
 	assertEqualTo(countFoldsSymmetric(mapShape, flow), expected, countFoldsSymmetric.__name__, mapShape, flow)
+
+markParametrizeFlowsRestricted: pytest.MarkDecorator = pytest.mark.parametrize('flow', ('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'
+	, 'matrixAxisStrip', 'matrixAxisStripOrbit', 'pruneTheorem2', 'pruneTheorem2Numba', 'pruneTheorem2Trimmed', 'theorem2', 'theorem2Numba', 'theorem2Trimmed'))
+
+@pytest.mark.filterwarnings('ignore::numba.core.errors.NumbaPendingDeprecationWarning')
+@markParametrizeFlowsRestricted
+@pytest.mark.parametrize('mapShape, expected', (pytest.param((6, 1), 3, id='p6x1'),))
+def test_countFoldsSymmetricStripTransposed(mapShape: tuple[int, ...], flow: LiteralString, expected: int) -> None:
+	"""A strip can have its length in either dimension."""
+	assertEqualTo(countFoldsSymmetric(mapShape, flow), expected, countFoldsSymmetric.__name__, mapShape, flow)
+
+@markParametrizeFlowsRestricted
+@pytest.mark.parametrize('pathLikeWrite', ('.',), indirect=True, ids=['directoryExisting'])
+@pytest.mark.parametrize('mapShape, expected', (pytest.param((4, 3), NotImplementedError, id='p4x3'), pytest.param((1, 5), NotImplementedError, id='p1x5')))
+def test_countFoldsSymmetricError(pathRootJobDEFAULT: Path, mapShape: tuple[int, ...], flow: LiteralString, pathLikeWrite: Path
+		, expected: type[Exception]) -> None:
+	"""The exception comes before the function creates an output file."""
+	with pytest.raises(expected):
+		countFoldsSymmetric(mapShape, flow, pathLikeWrite)
+	assertEqualTo(tuple(filter(Path.is_file, pathRootJobDEFAULT.rglob('*'))), (), countFoldsSymmetric.__name__, mapShape, flow, pathLikeWrite)
 
 @pytest.mark.parametrize('flow, n, kind, oeisID', tuple(chain(
 	CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 32), ('semi',), ('A000682',))
@@ -107,6 +130,14 @@ def test_countMeanders(kind: LiteralString, n: int, flow: LiteralString, oeisID:
 	steps.
 	"""
 	assertEqualTo(countMeanders(kind, n, flow).totalMeanders, expected, countMeanders.__name__, kind, n, flow)
+
+@pytest.mark.parametrize('bitWidthLimit', (8, 16, 32))
+@pytest.mark.parametrize('flow', ('matrixNumPy', 'matrixPandas', 'matrixPolars', 'pruneNumPy', 'prunePandas'))
+@pytest.mark.parametrize('n, kind, oeisID', ((11, 'semi', 'A000682'), (20, 'semi', 'A000682'), (11, 'meanders', 'A005316'), (20, 'meanders', 'A005316')))
+def test_countMeandersBitWidthLimit(kind: LiteralString, n: int, flow: LiteralString, bitWidthLimit: int, oeisID: OEISid, expected: int) -> None:
+	"""A transfer that needs more bits than `bitWidthLimit` runs with Python integers, so a smaller limit changes only the speed."""
+	assertEqualTo(countMeanders(flow=flow, state=StateMeanders(n, kind, bitWidthLimit=bitWidthLimit)).totalMeanders, expected, countMeanders.__name__
+		, kind, n, flow, bitWidthLimit=bitWidthLimit)
 
 markParametrizeSequencesWritten: pytest.MarkDecorator = pytest.mark.parametrize('n, kind, oeisID', (
 	pytest.param(1, 'meanders', 'A005316', id='1-meanders')
