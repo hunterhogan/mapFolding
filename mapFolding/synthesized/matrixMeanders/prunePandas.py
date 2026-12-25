@@ -4,7 +4,7 @@ from functools import cache
 from gc import collect as goByeBye
 from mapFolding.dataBaskets import StateMeanders
 from mapFolding.oeis import boxOfDiagonals
-from mapFolding.theTypes import 形ArcCode, 形Meanders
+from mapFolding.theWidths import 工ceilingArrayArcCode, 工datatype
 from numba import vectorize
 from operator import neg
 from typing import TYPE_CHECKING
@@ -13,8 +13,8 @@ import pandas
 
 if TYPE_CHECKING:
 	from mapFolding.theTypes import 形ArrayArcCode
-	from numpy import ufunc
-	from typing import Literal, LiteralString
+	from numpy import dtype, ufunc
+	from typing import Any, Literal, LiteralString
 'Matrix Meanders Goals:\n- Extreme abstraction.\n- Find operations with latent intermediate arrays and make the intermediate array explicit.\n- Reduce or eliminate intermediate arrays and selector arrays.\n- Write formulas in prefix notation.\n- For each formula, find an equivalent prefix notation formula that never uses the same variable as input more than once: that\n\twould allow the evaluation of the expression with only a single stack, which saves memory.\n- Standardize code as much as possible to create duplicate code.\n- Convert duplicate code to procedures.\n'
 
 def integersWide吗(state: StateMeanders) -> bool:
@@ -22,18 +22,18 @@ def integersWide吗(state: StateMeanders) -> bool:
 
 	(AI generated docstring)
 
-	The current NumPy and pandas formulas need up to four bits beyond the widest `arcCode`.
-	Each input produces at most four contributions, so four times the sum of active counts
-	bounds every aggregated count in the next step. This bound can select Python integers
-	earlier than an exact analysis of each output bucket would.
+	This function records the width of the widest `arcCode` and the sum of the active counts in
+	`state`. `mapFolding.theWidths` computes the limits from these two values, and
+	`mapFolding.theWidths.工datatype` selects the array datatypes from the same limits. The limits can
+	select Python integers earlier than an exact analysis of each output bucket would.
 
 	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit
 	integers provide 64 value bits and signed 128-bit integers provide 127. The boundary
 	threshold `state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
 	"""
-	bitWidthArcCode: int = max(state.lookupMeanders, default=0).bit_length() + 4
-	bitWidthMeanders: int = (4 * sum(state.lookupMeanders.values())).bit_length()
-	return state.bitWidthLimit < max(bitWidthArcCode, bitWidthMeanders)
+	state.bitWidthArcCode = max(state.lookupMeanders, default=0).bit_length()
+	state.meandersActive = sum(state.lookupMeanders.values())
+	return state.bitWidthLimit < 工ceilingArrayArcCode(state).bit_length()
 
 def makeLookupMeanders(kind: Literal['closed', 'meanders', 'semi'] | LiteralString, n: int, boundary: int = 0) -> dict[int, int]:
 	"""Create the starting `lookupMeanders` for a matrix meander count.
@@ -235,18 +235,18 @@ def integersWideNumPy吗(state: StateMeanders, arrayMeanders: 形ArrayArcCode) -
 
 	(AI generated docstring)
 
-	The current NumPy and pandas formulas need up to four bits beyond the widest `arcCode`.
-	Each input produces at most four contributions, so four times the sum of active counts
-	bounds every aggregated count in the next step. This bound can select Python integers
-	earlier than an exact analysis of each output bucket would.
+	This function records the width of the widest `arcCode` and the sum of the active counts in
+	`state`. `mapFolding.theWidths` computes the limits from these two values, and
+	`mapFolding.theWidths.工datatype` selects the array datatypes from the same limits. The limits can
+	select Python integers earlier than an exact analysis of each output bucket would.
 
 	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit
 	integers provide 64 value bits and signed 128-bit integers provide 127. The boundary
 	threshold `state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
 	"""
-	bitWidthArcCode: int = int(arrayMeanders[..., 0].max(initial=0)).bit_length() + 4
-	bitWidthMeanders: int = (4 * int(arrayMeanders[..., 1].sum(dtype=object))).bit_length()
-	return state.bitWidthLimit < max(bitWidthArcCode, bitWidthMeanders)
+	state.bitWidthArcCode = int(arrayMeanders[..., 0].max(initial=0)).bit_length()
+	state.meandersActive = int(arrayMeanders[..., 1].sum(dtype=object))
+	return state.bitWidthLimit < 工ceilingArrayArcCode(state).bit_length()
 
 def _flipDyckEndpoint(intWithExtra_0b1: int) -> int:
 	"""Flip the matched endpoint in each unbalanced Dyck path.
@@ -354,18 +354,18 @@ def integersWidePandas吗(state: StateMeanders, dataframeAnalyzed: pandas.DataFr
 
 	(AI generated docstring)
 
-	The current NumPy and pandas formulas need up to four bits beyond the widest `arcCode`.
-	Each input produces at most four contributions, so four times the sum of active counts
-	bounds every aggregated count in the next step. This bound can select Python integers
-	earlier than an exact analysis of each output bucket would.
+	This function records the width of the widest `arcCode` and the sum of the active counts in
+	`state`. `mapFolding.theWidths` computes the limits from these two values, and
+	`mapFolding.theWidths.工datatype` selects the array datatypes from the same limits. The limits can
+	select Python integers earlier than an exact analysis of each output bucket would.
 
 	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit
 	integers provide 64 value bits and signed 128-bit integers provide 127. The boundary
 	threshold `state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
 	"""
-	bitWidthArcCode: int = int(dataframeAnalyzed['arcCodeAnalysis'].to_numpy().max(initial=0)).bit_length() + 4
-	bitWidthMeanders: int = (4 * int(dataframeAnalyzed['meanders'].to_numpy().sum(dtype=object))).bit_length()
-	return state.bitWidthLimit < max(bitWidthArcCode, bitWidthMeanders)
+	state.bitWidthArcCode = int(dataframeAnalyzed['arcCodeAnalysis'].to_numpy().max(initial=0)).bit_length()
+	state.meandersActive = int(dataframeAnalyzed['meanders'].to_numpy().sum(dtype=object))
+	return state.bitWidthLimit < 工ceilingArrayArcCode(state).bit_length()
 
 def pruneDataFrame[形StateMeanders: StateMeanders](
 	state: 形StateMeanders, dataframeAnalyzed: pandas.DataFrame
@@ -458,10 +458,12 @@ def count(state: StateMeanders) -> StateMeanders:
 	state : StateMeanders
 		Updated state with new `boundary` and `lookupMeanders`.
 	"""
+	datatypeArcCode: dtype[Any] = 工datatype('形ArcCode', state)
+	datatypeMeanders: dtype[Any] = 工datatype('形Meanders', state)
 	dataframeAnalyzed = pandas.DataFrame(
 		{
-			'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=state.lookupMeanders.keys(), copy=False, dtype=形ArcCode),
-			'meanders': pandas.Series(name='meanders', data=state.lookupMeanders.values(), copy=False, dtype=形Meanders),
+			'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=state.lookupMeanders.keys(), copy=False, dtype=datatypeArcCode),
+			'meanders': pandas.Series(name='meanders', data=state.lookupMeanders.values(), copy=False, dtype=datatypeMeanders),
 		}
 	)
 	state.lookupMeanders.clear()
@@ -553,13 +555,13 @@ def count(state: StateMeanders) -> StateMeanders:
 			bitsAlfa &= state.bitsLocator
 			bitsAlfa.loc[0 < dataframeMeanders['arcCodeAnalysis']] = flipDyckEndpoint(
 				bitsAlfa.loc[0 < dataframeMeanders['arcCodeAnalysis']]
-			).astype(形ArcCode)
+			).astype(dataframeMeanders['arcCode'].dtype)
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] = dataframeMeanders['arcCode'].copy()
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**1
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] &= state.bitsLocator
 			dataframeMeanders.loc[0 < dataframeMeanders.loc[:, 'arcCode'] & 1, 'arcCodeAnalysis'] = flipDyckEndpoint(
 				dataframeMeanders.loc[0 < dataframeMeanders.loc[:, 'arcCode'] & 1, 'arcCodeAnalysis']
-			).astype(形ArcCode)
+			).astype(dataframeMeanders['arcCode'].dtype)
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] //= 2**2
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] *= 2**3
 			dataframeMeanders.loc[:, 'arcCodeAnalysis'] |= bitsAlfa
@@ -644,30 +646,31 @@ def count(state: StateMeanders) -> StateMeanders:
 					dataframeAnalyzed = dataframeAnalyzed.reindex(index=pandas.RangeIndex(次StopAnalyzed), fill_value=0)
 				dataframeAnalyzed.loc[state.次Target : 次StopAnalyzed - 1, ['arcCodeAnalysis']] = dataframeMeanders.loc[
 					0 < dataframeMeanders['arcCodeAnalysis'], ['arcCodeAnalysis']
-				].to_numpy(dtype=形ArcCode, copy=False)
+				].to_numpy()
 				dataframeAnalyzed.loc[state.次Target : 次StopAnalyzed - 1, ['meanders']] = dataframeMeanders.loc[
 					0 < dataframeMeanders['arcCodeAnalysis'], ['meanders']
-				].to_numpy(dtype=形Meanders, copy=False)
+				].to_numpy()
 				state.次Target = 次StopAnalyzed
 			del 次StopAnalyzed
 			return dataframeMeanders
 
+		datatypeArcCode = 工datatype('形ArcCode', state)
+		datatypeMeanders = 工datatype('形Meanders', state)
 		dataframeMeanders: pandas.DataFrame = pandas.DataFrame(
 			{
-				'arcCode': pandas.Series(name='arcCode', data=dataframeAnalyzed['arcCodeAnalysis'], copy=False, dtype=形ArcCode),
-				'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, dtype=形ArcCode),
-				'meanders': pandas.Series(name='meanders', data=dataframeAnalyzed['meanders'], copy=False, dtype=形Meanders),
+				'arcCode': pandas.Series(name='arcCode', data=dataframeAnalyzed['arcCodeAnalysis'], copy=False, dtype=datatypeArcCode),
+				'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, dtype=datatypeArcCode),
+				'meanders': pandas.Series(name='meanders', data=dataframeAnalyzed['meanders'], copy=False, dtype=datatypeMeanders),
 			}
 		)
 		del dataframeAnalyzed
 		goByeBye()
-		state.bitWidthArcCode = int(dataframeMeanders['arcCode'].max()).bit_length()
 		state.setBitsLocator()
 		length: int = getTotalBuckets(state, len(dataframeMeanders.index))
 		dataframeAnalyzed = pandas.DataFrame(
 			{
-				'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, index=pandas.RangeIndex(length), dtype=形ArcCode),
-				'meanders': pandas.Series(name='meanders', data=0, index=pandas.RangeIndex(length), dtype=形Meanders),
+				'arcCodeAnalysis': pandas.Series(name='arcCodeAnalysis', data=0, index=pandas.RangeIndex(length), dtype=datatypeArcCode),
+				'meanders': pandas.Series(name='meanders', data=0, index=pandas.RangeIndex(length), dtype=datatypeMeanders),
 			},
 			index=pandas.RangeIndex(length),
 		)

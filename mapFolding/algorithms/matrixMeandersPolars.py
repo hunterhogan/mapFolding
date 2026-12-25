@@ -35,6 +35,7 @@ from __future__ import annotations
 from mapFolding.kitFilesystem import makeDirectoryTemporary, makePathFilename
 from mapFolding.synthesized.matrixMeanders.matrixMeandersShare import countBigInt, integersWide吗
 from mapFolding.theTypes import 形BoundaryValues
+from mapFolding.theWidths import 工ceilingArcCode, 工ceilingArrayArcCode
 from pathlib import Path
 from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
@@ -196,7 +197,8 @@ def integersWidePolars吗(state: StateMeanders, totalMeanders: int) -> bool:
 	integersWide : bool
 		Whether the next transfer needs more bits than `state.bitWidthLimit`.
 	"""
-	return state.bitWidthLimit < max(state.bitWidthArcCode + 4, (4 * totalMeanders).bit_length())
+	state.meandersActive = totalMeanders
+	return state.bitWidthLimit < 工ceilingArrayArcCode(state).bit_length()
 
 def makeBuckets(lazyArcCodes: polars.LazyFrame, state: StateMeanders) -> polars.LazyFrame:
 	"""Make the successor `arcCode` of each `arcCode` with its `meanders`, before aggregation.
@@ -233,7 +235,7 @@ def makeBuckets(lazyArcCodes: polars.LazyFrame, state: StateMeanders) -> polars.
 			`bitsAlfa` if only `bitsAlfa` is even, or of `bitsZulu` if only `bitsZulu` is even.
 	```
 	"""
-	datatypeArcCode: 形DatatypePolars = getDatatype(state.bitWidthArcCode + 4)
+	datatypeArcCode: 形DatatypePolars = getDatatype(工ceilingArcCode(state).bit_length())
 	bitsAlfa: polars.Expr = polars.col('arcCode') & state.bitsLocator
 	bitsZulu: polars.Expr = polars.col('arcCode') // 2 & state.bitsLocator
 	bitsAlfaIsEven: polars.Expr = bitsAlfa & 1 ^ 1

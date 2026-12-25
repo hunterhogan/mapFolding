@@ -53,7 +53,7 @@ from mapFolding.algorithms.matrixMeandersShare import getTotalBuckets, integersW
 from mapFolding.dataStructures import extendArray, make_memmap, ShapeArray, ShapeSlicer
 from mapFolding.oeis import boxOfDiagonals
 from mapFolding.synthesized.matrixMeanders.matrixMeandersShare import countBigInt, flipDyckEndpoint, integersWideNumPy吗
-from mapFolding.theTypes import 形ArcCode
+from mapFolding.theWidths import 工datatype
 from numpy import (
 	add as Xadd, array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight, bitwise_xor as Xxor,
 	bool as numpy_bool, greater as moreThan, less_equal as lessThanEqual, memmap, multiply)
@@ -63,7 +63,7 @@ import numpy
 
 if TYPE_CHECKING:
 	from mapFolding.dataBaskets import StateMeanders
-	from mapFolding.theTypes import 形ArrayArcCode, 形ArrayArcCode1D, 形ArrayBoolean1D, 形ArraySelector1D, 形NumPyInteger
+	from mapFolding.theTypes import 形ArcCode, 形ArrayArcCode, 形ArrayArcCode1D, 形ArrayBoolean1D, 形ArraySelector1D, 形NumPyInteger
 	from numpy import dtype, ndarray
 	from numpy.lib._arraysetops_impl import UniqueInverseResult
 	from typing import Any, Never
@@ -92,25 +92,26 @@ def count(state: StateMeanders) -> StateMeanders:
 	state : StateMeanders
 		Updated state including `boundary` and `arrayMeanders`.
 	"""
+	datatypeArcCode: dtype[Any] = 工datatype('形ArrayArcCode', state)
 	shape = ShapeArray(length=len(state.lookupMeanders), indexes=indexesAnalyzed)
-	arrayMeanders: 形ArrayArcCode = makeDataContainer(shape, 形ArcCode)
+	arrayMeanders: 形ArrayArcCode = makeDataContainer(shape, datatypeArcCode)
 	del shape
 
-	arrayMeanders[slicerArcCode] = array(list(state.lookupMeanders.keys()), dtype=形ArcCode)
-	arrayMeanders[slicerMeanders] = array(list(state.lookupMeanders.values()), dtype=形ArcCode)
+	arrayMeanders[slicerArcCode] = array(list(state.lookupMeanders.keys()), dtype=datatypeArcCode)
+	arrayMeanders[slicerMeanders] = array(list(state.lookupMeanders.values()), dtype=datatypeArcCode)
 
 	state.lookupMeanders = {}
 
 	tqdmBoundary: tqdm[Never] = tqdm(total=state.n, initial=state.n - state.boundary, postfix={'boundary': state.boundary}, disable=state.n < 28)
 	while 0 < state.boundary and not integersWideNumPy吗(state, arrayMeanders):
-		state.bitWidthArcCode = int(arrayMeanders[slicerArcCode].max(initial=0)).bit_length()
 		state.setBitsLocator()
+		datatypeArcCode = 工datatype('形ArrayArcCode', state)
 		shape = ShapeArray(length=getTotalBuckets(state, len(arrayMeanders[slicerArcCode])), indexes=indexesAnalyzed)
-		arrayAnalyzed: 形ArrayArcCode = makeDataContainer(shape, 形ArcCode)
+		arrayAnalyzed: 形ArrayArcCode = makeDataContainer(shape, datatypeArcCode)
 		del shape
 
 		shape = ShapeArray(length=len(arrayMeanders[slicerArcCode]), indexes=indexesWorkbench)
-		arrayWorkbench: 形ArrayArcCode = makeDataContainer(shape, 形ArcCode)
+		arrayWorkbench: 形ArrayArcCode = makeDataContainer(shape, datatypeArcCode)
 		del shape
 
 		#=EndNotes##arrayWorkbench=
@@ -250,7 +251,7 @@ def count(state: StateMeanders) -> StateMeanders:
 		unique: UniqueInverseResult[形ArcCode] = numpy.unique_inverse(arrayAnalyzed[slicerArcCode][0:state.次Target])
 
 		shape = ShapeArray(length=len(unique.values), indexes=indexesAnalyzed)
-		arrayMeanders = makeDataContainer(shape, 形ArcCode)
+		arrayMeanders = makeDataContainer(shape, datatypeArcCode)
 		del shape
 
 		arrayMeanders[slicerArcCode] = unique.values
@@ -268,14 +269,14 @@ def count(state: StateMeanders) -> StateMeanders:
 
 	return state
 
-def makeDataContainer(shape: tuple[Any, ...], datatype: type[形NumPyInteger]) -> ndarray[tuple[Any, ...], dtype[形NumPyInteger]]:
+def makeDataContainer(shape: tuple[Any, ...], datatype: dtype[形NumPyInteger]) -> ndarray[tuple[Any, ...], dtype[形NumPyInteger]]:
 	"""Create a `numpy.ndarray` of `shape` with `datatype` for matrix-meander computation.
 
 	Parameters
 	----------
 	shape : tuple[Any, ...]
 		Shape of the `ndarray`.
-	datatype : type[形NumPyInteger]
+	datatype : dtype[形NumPyInteger]
 		Integer `dtype` used for each array element.
 
 	Returns

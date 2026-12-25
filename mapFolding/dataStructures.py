@@ -69,7 +69,7 @@ if TYPE_CHECKING:
 
 #======== Array storage ============================================================================
 
-def make_memmap(shape: tuple[Any, ...], datatype: type[形NumPyInteger]) -> memmap[tuple[Any, ...], dtype[形NumPyInteger]]:
+def make_memmap(shape: tuple[Any, ...], datatype: type[形NumPyInteger] | dtype[形NumPyInteger]) -> memmap[tuple[Any, ...], dtype[形NumPyInteger]]:
 	"""Allocate zero-filled, file-backed array storage that needs no cleanup.
 
 	(AI generated docstring)
@@ -84,7 +84,7 @@ def make_memmap(shape: tuple[Any, ...], datatype: type[形NumPyInteger]) -> memm
 	----------
 	shape : tuple[Any, ...]
 		Requested axis lengths.
-	datatype : type[形NumPyInteger]
+	datatype : type[形NumPyInteger] | dtype[形NumPyInteger]
 		Integer element datatype.
 
 	Returns
@@ -192,7 +192,7 @@ def makeDataContainer(
 	The matrix-meander algorithm allocates its working array.
 
 		```python
-		arrayMeanders = makeDataContainer(shape, 形ArcCode)
+		arrayMeanders = makeDataContainer(shape, datatypeArcCode)
 		```
 
 	"""
