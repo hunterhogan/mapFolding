@@ -639,7 +639,7 @@ def enumerateSequences(
 		from mapFolding.kitHuggingFace import locatePathFAILearly
 
 		pathFilenameAlbum = locatePathFAILearly(makePathFilenameFolds((1, n), PurePosixPath(), suffix='.permutations')
-			, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
+			, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 
 	#================== Algorithm selection and execution =========================================
 

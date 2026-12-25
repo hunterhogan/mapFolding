@@ -99,7 +99,7 @@ def pathAlbum(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, t
 	pathAlbum: Path = tmp_path / 'albums'
 	pathAlbum.mkdir()
 	if request.param is not None:
-		writeAlbum(readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathDataSamples, suffix='.album'))
+		writeAlbum(readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathTestsDataSamples, suffix='.album'))
 			, makePathFilenameFolds(request.param, pathAlbum, suffix='.album'))
 	monkeypatch.setattr(settingsPackage, 'pathAlbum', pathAlbum)
 	return pathAlbum
@@ -109,7 +109,7 @@ def albumKnown(request: pytest.FixtureRequest) -> tuple[Folding, ...]:
 	"""The sample album of the `mapShape` in `request.param`, or no foldings if `request.param` is `None`."""
 	albumKnown: tuple[Folding, ...] = ()
 	if request.param is not None:
-		albumKnown = readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathDataSamples, suffix='.album'))
+		albumKnown = readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathTestsDataSamples, suffix='.album'))
 	return albumKnown
 
 @pytest.fixture

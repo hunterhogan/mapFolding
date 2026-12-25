@@ -32,7 +32,7 @@ n: Symbol = settingsOEIS.n
 k: Symbol = settingsOEIS.k
 
 def getOEISid(call: AppliedUndef) -> OEISid:
-	return settingsOEIS.lookupID[call.func]
+	return settingsOEIS.lookupOEISid[call.func]
 
 def getSequenceCall(oeisID: OEISid, n: int) -> Expr:
 	"""Represent a b-file index as a symbolic sequence value or triangle cell.
@@ -274,7 +274,7 @@ def bindValueUnknown(sequence: type[AppliedUndef]) -> Iterator[Boolean]:
 
 	(AI generated docstring)
 	"""
-	oeisID: OEISid = settingsOEIS.lookupID[sequence]
+	oeisID: OEISid = settingsOEIS.lookupOEISid[sequence]
 	valueUnknown: int = getMetadata(oeisID)['valueUnknown']
 	return filter(flip(Basic.has, sequence(valueUnknown))
 		, chain.from_iterable(map(partial(bindRelation, getSequenceCall(oeisID, valueUnknown)), boxOfRelations)))
@@ -287,7 +287,7 @@ def solveValuesUnknown() -> tuple[tuple[OEISid, int, int], ...]:
 	Relations with several unknown values remain undetermined. Sequences in `makeOEISidCalculable` have no unknown values to solve.
 	"""
 	boxOfSequences: tuple[type[AppliedUndef], ...] = tuple(filter(Tuple(*pluck(0, boxOfRelations)).has
-		, filterfalse(compose_left(settingsOEIS.lookupID.__getitem__, makeOEISidCalculable().__contains__), settingsOEIS.lookupSymbolic.values())))
+		, filterfalse(compose_left(settingsOEIS.lookupOEISid.__getitem__, makeOEISidCalculable().__contains__), settingsOEIS.lookupSymbolic.values())))
 	boxOfEquations: dict[Boolean, None] = dict.fromkeys(chain.from_iterable(map(bindValueUnknown, tqdm(boxOfSequences, leave=False, unit='sequence'))))
 	return tuple(unique_everseen(filter(None, map(solveValueUnknown, tqdm(boxOfEquations, leave=False, unit='equation')))
 		, key=itemgetter(0, 1)))

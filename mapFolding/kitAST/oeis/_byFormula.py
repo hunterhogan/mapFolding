@@ -337,7 +337,7 @@ def make_ast_exprInteger(expression: Basic) -> ast.expr:
 		case And():
 			ast_expr = Make.And.join(list(map(make_ast_exprInteger, expression.args)))
 		case AppliedUndef() if len(expression.args) == 2 and expression.func in tuple(map(settingsOEIS.lookupSymbolic.__getitem__, boxOfOEISidTriangle)):
-			ast_expr = Make.Subscript(Make.Call(Make.Name('getTriangleCells'), [Make.Constant(settingsOEIS.lookupID[expression.func])])
+			ast_expr = Make.Subscript(Make.Call(Make.Name('getTriangleCells'), [Make.Constant(settingsOEIS.lookupOEISid[expression.func])])
 				, Make.Tuple(list(map(make_ast_exprInteger, expression.args))))
 		case _:
 			ast_expr = Make.Call(Make.Name(expression.func.__name__), list(map(make_ast_exprInteger, expression.args)))
@@ -553,7 +553,7 @@ def make_f(expression: Basic) -> str:
 		A single dependency produces its OEIS ID alone. A formula without sequence
 		dependencies produces an empty string.
 	"""
-	boxOfOEISid: list[str] = sorted(set(map(settingsOEIS.lookupID.__getitem__, map(attrgetter('func'), expression.atoms(AppliedUndef)))))
+	boxOfOEISid: list[str] = sorted(set(map(settingsOEIS.lookupOEISid.__getitem__, map(attrgetter('func'), expression.atoms(AppliedUndef)))))
 	match boxOfOEISid:
 		case []:
 			f: str = ''

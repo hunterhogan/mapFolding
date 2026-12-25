@@ -233,7 +233,7 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		raise ValueError(message)
 
 	pathFilenameAlbum: Path = locatePathFAILearly(makePathFilenameFolds(mapShape, PurePosixPath(), suffix='.album')
-		, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
+		, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 	workersMaximum: int = defineProcessorLimit(CPUlimit)
 
 	lookupLeaf_k: dict[Leaf, Leaf] = {2: 1}
@@ -244,10 +244,10 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	mapShapeAnte: tuple[int, ...] = makeMapShapeAnte(mapShape)
 	relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.album')
 	if ((mapShapeIs2上nDimensions(mapShape) or not mapShapeIs2上nDimensions(mapShapeAnte))
-		and pathExists吗(relativePathAnte, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
+		and pathExists吗(relativePathAnte, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 	):
 		leaf: Leaf = getTotalLeaves(mapShapeAnte)
-		diagrams: Iterable[Folding] = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum))
+		diagrams: Iterable[Folding] = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot))
 	else:
 		leaf = leafOrigin + 1
 		diagrams = ((leafOrigin,),)

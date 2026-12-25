@@ -11,4 +11,4 @@ if __name__ == '__main__':
 	commit_message: str = 'Update albums'
 
 	print(uploadPaths(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.album'), boxOfMapShape)
-		, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum, commit_message))
+		, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot, commit_message))

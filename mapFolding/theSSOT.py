@@ -74,20 +74,20 @@ class MapFoldingPackageSettings(PackageSettings):
 	concurrencyPackage: str = 'multiprocessing'
 	"""Package identifier for concurrent execution operations."""
 
-	pathDataSamples: Path = Path('tests', 'dataSamples')
-	"""Locate the sample data. A relative path starts at `pathPackage`.
+	pathTestsDataSamples: Path = Path('tests', 'dataSamples')
+	"""Locate the testing sample data. A relative path starts at `pathPackage`.
 
 	(AI generated docstring)
 	"""
 
-	pathTerms: Path = Path('terms')
+	pathTermsComputed: Path = Path('terms')
 	"""Directory, in the oeisdata layout, of the terms that this package computes. A relative path starts at `pathPackage`."""
 	pathDataRoot: Path = dataclasses.field(default_factory=Path)
-	"""Directory that holds the local copy of each data repository."""
+	"""Directory that holds the local copies of each data repository."""
 
-	repo_idAlbum: str = 'hunterhogan/mapFoldingAlbums'
-	"""Hugging Face dataset repository of the albums and of the semi-meander permutations."""
-	pathAlbum: Path = dataclasses.field(default_factory=Path)
+	repositoryDataRoot: str = 'hunterhogan/mapFoldingAlbums'
+	"""Hugging Face dataset repository."""
+	Z0Z_pathHuggingFace: Path = dataclasses.field(default_factory=Path)
 	"""Local copy of `repo_idAlbum`."""
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
@@ -109,12 +109,12 @@ class MapFoldingPackageSettings(PackageSettings):
 			do not supply `identifierPackage`.
 		"""
 		super().__post_init__(identifierPackageFALLBACK)
-		self.pathDataSamples = self.pathPackage / self.pathDataSamples
-		self.pathTerms = self.pathPackage / self.pathTerms
+		self.pathTestsDataSamples = self.pathPackage / self.pathTestsDataSamples
+		self.pathTermsComputed = self.pathPackage / self.pathTermsComputed
 		if self.pathDataRoot == Path():
 			self.pathDataRoot = user_data_path('mapFolding', appauthor=False)
-		if self.pathAlbum == Path():
-			self.pathAlbum = self.getPathRepository(self.repo_idAlbum)
+		if self.Z0Z_pathHuggingFace == Path():
+			self.Z0Z_pathHuggingFace = self.getPathRepository(self.repositoryDataRoot)
 
 	def getPathRepository(self, repo_id: str) -> Path:
 		"""Locate the local copy of the data repository `repo_id` in `pathDataRoot`.
@@ -137,5 +137,5 @@ class MapFoldingPackageSettings(PackageSettings):
 		"""
 		return self.pathDataRoot / PurePosixPath(repo_id).name
 
-settingsPackage = MapFoldingPackageSettings('mapFolding', pathTerms=Path('oeis', 'terms'))
+settingsPackage = MapFoldingPackageSettings('mapFolding', pathTermsComputed=Path('oeis', 'terms'))
 """Global package settings."""

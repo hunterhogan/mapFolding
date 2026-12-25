@@ -33,8 +33,8 @@ if TYPE_CHECKING:
 
 def _getRepository(pathRepository: Path | None, repo_id: str | None) -> tuple[Path, str]:
 	if repo_id is None:
-		repo_id = settingsPackage.repo_idAlbum
-		pathRepository = pathRepository or settingsPackage.pathAlbum
+		repo_id = settingsPackage.repositoryDataRoot
+		pathRepository = pathRepository or settingsPackage.Z0Z_pathHuggingFace
 	return pathRepository or settingsPackage.getPathRepository(repo_id), repo_id
 
 def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path | None = None, repo_id: str | None = None) -> Path:

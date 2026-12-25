@@ -113,7 +113,7 @@ def make_ast_exprSymbolic(名Samples: str, expression: Expr) -> ast.expr:
 		case Pow():
 			ast_expr = Make.Call(Make.Name('Pow'), listParameters=list(map(make_ast_exprSymbolic, repeat(名Samples), expression.args)))
 		case AppliedUndef():
-			ast_expr = make_astSubscriptSamples(名Samples, settingsOEIS.lookupID[expression.func], make_ast_exprInteger(expression.args[0]))
+			ast_expr = make_astSubscriptSamples(名Samples, settingsOEIS.lookupOEISid[expression.func], make_ast_exprInteger(expression.args[0]))
 		case _:
 			ast_expr = make_ast_exprInteger(expression)
 	return ast_expr

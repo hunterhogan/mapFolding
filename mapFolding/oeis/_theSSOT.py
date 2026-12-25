@@ -28,8 +28,6 @@ class PackageSettingsOEIS(PackageSettings):
 	`mapFolding` pulls this clone, adds the paths of `boxOfIDs` that it lacks to its sparse checkout, and copies files from it. Nothing else in `mapFolding` changes it."""
 	path_oeisdata: Path = dataclasses.field(init=False)
 	"""Copy, in the oeisdata directory layout, of the files of `pathRepository_oeisdata` for `boxOfIDs`, distributed with the package."""
-	pathTerms: Path = dataclasses.field(init=False)
-	"""B-files, in the oeisdata directory layout, of terms computed by this package that oeisdata lacks."""
 	boxOfPathsTerms: tuple[Path, ...] = dataclasses.field(init=False)
 
 	boxOfIDsMapFolding: tuple[LiteralString, ...] = ('A000136', 'A001415', 'A001416', 'A001417', 'A195646', 'A001418')
@@ -43,15 +41,14 @@ class PackageSettingsOEIS(PackageSettings):
 	k: Symbol = dataclasses.field(default_factory=partial(Symbol, 'k', integer=True, nonnegative=True))
 	domain: Set = S.Naturals0
 	lookupSymbolic: dict[OEISid, type[AppliedUndef]] = dataclasses.field(init=False)
-	lookupID: dict[type[AppliedUndef], OEISid] = dataclasses.field(init=False)
+	lookupOEISid: dict[type[AppliedUndef], OEISid] = dataclasses.field(init=False)
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		super().__post_init__(identifierPackageFALLBACK)
 		if self.pathRepository_oeisdata == Path():
 			self.pathRepository_oeisdata = settingsPackage.pathDataRoot / 'oeisdata'
 		self.path_oeisdata = self.pathPackage / 'oeisdata'
-		self.pathTerms = settingsPackage.pathTerms
-		self.boxOfPathsTerms = (self.pathTerms,)
+		self.boxOfPathsTerms = ()
 		self.boxOfIDsCounting = (*self.boxOfIDsMapFolding, 'A000682', 'A005316', 'A007822', 'A223096')
 		self.boxOfIDs = (*self.boxOfIDsMapFolding
 			, 'A000108', 'A000560', 'A000682', 'A001010', 'A001011', 'A001246', 'A001263', 'A001405', 'A002057', 'A002415', 'A002694'
@@ -68,6 +65,6 @@ class PackageSettingsOEIS(PackageSettings):
 		self.lookupSymbolic = dict(zip(self.boxOfIDs
 			, map(partial(UndefinedFunction, integer=True, nonnegative=True), self.boxOfIDs), strict=True)
 		)
-		self.lookupID = dict(zip(self.lookupSymbolic.values(), self.lookupSymbolic, strict=True))
+		self.lookupOEISid = dict(zip(self.lookupSymbolic.values(), self.lookupSymbolic, strict=True))
 
 settingsOEIS: PackageSettingsOEIS = PackageSettingsOEIS(identifierPackage='mapFolding.oeis', pathPackage=settingsPackage.pathPackage / 'oeis')

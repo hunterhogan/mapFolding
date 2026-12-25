@@ -32,5 +32,5 @@ def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
 		The directory that received the albums.
 	"""
 	boxOfRelativePath: tuple[PurePosixPath, ...] = tuple(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.album'), boxOfMapShape))
-	consume(map(partial(downloadPathAbsent, pathRepository=settingsPackage.pathAlbum, repo_id=settingsPackage.repo_idAlbum), boxOfRelativePath))
-	return copyTexts(boxOfRelativePath, settingsPackage.pathAlbum, settingsPackage.pathDataSamples)
+	consume(map(partial(downloadPathAbsent, pathRepository=settingsPackage.Z0Z_pathHuggingFace, repo_id=settingsPackage.repositoryDataRoot), boxOfRelativePath))
+	return copyTexts(boxOfRelativePath, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.pathTestsDataSamples)

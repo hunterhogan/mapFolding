@@ -321,43 +321,6 @@ Both guides ship with the PyPI package, inside the installed `mapFolding` direct
 `_semiotics.py`. To locate them, run `print(mapFolding.__file__)` after `import mapFolding`.
 The coordinate symbols are available through `from mapFolding import ...`.
 
-## Computation targets
-
-These are my computation plans and estimates for my hardware, including work with unpublished algorithms.
-
-- Folds of multidimensional map (2, 2, 2, 2, 2, 2, 2, 2), which is [A001417(8)](https://oeis.org/A001417): estimated 14 days with my current hardware and a non-published algorithm.
-- Folds of multidimensional map (2, 21), which is [A001415(21)](https://oeis.org/A001415): estimated 6 days with my current hardware and one of the compiled "Theorem 2" algorithm versions.
-- Folds of multidimensional map (2, 22), which is [A001415(22)](https://oeis.org/A001415): estimated 15 days with my current hardware and one of the compiled "Theorem 2" algorithm versions.
-- Folds of multidimensional map (3, 15), which is [A001416(15)](https://oeis.org/A001416): estimated 11 days with my current hardware and one of the compiled "Theorem 2" algorithm versions.
-- Semi-meanders with 50 crossings, which is [A000682(50)](https://oeis.org/A000682): estimated 1–2 hours if I had 64 GB of system memory.
-
-Computation times assume:
-
-1. No system crashes.
-2. Single-core computations are given priority over other tasks.
-3. The core of single-core computations is regularly boosted.
-4. No heat issues.
-
-## Maintainer's working notes
-
-This is my ongoing to-do list across this package and related projects. It records experiments, unresolved problems, and reminders to myself.
-
-1. Acceleration
-    1. Codon: new release, new features.
-2. Remote execution
-    1. Google Colab: memmap causes everything to go to "disk" and the physical memory is unused.
-    2. GitHub Codespaces: ignores memmap and terminates on OOM.
-3. Symmetric 1xn
-    1. Symmetry algorithm is too slow.
-    2. Asynchronous + accelerated doesn't work yet.
-4. Permutations
-    1. The base algorithm is a dumpster fire.
-    2. Bilateral concurrent can't produce a folding, but uses too much memory and is too slow to count folds.
-5. Reduce arches: slower than counting by hand.
-6. Insert leaves: But for the data storage, it would be powerful. IDK anything about data compression. I lost the code I wrote for the notation I created to store graphs, and it seems I am too stupid to recreate or reverse engineer my own code from my own files AND OTHER FUNCTIONS. fml. Ironically, LLMs can't figure it out either because I guess my idea was novel. F.M.L.
-
-Hunter, this list is incomplete: you quit writing after you got upset. Resume at mapFolding.kitAST.
-
 <!-- === DO_NOT_EDIT: path-sync hunterhogan === -->
 ## My recovery
 
