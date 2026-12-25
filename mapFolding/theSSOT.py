@@ -81,6 +81,8 @@ class MapFoldingPackageSettings(PackageSettings):
 	(AI generated docstring)
 	"""
 
+	pathTerms: Path = Path('terms')
+	"""Directory, in the oeisdata layout, of the terms that this package computes. A relative path starts at `pathPackage`."""
 	pathDataRoot: Path = dataclasses.field(default_factory=Path)
 	"""Directory that holds the local copy of each data repository."""
 
@@ -110,6 +112,7 @@ class MapFoldingPackageSettings(PackageSettings):
 		super().__post_init__(identifierPackageFALLBACK)
 		if self.pathDataSamples == Path():
 			self.pathDataSamples = self.pathPackage / 'tests' / 'dataSamples'
+		self.pathTerms = self.pathPackage / self.pathTerms
 		if self.pathDataRoot == Path():
 			if (sys.platform, socket.gethostname()) == ('win32', 'duda'):
 				self.pathDataRoot = Path('C:/data')
@@ -139,5 +142,5 @@ class MapFoldingPackageSettings(PackageSettings):
 		"""
 		return self.pathDataRoot / PurePosixPath(repo_id).name
 
-settingsPackage = MapFoldingPackageSettings('mapFolding')
+settingsPackage = MapFoldingPackageSettings('mapFolding', pathTerms=Path('oeis', 'terms'))
 """Global package settings."""

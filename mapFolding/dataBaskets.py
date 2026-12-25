@@ -29,15 +29,19 @@ Numba types
 """
 from __future__ import annotations
 
+from hunterMakesPy import oneIndexed
 from mapFolding.beDRY import getTotalLeaves
 from mapFolding.dataStructures import makeConnectionGraph, makeDataContainer
 from mapFolding.theTypes import (
 	形ArcCode, 形ArrayElephino1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形BoundaryValues, 形Elephino, 形Meanders, 形TotalFolds, 形TotalLeaves)
+from numpy import min_scalar_type
 from typing import get_args, override, TYPE_CHECKING
 import dataclasses
 import numpy
 
 if TYPE_CHECKING:
+	from mapFolding.theTypes import 形NumPyElephino, 形NumPyTotalLeaves
+	from numpy import dtype
 	from typing import Literal, LiteralString
 
 @dataclasses.dataclass(slots=True)
@@ -178,18 +182,21 @@ class StateMapFolding:
 
 		totalLeavesAsInt = int(self.totalLeaves)
 
-		self.connectionGraph = makeConnectionGraph(self.mapShape, totalLeavesAsInt, self.__dataclass_fields__['connectionGraph'].metadata['dtype'])
+		datatypeTotalLeaves: dtype[形NumPyTotalLeaves] = min_scalar_type(totalLeavesAsInt + oneIndexed)
+		datatypeElephino: dtype[形NumPyElephino] = min_scalar_type(totalLeavesAsInt * (totalLeavesAsInt - 1) // 2 + oneIndexed)
+
+		self.connectionGraph = makeConnectionGraph(self.mapShape, totalLeavesAsInt, datatypeTotalLeaves)
 
 		if self.gapsWhere.ndim == 0:
-			self.gapsWhere = makeDataContainer(totalLeavesAsInt * totalLeavesAsInt + 1, self.__dataclass_fields__['gapsWhere'].metadata['dtype'])
+			self.gapsWhere = makeDataContainer(totalLeavesAsInt * totalLeavesAsInt + 1, datatypeTotalLeaves)
 		if self.countDimensionsGapped.ndim == 0:
-			self.countDimensionsGapped = makeDataContainer(totalLeavesAsInt + 1, self.__dataclass_fields__['countDimensionsGapped'].metadata['dtype'])
+			self.countDimensionsGapped = makeDataContainer(totalLeavesAsInt + 1, datatypeTotalLeaves)
 		if self.gapRangeStart.ndim == 0:
-			self.gapRangeStart = makeDataContainer(totalLeavesAsInt + 1, self.__dataclass_fields__['gapRangeStart'].metadata['dtype'])
+			self.gapRangeStart = makeDataContainer(totalLeavesAsInt + 1, datatypeElephino)
 		if self.leafAbove.ndim == 0:
-			self.leafAbove = makeDataContainer(totalLeavesAsInt + 1, self.__dataclass_fields__['leafAbove'].metadata['dtype'])
+			self.leafAbove = makeDataContainer(totalLeavesAsInt + 1, datatypeTotalLeaves)
 		if self.leafBelow.ndim == 0:
-			self.leafBelow = makeDataContainer(totalLeavesAsInt + 1, self.__dataclass_fields__['leafBelow'].metadata['dtype'])
+			self.leafBelow = makeDataContainer(totalLeavesAsInt + 1, datatypeTotalLeaves)
 
 @dataclasses.dataclass(slots=True)
 class StateMapFoldingParallel(StateMapFolding):
