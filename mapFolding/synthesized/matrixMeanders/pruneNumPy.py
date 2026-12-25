@@ -218,8 +218,8 @@ def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 	(AI generated docstring)
 
 	You can use this function to choose an initial output-buffer length from the number of input
-	records and the transfer boundary. The estimate can be smaller than the required allocation;
-	callers that write additional records must allow the buffer to grow.
+	records and the transfer boundary. For more than 65,536 input records, the estimate can be smaller
+	than the required allocation; callers that write additional records must allow the buffer to grow.
 
 	Parameters
 	----------
@@ -232,8 +232,17 @@ def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 	-------
 	totalBuckets : int
 		The exact or estimated number of non-unique `arcCode` rows to allocate.
+
+	Records of One Transfer
+	-----------------------
+	Each `arcCode` has at most four moves: a new arch, `bitsAlfa`, `bitsZulu`, and a join. Therefore, four
+	records for each `arcCode` are always enough. A large dictionary needs fewer, about 3.55, and the
+	difference is a lot of memory. A small or intentionally incomplete dictionary can need more than 3.55,
+	but the difference is little memory, so it receives all four.
 	"""
-	totalBuckets: int = (355 * totalArcCodes + 99) // 100
+	totalBuckets: int = 4 * totalArcCodes
+	if 2**16 < totalArcCodes:
+		totalBuckets = (355 * totalArcCodes + 99) // 100
 	return max(totalBuckets, totalBucketsMaximumBy_boundary.get(state.boundary, totalBuckets))
 
 def integersWideNumPy吗(state: StateMeanders, arrayMeanders: 形ArrayArcCode) -> bool:
