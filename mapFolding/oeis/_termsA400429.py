@@ -22,9 +22,11 @@ if TYPE_CHECKING:
 	from pathlib import Path
 
 def countMeandersWinding(n: int, k: int) -> int:
-	"""I use this function to compute one cell of A400429: the semi-meanders with `n` crossings and winding number `k`.
+	"""I use this function to compute the cell of A400429 in row `n` and column `k`, which counts from 0.
 
 	(AI generated docstring)
+
+	The cell counts the semi-meanders with `n` crossings and winding number `2 * k + n % 2`.
 
 	Source of the Value
 	-------------------
@@ -33,7 +35,7 @@ def countMeandersWinding(n: int, k: int) -> int:
 	1. `k = 0`: a term of A005315.
 	2. A diagonal in `boxOfDiagonals`: its formula. Some of these formulas are conjectures; `mapFolding.oeis.A400429` says which.
 	3. `k = 1` and an even `n`: terms of A005315 and A005316.
-	4. Any other cell: a count with `mapFolding.algorithms.matrixMeanders`, which starts from the one arch code that has `k` windings.
+	4. Any other cell: a count with `mapFolding.algorithms.matrixMeanders`, which starts from the one arch code of column `k`.
 	"""
 	aOFn下k: int = 0
 	if k == 0:

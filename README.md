@@ -177,7 +177,7 @@ remains available while the memory map or its views retain it.
 
 ### Where the package keeps its data
 
-`mapFolding.theSSOT.settingsPackage` holds the location of each kind of data. The package does not create the user-data directory until it writes a file there.
+`mapFolding.theSSOT.settingsPackage` holds the location of each kind of data. The package creates the user-data directory when it needs the directory: when it writes a file there, or when you import `mapFolding.kitAST`.
 
 | Setting                | Holds                                                                                                                  | Default                                        |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -186,13 +186,13 @@ remains available while the memory map or its views retain it.
 | `pathTermsComputed`    | Terms that the package computes and OEIS does not have                                                                 | `mapFolding/oeis/terms`, in the package        |
 | `pathTestsDataSamples` | Sample data for the tests                                                                                              | `mapFolding/tests/dataSamples`, in the package |
 
-| Operating system | User-data directory                                                                     |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| Windows          | `%LOCALAPPDATA%\mapFolding`                                                             |
-| macOS            | `~/Library/Application Support/mapFolding`                                              |
-| Linux            | `~/.local/share/mapFolding`, or `$XDG_DATA_HOME/mapFolding` if the variable has a value |
+| Operating system | User-data directory                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------ |
+| Windows          | `%LOCALAPPDATA%\mapFolding`                                                                      |
+| macOS            | `~/Library/Application Support/mapFolding`, or the same as Linux if `$XDG_DATA_HOME` has a value |
+| Linux            | `~/.local/share/mapFolding`, or `$XDG_DATA_HOME/mapFolding` if the variable has a value          |
 
-To keep the data on another disk, make the user-data directory a link to the directory that you want. Then every package that builds on `mapFolding` finds the same data, and no code has to change. If the user-data directory already exists, move its contents first, because the command needs a name that is not in use. For example, in the Windows command prompt:
+To keep the data on another disk, make the user-data directory a link to the directory that you want. Then every package that builds on `mapFolding` finds the same data, and no code has to change. If the user-data directory already exists, first move or rename that directory, because the command needs a name that is not in use. For example, in the Windows command prompt:
 
 ```bat
 mklink /J "%LOCALAPPDATA%\mapFolding" "D:\mapFolding"
