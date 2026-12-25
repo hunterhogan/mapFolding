@@ -25,8 +25,6 @@ Bulk Changes
 Datatypes
 	工boxOfSettings形
 		Select the datatypes of a job for its map shape.
-	工ceilingElephino
-		Compute an upper bound of the offsets in a count of the map.
 
 Launchers
 	addLauncher
@@ -48,14 +46,14 @@ faster. For six maps, the time of a Numba job with 8-bit offsets was 0.95 to 1.0
 - 3 × 3 × 3: the limit is 259, so the job uses `uint16` offsets.
 - 2 × 22: the limit is 537, so the job uses `uint16` offsets.
 
-The limit is an upper bound, and `工ceilingElephino` has the proof. The folding count always uses 64
+The limit is an upper bound, and `mapFolding.theWidths.工ceilingElephino` has the proof. The folding count always uses 64
 bits.
 """
 from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.filesystem import parseLogicalPath2astModule
-from hunterMakesPy import inclusive, oneIndexed, raiseIfNone
+from hunterMakesPy import raiseIfNone
 from hunterMakesPy.dataStructures import autoDecodingRLE
 from mapFolding.dataBaskets import StateMapFolding
 from mapFolding.kitAST import IfThis, Settings形
@@ -66,6 +64,7 @@ from mapFolding.kitFilesystem import getPathRootJobDEFAULT, makePathFilenameFold
 from mapFolding.oeis import getTotalFoldsKnown
 from mapFolding.synthesized.initializeState import transitionOnGroupsOfFolds
 from mapFolding.theSSOT import settingsPackage
+from mapFolding.theWidths import 工datatype
 from pathlib import Path, PurePosixPath
 from typing import cast, TYPE_CHECKING
 import ast
@@ -494,59 +493,13 @@ def replaceStaticScalars(job: RecipeJobTheorem2, ingredientsCount: IngredientsFu
 
 #================== Datatypes =======================================================================
 
-def 工ceilingElephino(connectionGraph: 形ArrayTotalLeaves3D) -> int:
-	"""Compute an upper bound of every `形Elephino` value in a count of the map that `connectionGraph` describes.
-
-	(AI generated docstring)
-
-	The bound holds for `gap1ndex`, `gap1ndexCeiling`, `次MiniGap`, and `gapRangeStart`, so a datatype that holds the bound can
-	store them.
-
-	Mathematics
-	-----------
-	The search inserts leaf `l` between the leaves 0 through `l - 1`. In one dimension, `connectionGraph` connects the leaves 0
-	through `l` in pairs, except the leaves that it connects to themselves. The connections do not cross, so a connected pair
-	separates the positions into two regions. The gaps of leaf `l` are in one region, which has the gap below only one leaf of
-	the pair. Let `u(l)` be the number of leaves that are not in a pair. The dimension admits at most `(u(l) + l + 1) / 2` gaps.
-
-	A kept gap is in every dimension that constrains leaf `l`. Therefore, the number of kept gaps is at most `k(l)`, the minimum
-	of these limits, or `l` if no dimension constrains the leaf. The insertion uses one kept gap:
-
-		`gapRangeStart[l] <= gapRangeStart[l - 1] + k(l) - 1`
-
-	The candidate gaps of leaf `l` are different leaves less than `l`, and they start at `gapRangeStart[l - 1]`. Therefore,
-	`gap1ndexCeiling` is at most `gapRangeStart[l - 1] + l`. The last leaf, `n`, has the largest limit:
-
-		`gap1ndexCeiling <= (k(1) - 1) + (k(2) - 1) + ... + (k(n - 1) - 1) + n = k(1) + k(2) + ... + k(n - 1) + 1`
-
-	`k(l) <= l`, so the bound is never more than `n * (n - 1) / 2 + 1`.
-
-	For example, a 2 × 2 map has four leaves, and `k(1)`, `k(2)`, and `k(3)` are 1, 2, and 3. The
-	bound is `1 + 2 + 3 + 1 = 7`.
-
-	Parameters
-	----------
-	connectionGraph : 形ArrayTotalLeaves3D
-		Connected leaf for each dimension, active leaf, and leaf.
-
-	Returns
-	-------
-	ceilingElephino : int
-		Upper bound of the `形Elephino` values.
-	"""
-	leaves: 形ArraySelector1D = numpy.arange(connectionGraph.shape[1])
-	leavesUnpaired: 形ArrayInteger = numpy.tril(connectionGraph == leaves).sum(axis=2)
-	gapsMaximum: 形ArraySelector1D = numpy.where(numpy.diagonal(connectionGraph, axis1=1, axis2=2) == leaves
-		, leaves, (leavesUnpaired + leaves + inclusive) // 2).min(axis=0)
-	return int(gapsMaximum[:-1].sum()) + oneIndexed
-
 def 工boxOfSettings形(state: StateMapFolding, dotModule: identifierDotAttribute, 名TypeTotalFolds: str) -> list[Settings形]:
 	"""Select the narrowest unsigned datatypes that hold every value of a count of the map in `state`.
 
 	(AI generated docstring)
 
-	The largest leaf value is `totalLeaves + 1`, the value of `leaf1ndex` when every leaf is in the folding. `工ceilingElephino`
-	bounds the offsets. The caller selects the datatype of the folding count.
+	`mapFolding.theWidths` computes the widths, so a job uses the same widths as the arrays of `state`. The caller selects the
+	datatype of the folding count.
 
 	Parameters
 	----------
@@ -562,8 +515,8 @@ def 工boxOfSettings形(state: StateMapFolding, dotModule: identifierDotAttribut
 	boxOfSettings形 : list[Settings形]
 		Datatype substitutions for `mapFolding.kitAST.setDatatypeViaImport`.
 	"""
-	名TypeTotalLeaves: str = numpy.min_scalar_type(state.totalLeaves + oneIndexed).name
-	名TypeElephino: str = numpy.min_scalar_type(工ceilingElephino(state.connectionGraph)).name
+	名TypeTotalLeaves: str = 工datatype('形TotalLeaves', state).name
+	名TypeElephino: str = 工datatype('形Elephino', state).name
 	return [
 		Settings形(名TypeOriginal='形TotalLeaves', dotModule=dotModule, 名Type=名TypeTotalLeaves, 名TypeAlias='形TotalLeaves'),
 		Settings形(名TypeOriginal='形Elephino', dotModule=dotModule, 名Type=名TypeElephino, 名TypeAlias='形Elephino'),

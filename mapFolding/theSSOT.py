@@ -20,8 +20,6 @@ from hunterMakesPy import PackageSettings
 from pathlib import Path, PurePosixPath
 from platformdirs import user_data_path
 import dataclasses
-import socket
-import sys
 
 @dataclasses.dataclass
 class MapFoldingPackageSettings(PackageSettings):
@@ -52,8 +50,9 @@ class MapFoldingPackageSettings(PackageSettings):
 		Directory of the sample data. The default is `pathPackage / 'tests' / 'dataSamples'`.
 		Initialization does not create the directory.
 	pathDataRoot : Path
-		Directory that holds the local copy of each data repository. The default is `C:/data` on
-		Hunter's Windows computer and the user-data directory of `mapFolding` elsewhere. The default
+		Directory that holds the local copy of each data repository, and `oeisdata`, the clone of
+		oeis/oeisdata. The default is the user-data directory of `mapFolding`. To keep the data in
+		another place, make that directory a link to it: then every package finds it. The default
 		does not depend on `identifierPackage`, so packages that build on mapFolding share one local
 		copy. Initialization does not create the directory.
 	repo_idAlbum : str = 'hunterhogan/mapFoldingAlbums'
@@ -113,10 +112,7 @@ class MapFoldingPackageSettings(PackageSettings):
 		self.pathDataSamples = self.pathPackage / self.pathDataSamples
 		self.pathTerms = self.pathPackage / self.pathTerms
 		if self.pathDataRoot == Path():
-			if (sys.platform, socket.gethostname()) == ('win32', 'duda'):
-				self.pathDataRoot = Path('C:/data')
-			else:
-				self.pathDataRoot = user_data_path('mapFolding', appauthor=False)
+			self.pathDataRoot = user_data_path('mapFolding', appauthor=False)
 		if self.pathAlbum == Path():
 			self.pathAlbum = self.getPathRepository(self.repo_idAlbum)
 

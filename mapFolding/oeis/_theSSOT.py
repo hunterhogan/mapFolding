@@ -8,7 +8,6 @@ from sympy import S, Symbol
 from sympy.core.function import UndefinedFunction
 from typing import TYPE_CHECKING
 import dataclasses
-import socket
 
 if TYPE_CHECKING:
 	from mapFolding.oeis import OEISid
@@ -49,10 +48,7 @@ class PackageSettingsOEIS(PackageSettings):
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		super().__post_init__(identifierPackageFALLBACK)
 		if self.pathRepository_oeisdata == Path():
-			if socket.gethostname() == 'duda':
-				self.pathRepository_oeisdata = Path('/clones/oeisdata')
-			else:
-				self.pathRepository_oeisdata = self.pathPackage.parents[2] / 'oeisdata'
+			self.pathRepository_oeisdata = settingsPackage.pathDataRoot / 'oeisdata'
 		self.path_oeisdata = self.pathPackage / 'oeisdata'
 		self.pathTerms = settingsPackage.pathTerms
 		self.boxOfPathsTerms = (self.pathTerms,)
