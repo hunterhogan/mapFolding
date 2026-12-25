@@ -4,12 +4,14 @@ from __future__ import annotations
 from itertools import chain, product as CartesianProduct
 from mapFolding.kitFilesystem import readText, writeText
 from mapFolding.oeis import (
-	format_bFile, getMetadata, getOEISids, getTotalFoldsKnown, getTriangle, getTriangleCells, getTriangleDiagonal, OEIS_for_n, oeisIDfor_n, updateTriangle,
-	updateValuesKnown)
+	configureStorage, format_bFile, getMetadata, getOEISids, getTotalFoldsKnown, getTriangle, getTriangleCells, getTriangleDiagonal,
+	getValuesKnown, OEIS_for_n, oeisIDfor_n, settingsOEIS, updateTriangle, updateValuesKnown)
 from mapFolding.oeis._beDRY import formatOEISid, makeValuesKnown, parse_bFile, parseEntry, parseOffset
-from mapFolding.oeis._kitFilesystem import makePathFilename_bFile, makePathFilenameEntry, readTerms, readValuesPublished, removeTermsPublished, updateTerms
+from mapFolding.oeis._kitFilesystem import (
+	makePathFilename_bFile, makePathFilenameEntry, readTerms, readValuesPublished, removeTermsPublished, updateTerms)
 from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.triangles import sequenceHalf, triangleHalf
+from mapFolding.theSSOT import settingsPackage
 from pathlib import Path
 from typing import TYPE_CHECKING
 import pytest
@@ -315,6 +317,59 @@ def test_updateValuesKnown(pathTerms: Path, valuesKnown: dict[int, int], oeisID:
 	assertEqualTo(readText(pathFilename), expected, updateValuesKnown.__name__, oeisID, sequence)
 	assert valuesKnown is getMetadata(oeisID)['valuesKnown'], messageTestFailure(getMetadata(oeisID)['valuesKnown'], 'the same dictionary', updateValuesKnown.__name__, oeisID, sequence)
 	assertEqualTo(getMetadata(oeisID)['valueUnknown'], max(valuesKnown) + 1, updateValuesKnown.__name__, oeisID, sequence)
+
+@pytest.mark.usefixtures('storageTerms')
+@pytest.mark.parametrize('pathTerms', ('2 13\n99999 1597\n',), indirect=True, ids=['published2Computed99999'])
+@pytest.mark.parametrize('oeisID', ('A000136', 'A259701', 'A287548'))
+def test_configureStorage(pathTerms: Path, oeisID: OEISid) -> None:
+	"""The package has computed terms of each `oeisID`, and they remain. OEIS has a value at index 2, and that value takes precedence."""
+	valuesKnown: dict[int, int] = getValuesKnown(oeisID)
+	valuesKnownPrior: dict[int, int] = dict(valuesKnown)
+	configureStorage(pathTerms)
+	assertEqualTo(settingsPackage.pathTermsComputed, pathTerms, configureStorage.__name__, pathTerms)
+	assertEqualTo(valuesKnown, valuesKnownPrior | {99999: 1597}, configureStorage.__name__, pathTerms)
+	assertEqualTo(getMetadata(oeisID)['valueUnknown'], 100000, configureStorage.__name__, pathTerms)
+	assert getValuesKnown(oeisID) is valuesKnown
+
+@pytest.mark.usefixtures('storageTerms')
+@pytest.mark.parametrize('pathTerms', ('99999 1597\n',), indirect=True, ids=['computed99999'])
+@pytest.mark.parametrize('oeisID', ('A000136', 'A259701', 'A287548'))
+def test_configureStorageReconfigured(pathTerms: Path, oeisID: OEISid) -> None:
+	valuesKnownPrior: dict[int, int] = dict(getValuesKnown(oeisID))
+	configureStorage(pathTerms)
+	configureStorage(pathTerms / 'absent')
+	assertEqualTo(getValuesKnown(oeisID), valuesKnownPrior, configureStorage.__name__, pathTerms / 'absent')
+
+@pytest.mark.usefixtures('storageTerms')
+@pytest.mark.parametrize('pathTerms', ('99999 1597\n100000 4181\n',), indirect=True, ids=['computed99999And100000'])
+@pytest.mark.parametrize('oeisID', ('A000136', 'A259701', 'A287548'))
+def test_configureStorageSources(pathTerms: Path, oeisID: OEISid) -> None:
+	"""The first additional source takes precedence over the second, and both take precedence over the destination. No other source remains."""
+	boxOfPathsTerms: tuple[Path, Path] = (pathTerms / 'first', pathTerms / 'second')
+	writeText('99998 34\n', makePathFilename_bFile(oeisID, boxOfPathsTerms[0]))
+	writeText('99998 55\n99999 2584\n', makePathFilename_bFile(oeisID, boxOfPathsTerms[1]))
+	configureStorage(pathTerms, boxOfPathsTerms=boxOfPathsTerms)
+	assertEqualTo(getValuesKnown(oeisID), readValuesPublished(oeisID, settingsOEIS.path_oeisdata) | {99998: 34, 99999: 2584, 100000: 4181}
+		, configureStorage.__name__, pathTerms, boxOfPathsTerms=boxOfPathsTerms)
+
+@pytest.mark.usefixtures('storageTerms')
+@pytest.mark.parametrize('pathTerms', ('99999 1597\n',), indirect=True, ids=['computed99999'])
+@pytest.mark.parametrize('oeisID', ('A000136', 'A259701', 'A287548'))
+def test_configureStorageSourcesNone(pathTerms: Path, oeisID: OEISid) -> None:
+	"""An empty `boxOfPathsTerms` removes the additional sources, so only the terms from OEIS and from the destination remain."""
+	configureStorage(pathTerms, boxOfPathsTerms=())
+	assertEqualTo(getValuesKnown(oeisID), readValuesPublished(oeisID, settingsOEIS.path_oeisdata) | {99999: 1597}
+		, configureStorage.__name__, pathTerms, boxOfPathsTerms=())
+
+@pytest.mark.usefixtures('storageTerms')
+@pytest.mark.parametrize('pathTerms', (None,), indirect=True, ids=['absent'])
+@pytest.mark.parametrize('oeisID', ('A000136',))
+def test_updateValuesKnownDestination(pathTerms: Path, oeisID: OEISid) -> None:
+	"""Without `pathTerms`, the writer uses the destination at the time of the call."""
+	configureStorage(pathTerms)
+	pathFilename: Path = updateValuesKnown(oeisID, {99999: 1597})
+	assertEqualTo(pathFilename, makePathFilename_bFile(oeisID, pathTerms), updateValuesKnown.__name__, oeisID, {99999: 1597})
+	assertEqualTo(readTerms(oeisID, pathTerms), {99999: 1597}, updateValuesKnown.__name__, oeisID, {99999: 1597})
 
 @pytest.mark.parametrize('oeisID', ('A400429',))
 @pytest.mark.parametrize('pathTerms, valuesKnown', ((None, {}),), indirect=True, ids=['empty'])
