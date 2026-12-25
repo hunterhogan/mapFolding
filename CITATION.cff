@@ -16,7 +16,7 @@ authors:
   family-names: Hogan
   email: HunterHogan@pm.me
 cff-version: 1.2.0
-commit: 1f608187f1f3d788ce61c8a45f36ed5976f99ab9
+commit: e947ab0c141e064e3b1d30aaa0bfe07d6135dcce
 contact:
 - given-names: Hunter
   family-names: Hogan
@@ -24,8 +24,8 @@ contact:
 date-released: '2026-12-25'
 identifiers:
 - type: url
-  value: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.4
-  description: The URL for mapFolding 0.45.4.
+  value: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.5
+  description: The URL for mapFolding 0.45.5.
 keywords:
 - A001415
 - A001417
@@ -41,9 +41,9 @@ keywords:
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/mapFolding.git
-repository-artifact: https://pypi.org/project/mapfolding/0.45.4/
-repository-code: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.4
+repository-artifact: https://pypi.org/project/mapfolding/0.45.5/
+repository-code: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.5
 title: mapFolding
 type: software
 url: https://github.com/hunterhogan/mapFolding
-version: 0.45.4
+version: 0.45.5
