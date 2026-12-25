@@ -32,8 +32,7 @@ from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.filesystem import parseLogicalPath2astModule
 from humpyToolz import compose_left, filterKey
 from hunterMakesPy.kitFilesystem import writePython
-from inspect import cleandoc
-from itertools import chain, groupby, repeat
+from itertools import chain, repeat
 from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsModule, resolvePathFilenameModule
 from mapFolding.kitAST.oeis._exportSettings import (
 	boxOfCallables, defaultExport, docstringModule, docstringTests, formatExport, headerExport, settingsExport)
@@ -42,12 +41,12 @@ from more_itertools import consume
 from operator import attrgetter, itemgetter, methodcaller
 from pydantic.alias_generators import to_snake
 from typing import TYPE_CHECKING
-from Z0Z_tools.documentation import wrapDocstring
+from Z0Z_tools.documentation import wrapDocstrings
 import ast
 import re as regex
 
 if TYPE_CHECKING:
-	from collections.abc import Iterable, Iterator, Mapping
+	from collections.abc import Iterable, Mapping
 	from hunterMakesPy import identifierDotAttribute
 	from mapFolding.theTypes import Default, DefaultOverride
 	from pathlib import PurePath
@@ -76,27 +75,6 @@ def substituteNames(astModule: ast.Module, lookupReplacements: Mapping[str, ast.
 def conformCase(pythonSource: str) -> str:
 	"""Change each camelCase word in `pythonSource` to snake case. A word that begins with an uppercase letter does not change."""
 	return regex.sub(r'\b[a-z]\w*?[A-Z]\w*', compose_left(itemgetter(0), to_snake), pythonSource)
-
-def _getIndentation(line: str) -> tuple[int, bool]:
-	return len(line) - len(line.lstrip()), not line.strip(' -')
-
-def _joinLines(indentationAndLines: tuple[tuple[int, bool], Iterator[str]]) -> str:
-	(indentation, _isRule), lines = indentationAndLines
-	return ' ' * indentation + ' '.join(map(str.strip, lines))
-
-def _joinParagraphs(docstring: str) -> str:
-	return '\n'.join(map(_joinLines, groupby(cleandoc(docstring).splitlines(), _getIndentation)))
-
-def _wrapDocstring(astConstant: ast.Constant) -> ast.Constant:
-	return wrapDocstring(astConstant, settingsExport)
-
-def wrapDocstrings(pythonSource: str) -> str:
-	"""Wrap each paragraph of the docstrings in `pythonSource` to the width of the receiving package."""
-	#=SIN= `ast.parse`: `wrapDocstring` needs the column of each docstring, and only parsed source has columns.
-	astModule: ast.Module = ast.parse(pythonSource)
-	NodeChanger(Be.Expr.valueIs(Be.Constant), NodeChanger(Be.Constant, Grab.valueAttribute(compose_left(str, _joinParagraphs))).visit).visit(astModule)
-	NodeChanger(Be.Expr.valueIs(Be.Constant), Grab.valueAttribute(_wrapDocstring)).visit(astModule)
-	return ast.unparse(astModule)
 
 #================== Exports =======================================================================
 
@@ -156,9 +134,9 @@ def exportCallables(astModule: ast.Module, boxOfCallables: Iterable[str], docstr
 		, methodcaller('replace', f"{settingsExport.docstringIndent}{settingsExport.docstringAIgenerated}\n\n", '')
 		, *map(methodcaller, repeat('replace'), lookupTypes.keys(), map(ast.unparse, lookupTypes.values()))
 		, conformCase
-		, wrapDocstrings
 	)(pythonSource)
-	return writePython(headerExport + pythonSource, resolvePathFilenameModule(identifiers, override, 名Module), **formatExport)
+	return writePython(headerExport + wrapDocstrings(pythonSource, settingsExport), resolvePathFilenameModule(identifiers, override, 名Module)
+		, **formatExport)
 
 def makeModulesExport(identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> tuple[PurePath, PurePath]:
 	"""Write the exported module and the module of its tests, and return their paths.
