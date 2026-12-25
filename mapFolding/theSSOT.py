@@ -75,8 +75,8 @@ class MapFoldingPackageSettings(PackageSettings):
 	concurrencyPackage: str = 'multiprocessing'
 	"""Package identifier for concurrent execution operations."""
 
-	pathDataSamples: Path = dataclasses.field(default_factory=Path)
-	"""Locate the sample data, by default under `pathPackage / 'tests' / 'dataSamples'`.
+	pathDataSamples: Path = Path('tests', 'dataSamples')
+	"""Locate the sample data. A relative path starts at `pathPackage`.
 
 	(AI generated docstring)
 	"""
@@ -110,8 +110,7 @@ class MapFoldingPackageSettings(PackageSettings):
 			do not supply `identifierPackage`.
 		"""
 		super().__post_init__(identifierPackageFALLBACK)
-		if self.pathDataSamples == Path():
-			self.pathDataSamples = self.pathPackage / 'tests' / 'dataSamples'
+		self.pathDataSamples = self.pathPackage / self.pathDataSamples
 		self.pathTerms = self.pathPackage / self.pathTerms
 		if self.pathDataRoot == Path():
 			if (sys.platform, socket.gethostname()) == ('win32', 'duda'):
