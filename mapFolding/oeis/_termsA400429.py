@@ -1,3 +1,10 @@
+"""Compute new terms of A400429, semi-meanders by winding number.
+
+(AI generated docstring)
+
+`writeTriangleRows` continues the triangle from the first unknown term. A known formula gives a term when there is one, and a transfer
+matrix that starts from one arch code counts the others.
+"""
 from __future__ import annotations
 
 from hunterMakesPy import oneIndexed
@@ -15,6 +22,19 @@ if TYPE_CHECKING:
 	from pathlib import Path
 
 def countMeandersWinding(n: int, k: int) -> int:
+	"""I use this function to compute one cell of A400429: the semi-meanders with `n` crossings and winding number `k`.
+
+	(AI generated docstring)
+
+	Source of the Value
+	-------------------
+	The first source that applies gives the value:
+
+	1. `k = 0`: a term of A005315.
+	2. A diagonal in `boxOfDiagonals`: its formula. Some of these formulas are conjectures; `mapFolding.oeis.A400429` says which.
+	3. `k = 1` and an even `n`: terms of A005315 and A005316.
+	4. Any other cell: a count with `mapFolding.algorithms.matrixMeanders`, which starts from the one arch code that has `k` windings.
+	"""
 	aOFn下k: int = 0
 	if k == 0:
 		aOFn下k = getValuesKnown('A005315')[(n + 1) // 2]
@@ -33,11 +53,19 @@ def countMeandersWinding(n: int, k: int) -> int:
 	return aOFn下k
 
 def writeTerm(index: int) -> Path:
+	"""I use this function to compute the term at the flat index `index`, and to add it to the computed terms.
+
+	(AI generated docstring)
+	"""
 	metadata: MetadataOEISidTriangle = getMetadataTriangle('A400429')
 	n, k = locateIndex(index, metadata['rowLength'], metadata['rowStart'], metadata['offset'])
 	return updateValuesKnown('A400429', {index: countMeandersWinding(n, k)})
 
 def writeTriangleRows(nStop: int) -> None:
+	"""I use this function to compute each unknown term before row `nStop`, and to write each term as soon as it is known.
+
+	(AI generated docstring)
+	"""
 	metadata: MetadataOEISidTriangle = getMetadataTriangle('A400429')
 	consume(map(writeTerm, tqdm(range(
 		metadata['valueUnknown']

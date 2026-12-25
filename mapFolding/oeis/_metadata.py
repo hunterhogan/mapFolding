@@ -333,6 +333,12 @@ def updateTriangle(oeisID: OEISid, triangle: 形Triangle, pathTerms: Path | None
 	return updateValuesKnown(oeisID, flattenTriangle(triangle, metadata['rowLength'], metadata['rowStart'], metadata['offset']), pathTerms)
 
 def oeisName(name: str) -> OEISid:
+	"""Find the OEIS ID of a sequence from its common name, such as `'stamps'` or `'Catalan numbers'`.
+
+	(AI generated docstring)
+
+	The function ignores case, spaces, and punctuation. A name that `lookupCommonNames` does not have causes a `KeyError`.
+	"""
 	return lookupOEISid[formatOEISname(name)]
 
 #================== Meat grinders =================================================================
