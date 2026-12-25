@@ -544,7 +544,7 @@ def make_f(expression: Basic) -> str:
 	----------
 	expression : Basic
 		A formula whose undefined function calls represent sequences registered in
-		`settingsOEIS.lookupID`.
+		`settingsOEIS.lookupOEISid`.
 
 	Returns
 	-------

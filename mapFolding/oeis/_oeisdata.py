@@ -7,6 +7,7 @@ from itertools import filterfalse, repeat
 from mapFolding.kitFilesystem import copyTexts, removeDirectoriesEmpty
 from mapFolding.oeis import settingsOEIS
 from mapFolding.oeis._kitFilesystem import filterEntryAbsent, makeBoxOfPathFilename, removeTermsPublished
+from mapFolding.theSSOT import settingsPackage
 from more_itertools import consume
 from operator import attrgetter
 from pathlib import Path, PurePosixPath
@@ -90,7 +91,7 @@ def pull_oeisdata(pathRepository_oeisdata: Path) -> Path:
 
 def update_oeisdata(boxOfOEISid: Sequence[OEISid] | None = None, pathRepository_oeisdata: Path | None = None, path_oeisdata: Path | None = None
 		, pathTerms: Path | None = None) -> Path:
-	pathTerms = pathTerms or settingsOEIS.pathTerms
+	pathTerms = pathTerms or settingsPackage.pathTermsComputed
 	if boxOfOEISid is None:
 		boxOfOEISid = settingsOEIS.boxOfIDs
 	path_oeisdata = copy_oeisdata(boxOfOEISid, pull_oeisdata(pathRepository_oeisdata or settingsOEIS.pathRepository_oeisdata), path_oeisdata)

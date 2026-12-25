@@ -13,12 +13,12 @@ if TYPE_CHECKING:
 
 def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
 		(2,), (1, 2), (1, 5), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (3, 3), (3, 4), (2, 2, 2), (2, 2, 2, 2))) -> Path:
-	"""Copy the album of each `mapShape` from `settingsPackage.pathAlbum` to `settingsPackage.pathDataSamples`.
+	"""Copy the album of each `mapShape` from `settingsPackage.Z0Z_pathHuggingFace` to `settingsPackage.pathTestsDataSamples`.
 
 	(AI generated docstring)
 
 	You can use this function to update the albums that the tests read. An album that is absent from
-	`settingsPackage.pathAlbum` is first downloaded from `settingsPackage.repo_idAlbum`. Existing
+	`settingsPackage.Z0Z_pathHuggingFace` is first downloaded from `settingsPackage.repositoryDataRoot`. Existing
 	sample albums are replaced.
 
 	Parameters
@@ -28,7 +28,7 @@ def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
 
 	Returns
 	-------
-	pathDataSamples : Path
+	pathTestsDataSamples : Path
 		The directory that received the albums.
 	"""
 	boxOfRelativePath: tuple[PurePosixPath, ...] = tuple(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.album'), boxOfMapShape))
