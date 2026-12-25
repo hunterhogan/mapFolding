@@ -20,7 +20,7 @@ from mapFolding.kitAST.RecipeJob import RecipeJobTheorem2
 from mapFolding.kitAST.theSSOT import (
 	default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)
 from mapFolding.kitFilesystem import makePathFilenameFolds, readAlbum, readText, writeAlbum, writeText
-from mapFolding.oeis import getMetadata, getTriangle, getValuesKnown
+from mapFolding.oeis import configureStorage, getMetadata, getTriangle, getValuesKnown, settingsOEIS
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
 from mapFolding.synthesized.initializeState import transitionOnGroupsOfFolds
@@ -129,6 +129,17 @@ def pathTerms(request: pytest.FixtureRequest, oeisID: OEISid, tmp_path: Path) ->
 		pathFilename: Path = makePathFilename_bFile(formatOEISid(oeisID), tmp_path)
 		writeText(request.param, pathFilename)
 	return tmp_path
+
+@pytest.fixture
+def storageTerms() -> Iterator[None]:
+	"""The computed-term storage, which one test configures. The settings and the known values are restored after the test.
+
+	(AI generated docstring)
+	"""
+	pathTermsComputed: Path = settingsPackage.pathTermsComputed
+	boxOfPathsTerms: tuple[Path, ...] = settingsOEIS.boxOfPathsTerms
+	yield
+	configureStorage(pathTermsComputed, boxOfPathsTerms=boxOfPathsTerms)
 
 @pytest.fixture
 def pathFilename(request: pytest.FixtureRequest, tmp_path: Path) -> Path:
