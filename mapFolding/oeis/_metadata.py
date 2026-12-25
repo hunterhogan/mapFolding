@@ -209,6 +209,37 @@ def getTriangleCells(oeisID: OEISid) -> dict[tuple[int, int], int]:
 	return dict(zip(map(lookupCoordinates.__getitem__, metadata['valuesKnown']), metadata['valuesKnown'].values(), strict=True))
 
 def configureStorage(pathTerms: Path, *, boxOfPathsTerms: tuple[Path, ...] | None = None) -> None:
+	"""Set the directory of the computed terms for this process, and read the known values again.
+
+	(AI generated docstring)
+
+	You can use this function when a package that builds on mapFolding starts, so that its computed terms go to its own directory.
+	A new process starts with the default directory, so call the function in each process.
+
+	Parameters
+	----------
+	pathTerms : Path
+		Destination of `updateValuesKnown` and `updateTriangle`, in the oeisdata layout. The terms already in it become known values.
+	boxOfPathsTerms : tuple[Path, ...] = `settingsOEIS.boxOfPathsTerms`
+		More directories of computed terms to read. The first value is the terms that mapFolding includes. An empty tuple reads only
+		the OEIS snapshot and `pathTerms`.
+
+	Precedence of the Sources
+	-------------------------
+	If sources have different values for one term, the OEIS snapshot is first, then each directory of `boxOfPathsTerms` in its
+	order, then `pathTerms`.
+
+	Changes to Existing Objects
+	---------------------------
+	The function updates each `valuesKnown` dictionary and `valueUnknown` in place, so an object that you received from
+	`getValuesKnown` or `getMetadata` has the new terms. Terms from a directory that is no longer a source disappear.
+
+	Examples
+	--------
+		```python
+		configureStorage(settingsPackage.pathTermsComputed)
+		```
+	"""
 	settingsPackage.pathTermsComputed = pathTerms
 	if boxOfPathsTerms is not None:
 		settingsOEIS.boxOfPathsTerms = boxOfPathsTerms
@@ -302,6 +333,12 @@ def updateTriangle(oeisID: OEISid, triangle: 形Triangle, pathTerms: Path | None
 	return updateValuesKnown(oeisID, flattenTriangle(triangle, metadata['rowLength'], metadata['rowStart'], metadata['offset']), pathTerms)
 
 def oeisName(name: str) -> OEISid:
+	"""Find the OEIS ID of a sequence from its common name, such as `'stamps'` or `'Catalan numbers'`.
+
+	(AI generated docstring)
+
+	The function ignores case, spaces, and punctuation. A name that `lookupCommonNames` does not have causes a `KeyError`.
+	"""
 	return lookupOEISid[formatOEISname(name)]
 
 #================== Meat grinders =================================================================

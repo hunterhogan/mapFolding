@@ -1,3 +1,10 @@
+"""Settings of the `mapFolding.oeis` package.
+
+(AI generated docstring)
+
+`settingsOEIS` is the registry of the sequences, and it locates their data. `mapFolding.theSSOT.settingsPackage` has the settings
+that the package shares with other packages, such as the directory of the computed terms.
+"""
 from __future__ import annotations
 
 from functools import partial
@@ -22,6 +29,36 @@ if TYPE_CHECKING:
 
 @dataclasses.dataclass
 class PackageSettingsOEIS(PackageSettings):
+	"""Store the registered sequences, the location of their data, and their symbols.
+
+	(AI generated docstring)
+
+	You can use `settingsOEIS`, the shared instance of this class, to list the sequences that the package implements. To add a sequence,
+	add its OEIS ID to `boxOfIDs`.
+
+	Attributes
+	----------
+	pathRepository_oeisdata : Path
+		Local clone of oeis/oeisdata. The default is `oeisdata` in `settingsPackage.pathDataRoot`.
+	path_oeisdata : Path
+		Snapshot of the registered sequences in the package.
+	boxOfPathsTerms : tuple[Path, ...]
+		Directories of computed terms to read, in addition to the destination.
+	boxOfIDsMapFolding : tuple[LiteralString, ...]
+		Sequences of multidimensional maps.
+	boxOfIDsCounting : tuple[LiteralString, ...]
+		Sequences that a counting algorithm computes.
+	boxOfIDs : tuple[LiteralString, ...]
+		Every registered sequence.
+	n, k : Symbol
+		Index symbols of the relations. For a triangle, `n` is the row and `k` is the column.
+	domain : Set
+		Default domain of a relation: the nonnegative integers.
+	lookupSymbolic : dict[OEISid, type[AppliedUndef]]
+		OEIS IDs mapped to the undefined SymPy functions that represent the sequences in the relations.
+	lookupOEISid : dict[type[AppliedUndef], OEISid]
+		The inverse of `lookupSymbolic`.
+	"""
 	pathRepository_oeisdata: Path = dataclasses.field(default_factory=Path)
 	"""Local clone, which other projects share, of https://github.com/oeis/oeisdata: sequence entries in `seq/`, and supporting files, such as b-files, in `files/`.
 
@@ -46,6 +83,10 @@ class PackageSettingsOEIS(PackageSettings):
 	lookupOEISid: dict[type[AppliedUndef], OEISid] = dataclasses.field(init=False)
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
+		"""Derive the locations, the registry, and the symbolic functions that depend on other settings.
+
+		(AI generated docstring)
+		"""
 		super().__post_init__(identifierPackageFALLBACK)
 		if self.pathRepository_oeisdata == Path():
 			self.pathRepository_oeisdata = settingsPackage.pathDataRoot / 'oeisdata'
