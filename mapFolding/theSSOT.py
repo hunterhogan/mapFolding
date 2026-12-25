@@ -46,20 +46,23 @@ class MapFoldingPackageSettings(PackageSettings):
 		`hunterMakesPy.PackageSettings` selects the extension, which is `'.py'` for mapFolding.
 	concurrencyPackage : str = 'multiprocessing'
 		Default backend label for processor-limit resolution.
-	pathDataSamples : Path
-		Directory of the sample data. The default is `pathPackage / 'tests' / 'dataSamples'`.
+	pathTestsDataSamples : Path
+		Directory of the sample data for tests. The default is `pathPackage / 'tests' / 'dataSamples'`.
 		Initialization does not create the directory.
+	pathTermsComputed : Path
+		Directory, in the oeisdata layout, of the terms that the package computes. The default is
+		`pathPackage / 'terms'`. Initialization does not create the directory.
 	pathDataRoot : Path
 		Directory that holds the local copy of each data repository, and `oeisdata`, the clone of
 		oeis/oeisdata. The default is the user-data directory of `mapFolding`. To keep the data in
 		another place, make that directory a link to it: then every package finds it. The default
 		does not depend on `identifierPackage`, so packages that build on mapFolding share one local
 		copy. Initialization does not create the directory.
-	repo_idAlbum : str = 'hunterhogan/mapFoldingAlbums'
+	repositoryDataRoot : str = 'hunterhogan/mapFoldingAlbums'
 		Hugging Face dataset repository of the albums and of the semi-meander permutations.
-	pathAlbum : Path
-		Local copy of `repo_idAlbum`, shared by the readers and writers of its files. The default is
-		`getPathRepository(repo_idAlbum)`.
+	Z0Z_pathHuggingFace : Path
+		Local copy of `repositoryDataRoot`, shared by the readers and writers of its files. The default
+		is `getPathRepository(repositoryDataRoot)`.
 
 	Examples
 	--------
@@ -88,7 +91,7 @@ class MapFoldingPackageSettings(PackageSettings):
 	repositoryDataRoot: str = 'hunterhogan/mapFoldingAlbums'
 	"""Hugging Face dataset repository."""
 	Z0Z_pathHuggingFace: Path = dataclasses.field(default_factory=Path)
-	"""Local copy of `repo_idAlbum`."""
+	"""Local copy of `repositoryDataRoot`."""
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		"""Finish package initialization from `identifierPackageFALLBACK` and derive the data paths.
@@ -97,10 +100,10 @@ class MapFoldingPackageSettings(PackageSettings):
 
 		This method completes initialization of `MapFoldingPackageSettings`. This method delegates
 		package discovery and package-root resolution to the inherited initialization logic using
-		`identifierPackageFALLBACK`. This method then selects a default for each of `pathDataSamples`,
-		`pathDataRoot`, and `pathAlbum` that you did not supply. The default `pathDataSamples` is
-		`pathPackage / 'tests' / 'dataSamples'`, so the package can locate bundled sample data. The
-		default `pathAlbum` is a directory in `pathDataRoot`.
+		`identifierPackageFALLBACK`. This method then selects a default for each of
+		`pathTestsDataSamples`, `pathTermsComputed`, `pathDataRoot`, and `Z0Z_pathHuggingFace` that you
+		did not supply. The first two are directories in `pathPackage`, so the package can locate its
+		bundled files. The default `Z0Z_pathHuggingFace` is a directory in `pathDataRoot`.
 
 		Parameters
 		----------

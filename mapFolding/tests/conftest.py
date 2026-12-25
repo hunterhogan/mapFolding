@@ -92,7 +92,7 @@ def pathLikeWrite(request: pytest.FixtureRequest, pathRootJobDEFAULT: Path) -> P
 
 @pytest.fixture
 def pathAlbum(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
-	"""Album directory, owned by one test, in place of `settingsPackage.pathAlbum`.
+	"""Album directory, owned by one test, in place of `settingsPackage.Z0Z_pathHuggingFace`.
 
 	The directory holds a copy of the sample album of the `mapShape` in `request.param`, or no album if `request.param` is `None`.
 	"""
@@ -101,7 +101,7 @@ def pathAlbum(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, t
 	if request.param is not None:
 		writeAlbum(readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathTestsDataSamples, suffix='.album'))
 			, makePathFilenameFolds(request.param, pathAlbum, suffix='.album'))
-	monkeypatch.setattr(settingsPackage, 'pathAlbum', pathAlbum)
+	monkeypatch.setattr(settingsPackage, 'Z0Z_pathHuggingFace', pathAlbum)
 	return pathAlbum
 
 @pytest.fixture(scope='session')

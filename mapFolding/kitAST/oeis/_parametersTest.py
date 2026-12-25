@@ -119,7 +119,7 @@ def callTriangle吗(call: AppliedUndef) -> bool:
 	Parameters
 	----------
 	call : AppliedUndef
-		Call to a sequence function registered in `settingsOEIS.lookupID`.
+		Call to a sequence function registered in `settingsOEIS.lookupOEISid`.
 
 	Returns
 	-------

@@ -91,7 +91,7 @@ def make_ast_exprSymbolic(名Samples: str, expression: Expr) -> ast.expr:
 		Identifier of the samples dictionary from which the expression reads each sequence value.
 	expression : Expr
 		A formula composed of SymPy integers, rationals, sums, products, powers, and
-		single-index sequence calls registered in `settingsOEIS.lookupID`. Each sequence
+		single-index sequence calls registered in `settingsOEIS.lookupOEISid`. Each sequence
 		call must have an integer index. `make_ast_exprInteger` represents any other form.
 
 	Returns

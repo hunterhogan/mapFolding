@@ -568,7 +568,7 @@ def enumerateSequences(
 	When you enumerate semi-meanders with the permutation algorithm and do not supply
 	`pathLikeWrite`, the semi-meanders of `n` leaves are the foldings of the 1 × `n` map with leaf
 	1 in the first pile, and `enumerateSequences` writes them to the file `p1x{n}.permutations` in
-	`settingsPackage.pathAlbum`, the local copy of `settingsPackage.repo_idAlbum`. Before computing,
+	`settingsPackage.Z0Z_pathHuggingFace`, the local copy of `settingsPackage.repositoryDataRoot`. Before computing,
 	`mapFolding.kitHuggingFace.locatePathFAILearly` raises `FileExistsError` if that file exists in
 	the local copy or in the repository. Asking the repository requires a connection unless you set
 	the environment variable `HF_HUB_OFFLINE` to `1`. Nothing uploads the file automatically.

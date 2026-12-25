@@ -7,6 +7,7 @@ from mapFolding.dataStructures import locateIndex, locateRow
 from mapFolding.oeis import (
 	boxOfRelations, getMetadata, getTriangle, getTriangleCells, getValuesKnown, OEISid, settingsOEIS, updateValuesKnown)
 from mapFolding.oeis._metadata import dictionaryTriangle, getMetadataTriangle
+from mapFolding.theSSOT import settingsPackage
 from more_itertools import unique_everseen
 from operator import attrgetter, is_not, itemgetter, methodcaller
 from sympy import (
@@ -312,7 +313,7 @@ def updateValuesSolved(pathTerms: Path | None = None) -> None:
 
 	Parameters
 	----------
-	pathTerms : Path = `mapFolding.oeis.settingsOEIS.pathTerms`
+	pathTerms : Path = `mapFolding.theSSOT.settingsPackage.pathTermsComputed`
 		Directory in the oeisdata directory layout that receives the terms b-files. Omitted values
 		use the setting at call time.
 
@@ -321,7 +322,7 @@ def updateValuesSolved(pathTerms: Path | None = None) -> None:
 	`mapFolding.oeis.updateValuesKnown`
 		Add computed terms of one sequence to its terms b-file.
 	"""
-	pathTerms = pathTerms or settingsOEIS.pathTerms
+	pathTerms = pathTerms or settingsPackage.pathTermsComputed
 	while tuple(starmap(partial(updateValueSolved, pathTerms=pathTerms), filter(valueNext吗, sorted(solveValuesUnknown(), key=itemgetter(1))))):
 		pass
 

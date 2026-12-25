@@ -174,7 +174,7 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	You can insert leaves in label order, retain diagrams whose new arches do not cross existing
 	arches on the same side of the axis, and save them with `mapFolding.kitFilesystem.writeAlbum`. You
-	use the shared `settingsPackage.pathAlbum` as the output directory.
+	use the shared `settingsPackage.Z0Z_pathHuggingFace` as the output directory.
 
 	Representative selection
 	------------------------
@@ -188,7 +188,7 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	Existing Album
 	--------------
 	Before computing, `mapFolding.kitHuggingFace.locatePathFAILearly` raises `FileExistsError` if the album of
-	`mapShape` exists in `settingsPackage.pathAlbum` or in `settingsPackage.repo_idAlbum`. Asking the
+	`mapShape` exists in `settingsPackage.Z0Z_pathHuggingFace` or in `settingsPackage.repositoryDataRoot`. Asking the
 	repository requires a connection unless you set the environment variable `HF_HUB_OFFLINE` to `1`.
 
 	Starting Album

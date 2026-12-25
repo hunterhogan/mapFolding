@@ -51,9 +51,9 @@ def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path | None 
 	pathRepository : Path
 		Directory of the local copy. A download creates the directory when the directory is absent.
 		When you omit `pathRepository` and `repo_id`, the directory is
-		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.Z0Z_pathHuggingFace`. When you pass only `repo_id`, the directory is
 		`settingsPackage.getPathRepository(repo_id)`.
-	repo_id : str = settingsPackage.repo_idAlbum
+	repo_id : str = settingsPackage.repositoryDataRoot
 		Dataset repository in the form `'owner/name'`.
 
 	Returns
@@ -85,7 +85,7 @@ def downloadPathAbsent(relativePath: PurePosixPath, pathRepository: Path | None 
 	The module `mapFolding.algorithms.insertion` streams the album of a smaller map.
 
 		```python
-		diagrams = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum))
+		diagrams = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot))
 		```
 	"""
 	pathRepository, repo_id = _getRepository(pathRepository, repo_id)
@@ -109,9 +109,9 @@ def locatePathFAILearly(relativePath: PurePosixPath, pathRepository: Path | None
 	pathRepository : Path
 		Directory of the local copy. This function does not create the directory.
 		When you omit `pathRepository` and `repo_id`, the directory is
-		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.Z0Z_pathHuggingFace`. When you pass only `repo_id`, the directory is
 		`settingsPackage.getPathRepository(repo_id)`.
-	repo_id : str = settingsPackage.repo_idAlbum
+	repo_id : str = settingsPackage.repositoryDataRoot
 		Dataset repository in the form `'owner/name'`.
 
 	Returns
@@ -140,7 +140,7 @@ def locatePathFAILearly(relativePath: PurePosixPath, pathRepository: Path | None
 
 		```python
 		pathFilenameAlbum: Path = locatePathFAILearly(makePathFilenameFolds(mapShape, PurePosixPath(), suffix='.album')
-			, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum)
+			, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 		```
 	"""
 	pathRepository, repo_id = _getRepository(pathRepository, repo_id)
@@ -164,9 +164,9 @@ def pathExists吗(relativePath: PurePosixPath, pathRepository: Path | None = Non
 		Path of the file relative to the root of the repository.
 	pathRepository : Path
 		Directory of the local copy. When you omit `pathRepository` and `repo_id`, the directory is
-		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.Z0Z_pathHuggingFace`. When you pass only `repo_id`, the directory is
 		`settingsPackage.getPathRepository(repo_id)`.
-	repo_id : str = settingsPackage.repo_idAlbum
+	repo_id : str = settingsPackage.repositoryDataRoot
 		Dataset repository in the form `'owner/name'`.
 
 	Returns
@@ -206,9 +206,9 @@ def uploadPaths(boxOfRelativePath: Iterable[PurePosixPath], pathRepository: Path
 		Paths of existing files relative to both `pathRepository` and the root of the repository.
 	pathRepository : Path
 		Directory of the local copy. When you omit `pathRepository` and `repo_id`, the directory is
-		`settingsPackage.pathAlbum`. When you pass only `repo_id`, the directory is
+		`settingsPackage.Z0Z_pathHuggingFace`. When you pass only `repo_id`, the directory is
 		`settingsPackage.getPathRepository(repo_id)`.
-	repo_id : str = settingsPackage.repo_idAlbum
+	repo_id : str = settingsPackage.repositoryDataRoot
 		Existing dataset repository in the form `'owner/name'`.
 	commit_message : str = 'Update data'
 		Summary of the commit.
@@ -241,7 +241,7 @@ def uploadPaths(boxOfRelativePath: Iterable[PurePosixPath], pathRepository: Path
 
 		```python
 		uploadPaths(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.album'), boxOfMapShape)
-			, settingsPackage.pathAlbum, settingsPackage.repo_idAlbum, commit_message)
+			, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot, commit_message)
 		```
 	"""
 	pathRepository, repo_id = _getRepository(pathRepository, repo_id)

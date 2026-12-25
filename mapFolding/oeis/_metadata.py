@@ -11,6 +11,7 @@ from mapFolding.oeis._beDRY import formatOEISid, formatOEISname, parseEntry, par
 from mapFolding.oeis._dataBaskets import MetadataOEISidTriangle
 from mapFolding.oeis._kitFilesystem import (
 	filterEntryAbsent, makePathFilenameEntry, readTerms, readValuesComputed, readValuesPublished, updateTerms)
+from mapFolding.theSSOT import settingsPackage
 from more_itertools import consume
 from operator import add, methodcaller
 from typing import TYPE_CHECKING
@@ -208,7 +209,7 @@ def getTriangleCells(oeisID: OEISid) -> dict[tuple[int, int], int]:
 	return dict(zip(map(lookupCoordinates.__getitem__, metadata['valuesKnown']), metadata['valuesKnown'].values(), strict=True))
 
 def configureStorage(pathTerms: Path, *, boxOfPathsTerms: tuple[Path, ...] | None = None) -> None:
-	settingsOEIS.pathTerms = pathTerms
+	settingsPackage.pathTermsComputed = pathTerms
 	if boxOfPathsTerms is not None:
 		settingsOEIS.boxOfPathsTerms = boxOfPathsTerms
 	consume(map(_reloadValuesKnown, dictionaryOEIS))
@@ -236,7 +237,7 @@ def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Pa
 	sequence : Mapping[int, int]
 		Computed values keyed by flat sequence index. Known values and existing terms-file values take
 		precedence over supplied values.
-	pathTerms : Path = `mapFolding.oeis.settingsOEIS.pathTerms`
+	pathTerms : Path = `mapFolding.theSSOT.settingsPackage.pathTermsComputed`
 		Directory in the oeisdata directory layout. Omitted values use the setting at call time.
 		An override applies only to this write; `configureStorage` configures subsequent reads.
 
@@ -264,7 +265,7 @@ def updateValuesKnown(oeisID: OEISid, sequence: Mapping[int, int], pathTerms: Pa
 			updateValuesKnown('A400429', {nT: aOFn下k})
 		```
 	"""
-	pathTerms = pathTerms or settingsOEIS.pathTerms
+	pathTerms = pathTerms or settingsPackage.pathTermsComputed
 	oeisID = formatOEISid(oeisID)
 	metadata: MetadataOEISid = getMetadata(oeisID)
 	pathFilename: Path = updateTerms(oeisID, dissociatePile(sequence, *metadata['valuesKnown']), pathTerms)
@@ -288,7 +289,7 @@ def updateTriangle(oeisID: OEISid, triangle: 形Triangle, pathTerms: Path | None
 	triangle : 形Triangle
 		Row numbers mapped to the cells of each row, starting with the first cell. A row can be a
 		prefix of the complete row.
-	pathTerms : Path = `mapFolding.oeis.settingsOEIS.pathTerms`
+	pathTerms : Path = `mapFolding.theSSOT.settingsPackage.pathTermsComputed`
 		Directory in the oeisdata directory layout, passed to `updateValuesKnown`. Omitted values
 		use the setting at call time.
 
@@ -332,7 +333,7 @@ def _makeCoordinatesRow(metadata: MetadataOEISidTriangle, row: int) -> Iterator[
 def _getMetadataOEISid(oeisID: OEISid) -> MetadataOEISid:
 	entry: str = readText(makePathFilenameEntry(oeisID, settingsOEIS.path_oeisdata))
 	valuesKnown: dict[int, int] = readValuesPublished(oeisID, settingsOEIS.path_oeisdata)
-	valuesKnown.update(dissociatePile(readValuesComputed(oeisID, dict.fromkeys((*settingsOEIS.boxOfPathsTerms, settingsOEIS.pathTerms))), *valuesKnown))
+	valuesKnown.update(dissociatePile(readValuesComputed(oeisID, dict.fromkeys((*settingsOEIS.boxOfPathsTerms, settingsPackage.pathTermsComputed))), *valuesKnown))
 	return MetadataOEISid(boxOfCommonNames=lookupCommonNames.get(oeisID, ()), description=' '.join(parseEntry(entry, 'N')), offset=parseOffset(entry), valuesKnown=valuesKnown, valueUnknown=max(valuesKnown) + 1)
 
 def _makeMetadataOEISidTriangle(oeisID: OEISid, rowLength: Callable[[int], int], rowStart: int, columnStart: int) -> MetadataOEISidTriangle:
