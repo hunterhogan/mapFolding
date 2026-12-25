@@ -29,20 +29,18 @@ Numba types
 """
 from __future__ import annotations
 
-from hunterMakesPy import oneIndexed
 from mapFolding.beDRY import getTotalLeaves
 from mapFolding.dataStructures import makeConnectionGraph, makeDataContainer
 from mapFolding.theTypes import (
 	形ArcCode, 形ArrayElephino1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形BoundaryValues, 形Elephino, 形Meanders, 形TotalFolds, 形TotalLeaves)
-from numpy import min_scalar_type
+from mapFolding.theWidths import 工datatype
 from typing import get_args, override, TYPE_CHECKING
 import dataclasses
 import numpy
 
 if TYPE_CHECKING:
-	from mapFolding.theTypes import 形NumPyElephino, 形NumPyTotalLeaves
 	from numpy import dtype
-	from typing import Literal, LiteralString
+	from typing import Any, Literal, LiteralString
 
 @dataclasses.dataclass(slots=True)
 class StateMapFolding:
@@ -182,21 +180,22 @@ class StateMapFolding:
 
 		totalLeavesAsInt = int(self.totalLeaves)
 
-		datatypeTotalLeaves: dtype[形NumPyTotalLeaves] = min_scalar_type(totalLeavesAsInt + oneIndexed)
-		datatypeElephino: dtype[形NumPyElephino] = min_scalar_type(totalLeavesAsInt * (totalLeavesAsInt - 1) // 2 + oneIndexed)
-
-		self.connectionGraph = makeConnectionGraph(self.mapShape, totalLeavesAsInt, datatypeTotalLeaves)
+		self.connectionGraph = makeConnectionGraph(self.mapShape, totalLeavesAsInt, self._工datatype('connectionGraph'))
 
 		if self.gapsWhere.ndim == 0:
-			self.gapsWhere = makeDataContainer(totalLeavesAsInt * totalLeavesAsInt + 1, datatypeTotalLeaves)
+			self.gapsWhere = makeDataContainer(totalLeavesAsInt * totalLeavesAsInt + 1, self._工datatype('gapsWhere'))
 		if self.countDimensionsGapped.ndim == 0:
-			self.countDimensionsGapped = makeDataContainer(totalLeavesAsInt + 1, datatypeTotalLeaves)
+			self.countDimensionsGapped = makeDataContainer(totalLeavesAsInt + 1, self._工datatype('countDimensionsGapped'))
 		if self.gapRangeStart.ndim == 0:
-			self.gapRangeStart = makeDataContainer(totalLeavesAsInt + 1, datatypeElephino)
+			self.gapRangeStart = makeDataContainer(totalLeavesAsInt + 1, self._工datatype('gapRangeStart'))
 		if self.leafAbove.ndim == 0:
-			self.leafAbove = makeDataContainer(totalLeavesAsInt + 1, datatypeTotalLeaves)
+			self.leafAbove = makeDataContainer(totalLeavesAsInt + 1, self._工datatype('leafAbove'))
 		if self.leafBelow.ndim == 0:
-			self.leafBelow = makeDataContainer(totalLeavesAsInt + 1, datatypeTotalLeaves)
+			self.leafBelow = makeDataContainer(totalLeavesAsInt + 1, self._工datatype('leafBelow'))
+
+	def _工datatype(self, identifier: str) -> dtype[Any]:
+		"""I use the annotation of the field `identifier` to find its width."""
+		return 工datatype(self.__dataclass_fields__[identifier].type, self)
 
 @dataclasses.dataclass(slots=True)
 class StateMapFoldingParallel(StateMapFolding):
