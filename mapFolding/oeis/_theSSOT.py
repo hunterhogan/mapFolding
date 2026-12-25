@@ -54,7 +54,7 @@ class PackageSettingsOEIS(PackageSettings):
 			else:
 				self.pathRepository_oeisdata = self.pathPackage.parents[2] / 'oeisdata'
 		self.path_oeisdata = self.pathPackage / 'oeisdata'
-		self.pathTerms = self.pathPackage / 'terms'
+		self.pathTerms = settingsPackage.pathTerms
 		self.boxOfPathsTerms = (self.pathTerms,)
 		self.boxOfIDsCounting = (*self.boxOfIDsMapFolding, 'A000682', 'A005316', 'A007822', 'A223096')
 		self.boxOfIDs = (*self.boxOfIDsMapFolding
