@@ -4,9 +4,11 @@
 """
 from __future__ import annotations
 
+from mapFolding.algorithms.daoOfMapFolding import doTheNeedful
 from mapFolding.dataBaskets import StateMapFolding, StateMeanders
 from mapFolding.kitAST.RecipeJob import 工boxOfSettings形
-from mapFolding.tests import assertEqualTo
+from mapFolding.tests import assertEqualTo, messageTestFailure
+from mapFolding.tests.dataSamples.states import StateMapFoldingOffsets
 from mapFolding.theWidths import 工ceilingArcCode, 工ceilingArrayArcCode, 工ceilingElephino, 工ceilingMeanders, 工ceilingTotalLeaves, 工datatype
 from math import comb as nCr
 from operator import attrgetter
@@ -39,6 +41,14 @@ def test_工ceilingElephinoLimit(mapShape: tuple[int, ...]) -> None:
 	"""Leaf `l` has at most `l` gaps, so the bound is never more than the sum for a map without constraints."""
 	state: StateMapFolding = StateMapFolding(mapShape)
 	assert 工ceilingElephino(state) <= nCr(state.totalLeaves, 2) + 1
+
+@pytest.mark.parametrize('mapShape', ((3,), (9,), (2, 2), (2, 5), (3, 4), (2, 2, 2), (2, 2, 3)), ids=('p3', 'p9', 'p2x2', 'p2x5', 'p3x4', 'p2x2x2', 'p2x2x3'))
+def test_工ceilingElephinoCount(mapShape: tuple[int, ...]) -> None:
+	"""No offset in a count is more than the bound."""
+	state: StateMapFoldingOffsets = StateMapFoldingOffsets(mapShape)
+	ceilingElephino: int = 工ceilingElephino(state)
+	doTheNeedful(state)
+	assert 0 < state.offsetMaximum <= ceilingElephino, messageTestFailure(state.offsetMaximum, ceilingElephino, 工ceilingElephino.__name__, mapShape)
 
 @pytest.mark.parametrize('mapShape, expected', (pytest.param((254,), 255, id='p254'), pytest.param((3, 5), 16, id='p3x5')))
 def test_工ceilingTotalLeaves(mapShape: tuple[int, ...], expected: int) -> None:
@@ -83,7 +93,10 @@ def test_工datatypeMeanders(名Type: str, lookupMeanders: dict[int, int], expec
 	assertEqualTo(工datatype(名Type, StateMeanders(31, 'semi', lookupMeanders=lookupMeanders)), expected, 工datatype.__name__, 名Type, lookupMeanders)
 
 @pytest.mark.parametrize('mapShape, expectedTotalLeaves, expectedElephino', (
-	pytest.param((30,), 'uint8', 'uint8', id='p30')
+	pytest.param((2, 14), 'uint8', 'uint8', id='p2x14')
+	, pytest.param((2, 22), 'uint8', 'uint16', id='p2x22')
+	, pytest.param((3, 3, 3), 'uint8', 'uint16', id='p3x3x3')
+	, pytest.param((30,), 'uint8', 'uint8', id='p30')
 	, pytest.param((31,), 'uint8', 'uint16', id='p31')
 	, pytest.param((254,), 'uint8', 'uint16', id='p254')
 	, pytest.param((255,), 'uint16', 'uint16', id='p255')

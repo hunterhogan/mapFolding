@@ -13,6 +13,7 @@ from mapFolding.kitAST import (
 from mapFolding.kitAST.mapFolding.makeModules import makeModulesMapFolding
 from mapFolding.kitAST.mapFoldingSymmetric.makeModules import makeModulesFoldsSymmetric
 from mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous import makeModulesFoldsSymmetricAsynchronous
+from mapFolding.kitAST.mapFoldingSymmetric.makeModulesPrune import makeModulesFoldsSymmetricPrune
 from mapFolding.kitAST.matrixMeanders.makeModules import makeModulesMeanders
 from mapFolding.kitAST.matrixMeanders.makeModulesAxis import makeModulesAxis
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
@@ -246,6 +247,8 @@ def test_IfThisStatement(predicate: CallableFunction[[str, str], Callable[[ast.A
 	pytest.param(makeModulesFoldsSymmetric, ('synthesized/mapFoldingSymmetric/algorithm.py', 'synthesized/mapFoldingSymmetric/algorithmNumba.py'
 		, 'synthesized/mapFoldingSymmetric/initializeState.py', 'synthesized/mapFoldingSymmetric/theorem2.py'
 		, 'synthesized/mapFoldingSymmetric/theorem2Numba.py', 'synthesized/mapFoldingSymmetric/theorem2Trimmed.py'), id='makeModulesFoldsSymmetric'),
+	pytest.param(makeModulesFoldsSymmetricPrune, ('synthesized/mapFoldingSymmetric/prune.py', 'synthesized/mapFoldingSymmetric/pruneTheorem2.py'
+		, 'synthesized/mapFoldingSymmetric/pruneTheorem2Numba.py', 'synthesized/mapFoldingSymmetric/pruneTheorem2Trimmed.py'), id='makeModulesFoldsSymmetricPrune'),
 	pytest.param(makeModulesFoldsSymmetricAsynchronous, ('synthesized/mapFoldingSymmetric/asynchronous.py',), id='makeModulesFoldsSymmetricAsynchronous'),
 	pytest.param(makeModulesMeanders, ('synthesized/matrixMeanders/matrixMeandersShare.py', 'synthesized/matrixMeanders/prune.py'
 		, 'synthesized/matrixMeanders/pruneNumPy.py', 'synthesized/matrixMeanders/prunePandas.py'), id='makeModulesMeanders'),

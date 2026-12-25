@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 		, (Path('north/tests/dataSamples'), Path('north/oeis/terms'), Path('south/mapFoldingAlbums')), id='pathTermsComputed')
 	, pytest.param({'pathTestsDataSamples': Path('samples')}
 		, (Path('north/samples'), Path('north/terms'), Path('south/mapFoldingAlbums')), id='pathTestsDataSamples')
+	, pytest.param({'pathTermsComputed': Path('/south/terms'), 'pathTestsDataSamples': Path('/south/samples')}
+		, (Path('/south/samples'), Path('/south/terms'), Path('south/mapFoldingAlbums')), id='pathsAbsolute')
 	, pytest.param({'repositoryDataRoot': 'chicken/soup'}
 		, (Path('north/tests/dataSamples'), Path('north/terms'), Path('south/soup')), id='repositoryDataRoot')
 	, pytest.param({'repositoryDataRoot': 'chicken/soup', 'Z0Z_pathHuggingFace': Path('east')}
