@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections import Counter
 from itertools import chain, product as CartesianProduct, repeat
+from mapFolding.algorithms.matrixMeandersShare import getTotalBuckets
 from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, enumerateSequences
 from mapFolding.dataBaskets import StateMeanders
 from mapFolding.kitFilesystem import readAlbum, readText
@@ -112,10 +113,7 @@ def test_countFoldsSymmetricError(pathRootJobDEFAULT: Path, mapShape: tuple[int,
 @pytest.mark.parametrize('flow, n, kind, oeisID', tuple(chain(
 	CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 32), ('semi',), ('A000682',))
 	, CartesianProduct(('matrixMeanders', 'matrixPandas', 'matrixNumPy', 'matrixPolars'), (1, 2, 3, 11, 20, 32), ('meanders',), ('A005316',))
-	, CartesianProduct(('prune', 'pruneNumPy'), (1, 2, 3, 22, 23, 30), ('semi',), ('A000682',))
-	, CartesianProduct(('prunePandas',), (1, 2, 3, 22, 23), ('semi',), ('A000682',))
-	, (pytest.param('prunePandas', 30, 'semi', 'A000682', marks=pytest.mark.xfail(strict=True, raises=UserWarning
-		, reason='getTotalBuckets underestimates the dataframeAnalyzed allocation; repair pending.')),)
+	, CartesianProduct(('prune', 'pruneNumPy', 'prunePandas'), (1, 2, 3, 22, 23, 30), ('semi',), ('A000682',))
 	, CartesianProduct(('prune', 'pruneNumPy', 'prunePandas'), (1, 2, 3, 22, 23, 30), ('meanders',), ('A005316',))
 	, CartesianProduct(('matrixAxisPile', 'matrixAxisPileNumPy', 'matrixAxisPileOrbit'), (0, 1, 2, 3, 11, 16), ('symmetric',), ('A223096',))
 	, CartesianProduct(('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'), (0, 1, 2, 3, 11, 16), ('symmetric',), ('A223096',))
@@ -132,12 +130,43 @@ def test_countMeanders(kind: LiteralString, n: int, flow: LiteralString, oeisID:
 	assertEqualTo(countMeanders(kind, n, flow).totalMeanders, expected, countMeanders.__name__, kind, n, flow)
 
 @pytest.mark.parametrize('bitWidthLimit', (8, 16, 32))
-@pytest.mark.parametrize('flow', ('matrixNumPy', 'matrixPandas', 'matrixPolars', 'pruneNumPy', 'prunePandas'))
+@pytest.mark.parametrize('flow', ('matrixNumPy', 'matrixPandas', 'pruneNumPy', 'prunePandas'))
 @pytest.mark.parametrize('n, kind, oeisID', ((11, 'semi', 'A000682'), (20, 'semi', 'A000682'), (11, 'meanders', 'A005316'), (20, 'meanders', 'A005316')))
 def test_countMeandersBitWidthLimit(kind: LiteralString, n: int, flow: LiteralString, bitWidthLimit: int, oeisID: OEISid, expected: int) -> None:
-	"""A transfer that needs more bits than `bitWidthLimit` runs with Python integers, so a smaller limit changes only the speed."""
+	"""A transfer that needs more bits than `bitWidthLimit` runs with Python integers, so a smaller limit changes only the speed.
+
+	`'matrixPolars'` always uses its own limit of 128.
+	"""
 	assertEqualTo(countMeanders(flow=flow, state=StateMeanders(n, kind, bitWidthLimit=bitWidthLimit)).totalMeanders, expected, countMeanders.__name__
 		, kind, n, flow, bitWidthLimit=bitWidthLimit)
+
+@pytest.mark.parametrize('flow', ('matrixNumPy', 'matrixPandas', 'matrixPolars', 'pruneNumPy', 'prunePandas'))
+@pytest.mark.parametrize('n, kind, oeisID', ((32, 'semi', 'A000682'), (32, 'meanders', 'A005316')))
+def test_countMeandersBitWidthLimitWide(kind: LiteralString, n: int, flow: LiteralString, oeisID: OEISid, expected: int) -> None:
+	"""A limit of 128 bits is more than NumPy and pandas can use, and the first transfers of `'semi'` need more than 64 bits."""
+	assertEqualTo(countMeanders(flow=flow, state=StateMeanders(n, kind, bitWidthLimit=128)).totalMeanders, expected, countMeanders.__name__
+		, kind, n, flow, bitWidthLimit=128)
+
+@pytest.mark.parametrize('flow', ('matrixMeanders', 'matrixNumPy', 'matrixPandas', 'matrixPolars', 'prune', 'pruneNumPy', 'prunePandas'))
+@pytest.mark.parametrize('lookupMeanders', (pytest.param({1 << 20: 1}, id='arcCodeBits21'),))
+def test_countMeandersArcCodesNone(lookupMeanders: dict[int, int], flow: LiteralString) -> None:
+	"""The arch code is more than the maximum of every boundary, so the first transfer removes it, and no meander remains."""
+	assertEqualTo(countMeanders(flow=flow, state=StateMeanders(5, 'semi', boundary=2, lookupMeanders=dict(lookupMeanders))).totalMeanders, 0
+		, countMeanders.__name__, 'semi', 5, flow, lookupMeanders=lookupMeanders)
+
+@pytest.mark.parametrize('totalArcCodes, totalRecords', (
+	pytest.param(12, 44, id='semi-n32-prune')
+	, pytest.param(21, 77, id='semi-n38-prune')
+	, pytest.param(177, 636, id='semi-n60-diagonal9')
+	, pytest.param(2425, 8672, id='semi-n60-diagonal9-later')
+	, pytest.param(228288, 796391, id='meanders-n60')
+))
+def test_getTotalBuckets(totalArcCodes: int, totalRecords: int) -> None:
+	"""The allocation holds every record that one transfer writes, also for a dictionary that starts from one diagonal.
+
+	(AI generated docstring)
+	"""
+	assert totalRecords <= getTotalBuckets(StateMeanders(60, 'semi'), totalArcCodes)
 
 markParametrizeSequencesWritten: pytest.MarkDecorator = pytest.mark.parametrize('n, kind, oeisID', (
 	pytest.param(1, 'meanders', 'A005316', id='1-meanders')

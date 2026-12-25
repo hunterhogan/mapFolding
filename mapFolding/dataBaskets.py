@@ -459,10 +459,10 @@ class StateMeanders:
 		(AI generated docstring)
 
 		This method updates `self.bitWidthArcCode` from the largest key in `self.lookupMeanders` and returns
-		`None`. An empty lookup propagates `ValueError` from the maximum-key calculation.
+		`None`. If a transfer removed every arch code, the width is zero.
 
 		"""
-		self.bitWidthArcCode = max(self.lookupMeanders.keys()).bit_length()
+		self.bitWidthArcCode = max(self.lookupMeanders, default=0).bit_length()
 
 	def set_arcCodeMaximum(self) -> None:
 		"""Set the arch-code threshold from the current transfer boundary.

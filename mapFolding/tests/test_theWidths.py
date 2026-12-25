@@ -96,6 +96,7 @@ def test_工datatypeMeanders(名Type: str, lookupMeanders: dict[int, int], expec
 	pytest.param((2, 14), 'uint8', 'uint8', id='p2x14')
 	, pytest.param((2, 22), 'uint8', 'uint16', id='p2x22')
 	, pytest.param((3, 3, 3), 'uint8', 'uint16', id='p3x3x3')
+	, pytest.param((1, 32), 'uint8', 'uint16', id='p1x32')
 	, pytest.param((30,), 'uint8', 'uint8', id='p30')
 	, pytest.param((31,), 'uint8', 'uint16', id='p31')
 	, pytest.param((254,), 'uint8', 'uint16', id='p254')

@@ -19,6 +19,9 @@ def findNeighbors(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 	`state.次Leaf` receives the first of those leaves above the complement. When fewer than two of
 	those leaves exist, the two fields receive a pair that is symmetric.
 
+	The elements of the arrays have the narrowest datatype for `state.totalLeaves`, so the sum of two leaves can be more than the
+	datatype holds. The comparisons subtract from `state.totalLeaves` instead.
+
 	Parameters
 	----------
 	state : StateMapFoldingSymmetric
@@ -33,10 +36,10 @@ def findNeighbors(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 	state.次Leaf = 0
 	if state.totalLeaves + 4 < state.leaf1ndex + state.leaf1ndex:
 		state.leafConnectee = state.leafBelow[state.leaf1ndex - 1]
-		while state.leafConnectee + state.leaf1ndex <= state.totalLeaves + 1:
+		while state.leafConnectee <= state.totalLeaves + 1 - state.leaf1ndex:
 			state.leafConnectee = state.leafBelow[state.leafConnectee]
 		state.次Leaf = state.leafAbove[state.totalLeaves + 1 - state.leaf1ndex]
-		while state.次Leaf + state.leaf1ndex <= state.totalLeaves + 1 or state.次Leaf + 1 == state.leaf1ndex:
+		while state.次Leaf <= state.totalLeaves + 1 - state.leaf1ndex or state.次Leaf == state.leaf1ndex - 1:
 			state.次Leaf = state.leafAbove[state.次Leaf]
 	return state
 
@@ -60,7 +63,7 @@ def neighborsAreSymmetric吗(state: StateMapFoldingSymmetric) -> bool:
 	neighborsAreSymmetric : bool
 		`True` when the two neighbors are complements of each other.
 	"""
-	return state.leafConnectee + state.次Leaf == state.totalLeaves
+	return state.leafConnectee == state.totalLeaves - state.次Leaf
 
 def activeLeafGreaterThan0(state: StateMapFoldingSymmetric) -> bool:
 	"""Test whether the search still has a leaf to insert or remove.

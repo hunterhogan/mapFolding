@@ -114,6 +114,8 @@ def count(state: StateMeanders, pathParent: PathLike[str] | None = None) -> Stat
 		totalMeanders = totalMeandersAnalyzed
 		state.bitWidthArcCode = boundaryValues.bitWidthArcCode
 		state.lookupBoundaryValues[state.boundary + 1] = boundaryValues
+		if not totalMeanders:
+			state.boundary = 0
 		tqdmBoundary.update()
 
 	tqdmBoundary.close()
@@ -308,8 +310,8 @@ def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMea
 
 	measurementAnalyzed: dict[str, int] = polars.scan_parquet(Path(directoryAnalyzed.name)).select(
 		polars.len().alias('arcCodes')
-		, polars.col('arcCode').max()
-		, polars.col('meanders').max()
+		, polars.col('arcCode').max().fill_null(0)
+		, polars.col('meanders').max().fill_null(0)
 		, polars.col('meanders').cast(polars.UInt128).sum().alias('totalMeanders')
 	).collect(engine='streaming').row(0, named=True)
 

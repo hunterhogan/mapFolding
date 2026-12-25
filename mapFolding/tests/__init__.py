@@ -12,6 +12,7 @@ Test package organization (in mapFolding/tests/):
 - test_dataStructures.py: Connections between leaves, triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code
 - test_exportFunctions.py: The transformations that export functions of the package to `oeis_tools`, and the modules that they write;
 	pytest collects it only if pydantic, from the dependency group `export`, is installed
+- test_foldsSymmetric.py: Neighbors of the newest leaf in the search for symmetric foldings
 - test_insertion.py: Albums of representative foldings from the insertion algorithm
 - test_kitAST.py: The import ledger, module containers, syntax transformations, predicates, and paths of the module generators,
 	and the modules that the generators write

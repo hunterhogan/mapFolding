@@ -59,12 +59,12 @@ def count(
 			次Leaf = 0
 			if totalLeaves + 4 < leaf1ndex + leaf1ndex:
 				leafConnectee = leafBelow[leaf1ndex - 1]
-				while leafConnectee + leaf1ndex <= totalLeaves + 1:
+				while leafConnectee <= totalLeaves + 1 - leaf1ndex:
 					leafConnectee = leafBelow[leafConnectee]
 				次Leaf = leafAbove[totalLeaves + 1 - leaf1ndex]
-				while 次Leaf + leaf1ndex <= totalLeaves + 1 or 次Leaf + 1 == leaf1ndex:
+				while 次Leaf <= totalLeaves + 1 - leaf1ndex or 次Leaf == leaf1ndex - 1:
 					次Leaf = leafAbove[次Leaf]
-			if leafConnectee + 次Leaf == totalLeaves:
+			if leafConnectee == totalLeaves - 次Leaf:
 				if leaf1ndex > totalLeaves:
 					symmetricFolds += 1 + totalLeaves % 2
 				else:
