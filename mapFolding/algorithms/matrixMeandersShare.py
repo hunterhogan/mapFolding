@@ -26,7 +26,7 @@ Buckets
 from __future__ import annotations
 
 from mapFolding.dataBaskets import StateMeanders
-from mapFolding.oeis import boxOfDiagonals
+from mapFolding.oeis import boxOfDiagonals, getValuesKnown
 from mapFolding.theWidths import 工ceilingArrayArcCode
 from typing import TYPE_CHECKING
 
@@ -226,8 +226,7 @@ def prune[形StateMeanders: StateMeanders](state: 形StateMeanders) -> 形StateM
 
 #================== Buckets =======================================================================
 
-totalBucketsMaximumBy_boundary: dict[int, int] = {1: 3, 2: 12, 3: 40, 4: 125, 5: 392, 6: 1254
-	, 7: 4087, 8: 13623, 9: 46181, 10: 159137, 11: 555469, 12: 1961369, 13: 6991893, 14: 25134208}
+totalBucketsMaximumBy_boundary: dict[int, int] = getValuesKnown('A401694')
 
 def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 	"""Estimate the output allocation length for one transfer-matrix step.
@@ -256,8 +255,17 @@ def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 	records for each `arcCode` are always enough. A large dictionary needs fewer, about 3.55, and the
 	difference is a lot of memory. A small or intentionally incomplete dictionary can need more than 3.55,
 	but the difference is little memory, so it receives all four.
+
+	Largest Allocation
+	------------------
+	In a count of A000682 or A005316, `state.arcCodeMaximum` depends on the boundary, so the boundary limits
+	the number of different arch codes. A401694 counts the moves from all of them, which is the most records
+	that any dictionary, complete or incomplete, can make. In the axis algorithms, the maximum does not depend
+	on the boundary, and A401694 does not apply.
 	"""
 	totalBuckets: int = 4 * totalArcCodes
 	if 2**16 < totalArcCodes:
 		totalBuckets = (355 * totalArcCodes + 99) // 100
-	return max(totalBuckets, totalBucketsMaximumBy_boundary.get(state.boundary, totalBuckets))
+	if state.arcCodeMaximum <= 1 << (2 * state.boundary + 4):
+		totalBuckets = min(totalBuckets, totalBucketsMaximumBy_boundary.get(state.boundary, totalBuckets))
+	return totalBuckets

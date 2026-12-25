@@ -168,6 +168,20 @@ def test_getTotalBuckets(totalArcCodes: int, totalRecords: int) -> None:
 	"""
 	assert totalRecords <= getTotalBuckets(StateMeanders(60, 'semi'), totalArcCodes)
 
+@pytest.mark.parametrize('boundary, totalArcCodes, expected', (
+	pytest.param(1, 4, 3, id='boundary1-all')
+	, pytest.param(7, 2950, 4087, id='boundary7-all')
+	, pytest.param(7, 5, 20, id='boundary7-small')
+	, pytest.param(14, 11543292, 25134208, id='boundary14-semi-n38-prune')
+))
+def test_getTotalBucketsMaximum(boundary: int, totalArcCodes: int, expected: int) -> None:
+	"""A401694 counts the moves from every arch code that the boundary allows, so no allocation is larger.
+
+	(AI generated docstring)
+	"""
+	assertEqualTo(getTotalBuckets(StateMeanders(60, 'semi', boundary=boundary, lookupMeanders={3: 1}), totalArcCodes), expected
+		, getTotalBuckets.__name__, boundary, totalArcCodes)
+
 markParametrizeSequencesWritten: pytest.MarkDecorator = pytest.mark.parametrize('n, kind, oeisID', (
 	pytest.param(1, 'meanders', 'A005316', id='1-meanders')
 	, pytest.param(3, 'meanders', 'A005316', id='3-meanders')
