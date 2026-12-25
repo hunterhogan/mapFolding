@@ -175,6 +175,46 @@ remains available while the memory map or its views retain it.
 
 `countFolds` can divide work using an integer, `computationDivisions='cpu'`, or `computationDivisions='maximum'`. Tasks repeat substantial preparatory work, so division can increase elapsed time. Leave `computationDivisions=None` unless task division is part of your experiment; see the function's docstring for the tradeoffs.
 
+### Where the package keeps its data
+
+`mapFolding.theSSOT.settingsPackage` holds the location of each kind of data. The package does not create the user-data directory until it writes a file there.
+
+| Setting                | Holds                                                                                                                  | Default                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `pathDataRoot`         | The local copy of each data repository, and `oeisdata`, the clone of [oeis/oeisdata](https://github.com/oeis/oeisdata) | The user-data directory of `mapFolding`        |
+| `repositoryDataRoot`   | The Hugging Face dataset repository of the albums and of the semi-meander permutations                                 | `hunterhogan/mapFoldingAlbums`                 |
+| `pathTermsComputed`    | Terms that the package computes and OEIS does not have                                                                 | `mapFolding/oeis/terms`, in the package        |
+| `pathTestsDataSamples` | Sample data for the tests                                                                                              | `mapFolding/tests/dataSamples`, in the package |
+
+| Operating system | User-data directory                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| Windows          | `%LOCALAPPDATA%\mapFolding`                                                             |
+| macOS            | `~/Library/Application Support/mapFolding`                                              |
+| Linux            | `~/.local/share/mapFolding`, or `$XDG_DATA_HOME/mapFolding` if the variable has a value |
+
+To keep the data on another disk, make the user-data directory a link to the directory that you want. Then every package that builds on `mapFolding` finds the same data, and no code has to change. If the user-data directory already exists, move its contents first, because the command needs a name that is not in use. For example, in the Windows command prompt:
+
+```bat
+mklink /J "%LOCALAPPDATA%\mapFolding" "D:\mapFolding"
+```
+
+A package that builds on `mapFolding` makes its own settings from the same class. The paths of terms and samples start at that package, and `pathDataRoot` stays the same, so the packages share one copy of the albums:
+
+```python
+from mapFolding.theSSOT import MapFoldingPackageSettings
+from pathlib import Path
+
+settingsPackage = MapFoldingPackageSettings(identifierPackage='myPackage', pathTermsComputed=Path('data', 'terms'))
+```
+
+To add settings, make a subclass that is also a dataclass. To store computed terms in the directory of that package, call `configureStorage` when the package starts:
+
+```python
+from mapFolding.oeis import configureStorage
+
+configureStorage(settingsPackage.pathTermsComputed)
+```
+
 ## Repository guide
 
 | Path                                                                                                                                                                                                                                                                                                           | Contents                                                                   |
