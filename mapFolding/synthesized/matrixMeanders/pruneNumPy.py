@@ -9,7 +9,7 @@ from mapFolding.theWidths import 工ceilingArrayArcCode, 工datatype
 from numba import vectorize
 from numpy import (
 	add as Xadd, array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight,
-	bitwise_xor as Xxor, bool as numpy_bool, greater as moreThan, less_equal as lessThanEqual, memmap, multiply)
+	bitwise_xor as Xxor, bool as numpy_bool, greater as moreThan, iinfo, less_equal as lessThanEqual, memmap, multiply, uint64)
 from operator import neg
 from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
@@ -709,6 +709,9 @@ def recordAnalysis(
 def doTheNeedful(state: StateMeanders) -> StateMeanders:
 	"""Compute `meanders` with a transfer matrix algorithm implemented in NumPy.
 
+	NumPy has no unsigned integer wider than 64 bits, so 64 is the largest usable `bitWidthLimit`. A
+	transfer that needs more bits runs with Python integers.
+
 	Parameters
 	----------
 	state : StateMeanders
@@ -719,6 +722,7 @@ def doTheNeedful(state: StateMeanders) -> StateMeanders:
 	state : StateMeanders
 		The completed meander transfer state.
 	"""
+	state.bitWidthLimit = min(state.bitWidthLimit, iinfo(uint64).bits)
 	state = prune(state)
 	while 0 < state.boundary:
 		if integersWide吗(state):

@@ -6,6 +6,7 @@ from mapFolding.dataBaskets import StateMeanders
 from mapFolding.oeis import boxOfDiagonals
 from mapFolding.theWidths import 工ceilingArrayArcCode, 工datatype
 from numba import vectorize
+from numpy import iinfo, uint64
 from operator import neg
 from typing import TYPE_CHECKING
 from warnings import warn
@@ -688,12 +689,17 @@ def count(state: StateMeanders) -> StateMeanders:
 		del dataframeMeanders
 		goByeBye()
 		aggregateArcCodes()
+		if dataframeAnalyzed.empty:
+			state.boundary = 0
 	state.lookupMeanders = dict(zip(map(int, dataframeAnalyzed['arcCodeAnalysis']), map(int, dataframeAnalyzed['meanders']), strict=True))
 	del dataframeAnalyzed
 	return state
 
 def doTheNeedful(state: StateMeanders) -> StateMeanders:
 	"""Compute `meanders` with a transfer matrix algorithm implemented in pandas.
+
+	pandas has no unsigned integer wider than 64 bits, so 64 is the largest usable `bitWidthLimit`. A
+	transfer that needs more bits runs with Python integers.
 
 	Parameters
 	----------
@@ -705,6 +711,7 @@ def doTheNeedful(state: StateMeanders) -> StateMeanders:
 	state : StateMeanders
 		The completed meander transfer state.
 	"""
+	state.bitWidthLimit = min(state.bitWidthLimit, iinfo(uint64).bits)
 	state = prune(state)
 	while 0 < state.boundary:
 		if integersWide吗(state):

@@ -55,8 +55,8 @@ from mapFolding.oeis import boxOfDiagonals
 from mapFolding.synthesized.matrixMeanders.matrixMeandersShare import countBigInt, flipDyckEndpoint, integersWideNumPy吗
 from mapFolding.theWidths import 工datatype
 from numpy import (
-	add as Xadd, array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight, bitwise_xor as Xxor,
-	bool as numpy_bool, greater as moreThan, less_equal as lessThanEqual, memmap, multiply)
+	add as Xadd, array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight,
+	bitwise_xor as Xxor, bool as numpy_bool, greater as moreThan, iinfo, less_equal as lessThanEqual, memmap, multiply, uint64)
 from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
 import numpy
@@ -389,6 +389,9 @@ def recordAnalysis(arrayAnalyzed: 形ArrayArcCode, 次start: int, arcCodeAnalysi
 def doTheNeedful(state: StateMeanders) -> StateMeanders:
 	"""Compute `meanders` with a transfer matrix algorithm implemented in NumPy.
 
+	NumPy has no unsigned integer wider than 64 bits, so 64 is the largest usable `bitWidthLimit`. A
+	transfer that needs more bits runs with Python integers.
+
 	Parameters
 	----------
 	state : StateMeanders
@@ -399,6 +402,7 @@ def doTheNeedful(state: StateMeanders) -> StateMeanders:
 	state : StateMeanders
 		The completed meander transfer state.
 	"""
+	state.bitWidthLimit = min(state.bitWidthLimit, iinfo(uint64).bits)
 	while 0 < state.boundary:
 		if integersWide吗(state):
 			state = countBigInt(state)

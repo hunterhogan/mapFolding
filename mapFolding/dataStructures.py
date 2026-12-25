@@ -309,11 +309,11 @@ def makeConnectionGraph(
 
 	Examples
 	--------
-	`mapFolding.dataBaskets.StateMapFolding` obtains the graph using field datatype metadata.
+	`mapFolding.dataBaskets.StateMapFolding` selects the narrowest datatype for the map.
 
 		```python
 		self.connectionGraph = makeConnectionGraph(
-			self.mapShape, totalLeavesAsInt, self.__dataclass_fields__['connectionGraph'].metadata['dtype']
+			self.mapShape, totalLeavesAsInt, 工datatype('形ArrayTotalLeaves3D', self)
 		)
 		```
 

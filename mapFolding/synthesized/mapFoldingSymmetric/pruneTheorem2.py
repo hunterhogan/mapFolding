@@ -23,12 +23,12 @@ def count(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 			state.次Leaf = 0
 			if state.totalLeaves + 4 < state.leaf1ndex + state.leaf1ndex:
 				state.leafConnectee = state.leafBelow[state.leaf1ndex - 1]
-				while state.leafConnectee + state.leaf1ndex <= state.totalLeaves + 1:
+				while state.leafConnectee <= state.totalLeaves + 1 - state.leaf1ndex:
 					state.leafConnectee = state.leafBelow[state.leafConnectee]
 				state.次Leaf = state.leafAbove[state.totalLeaves + 1 - state.leaf1ndex]
-				while state.次Leaf + state.leaf1ndex <= state.totalLeaves + 1 or state.次Leaf + 1 == state.leaf1ndex:
+				while state.次Leaf <= state.totalLeaves + 1 - state.leaf1ndex or state.次Leaf == state.leaf1ndex - 1:
 					state.次Leaf = state.leafAbove[state.次Leaf]
-			if state.leafConnectee + state.次Leaf == state.totalLeaves:
+			if state.leafConnectee == state.totalLeaves - state.次Leaf:
 				if state.leaf1ndex > state.totalLeaves:
 					state.symmetricFolds += 1 + state.totalLeaves % 2
 				else:

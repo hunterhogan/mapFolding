@@ -139,6 +139,20 @@ def test_countMeandersBitWidthLimit(kind: LiteralString, n: int, flow: LiteralSt
 	assertEqualTo(countMeanders(flow=flow, state=StateMeanders(n, kind, bitWidthLimit=bitWidthLimit)).totalMeanders, expected, countMeanders.__name__
 		, kind, n, flow, bitWidthLimit=bitWidthLimit)
 
+@pytest.mark.parametrize('flow', ('matrixNumPy', 'matrixPandas', 'matrixPolars', 'pruneNumPy', 'prunePandas'))
+@pytest.mark.parametrize('n, kind, oeisID', ((32, 'semi', 'A000682'), (32, 'meanders', 'A005316')))
+def test_countMeandersBitWidthLimitWide(kind: LiteralString, n: int, flow: LiteralString, oeisID: OEISid, expected: int) -> None:
+	"""A limit of 128 bits is more than NumPy and pandas can use, and the first transfers of `'semi'` need more than 64 bits."""
+	assertEqualTo(countMeanders(flow=flow, state=StateMeanders(n, kind, bitWidthLimit=128)).totalMeanders, expected, countMeanders.__name__
+		, kind, n, flow, bitWidthLimit=128)
+
+@pytest.mark.parametrize('flow', ('matrixMeanders', 'matrixNumPy', 'matrixPandas', 'matrixPolars', 'prune', 'pruneNumPy', 'prunePandas'))
+@pytest.mark.parametrize('lookupMeanders', (pytest.param({1 << 20: 1}, id='arcCodeBits21'),))
+def test_countMeandersArcCodesNone(lookupMeanders: dict[int, int], flow: LiteralString) -> None:
+	"""The arch code is more than the maximum of every boundary, so the first transfer removes it, and no meander remains."""
+	assertEqualTo(countMeanders(flow=flow, state=StateMeanders(5, 'semi', boundary=2, lookupMeanders=lookupMeanders)).totalMeanders, 0
+		, countMeanders.__name__, 'semi', 5, flow, lookupMeanders=lookupMeanders)
+
 markParametrizeSequencesWritten: pytest.MarkDecorator = pytest.mark.parametrize('n, kind, oeisID', (
 	pytest.param(1, 'meanders', 'A005316', id='1-meanders')
 	, pytest.param(3, 'meanders', 'A005316', id='3-meanders')
