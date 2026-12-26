@@ -1,7 +1,7 @@
 # path-sync copy -n hunterhogan
 [project]
 name = "mapFolding"
-version = "0.45.5"
+version = "0.45.6"
 description = "Map folding, meanders, stamp folding, semi-meanders. Experiment with algorithm transformations, and analyze computational states."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -41,14 +41,14 @@ classifiers = [
 ]
 scripts = { OEIS_for_n = "mapFolding.oeis:OEIS_for_n", getOEISids = "mapFolding.oeis:getOEISids" }
 dependencies = [
-  "Z0Z_tools>=5.1.0",
+  "Z0Z_tools>=6.0.0",
   "anyascii>=0.3.3",
-  "astToolkit>=0.17.2",
+  "astToolkit>=0.18.0",
   "dulwich>=1.2.21",
   "gmpy2>=2.2.2",
   "huggingface_hub>=1.16.4",
   "humpyToolz>=0.2.0",
-  "hunterMakesPy>=0.13.0",
+  "hunterMakesPy>=0.14.0",
   "more_itertools>=11.0.1",
   "numba>=0.63",
   "numba_progress>=1.1",
@@ -151,7 +151,6 @@ use_parentheses = true
 # === DO_NOT_EDIT: path-sync hunterhogan ===
 [tool.pyrefly]
 enabled-ignores = ["pyrefly"]
-# ignore-errors-in-generated-code = true
 infer-with-first-use = false
 preset = "strict"
 python-platform = "all"
@@ -368,9 +367,9 @@ python-platform = "all"
 blanket-ignore-comment = "error"
 missing-override-decorator = "error"
 missing-type-argument = "error"
-possibly-missing-attribute = "warn"  # Might annoy you: ty's docs say this rule produces many false positives.
-possibly-unresolved-reference = "warn"  # Might annoy you: ty's docs say this rule produces many false positives.
-truthiness-test-of-none-union = "warn"  # Might annoy you: flags `if value:` on `int | None` or `str | None` even when treating 0 or '' like None is deliberate.
+possibly-missing-attribute = "warn"
+possibly-unresolved-reference = "warn"
+truthiness-test-of-none-union = "warn"
 # === OK_EDIT: path-sync hunterhogan ===
 
 [tool.ty.src]

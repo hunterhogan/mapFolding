@@ -28,7 +28,7 @@ from copy import deepcopy
 from mapFolding.kitAST.theSSOT import default
 from pathlib import PurePosixPath
 from typing import Final, TYPE_CHECKING
-from Z0Z_tools.documentation import DocstringSettings
+from Z0Z_tools import DocstringSettings
 
 if TYPE_CHECKING:
 	from hunterMakesPy import Parameters_writePython
@@ -68,7 +68,11 @@ The b-file of a triangle has one flat sequence: the rows, one after another. The
 docstringTests: Final[str] = 'Test the conversion between triangle cells and b-file indices.'
 """Docstring of the module of exported tests."""
 
+settingsExport: DocstringSettings = DocstringSettings(docstringIndentation='    ', docstringWidth=72)
+"""Settings of the receiving package for `Z0Z_tools.documentation.wrapDocstring`."""
+
 formatExport: Final[Parameters_writePython] = {
+	'settings_docstring': settingsExport,
 	'settings_isort': {'known_first_party': ['oeis_tools'], 'line_length': 79, 'profile': 'black'},
 	'settings_ruff': (),
 	'settings_ruffCheck': (),
@@ -82,6 +86,3 @@ headerExport: Final[str] = """\
 
 """
 """Comments that begin each file of the receiving package. An AST has no comments."""
-
-settingsExport: DocstringSettings = DocstringSettings(docstringIndentation='    ', docstringWidth=72)
-"""Settings of the receiving package for `Z0Z_tools.documentation.wrapDocstring`."""

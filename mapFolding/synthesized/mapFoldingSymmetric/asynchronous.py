@@ -22,8 +22,8 @@ def initializeConcurrencyManager(maxWorkers: int, symmetricFolds: int = 0) -> No
 	(AI generated docstring)
 
 	You can use this function in a generated module to reset shared worker state and start
-	`maxWorkers` daemon threads. Each thread consumes the shared queue and accumulates filter
-	results. The source template contains a placeholder filter; generation supplies the real filter.
+	`maxWorkers` daemon threads. Each thread consumes the shared queue and accumulates filter results.
+	The source template contains a placeholder filter; generation supplies the real filter.
 
 	Parameters
 	----------
@@ -57,8 +57,8 @@ def _threadDoesSomething() -> None:
 	(AI generated docstring)
 
 	This function waits for queued state, applies the generated filter, and adds the resulting
-	symmetric count while holding the shared lock. The function exits after receiving the shared
-	stop object.
+	symmetric count while holding the shared lock. The function exits after receiving the shared stop
+	object.
 	"""
 	global symmetricTotalFolds
 	while True:
@@ -74,8 +74,8 @@ def filterAsymmetricFolds(state: StateMapFoldingSymmetric) -> None:
 
 	(AI generated docstring)
 
-	You can use this function to submit a snapshot of `state` without waiting for filtering.
-	The function copies `state` with `deepcopy`, enqueues the copy, and returns `None`.
+	You can use this function to submit a snapshot of `state` without waiting for filtering. The
+	function copies `state` with `deepcopy`, enqueues the copy, and returns `None`.
 
 	Parameters
 	----------
@@ -97,8 +97,8 @@ def getSymmetricTotalFolds() -> 形TotalFolds:
 
 	(AI generated docstring)
 
-	You can use this function to append one stop object per worker, join every worker, and obtain
-	the shared symmetric total after the workers exit.
+	You can use this function to append one stop object per worker, join every worker, and obtain the
+	shared symmetric total after the workers exit.
 
 	Returns
 	-------
@@ -572,8 +572,8 @@ def noGapsHere(state: StateMapFoldingSymmetric) -> bool:
 	Returns
 	-------
 	noGapsHere : bool
-		`True` when `leaf1ndex` is greater than 0 and `gap1ndex` is at the start of the gap range of the
-		previous leaf.
+		`True` when `leaf1ndex` is greater than 0 and `gap1ndex` is at the start of the gap range of
+		the previous leaf.
 	"""
 	return state.leaf1ndex > 0 and state.gap1ndex == state.gapRangeStart[state.leaf1ndex - 1]
 
@@ -643,10 +643,10 @@ def count(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 	(AI generated docstring)
 
 	You can count the foldings of the map that `connectionGraph` describes. Each leaf goes into each
-	gap that every constraining dimension admits. When every leaf is in the folding,
-	`groupsOfFolds` increases by 1. Each group contains `totalLeaves` foldings. The generators in
-	`mapFolding.kitAST` replace the `StateMapFolding` parameter of this function with its fields, so
-	this description names the fields directly.
+	gap that every constraining dimension admits. When every leaf is in the folding, `groupsOfFolds`
+	increases by 1. Each group contains `totalLeaves` foldings. The generators in `mapFolding.kitAST`
+	replace the `StateMapFolding` parameter of this function with its fields, so this description
+	names the fields directly.
 	"""
 	while activeLeafGreaterThan0(state):
 		if activeLeafIsTheFirstLeaf(state) or leafBelowSentinelIs1(state):

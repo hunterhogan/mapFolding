@@ -41,7 +41,6 @@ from more_itertools import consume
 from operator import attrgetter, itemgetter, methodcaller
 from pydantic.alias_generators import to_snake
 from typing import TYPE_CHECKING
-from Z0Z_tools.documentation import wrapDocstrings
 import ast
 import re as regex
 
@@ -135,7 +134,7 @@ def exportCallables(astModule: ast.Module, boxOfCallables: Iterable[str], docstr
 		, *map(methodcaller, repeat('replace'), lookupTypes.keys(), map(ast.unparse, lookupTypes.values()))
 		, conformCase
 	)(pythonSource)
-	return writePython(headerExport + wrapDocstrings(pythonSource, settingsExport), resolvePathFilenameModule(identifiers, override, 名Module)
+	return writePython(headerExport + pythonSource, resolvePathFilenameModule(identifiers, override, 名Module)
 		, **formatExport)
 
 def makeModulesExport(identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> tuple[PurePath, PurePath]:

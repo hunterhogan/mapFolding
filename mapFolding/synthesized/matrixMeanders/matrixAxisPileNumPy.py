@@ -176,8 +176,8 @@ def makeDataContainer(shape: tuple[Any, ...], datatype: dtype[形NumPyInteger]) 
 	Returns
 	-------
 	container : ndarray[tuple[Any, ...], dtype[形NumPyInteger]]
-		File-backed array created by `mapFolding.dataStructures.make_memmap`. The operating
-		system deletes the storage after the array and every view of it are released.
+		File-backed array created by `mapFolding.dataStructures.make_memmap`. The operating system
+		deletes the storage after the array and every view of it are released.
 
 	"""
 	return make_memmap(shape, datatype)
@@ -226,13 +226,14 @@ def pruneArray(state: StateMeanders, arrayMeanders: 形ArrayArcCode) -> tuple[St
 def recordAnalysis(
 	arrayAnalyzed: 形ArrayArcCode, 次start: int, arcCodeAnalysis: 形ArrayArcCode1D, arrayMeanders: 形ArrayArcCode, arcCodeMaximum: int
 ) -> tuple[形ArrayArcCode, int]:
-	"""Record retained `arcCodeAnalysis` values and their counts in a possibly extended `arrayAnalyzed`.
+	"""Record retained `arcCodeAnalysis` values and their counts in a possibly extended
+	`arrayAnalyzed`.
 
 	(AI generated docstring)
 
-	You can use this function during a transfer step to append new arch-code records. This
-	function returns both the output array and the next unused record position. The caller
-	must retain both returned values because the output array can be replaced.
+	You can use this function during a transfer step to append new arch-code records. This function
+	returns both the output array and the next unused record position. The caller must retain both
+	returned values because the output array can be replaced.
 
 	Parameters
 	----------
@@ -241,8 +242,8 @@ def recordAnalysis(
 	次start : int
 		First output record position to write.
 	arcCodeAnalysis : 形ArrayArcCode1D
-		Candidate arch codes aligned with the records in `arrayMeanders`. This array is
-		modified in place to zero codes greater than `arcCodeMaximum`.
+		Candidate arch codes aligned with the records in `arrayMeanders`. This array is modified in
+		place to zero codes greater than `arcCodeMaximum`.
 	arrayMeanders : 形ArrayArcCode
 		Source records containing the counts associated with each candidate arch code.
 	arcCodeMaximum : int
@@ -251,16 +252,16 @@ def recordAnalysis(
 	Returns
 	-------
 	arrayAnalyzed : 形ArrayArcCode
-		Updated output buffer, extended with `mapFolding.dataStructures.extendArray`
-		when the retained records exceed the current allocation.
+		Updated output buffer, extended with `mapFolding.dataStructures.extendArray` when the retained
+		records exceed the current allocation.
 	次Stop : int
 		Position immediately after the last written output record.
 
 	Record Selection
 	----------------
-	After disallowed codes are zeroed, `numpy.flatnonzero` selects all remaining nonzero
-	codes. Zero codes are omitted. Each selected code and its source count are copied to
-	consecutive output records without aggregation.
+	After disallowed codes are zeroed, `numpy.flatnonzero` selects all remaining nonzero codes. Zero
+	codes are omitted. Each selected code and its source count are copied to consecutive output
+	records without aggregation.
 
 	"""
 	selectorOverLimit: 形ArrayBoolean1D = arcCodeMaximum < arcCodeAnalysis
@@ -446,12 +447,12 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 	(AI generated docstring)
 
 	You can follow the strand that starts at the center terminal, circle position 0. The symmetry axis
-	identifies circle position `i` with circle position `N - i`, where `N` is
-	`len(lookupPartner)`. The walk alternates between an arch of the half, from a position to its
-	partner, and the identification at the axis. The walk ends at circle position `N / 2` or at a
-	terminal that is its own partner. In a dead-end counter, the terminal that is its own partner is
-	the start of the strand of leaf 1. The half joins its half-turn image when the walk uses every
-	arch of the half before the walk ends.
+	identifies circle position `i` with circle position `N - i`, where `N` is `len(lookupPartner)`.
+	The walk alternates between an arch of the half, from a position to its partner, and the
+	identification at the axis. The walk ends at circle position `N / 2` or at a terminal that is its
+	own partner. In a dead-end counter, the terminal that is its own partner is the start of the
+	strand of leaf 1. The half joins its half-turn image when the walk uses every arch of the half
+	before the walk ends.
 
 	Parameters
 	----------

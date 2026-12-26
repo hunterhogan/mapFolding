@@ -113,12 +113,12 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 	(AI generated docstring)
 
 	You can follow the strand that starts at the center terminal, circle position 0. The symmetry axis
-	identifies circle position `i` with circle position `N - i`, where `N` is
-	`len(lookupPartner)`. The walk alternates between an arch of the half, from a position to its
-	partner, and the identification at the axis. The walk ends at circle position `N / 2` or at a
-	terminal that is its own partner. In a dead-end counter, the terminal that is its own partner is
-	the start of the strand of leaf 1. The half joins its half-turn image when the walk uses every
-	arch of the half before the walk ends.
+	identifies circle position `i` with circle position `N - i`, where `N` is `len(lookupPartner)`.
+	The walk alternates between an arch of the half, from a position to its partner, and the
+	identification at the axis. The walk ends at circle position `N / 2` or at a terminal that is its
+	own partner. In a dead-end counter, the terminal that is its own partner is the start of the
+	strand of leaf 1. The half joins its half-turn image when the walk uses every arch of the half
+	before the walk ends.
 
 	Parameters
 	----------

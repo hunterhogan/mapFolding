@@ -12,10 +12,10 @@ def count(state: StateMapFolding) -> StateMapFolding:
 	(AI generated docstring)
 
 	You can count the foldings of the map that `connectionGraph` describes. Each leaf goes into each
-	gap that every constraining dimension admits. When every leaf is in the folding,
-	`groupsOfFolds` increases by 1. Each group contains `totalLeaves` foldings. The generators in
-	`mapFolding.kitAST` replace the `StateMapFolding` parameter of this function with its fields, so
-	this description names the fields directly.
+	gap that every constraining dimension admits. When every leaf is in the folding, `groupsOfFolds`
+	increases by 1. Each group contains `totalLeaves` foldings. The generators in `mapFolding.kitAST`
+	replace the `StateMapFolding` parameter of this function with its fields, so this description
+	names the fields directly.
 	"""
 	while state.leaf1ndex > 4:
 		if state.leafBelow[0] == 1:

@@ -21,7 +21,16 @@ if TYPE_CHECKING:
 	from numpy.lib._arraysetops_impl import UniqueInverseResult
 	from typing import Any, Literal, LiteralString, Never
 	import pandas
-'Matrix Meanders Goals:\n- Extreme abstraction.\n- Find operations with latent intermediate arrays and make the intermediate array explicit.\n- Reduce or eliminate intermediate arrays and selector arrays.\n- Write formulas in prefix notation.\n- For each formula, find an equivalent prefix notation formula that never uses the same variable as input more than once: that\n\twould allow the evaluation of the expression with only a single stack, which saves memory.\n- Standardize code as much as possible to create duplicate code.\n- Convert duplicate code to procedures.\n'
+"""Matrix Meanders Goals:
+- Extreme abstraction.
+- Find operations with latent intermediate arrays and make the intermediate array explicit.
+- Reduce or eliminate intermediate arrays and selector arrays.
+- Write formulas in prefix notation.
+- For each formula, find an equivalent prefix notation formula that never uses the same variable as input more than once: that
+	would allow the evaluation of the expression with only a single stack, which saves memory.
+- Standardize code as much as possible to create duplicate code.
+- Convert duplicate code to procedures.
+"""
 
 def integersWide吗(state: StateMeanders) -> bool:
 	"""Determine whether the next transfer step exceeds the fixed-width integer capacity.
@@ -33,9 +42,9 @@ def integersWide吗(state: StateMeanders) -> bool:
 	`mapFolding.theWidths.工datatype` selects the array datatypes from the same limits. The limits can
 	select Python integers earlier than an exact analysis of each output bucket would.
 
-	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit
-	integers provide 64 value bits and signed 128-bit integers provide 127. The boundary
-	threshold `state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
+	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit integers
+	provide 64 value bits and signed 128-bit integers provide 127. The boundary threshold
+	`state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
 	"""
 	state.bitWidthArcCode = max(state.lookupMeanders, default=0).bit_length()
 	state.meandersActive = sum(state.lookupMeanders.values())
@@ -47,9 +56,9 @@ def makeLookupMeanders(kind: Literal['closed', 'meanders', 'semi'] | LiteralStri
 	(AI generated docstring)
 
 	You can use this function to build the initial mapping from arch codes to counts. For
-	`kind == 'semi'`, the number and values of the starting codes depend on `n` and `boundary`.
-	For `kind == 'meanders'`, one starting code is selected using the parity of `n`.
-	For `kind == 'closed'`, one fixed starting code is used.
+	`kind == 'semi'`, the number and values of the starting codes depend on `n` and `boundary`. For
+	`kind == 'meanders'`, one starting code is selected using the parity of `n`. For
+	`kind == 'closed'`, one fixed starting code is used.
 
 	Parameters
 	----------
@@ -103,9 +112,8 @@ def makeLookupMeandersDiagonal(n: int, 次diagonal: int) -> StateMeanders:
 
 	(AI generated docstring)
 
-	You can use this function to initialize the transfer calculation for one triangle cell.
-	The returned `StateMeanders` starts with one arch code and count one. Counting has not
-	yet run.
+	You can use this function to initialize the transfer calculation for one triangle cell. The
+	returned `StateMeanders` starts with one arch code and count one. Counting has not yet run.
 
 	Parameters
 	----------
@@ -117,8 +125,7 @@ def makeLookupMeandersDiagonal(n: int, 次diagonal: int) -> StateMeanders:
 	Returns
 	-------
 	state : StateMeanders
-		Initial state for the selected diagonal term, ready for
-		`mapFolding.basecamp.countMeanders`.
+		Initial state for the selected diagonal term, ready for `mapFolding.basecamp.countMeanders`.
 
 	See Also
 	--------
@@ -142,9 +149,9 @@ def prune[形StateMeanders: StateMeanders](state: 形StateMeanders) -> 形StateM
 
 	(AI generated docstring)
 
-	You can use this function between counting iterations to remove entries whose remaining work
-	can be evaluated by `mapFolding.oeis.A400429.boxOfDiagonals`. The function preserves
-	each removed entry's final contribution in `state.countAddend` and returns the updated state.
+	You can use this function between counting iterations to remove entries whose remaining work can
+	be evaluated by `mapFolding.oeis.A400429.boxOfDiagonals`. The function preserves each removed
+	entry's final contribution in `state.countAddend` and returns the updated state.
 
 	Parameters
 	----------
@@ -166,14 +173,13 @@ def prune[形StateMeanders: StateMeanders](state: 形StateMeanders) -> 形StateM
 	Diagonal Selection
 	------------------
 	The local `boundary` is `state.boundary + 1`. Successive functions in `boxOfDiagonals` match
-	diagonals numbered from one through `boundary // 2`, stopping when the formula list ends.
-	For diagonal `次diagonal`, the selected key is
-	`(1 << (2 * (boundary - 2 * 次diagonal) + 2)) - 1`.
+	diagonals numbered from one through `boundary // 2`, stopping when the formula list ends. For
+	diagonal `次diagonal`, the selected key is `(1 << (2 * (boundary - 2 * 次diagonal) + 2)) - 1`.
 
 	The function removes the selected key, multiplies the removed subtotal by the diagonal formula
 	evaluated at `boundary`, and adds the product to `state.countAddend`. A missing key contributes
-	zero. If no dictionary entries remain, the function sets `state.boundary` to zero so iteration
-	can stop. Other boundary-derived fields are not refreshed.
+	zero. If no dictionary entries remain, the function sets `state.boundary` to zero so iteration can
+	stop. Other boundary-derived fields are not refreshed.
 
 	Examples
 	--------
@@ -220,17 +226,17 @@ def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 
 	Records of One Transfer
 	-----------------------
-	Each `arcCode` has at most four moves: a new arch, `bitsAlfa`, `bitsZulu`, and a join. Therefore, four
-	records for each `arcCode` are always enough. A large dictionary needs fewer, about 3.55, and the
-	difference is a lot of memory. A small or intentionally incomplete dictionary can need more than 3.55,
-	but the difference is little memory, so it receives all four.
+	Each `arcCode` has at most four moves: a new arch, `bitsAlfa`, `bitsZulu`, and a join. Therefore,
+	four records for each `arcCode` are always enough. A large dictionary needs fewer, about 3.55, and
+	the difference is a lot of memory. A small or intentionally incomplete dictionary can need more
+	than 3.55, but the difference is little memory, so it receives all four.
 
 	Largest Allocation
 	------------------
-	In a count of A000682 or A005316, `state.arcCodeMaximum` depends on the boundary, so the boundary limits
-	the number of different arch codes. A401694 counts the moves from all of them, which is the most records
-	that any dictionary, complete or incomplete, can make. In the axis algorithms, the maximum does not depend
-	on the boundary, and A401694 does not apply.
+	In a count of A000682 or A005316, `state.arcCodeMaximum` depends on the boundary, so the boundary
+	limits the number of different arch codes. A401694 counts the moves from all of them, which is the
+	most records that any dictionary, complete or incomplete, can make. In the axis algorithms, the
+	maximum does not depend on the boundary, and A401694 does not apply.
 	"""
 	totalBuckets: int = 4 * totalArcCodes
 	if 2**16 < totalArcCodes:
@@ -249,9 +255,9 @@ def integersWideNumPy吗(state: StateMeanders, arrayMeanders: 形ArrayArcCode) -
 	`mapFolding.theWidths.工datatype` selects the array datatypes from the same limits. The limits can
 	select Python integers earlier than an exact analysis of each output bucket would.
 
-	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit
-	integers provide 64 value bits and signed 128-bit integers provide 127. The boundary
-	threshold `state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
+	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit integers
+	provide 64 value bits and signed 128-bit integers provide 127. The boundary threshold
+	`state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
 	"""
 	state.bitWidthArcCode = int(arrayMeanders[..., 0].max(initial=0)).bit_length()
 	state.meandersActive = int(arrayMeanders[..., 1].sum(dtype=object))
@@ -262,8 +268,8 @@ def _flipDyckEndpoint(intWithExtra_0b1: int) -> int:
 
 	(AI generated docstring)
 
-	Every input must contain a matching endpoint. The NumPy ufunc accepts signed and unsigned
-	64-bit scalars and arrays, including pandas columns.
+	Every input must contain a matching endpoint. The NumPy ufunc accepts signed and unsigned 64-bit
+	scalars and arrays, including pandas columns.
 	"""
 	findTheExtra_0b1: int = 0
 	flipExtra_0b1_Here: int = 1
@@ -368,9 +374,9 @@ def integersWidePandas吗(state: StateMeanders, dataframeAnalyzed: pandas.DataFr
 	`mapFolding.theWidths.工datatype` selects the array datatypes from the same limits. The limits can
 	select Python integers earlier than an exact analysis of each output bucket would.
 
-	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit
-	integers provide 64 value bits and signed 128-bit integers provide 127. The boundary
-	threshold `state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
+	`state.bitWidthLimit` counts usable nonnegative value bits. For example, unsigned 64-bit integers
+	provide 64 value bits and signed 128-bit integers provide 127. The boundary threshold
+	`state.arcCodeMaximum` remains a Python integer and consumes no buffer capacity.
 	"""
 	state.bitWidthArcCode = int(dataframeAnalyzed['arcCodeAnalysis'].to_numpy().max(initial=0)).bit_length()
 	state.meandersActive = int(dataframeAnalyzed['meanders'].to_numpy().sum(dtype=object))
@@ -383,10 +389,9 @@ def pruneDataFrame[形StateMeanders: StateMeanders](
 
 	(AI generated docstring)
 
-	Repeated arc codes contribute all their counts, summed as Python integers.
-	The returned dataframe preserves row order and has a fresh consecutive index.
-	The state retains completed contributions in `countAddend`; an empty dataframe
-	sets `boundary` to zero. Retain both returned objects.
+	Repeated arc codes contribute all their counts, summed as Python integers. The returned dataframe
+	preserves row order and has a fresh consecutive index. The state retains completed contributions
+	in `countAddend`; an empty dataframe sets `boundary` to zero. Retain both returned objects.
 	"""
 	boundary: int = state.boundary + 1
 	次diagonal: int = 1
@@ -609,8 +614,8 @@ def makeDataContainer(shape: tuple[Any, ...], datatype: dtype[形NumPyInteger]) 
 	Returns
 	-------
 	container : ndarray[tuple[Any, ...], dtype[形NumPyInteger]]
-		File-backed array created by `mapFolding.dataStructures.make_memmap`. The operating
-		system deletes the storage after the array and every view of it are released.
+		File-backed array created by `mapFolding.dataStructures.make_memmap`. The operating system
+		deletes the storage after the array and every view of it are released.
 
 	"""
 	return make_memmap(shape, datatype)
@@ -659,13 +664,14 @@ def pruneArray(state: StateMeanders, arrayMeanders: 形ArrayArcCode) -> tuple[St
 def recordAnalysis(
 	arrayAnalyzed: 形ArrayArcCode, 次start: int, arcCodeAnalysis: 形ArrayArcCode1D, arrayMeanders: 形ArrayArcCode, arcCodeMaximum: int
 ) -> tuple[形ArrayArcCode, int]:
-	"""Record retained `arcCodeAnalysis` values and their counts in a possibly extended `arrayAnalyzed`.
+	"""Record retained `arcCodeAnalysis` values and their counts in a possibly extended
+	`arrayAnalyzed`.
 
 	(AI generated docstring)
 
-	You can use this function during a transfer step to append new arch-code records. This
-	function returns both the output array and the next unused record position. The caller
-	must retain both returned values because the output array can be replaced.
+	You can use this function during a transfer step to append new arch-code records. This function
+	returns both the output array and the next unused record position. The caller must retain both
+	returned values because the output array can be replaced.
 
 	Parameters
 	----------
@@ -674,8 +680,8 @@ def recordAnalysis(
 	次start : int
 		First output record position to write.
 	arcCodeAnalysis : 形ArrayArcCode1D
-		Candidate arch codes aligned with the records in `arrayMeanders`. This array is
-		modified in place to zero codes greater than `arcCodeMaximum`.
+		Candidate arch codes aligned with the records in `arrayMeanders`. This array is modified in
+		place to zero codes greater than `arcCodeMaximum`.
 	arrayMeanders : 形ArrayArcCode
 		Source records containing the counts associated with each candidate arch code.
 	arcCodeMaximum : int
@@ -684,16 +690,16 @@ def recordAnalysis(
 	Returns
 	-------
 	arrayAnalyzed : 形ArrayArcCode
-		Updated output buffer, extended with `mapFolding.dataStructures.extendArray`
-		when the retained records exceed the current allocation.
+		Updated output buffer, extended with `mapFolding.dataStructures.extendArray` when the retained
+		records exceed the current allocation.
 	次Stop : int
 		Position immediately after the last written output record.
 
 	Record Selection
 	----------------
-	After disallowed codes are zeroed, `numpy.flatnonzero` selects all remaining nonzero
-	codes. Zero codes are omitted. Each selected code and its source count are copied to
-	consecutive output records without aggregation.
+	After disallowed codes are zeroed, `numpy.flatnonzero` selects all remaining nonzero codes. Zero
+	codes are omitted. Each selected code and its source count are copied to consecutive output
+	records without aggregation.
 
 	"""
 	selectorOverLimit: 形ArrayBoolean1D = arcCodeMaximum < arcCodeAnalysis
