@@ -20,7 +20,7 @@ Variables
 	headerExport
 		Comments that begin each file of the receiving package.
 	settingsExport
-		Settings of the receiving package for `Z0Z_tools.documentation.wrapDocstring`.
+		Settings of the receiving package for `Z0Z_tools.wrapDocstrings`.
 """
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ docstringTests: Final[str] = 'Test the conversion between triangle cells and b-f
 """Docstring of the module of exported tests."""
 
 settingsExport: DocstringSettings = DocstringSettings(docstringIndentation='    ', docstringWidth=72)
-"""Settings of the receiving package for `Z0Z_tools.documentation.wrapDocstring`."""
+"""Settings of the receiving package for `Z0Z_tools.wrapDocstrings`, which `hunterMakesPy.kitFilesystem.writePython` uses."""
 
 formatExport: Final[Parameters_writePython] = {
 	'settings_docstring': settingsExport,
