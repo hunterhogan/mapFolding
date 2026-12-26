@@ -18,8 +18,6 @@ Syntax
 Text
 	conformCase
 		Change each camelCase word to snake case.
-	wrapDocstrings
-		Wrap the docstrings to the width of the receiving package.
 Exports
 	exportCallables
 		Write a module of the receiving package from functions of `astModule`.
