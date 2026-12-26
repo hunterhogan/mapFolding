@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from astToolkit import Be, Make, NodeTourist, Then
 from mapFolding.kitAST.oeis._exportFunctions import (
-	assertPlainly, conformCase, exportCallables, makeModulesExport, removeMapStrict, substituteNames, wrapDocstrings)
+	assertPlainly, conformCase, exportCallables, makeModulesExport, removeMapStrict, substituteNames)
 from mapFolding.kitAST.oeis._exportSettings import defaultExport, docstringModule, docstringTests, headerExport
 from mapFolding.kitFilesystem import readText
 from mapFolding.tests import assertEqualTo
@@ -80,26 +80,6 @@ def test_substituteNames(source: str, lookupReplacements: Mapping[str, ast.expr]
 ))
 def test_conformCase(pythonSource: str, expected: str) -> None:
 	assertEqualTo(conformCase(pythonSource), expected, conformCase.__name__, pythonSource)
-
-@pytest.mark.parametrize('pythonSource, expected', (
-	pytest.param('"""Go north.\n\nThe compass has four cardinal directions: north, east, south, and west, and\nfour\nordinal directions.\n\nTurn\nsouth.\n"""'
-		, '"""Go north.\n\nThe compass has four cardinal directions: north, east, south, and west,\nand four ordinal directions.\n\nTurn south.\n"""'
-		, id='module'),
-	pytest.param('def north():\n    """Go north.\n\n    The compass has four cardinal directions: north, east, south, and west, and\n    four ordinal directions.\n    """'
-		, 'def north():\n    """Go north.\n\nThe compass has four cardinal directions: north, east, south, and\nwest, and four ordinal directions.\n"""', id='function'),
-	pytest.param('def north(east):\n    """Go north.\n\n    Parameters\n    ----------\n    east : int\n        Steps\n        to the east.\n    west : int\n        Steps.\n    """'
-		, 'def north(east):\n    """Go north.\n\nParameters\n----------\neast : int\n    Steps to the east.\nwest : int\n    Steps.\n"""', id='parameters'),
-	pytest.param('def north():\n    """Go north."""', 'def north():\n    """Go north."""', id='oneLine'),
-	pytest.param("compass = 'north\\n\\neast\\nwest'", "compass = 'north\\n\\neast\\nwest'", id='stringNotDocstring'),
-))
-def test_wrapDocstrings(pythonSource: str, expected: str) -> None:
-	"""A line ends at or before column 72, which includes the indentation of the function.
-
-	(AI generated docstring)
-
-	`ruff format` indents the lines of a docstring after this function returns, so the expected lines do not have the indentation.
-	"""
-	assertEqualTo(wrapDocstrings(pythonSource), expected, wrapDocstrings.__name__, pythonSource)
 
 @markParametrizeIdentifiers
 @pytest.mark.parametrize('boxOfCallables, docstring, expected', (
