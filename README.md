@@ -3,9 +3,12 @@
 
 `mapFolding` is a typed Python research package for exact enumeration of map foldings, stamp foldings, semi-meanders, and meanders. It provides counting algorithms, access to their computation states, and tools for transforming readable algorithm source into specialized implementations.
 
-[![PyPI version](https://img.shields.io/pypi/v/mapFolding.svg)](https://pypi.org/project/mapFolding/)
+<!-- === DO_NOT_EDIT: path-sync badges === -->
+[![PyPI version](https://img.shields.io/pypi/v/mapFolding)](https://pypi.org/project/mapFolding/)
+[![Python requirement](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fhunterhogan%2FmapFolding%2Fmain%2Fpyproject.toml&logo=python)](https://github.com/hunterhogan/mapFolding/blob/main/pyproject.toml)
 [![PyPI development status](https://img.shields.io/pypi/status/mapFolding)](https://pypi.org/project/mapFolding/)
 [![PyPI typing classification](https://img.shields.io/pypi/types/mapFolding)](https://pypi.org/project/mapFolding/)
+<!-- === OK_EDIT: path-sync badges === -->
 
 A map-folding problem asks how many ways the labeled panels of a map can be stacked while preserving their connections. A strip of stamps is the one-dimensional case. Related meander problems count configurations of non-self-intersecting curves crossing a line or ray.
 
