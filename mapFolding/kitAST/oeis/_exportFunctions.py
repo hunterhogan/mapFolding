@@ -130,7 +130,7 @@ def exportCallables(astModule: ast.Module, boxOfCallables: Iterable[str], docstr
 
 	pythonSource = compose_left(
 		methodcaller('expandtabs', settingsExport.docstringTabSize)
-		, methodcaller('replace', f"{settingsExport.docstringIndent}{settingsExport.docstringAIgenerated}\n\n", '')
+		, methodcaller('replace', f"{settingsExport.docstringIndentation}{settingsExport.docstringAIgenerated}\n\n", '')
 		, *map(methodcaller, repeat('replace'), lookupTypes.keys(), map(ast.unparse, lookupTypes.values()))
 		, conformCase
 	)(pythonSource)
