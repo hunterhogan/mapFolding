@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from astToolkit import Make
 from collections import Counter
+from functools import partial
+from humpyToolz import compose_left
 from mapFolding.kitAST import (
 	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, removeDocstringModule, removeFunctionDef,
 	renameFunctionDef, renameName, setDatatypeViaImport, Settings形)
@@ -259,14 +261,17 @@ def test_IfThisStatement(predicate: CallableFunction[[str, str], Callable[[ast.A
 		, 'synthesized/matrixMeanders/matrixAxisStripOrbit.py'), id='makeModulesAxis'),
 ))
 def test_makeModules(pathRoot: Path, makeModules: CallableFunction[[], PurePath | None], expected: tuple[str, ...]) -> None:
-	"""The synthesizers write exactly the modules that the package ships, unchanged.
+	"""The synthesizers write exactly the modules that the package ships, with the same code.
 
 	(AI generated docstring)
+
+	The comparison omits docstrings, because their line width depends on the version of `hunterMakesPy`.
 
 	`makeModulesOEIS` is absent: the term order of its formulas depends on the version of `sympy`, and the order of its samples
 	depends on the hash seed.
 	"""
 	makeModules()
 	boxOfPathFilenames: tuple[Path, ...] = tuple(pathRoot.rglob('*.py'))
-	assertEqualTo(dict(zip(map(Path.as_posix, map(methodcaller('relative_to', pathRoot), boxOfPathFilenames)), map(readText, boxOfPathFilenames), strict=True))
-		, dict(zip(expected, map(readText, map(settingsPackage.pathPackage.joinpath, expected)), strict=True)), makeModules.__name__)
+	readCode: Callable[[Path], str] = compose_left(readText, partial(ast.parse, optimize=2), ast.unparse)
+	assertEqualTo(dict(zip(map(Path.as_posix, map(methodcaller('relative_to', pathRoot), boxOfPathFilenames)), map(readCode, boxOfPathFilenames), strict=True))
+		, dict(zip(expected, map(readCode, map(settingsPackage.pathPackage.joinpath, expected)), strict=True)), makeModules.__name__)
