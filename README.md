@@ -118,7 +118,7 @@ shortens the non-strict sum as described in its docstring.
 
 The `getOEISids` console command lists registered sequences and usage examples. The registry also includes related sequences used as reference data; consult `oeisIDfor_n` and `byFormula` for computation support. The `OEIS_for_n` command evaluates a supported term from its sequence identifier and index.
 
-OEIS metadata and b-files are loaded when the metadata module is imported. Local files have a 30-day freshness interval; missing or stale entries trigger a request to `oeis.org`, and stale data remains available if a refresh fails.
+When you import `mapFolding.oeis`, it reads OEIS entries and b-files from the snapshot of [oeis/oeisdata](https://github.com/oeis/oeisdata) that ships with the package, in `mapFolding/oeis/oeisdata/`. To refresh the snapshot from a local clone of oeis/oeisdata, call `update_oeisdata`.
 
 ### Triangle data and new terms
 
@@ -142,7 +142,7 @@ For example, [A400429](https://oeis.org/A400429) organizes semi-meanders by cros
 | Save newly computed terms   | `updateValuesKnown(oeisID, sequence)`     | Local b-file path                                                        |
 | Save rows                   | `updateTriangle(oeisID, triangle)`        | Local b-file path                                                        |
 
-`updateValuesKnown` and `updateTriangle` add missing terms to the local cache and update the shared known-value dictionary in place. Existing local b-file values take precedence over metadata values, which take precedence over supplied values. These functions retain b-file comments and write terms in index order; they do not submit edits to OEIS. `valueUnknown` is one greater than the largest stored index, so it can lie beyond gaps in a sparse sequence.
+`updateValuesKnown` and `updateTriangle` add missing terms to the local b-file of computed terms and update the shared known-value dictionary in place. The terms of the OEIS snapshot take precedence over computed terms in local b-files, which take precedence over supplied values. These functions retain b-file comments and write terms in index order; they do not submit edits to OEIS. `valueUnknown` is one greater than the largest stored index, so it can lie beyond gaps in a sparse sequence.
 
 For research files, `mapFolding.kitFilesystem` reads and writes triangle CSV records with a row key followed by cell values. `readTriangle` expects every cell field to contain an integer. Diagonal CSV files use three fields: row key, diagonal offset, and value.
 
@@ -276,7 +276,7 @@ NumPy and Numba are included in the base dependencies. Optional extras add other
 | `pandas`      | Pandas and Arrow meander implementations                                    |
 | `codon`       | [Codon](https://docs.exaloop.io/)-compiled jobs on Linux                    |
 | `testing`     | Everything that `mapFolding.tests` imports, for testing your own algorithms |
-| `development` | Profiling, notebooks, type stubs, and development tools                     |
+| `polars`      | Polars meander implementation                                               |
 
 For example:
 

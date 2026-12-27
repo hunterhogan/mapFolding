@@ -12,32 +12,32 @@ abstract: A computational framework for enumerating distinct folding patterns of
   optimizing numerical algorithms while maintaining readable source 
   implementations.
 authors:
-- given-names: Hunter
-  family-names: Hogan
-  email: HunterHogan@pm.me
+  - given-names: Hunter
+    family-names: Hogan
+    email: HunterHogan@pm.me
 cff-version: 1.2.0
 commit: 34b07b1aead3481b2f2c7ea2cb0380d7c3505c0e
 contact:
-- given-names: Hunter
-  family-names: Hogan
-  email: HunterHogan@pm.me
+  - given-names: Hunter
+    family-names: Hogan
+    email: HunterHogan@pm.me
 date-released: '2026-12-26'
 identifiers:
-- type: url
-  value: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.6
-  description: The URL for mapFolding 0.45.6.
+  - type: url
+    value: https://github.com/hunterhogan/mapFolding/releases/tag/0.45.6
+    description: The URL for mapFolding 0.45.6.
 keywords:
-- A001415
-- A001417
-- A400429
-- OEIS
-- combinatorial geometry
-- combinatorics
-- computational combinatorics
-- computational geometry
-- map folding
-- meanders
-- stamp folding
+  - A001415
+  - A001417
+  - A400429
+  - OEIS
+  - combinatorial geometry
+  - combinatorics
+  - computational combinatorics
+  - computational geometry
+  - map folding
+  - meanders
+  - stamp folding
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/mapFolding.git
