@@ -47,10 +47,6 @@ foldings.AA
    Reconstructed Atlas Autocode listing with corrected paper-era typographical faults.
 foldings.txt
    Transcript of the published algorithm listing from Lunnon's paper [1].
-notes.md
-   Working terminology and identifier alignments across the archived variants.
-Speed highlights.md
-   Timing chronology for major optimization milestones inside the archive.
 
 Archive status
 --------------
