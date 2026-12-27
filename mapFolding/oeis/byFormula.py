@@ -1009,7 +1009,7 @@ def A005315(
 	template system?
 
 	The domain of A005315 starts at 0, therefore for values of `n` < 0, a(n) is undefined. The
-	smallest value of n for which a(n) has not yet been computed is 40.
+	smallest value of n for which a(n) has not yet been computed is 43.
 
 	Parameters
 	----------
@@ -2122,7 +2122,7 @@ def A077460(n: int, f: Literal['A005315, A005316, and A060206'] | LiteralString 
 	template system?
 
 	The domain of A077460 starts at 0, therefore for values of `n` < 0, a(n) is undefined. The
-	smallest value of n for which a(n) has not yet been computed is 40.
+	smallest value of n for which a(n) has not yet been computed is 43.
 
 	Parameters
 	----------
@@ -2167,7 +2167,7 @@ def A078591(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	template system?
 
 	The domain of A078591 starts at 0, therefore for values of `n` < 0, a(n) is undefined. The
-	smallest value of n for which a(n) has not yet been computed is 40.
+	smallest value of n for which a(n) has not yet been computed is 43.
 
 	Parameters
 	----------
@@ -2328,7 +2328,7 @@ def A208357(n: int, f: Literal['A005315'] | LiteralString | None = None) -> int:
 	template system?
 
 	The domain of A208357 starts at 1, therefore for values of `n` < 1, a(n) is undefined. The
-	smallest value of n for which a(n) has not yet been computed is 39.
+	smallest value of n for which a(n) has not yet been computed is 42.
 
 	Parameters
 	----------
