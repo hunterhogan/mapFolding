@@ -20,7 +20,7 @@ lookupCeiling
 	Compute an upper bound of the arch codes in the next transfer.
 工ceilingArrayArcCode
 	Compute an upper bound for an array that has both arch codes and counts.
-工ceilingElephino
+工ceilingMaximumGaps
 	Compute an upper bound of the offsets in a count of the map.
 工ceilingMeanders
 	Compute an upper bound of the counts in the next transfer.
@@ -58,8 +58,8 @@ def 工ceilingArrayArcCode(state: StateMeanders) -> int:
 	"""Compute an upper bound for an array that has a column of `形ArcCode` values and a column of `形Meanders` values."""
 	return max(工ceilingArcCode(state), 工ceilingMeanders(state))
 
-def 工ceilingElephino(state: StateMapFolding) -> int:
-	"""Compute an upper bound of every `形Elephino` value in a count of the map in `state`.
+def 工ceilingMaximumGaps(state: StateMapFolding) -> int:
+	"""Compute an upper bound of every `形MaximumGaps` value in a count of the map in `state`.
 
 	(AI generated docstring)
 
@@ -95,15 +95,15 @@ def 工ceilingElephino(state: StateMapFolding) -> int:
 
 	Returns
 	-------
-	ceilingElephino : int
-		Upper bound of the `形Elephino` values.
+	ceilingMaximumGaps : int
+		Upper bound of the `形MaximumGaps` values.
 	"""
 	connectionGraph: 形ArrayTotalLeaves3D = state.connectionGraph
 	leaves: 形ArraySelector1D = numpy.arange(connectionGraph.shape[1])
 	leavesUnpaired: 形ArrayInteger = numpy.tril(connectionGraph == leaves).sum(axis=2)
-	gapsMaximum: 形ArraySelector1D = numpy.where(numpy.diagonal(connectionGraph, axis1=1, axis2=2) == leaves
+	gapsPerLeaf: 形ArraySelector1D = numpy.where(numpy.diagonal(connectionGraph, axis1=1, axis2=2) == leaves
 		, leaves, (leavesUnpaired + leaves + inclusive) // 2).min(axis=0)
-	return int(gapsMaximum[:-1].sum()) + oneIndexed
+	return int(gapsPerLeaf[:-1].sum()) + oneIndexed
 
 def 工ceilingMeanders(state: StateMeanders) -> int:
 	"""Compute an upper bound of every `形Meanders` value in the next transfer.
@@ -123,13 +123,13 @@ lookupCeiling: dict[str, Callable[[Any], int]] = {
 	'形ArcCode': 工ceilingArcCode,
 	'形ArrayArcCode': 工ceilingArrayArcCode,
 	'形ArrayArcCode1D': 工ceilingArrayArcCode,
-	'形ArrayElephino1D': 工ceilingElephino,
+	'形ArrayMaximumGaps1D': 工ceilingMaximumGaps,
 	'形ArrayTotalLeaves1D': 工ceilingTotalLeaves,
 	'形ArrayTotalLeaves2D': 工ceilingTotalLeaves,
 	'形ArrayTotalLeaves3D': 工ceilingTotalLeaves,
-	'形Elephino': 工ceilingElephino,
+	'形MaximumGaps': 工ceilingMaximumGaps,
 	'形Meanders': 工ceilingMeanders,
-	'形NumPyElephino': 工ceilingElephino,
+	'形NumPyMaximumGaps': 工ceilingMaximumGaps,
 	'形NumPyTotalLeaves': 工ceilingTotalLeaves,
 	'形TotalLeaves': 工ceilingTotalLeaves,
 }
@@ -139,7 +139,7 @@ def 工datatype(名Type: str, state: StateMapFolding | StateMeanders) -> dtype[u
 
 	(AI generated docstring)
 
-	You can pass the annotation of a field, such as `'形ArrayElephino1D'`. The attribute `name` of the
+	You can pass the annotation of a field, such as `'形ArrayMaximumGaps1D'`. The attribute `name` of the
 	result, such as `'uint16'`, is also the name of the datatype in Numba and in JAX.
 
 	Parameters

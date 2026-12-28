@@ -32,7 +32,7 @@ from __future__ import annotations
 from mapFolding.beDRY import getTotalLeaves
 from mapFolding.dataStructures import makeConnectionGraph, makeDataContainer
 from mapFolding.theTypes import (
-	形ArcCode, 形ArrayElephino1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形BoundaryValues, 形Elephino, 形Meanders, 形TotalFolds, 形TotalLeaves)
+	形ArcCode, 形ArrayMaximumGaps1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形BoundaryValues, 形MaximumGaps, 形Meanders, 形TotalFolds, 形TotalLeaves)
 from mapFolding.theWidths import 工datatype
 from typing import get_args, override, TYPE_CHECKING
 import dataclasses
@@ -70,15 +70,15 @@ class StateMapFolding:
 		Inspect dimension lengths in their supplied order.
 	groupsOfFolds : 形TotalFolds = 形TotalFolds(0)
 		Accumulate folding groups, each contributing one folding per leaf.
-	gap1ndex : 形Elephino = 形Elephino(0)
+	gap1ndex : 形MaximumGaps = 形MaximumGaps(0)
 		Track the one-based cursor within the gap workspace.
-	gap1ndexCeiling : 形Elephino = 形Elephino(0)
+	gap1ndexCeiling : 形MaximumGaps = 形MaximumGaps(0)
 		Track the upper bound of the gap-workspace cursor.
 	次Dimension : 形TotalLeaves = 形TotalLeaves(0)
 		Track the zero-based dimension cursor.
 	次Leaf : 形TotalLeaves = 形TotalLeaves(0)
 		Track a zero-based leaf cursor within a search loop.
-	次MiniGap : 形Elephino = 形Elephino(0)
+	次MiniGap : 形MaximumGaps = 形MaximumGaps(0)
 		Track a zero-based cursor within a candidate gap range.
 	leaf1ndex : 形TotalLeaves = 形TotalLeaves(1)
 		Track the one-based leaf label currently being inserted.
@@ -88,7 +88,7 @@ class StateMapFolding:
 		Track the number of unconstrained dimensions. The initial value is zero.
 	countDimensionsGapped : 形ArrayTotalLeaves1D
 		Track the number of dimensions admitting each candidate gap.
-	gapRangeStart : 形ArrayElephino1D
+	gapRangeStart : 形ArrayMaximumGaps1D
 		Track starting offsets of candidate gap ranges.
 	gapsWhere : 形ArrayTotalLeaves1D
 		Store candidate gap positions in the search workspace.
@@ -113,15 +113,15 @@ class StateMapFolding:
 	groupsOfFolds: 形TotalFolds = dataclasses.field(default=形TotalFolds(0), metadata={'theCountingIdentifier': True})
 	"""Current count of distinct folding pattern groups: each group has `totalLeaves`-many foldings."""
 
-	gap1ndex: 形Elephino = dataclasses.field(default=形Elephino(0))
+	gap1ndex: 形MaximumGaps = dataclasses.field(default=形MaximumGaps(0))
 	"""The current 1-indexed position of the 'gap' during computation: 1-indexed as opposed to 0-indexed."""
-	gap1ndexCeiling: 形Elephino = dataclasses.field(default=形Elephino(0))
+	gap1ndexCeiling: 形MaximumGaps = dataclasses.field(default=形MaximumGaps(0))
 	"""The upper bound of `gap1ndex`."""
 	次Dimension: 形TotalLeaves = dataclasses.field(default=形TotalLeaves(0))
 	"""The current 0-indexed position of the dimension during computation."""
 	次Leaf: 形TotalLeaves = dataclasses.field(default=形TotalLeaves(0))
 	"""The current 0-indexed position of a leaf in a loop during computation: not to be confused with `leaf1ndex`."""
-	次MiniGap: 形Elephino = dataclasses.field(default=形Elephino(0))
+	次MiniGap: 形MaximumGaps = dataclasses.field(default=形MaximumGaps(0))
 	"""The current 0-indexed position of a 'gap' in a loop during computation."""
 	leaf1ndex: 形TotalLeaves = dataclasses.field(default=形TotalLeaves(1))
 	"""The current 1-indexed position of the leaf during computation: 1-indexed as opposed to 0-indexed."""
@@ -132,7 +132,7 @@ class StateMapFolding:
 
 	countDimensionsGapped: 形ArrayTotalLeaves1D = dataclasses.field(default_factory=lambda: 形ArrayTotalLeaves1D([]), init=True, metadata={'dtype': get_args(get_args(形ArrayTotalLeaves1D)[1])[0]})
 	"""Array tracking computed number of dimensions with gaps."""
-	gapRangeStart: 形ArrayElephino1D = dataclasses.field(default_factory=lambda: 形ArrayElephino1D([]), init=True, metadata={'dtype': get_args(get_args(形ArrayElephino1D)[1])[0]})
+	gapRangeStart: 形ArrayMaximumGaps1D = dataclasses.field(default_factory=lambda: 形ArrayMaximumGaps1D([]), init=True, metadata={'dtype': get_args(get_args(形ArrayMaximumGaps1D)[1])[0]})
 	"""Array tracking computed starting positions of gap ranges."""
 	gapsWhere: 形ArrayTotalLeaves1D = dataclasses.field(default_factory=lambda: 形ArrayTotalLeaves1D([]), init=True, metadata={'dtype': get_args(get_args(形ArrayTotalLeaves1D)[1])[0]})
 	"""Array indicating locations of gaps in the folding pattern."""
@@ -280,15 +280,15 @@ class StateMapFoldingSymmetric(StateMapFolding):
 		Inspect dimension lengths in their supplied order.
 	symmetricFolds : 形TotalFolds = 形TotalFolds(0)
 		Accumulate foldings that satisfy the symmetry constraint.
-	gap1ndex : 形Elephino = 形Elephino(0)
+	gap1ndex : 形MaximumGaps = 形MaximumGaps(0)
 		Track the one-based cursor within the gap workspace.
-	gap1ndexCeiling : 形Elephino = 形Elephino(0)
+	gap1ndexCeiling : 形MaximumGaps = 形MaximumGaps(0)
 		Track the upper bound of the gap-workspace cursor.
 	次Dimension : 形TotalLeaves = 形TotalLeaves(0)
 		Track the zero-based dimension cursor.
 	次Leaf : 形TotalLeaves = 形TotalLeaves(0)
 		Track a zero-based leaf cursor within a search loop.
-	次MiniGap : 形Elephino = 形Elephino(0)
+	次MiniGap : 形MaximumGaps = 形MaximumGaps(0)
 		Track a zero-based cursor within a candidate gap range.
 	leaf1ndex : 形TotalLeaves = 形TotalLeaves(1)
 		Track the one-based leaf label currently being inserted.
@@ -298,7 +298,7 @@ class StateMapFoldingSymmetric(StateMapFolding):
 		Track the number of unconstrained dimensions. The initial value is zero.
 	countDimensionsGapped : 形ArrayTotalLeaves1D
 		Track the number of dimensions admitting each candidate gap.
-	gapRangeStart : 形ArrayElephino1D
+	gapRangeStart : 形ArrayMaximumGaps1D
 		Track starting offsets of candidate gap ranges.
 	gapsWhere : 形ArrayTotalLeaves1D
 		Store candidate gap positions in the search workspace.

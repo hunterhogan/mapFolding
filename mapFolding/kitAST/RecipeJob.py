@@ -46,7 +46,7 @@ faster. For six maps, the time of a Numba job with 8-bit offsets was 0.95 to 1.0
 - 3 × 3 × 3: the limit is 259, so the job uses `uint16` offsets.
 - 2 × 22: the limit is 537, so the job uses `uint16` offsets.
 
-The limit is an upper bound, and `mapFolding.theWidths.工ceilingElephino` has the proof. The folding count always uses 64
+The limit is an upper bound, and `mapFolding.theWidths.工ceilingMaximumGaps` has the proof. The folding count always uses 64
 bits.
 """
 from __future__ import annotations
@@ -516,13 +516,13 @@ def 工boxOfSettings形(state: StateMapFolding, dotModule: identifierDotAttribut
 		Datatype substitutions for `mapFolding.kitAST.setDatatypeViaImport`.
 	"""
 	名TypeTotalLeaves: str = 工datatype('形TotalLeaves', state).name
-	名TypeElephino: str = 工datatype('形Elephino', state).name
+	名TypeMaximumGaps: str = 工datatype('形MaximumGaps', state).name
 	return [
 		Settings形(名TypeOriginal='形TotalLeaves', dotModule=dotModule, 名Type=名TypeTotalLeaves, 名TypeAlias='形TotalLeaves'),
-		Settings形(名TypeOriginal='形Elephino', dotModule=dotModule, 名Type=名TypeElephino, 名TypeAlias='形Elephino'),
+		Settings形(名TypeOriginal='形MaximumGaps', dotModule=dotModule, 名Type=名TypeMaximumGaps, 名TypeAlias='形MaximumGaps'),
 		Settings形(名TypeOriginal='形TotalFolds', dotModule=dotModule, 名Type=名TypeTotalFolds, 名TypeAlias='形TotalFolds'),
 		Settings形(名TypeOriginal='形ArrayTotalLeaves1D', dotModule='numpy', 名Type=名TypeTotalLeaves, 名TypeAlias='形ArrayTotalLeaves1D'),
-		Settings形(名TypeOriginal='形ArrayElephino1D', dotModule='numpy', 名Type=名TypeElephino, 名TypeAlias='形ArrayElephino1D'),
+		Settings形(名TypeOriginal='形ArrayMaximumGaps1D', dotModule='numpy', 名Type=名TypeMaximumGaps, 名TypeAlias='形ArrayMaximumGaps1D'),
 		Settings形(名TypeOriginal='形ArrayTotalLeaves3D', dotModule='numpy', 名Type=名TypeTotalLeaves, 名TypeAlias='形ArrayTotalLeaves3D'),
 	]
 

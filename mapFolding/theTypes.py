@@ -3,8 +3,7 @@
 (AI generated docstring)
 
 You can use this module to annotate domain values and select integer storage for counting
-algorithms. Type aliases describe intended roles; type aliases do not validate values at runtime.
-Array aliases use NumPy.
+algorithms.
 
 Contents
 --------
@@ -40,34 +39,34 @@ Generic NumPy
 		Describe a covariant integer type variable.
 Matrix meanders
 	形ArcCode
-		Select unsigned 64-bit storage for arch codes.
+		Select fixed-size integer storage for arch codes.
 	形ArrayArcCode
 		Describe an arch-code array of unrestricted rank.
 	形ArrayArcCode1D
 		Describe a one-axis arch-code array.
 	形BoundaryValues
 		Record the size of the transfer that produced one boundary.
-	形DatatypePolars
+	形PolarsUInt
 		Select unsigned Polars storage for arch codes and meander counts.
 	形Meanders
-		Select unsigned 64-bit storage for meander counts.
+		Select fixed-size integer storage for meander counts.
 Domain integer aliases
-	形Elephino
-		Annotate intermediate offsets.
+	形MaximumGaps
+		Annotate gap-bounded values.
 	形TotalFolds
 		Annotate folding counts.
 	形TotalLeaves
 		Annotate leaf-bounded values.
 	NumPy scalar defaults
-		形NumPyElephino
-			Select unsigned 16-bit storage for offsets.
+		形NumPyMaximumGaps
+			Select fixed-size integer storage for gap-bounded values.
 		形NumPyTotalFolds
-			Select unsigned 64-bit storage for folding counts.
+			Select fixed-size integer storage for folding counts.
 		形NumPyTotalLeaves
-			Select unsigned 8-bit storage for leaf-bounded values.
+			Select fixed-size integer storage for leaf-bounded values.
 	NumPy array defaults
-		形ArrayElephino1D
-			Describe a one-axis offset array.
+		形ArrayMaximumGaps1D
+			Describe a one-axis gap-bounded array.
 		形ArrayTotalFolds1D
 			Describe a one-axis folding-count array.
 		形ArrayTotalLeaves1D
@@ -109,90 +108,31 @@ type Folding = tuple[Leaf, ...]
 
 #=EndNotes##TypeAlias=
 Leaf: TypeAlias = int
-"""Identify an individual panel in a folding.
-
-(AI generated docstring)
-
-This alias uses Python integers for panel labels. The label identifies the panel independently
-of the panel's `Pile` position in a `Folding`. Each algorithm supplies its own labeling convention;
-the annotation does not restrict the integer range.
-"""
+"""Identify an individual panel in a folding."""
 
 type Pile = int
 """Location of a `Leaf` in a `Folding`."""
 
 type 形Triangle = Mapping[int, Sequence[int]]
-"""Describe integer groups indexed by group key.
+"""Map each row number to the ordered values of the row."""
 
-(AI generated docstring)
-
-This mapping stores each group as an ordered sequence of values.
-"""
 type 形TriangleSparse = Mapping[int, Mapping[int, int]]
-"""Describe integers indexed by group key and column number.
-
-(AI generated docstring)
-
-This nested mapping supports groups whose stored integer keys need not be consecutive. Triangle
-utilities use column keys starting at one and preserve missing columns without shifting values.
-"""
+"""Map each row number to a mapping from column number to value; a row may omit columns."""
 
 #================== Generic NumPy =================================================================
 
 type 形Array1Dint64 = ndarray[tuple[int], dtype[numpy_int64]]
-"""Describe an array with one axis containing signed 64-bit integers.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing signed 64-bit integers.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with one axis containing signed 64-bit integers."""
 type 形Array2Dint64 = ndarray[tuple[int, int], dtype[numpy_int64]]
-"""Describe an array with two axes containing signed 64-bit integers.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing signed 64-bit integers.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with two axes containing signed 64-bit integers."""
 type 形ArrayBoolean1D = ndarray[tuple[int], dtype[numpy_bool]]
-"""Describe an array with one axis containing boolean values.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing boolean values.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with one axis containing boolean values."""
 type 形ArrayInteger = ndarray[tuple[Any, ...], dtype[integer]]
-"""Describe an array with any number of axes containing integer values.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing integer values.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with any number of axes containing integer values."""
 type 形ArraySelector = ndarray[tuple[Any, ...], dtype[numpy_intp]]
-"""Describe an array with any number of axes containing platform-sized indexing integers.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing platform-sized indexing integers.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with any number of axes containing platform-sized indexing integers."""
 type 形ArraySelector1D = ndarray[tuple[int], dtype[numpy_intp]]
-"""Describe an array with one axis containing platform-sized indexing integers.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing platform-sized indexing integers.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with one axis containing platform-sized indexing integers."""
 
 # Change to generic class? "The preferred way to construct a type variable is via the dedicated syntax
 # for generic functions, classes, and type aliases." The documentation sucks. ^^^ That is a
@@ -214,23 +154,9 @@ does not enforce axis lengths or validate values at runtime.
 """The fixed-size integer type used to store `meanders`."""
 
 type 形ArrayArcCode = ndarray[tuple[Any, ...], dtype[形ArcCode]]
-"""Describe an array with any number of axes containing `形ArcCode` values.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing `形ArcCode`.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with any number of axes containing `形ArcCode` values."""
 type 形ArrayArcCode1D = ndarray[tuple[int], dtype[形ArcCode]]
-"""Describe an array with one axis containing `形ArcCode` values.
-
-(AI generated docstring)
-
-This alias describes a NumPy array containing `形ArcCode`.
-The annotation
-does not enforce axis lengths or validate values at runtime.
-"""
+"""Describe an array with one axis containing `形ArcCode` values."""
 
 class 形BoundaryValues(NamedTuple):
 	"""Record the size of the transfer that produced the arch codes of one boundary.
@@ -257,7 +183,7 @@ class 形BoundaryValues(NamedTuple):
 	bitWidthArcCode: int
 	bitWidthMeanders: int
 
-type 形DatatypePolars = type[polars.UInt64 | polars.UInt128]
+type 形PolarsUInt = type[polars.UInt64 | polars.UInt128]
 """The unsigned Polars integer types that store `arcCode` and `meanders`."""
 
 #================== Flexible `TypeAlias` for granular control over fixed-width integers ===========
@@ -265,17 +191,8 @@ type 形DatatypePolars = type[polars.UInt64 | polars.UInt128]
 形TotalLeaves: TypeAlias = int
 """Use on unsigned integers that will never exceed the magnitude of `totalLeaves`."""
 
-形Elephino: TypeAlias = int
-"""Use on unsigned integers that will exceed the magnitude of `totalLeaves` but that are not "colossal."
-
-Note well
----------
-Colossal values are found with the cross humpy inequality:
-
-	⎡ el  ⎤   ⎡     ⎤
-	⎢ eph ⎥ X ⎢ rhi ⎥ <= elephino
-	⎣ ant ⎦   ⎣ no  ⎦
-"""
+形MaximumGaps: TypeAlias = int
+"""Use on unsigned integers that will never exceed the maximum number of gaps on the stack."""
 
 形TotalFolds: TypeAlias = int
 """Use on unsigned integers that might have colossal magnitudes similar to `totalFolds`."""
@@ -285,25 +202,25 @@ Colossal values are found with the cross humpy inequality:
 形NumPyTotalLeaves: TypeAlias = numpy_uint16
 """Use in NumPy data structures whose elements are unsigned integers that will never exceed the magnitude of `totalLeaves`."""
 
-# 16 bits hold every offset of a map that `形NumPyTotalLeaves` can represent: the maximum is at most `totalLeaves * (totalLeaves - 1) // 2 + 1`.
-形NumPyElephino: TypeAlias = numpy_uint32
-"""Use in NumPy data structures whose elements are unsigned integers that might exceed the magnitude of `totalLeaves` but that are not 'colossal.'"""
+# The type must hold every offset of a map that `形NumPyTotalLeaves` can represent: the maximum is at most `totalLeaves * (totalLeaves - 1) // 2 + 1`.
+形NumPyMaximumGaps: TypeAlias = numpy_uint32
+"""Use in NumPy data structures whose elements are unsigned integers that will never exceed the maximum number of gaps on the stack."""
 
 形NumPyTotalFolds: TypeAlias = numpy_uint64
-"""Use in NumPy data structures whose elements are unsigned integers that might have colossal magnitudes similar to `totalFolds`.
+"""Use in NumPy data structures whose elements are unsigned integers that might exceed the maximum number of gaps on the stack.
 
 Element value limit
 -------------------
-If your element values might exceed 1.8 x 10^19, then you should take extra steps to ensure the integrity of the data in NumPy or use a
-different data type.
+If your element values might exceed the maximum value of `形NumPyTotalFolds`, then you should take
+extra steps to ensure the integrity of the data in NumPy or use a different data type.
 """
 
 #-------- Yet more `TypeAlias` with NumPy `ndarray` types -----------------------------------------
 
 # Reminder: you can override the types with anything you want, not just `ndarray`. See, e.g., `makeJobTheorem2Numba`.
 
-形ArrayElephino1D: TypeAlias = ndarray[tuple[int], dtype[形NumPyElephino]]
-"""A `numpy.ndarray` with one axis and elements of type `形NumPyElephino`."""
+形ArrayMaximumGaps1D: TypeAlias = ndarray[tuple[int], dtype[形NumPyMaximumGaps]]
+"""A `numpy.ndarray` with one axis and elements of type `形NumPyMaximumGaps`."""
 
 形ArrayTotalFolds1D: TypeAlias = ndarray[tuple[int], dtype[形NumPyTotalFolds]]
 """A `numpy.ndarray` with one axis and elements of type `形NumPyTotalFolds`."""
@@ -324,8 +241,7 @@ class 形KeywordArgumentsCount(TypedDict, total=False, closed=True):
 
 	(AI generated docstring)
 
-	This record describes optional keyword arguments accepted by `mapFolding.basecamp`.
-	Every key may be omitted because the record is declared with `total=False`.
+	The counting functions in `mapFolding.basecamp` explain the effect of each value.
 
 	Attributes
 	----------
@@ -351,9 +267,7 @@ class Default(TypedDict):
 
 	(AI generated docstring)
 
-	This record groups filesystem locations, function names, import targets, module names, and
-	variable names. Each category is required by the record declaration.
-	`mapFolding.kitAST.theSSOT.default` constructs the base record used during module generation.
+	The generators in `mapFolding.kitAST` read these values. `mapFolding.kitAST.theSSOT` defines them.
 
 	Attributes
 	----------

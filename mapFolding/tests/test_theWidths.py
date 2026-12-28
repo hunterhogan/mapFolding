@@ -9,7 +9,7 @@ from mapFolding.dataBaskets import StateMapFolding, StateMeanders
 from mapFolding.kitAST.RecipeJob import 工boxOfSettings形
 from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.states import StateMapFoldingOffsets
-from mapFolding.theWidths import 工ceilingArcCode, 工ceilingArrayArcCode, 工ceilingElephino, 工ceilingMeanders, 工ceilingTotalLeaves, 工datatype
+from mapFolding.theWidths import 工ceilingArcCode, 工ceilingArrayArcCode, 工ceilingMaximumGaps, 工ceilingMeanders, 工ceilingTotalLeaves, 工datatype
 from math import comb as nCr
 from operator import attrgetter
 from typing import TYPE_CHECKING
@@ -32,23 +32,23 @@ if TYPE_CHECKING:
 	, pytest.param((2, 2, 2), 24, id='p2x2x2')
 	, pytest.param((2,) * 7, 4352, id='mapShape2上7Dimensional')
 ))
-def test_工ceilingElephino(mapShape: tuple[int, ...], expected: int) -> None:
+def test_工ceilingMaximumGaps(mapShape: tuple[int, ...], expected: int) -> None:
 	"""In one dimension, `k(1)` is 1, and `k(l)` is `(l + 3) // 2` for each larger `l`. A dimension of length 1 constrains no leaf."""
-	assertEqualTo(工ceilingElephino(StateMapFolding(mapShape)), expected, 工ceilingElephino.__name__, mapShape)
+	assertEqualTo(工ceilingMaximumGaps(StateMapFolding(mapShape)), expected, 工ceilingMaximumGaps.__name__, mapShape)
 
 @pytest.mark.parametrize('mapShape', ((3, 3), (2, 7), (2, 2, 2), (5, 7), (2,) * 7), ids=('p3x3', 'p2x7', 'p2x2x2', 'p5x7', 'mapShape2上7Dimensional'))
-def test_工ceilingElephinoLimit(mapShape: tuple[int, ...]) -> None:
+def test_工ceilingMaximumGapsLimit(mapShape: tuple[int, ...]) -> None:
 	"""Leaf `l` has at most `l` gaps, so the bound is never more than the sum for a map without constraints."""
 	state: StateMapFolding = StateMapFolding(mapShape)
-	assert 工ceilingElephino(state) <= nCr(state.totalLeaves, 2) + 1
+	assert 工ceilingMaximumGaps(state) <= nCr(state.totalLeaves, 2) + 1
 
 @pytest.mark.parametrize('mapShape', ((3,), (9,), (2, 2), (2, 5), (3, 4), (2, 2, 2), (2, 2, 3)), ids=('p3', 'p9', 'p2x2', 'p2x5', 'p3x4', 'p2x2x2', 'p2x2x3'))
-def test_工ceilingElephinoCount(mapShape: tuple[int, ...]) -> None:
+def test_工ceilingMaximumGapsCount(mapShape: tuple[int, ...]) -> None:
 	"""No offset in a count is more than the bound."""
 	state: StateMapFoldingOffsets = StateMapFoldingOffsets(mapShape)
-	ceilingElephino: int = 工ceilingElephino(state)
+	ceilingMaximumGaps: int = 工ceilingMaximumGaps(state)
 	doTheNeedful(state)
-	assert 0 < state.offsetMaximum <= ceilingElephino, messageTestFailure(state.offsetMaximum, ceilingElephino, 工ceilingElephino.__name__, mapShape)
+	assert 0 < state.offsetMaximum <= ceilingMaximumGaps, messageTestFailure(state.offsetMaximum, ceilingMaximumGaps, 工ceilingMaximumGaps.__name__, mapShape)
 
 @pytest.mark.parametrize('mapShape, expected', (pytest.param((254,), 255, id='p254'), pytest.param((3, 5), 16, id='p3x5')))
 def test_工ceilingTotalLeaves(mapShape: tuple[int, ...], expected: int) -> None:
@@ -71,9 +71,9 @@ def test_ceilingMeanders(lookupMeanders: dict[int, int], expectedArcCode: int, e
 def test_工datatypeTotalLeaves(mapShape: tuple[int, ...], 名Type: str, expected: type[unsignedinteger]) -> None:
 	assertEqualTo(工datatype(名Type, StateMapFolding(mapShape)), expected, 工datatype.__name__, 名Type, mapShape)
 
-@pytest.mark.parametrize('名Type', ('形Elephino', '形NumPyElephino', '形ArrayElephino1D'))
+@pytest.mark.parametrize('名Type', ('形MaximumGaps', '形NumPyMaximumGaps', '形ArrayMaximumGaps1D'))
 @pytest.mark.parametrize('mapShape, expected', (pytest.param((30,), numpy.uint8, id='p30'), pytest.param((31,), numpy.uint16, id='p31')))
-def test_工datatypeElephino(mapShape: tuple[int, ...], 名Type: str, expected: type[unsignedinteger]) -> None:
+def test_工datatypeMaximumGaps(mapShape: tuple[int, ...], 名Type: str, expected: type[unsignedinteger]) -> None:
 	assertEqualTo(工datatype(名Type, StateMapFolding(mapShape)), expected, 工datatype.__name__, 名Type, mapShape)
 
 @pytest.mark.parametrize('名Type, lookupMeanders, expected', (
@@ -92,7 +92,7 @@ def test_工datatypeElephino(mapShape: tuple[int, ...], 名Type: str, expected: 
 def test_工datatypeMeanders(名Type: str, lookupMeanders: dict[int, int], expected: type[unsignedinteger]) -> None:
 	assertEqualTo(工datatype(名Type, StateMeanders(31, 'semi', lookupMeanders=lookupMeanders)), expected, 工datatype.__name__, 名Type, lookupMeanders)
 
-@pytest.mark.parametrize('mapShape, expectedTotalLeaves, expectedElephino', (
+@pytest.mark.parametrize('mapShape, expectedTotalLeaves, expectedMaximumGaps', (
 	pytest.param((2, 14), 'uint8', 'uint8', id='p2x14')
 	, pytest.param((2, 22), 'uint8', 'uint16', id='p2x22')
 	, pytest.param((3, 3, 3), 'uint8', 'uint16', id='p3x3x3')
@@ -102,13 +102,13 @@ def test_工datatypeMeanders(名Type: str, lookupMeanders: dict[int, int], expec
 	, pytest.param((254,), 'uint8', 'uint16', id='p254')
 	, pytest.param((255,), 'uint16', 'uint16', id='p255')
 ))
-def test_widthsArrays(mapShape: tuple[int, ...], expectedTotalLeaves: str, expectedElephino: str) -> None:
+def test_widthsArrays(mapShape: tuple[int, ...], expectedTotalLeaves: str, expectedMaximumGaps: str) -> None:
 	"""The arrays of a state and the settings of a generated job have the same widths."""
 	state: StateMapFolding = StateMapFolding(mapShape)
 	assertEqualTo(tuple(map(attrgetter('dtype.name'), attrgetter('connectionGraph', 'countDimensionsGapped', 'gapsWhere', 'leafAbove', 'leafBelow')(state)))
 		, (expectedTotalLeaves,) * 5, StateMapFolding.__name__, mapShape)
-	assertEqualTo(state.gapRangeStart.dtype.name, expectedElephino, StateMapFolding.__name__, mapShape)
+	assertEqualTo(state.gapRangeStart.dtype.name, expectedMaximumGaps, StateMapFolding.__name__, mapShape)
 	assertEqualTo(dict(map(attrgetter('名TypeOriginal', '名Type'), 工boxOfSettings形(state, 'numba', 'uint64')))
-		, {'形TotalLeaves': expectedTotalLeaves, '形Elephino': expectedElephino, '形TotalFolds': 'uint64', '形ArrayTotalLeaves1D': expectedTotalLeaves
-			, '形ArrayElephino1D': expectedElephino, '形ArrayTotalLeaves3D': expectedTotalLeaves}
+		, {'形TotalLeaves': expectedTotalLeaves, '形MaximumGaps': expectedMaximumGaps, '形TotalFolds': 'uint64', '形ArrayTotalLeaves1D': expectedTotalLeaves
+			, '形ArrayMaximumGaps1D': expectedMaximumGaps, '形ArrayTotalLeaves3D': expectedTotalLeaves}
 		, 工boxOfSettings形.__name__, mapShape)

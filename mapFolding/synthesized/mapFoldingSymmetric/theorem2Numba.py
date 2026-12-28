@@ -1,22 +1,22 @@
 from __future__ import annotations
 
 from mapFolding.dataBaskets import (
-	StateMapFoldingSymmetric, 形ArrayElephino1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形Elephino, 形TotalFolds, 形TotalLeaves)
+	StateMapFoldingSymmetric, 形ArrayMaximumGaps1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形MaximumGaps, 形TotalFolds, 形TotalLeaves)
 from mapFolding.synthesized.mapFoldingSymmetric.initializeState import transitionOnGroupsOfFolds
 from numba import jit
 
 @jit(boundscheck=False, cache=True, error_model='numpy', forceinline=True, inline='always', nopython=True, parallel=False)
 def count(
-	gap1ndex: 形Elephino,
-	gap1ndexCeiling: 形Elephino,
+	gap1ndex: 形MaximumGaps,
+	gap1ndexCeiling: 形MaximumGaps,
 	次Dimension: 形TotalLeaves,
 	次Leaf: 形TotalLeaves,
-	次MiniGap: 形Elephino,
+	次MiniGap: 形MaximumGaps,
 	leaf1ndex: 形TotalLeaves,
 	leafConnectee: 形TotalLeaves,
 	dimensionsUnconstrained: 形TotalLeaves,
 	countDimensionsGapped: 形ArrayTotalLeaves1D,
-	gapRangeStart: 形ArrayElephino1D,
+	gapRangeStart: 形ArrayMaximumGaps1D,
 	gapsWhere: 形ArrayTotalLeaves1D,
 	leafAbove: 形ArrayTotalLeaves1D,
 	leafBelow: 形ArrayTotalLeaves1D,
@@ -25,16 +25,16 @@ def count(
 	totalLeaves: 形TotalLeaves,
 	symmetricFolds: 形TotalFolds,
 ) -> tuple[
-	形Elephino,
-	形Elephino,
+	形MaximumGaps,
+	形MaximumGaps,
 	形TotalLeaves,
 	形TotalLeaves,
-	形Elephino,
+	形MaximumGaps,
 	形TotalLeaves,
 	形TotalLeaves,
 	形TotalLeaves,
 	形ArrayTotalLeaves1D,
-	形ArrayElephino1D,
+	形ArrayMaximumGaps1D,
 	形ArrayTotalLeaves1D,
 	形ArrayTotalLeaves1D,
 	形ArrayTotalLeaves1D,
@@ -136,16 +136,16 @@ def doTheNeedful(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 	state = transitionOnGroupsOfFolds(state)
 	mapShape: tuple[形TotalLeaves, ...] = state.mapShape
 	groupsOfFolds: 形TotalFolds = state.groupsOfFolds
-	gap1ndex: 形Elephino = state.gap1ndex
-	gap1ndexCeiling: 形Elephino = state.gap1ndexCeiling
+	gap1ndex: 形MaximumGaps = state.gap1ndex
+	gap1ndexCeiling: 形MaximumGaps = state.gap1ndexCeiling
 	次Dimension: 形TotalLeaves = state.次Dimension
 	次Leaf: 形TotalLeaves = state.次Leaf
-	次MiniGap: 形Elephino = state.次MiniGap
+	次MiniGap: 形MaximumGaps = state.次MiniGap
 	leaf1ndex: 形TotalLeaves = state.leaf1ndex
 	leafConnectee: 形TotalLeaves = state.leafConnectee
 	dimensionsUnconstrained: 形TotalLeaves = state.dimensionsUnconstrained
 	countDimensionsGapped: 形ArrayTotalLeaves1D = state.countDimensionsGapped
-	gapRangeStart: 形ArrayElephino1D = state.gapRangeStart
+	gapRangeStart: 形ArrayMaximumGaps1D = state.gapRangeStart
 	gapsWhere: 形ArrayTotalLeaves1D = state.gapsWhere
 	leafAbove: 形ArrayTotalLeaves1D = state.leafAbove
 	leafBelow: 形ArrayTotalLeaves1D = state.leafBelow

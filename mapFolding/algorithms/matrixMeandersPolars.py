@@ -43,7 +43,7 @@ import polars
 
 if TYPE_CHECKING:
 	from mapFolding.dataBaskets import StateMeanders
-	from mapFolding.theTypes import 形DatatypePolars
+	from mapFolding.theTypes import 形PolarsUInt
 	from os import PathLike
 	from tempfile import TemporaryDirectory
 	from typing import Never
@@ -80,7 +80,7 @@ def count(state: StateMeanders, pathParent: PathLike[str] | None = None) -> Stat
 	"""
 	directoryArcCodes: TemporaryDirectory[str] = makeDirectoryTemporary(pathParent)
 	totalMeanders: int = sum(state.lookupMeanders.values())
-	datatypeMeanders: 形DatatypePolars = getDatatype(max(state.lookupMeanders.values()).bit_length())
+	datatypeMeanders: 形PolarsUInt = getDatatype(max(state.lookupMeanders.values()).bit_length())
 
 	polars.DataFrame({
 		'arcCode': polars.Series(values=state.lookupMeanders.keys(), dtype=getDatatype(state.bitWidthArcCode))
@@ -124,7 +124,7 @@ def count(state: StateMeanders, pathParent: PathLike[str] | None = None) -> Stat
 	directoryArcCodes.cleanup()
 	return state
 
-def flipDyckEndpoint(bits: polars.Expr, bitWidthArcCode: int, datatypeArcCode: 形DatatypePolars) -> polars.Expr:
+def flipDyckEndpoint(bits: polars.Expr, bitWidthArcCode: int, datatypeArcCode: 形PolarsUInt) -> polars.Expr:
 	"""Flip the matched endpoint of the first unbalanced arch in `bits`.
 
 	(AI generated docstring)
@@ -142,7 +142,7 @@ def flipDyckEndpoint(bits: polars.Expr, bitWidthArcCode: int, datatypeArcCode: �
 		One side of a packed arch state. Every value must have a matched endpoint.
 	bitWidthArcCode : int
 		Bit length of the largest packed arch state, which bounds the search.
-	datatypeArcCode : 形DatatypePolars
+	datatypeArcCode : 形PolarsUInt
 		Integer type of `bits`.
 
 	Returns
@@ -159,7 +159,7 @@ def flipDyckEndpoint(bits: polars.Expr, bitWidthArcCode: int, datatypeArcCode: �
 		return polars.when((bits & ((4 ** (次step + 1) - 4) // 3)).bitwise_count_ones() * 2 == 次step + 1).then(polars.lit(4 ** 次step, dtype=datatypeArcCode))
 	return bits ^ polars.coalesce(map(flipAtBalanceNegative, range(1, bitWidthArcCode // 2 + 2, 2)))
 
-def getDatatype(bitWidth: int) -> 形DatatypePolars:
+def getDatatype(bitWidth: int) -> 形PolarsUInt:
 	"""Select the narrowest unsigned Polars integer that holds `bitWidth` bits.
 
 	Parameters
@@ -169,10 +169,10 @@ def getDatatype(bitWidth: int) -> 形DatatypePolars:
 
 	Returns
 	-------
-	datatype : 形DatatypePolars
+	datatype : 形PolarsUInt
 		`polars.UInt64` for at most 64 bits; otherwise `polars.UInt128`.
 	"""
-	datatype: 形DatatypePolars = polars.UInt64
+	datatype: 形PolarsUInt = polars.UInt64
 	if 64 < bitWidth:
 		datatype = polars.UInt128
 	return datatype
@@ -237,7 +237,7 @@ def makeBuckets(lazyArcCodes: polars.LazyFrame, state: StateMeanders) -> polars.
 			`bitsAlfa` if only `bitsAlfa` is even, or of `bitsZulu` if only `bitsZulu` is even.
 	```
 	"""
-	datatypeArcCode: 形DatatypePolars = getDatatype(工ceilingArcCode(state).bit_length())
+	datatypeArcCode: 形PolarsUInt = getDatatype(工ceilingArcCode(state).bit_length())
 	bitsAlfa: polars.Expr = polars.col('arcCode') & state.bitsLocator
 	bitsZulu: polars.Expr = polars.col('arcCode') // 2 & state.bitsLocator
 	bitsAlfaIsEven: polars.Expr = bitsAlfa & 1 ^ 1
@@ -256,7 +256,7 @@ def makeBuckets(lazyArcCodes: polars.LazyFrame, state: StateMeanders) -> polars.
 			) // 4)
 	).unpivot(index='meanders', value_name='arcCode').select('arcCode', 'meanders').filter(polars.col('arcCode') < state.arcCodeMaximum)
 
-def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMeanders, datatypeMeanders: 形DatatypePolars, pathParent: PathLike[str] | None) -> tuple[TemporaryDirectory[str], 形BoundaryValues, int, int]:
+def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMeanders, datatypeMeanders: 形PolarsUInt, pathParent: PathLike[str] | None) -> tuple[TemporaryDirectory[str], 形BoundaryValues, int, int]:
 	"""Aggregate the successors of the boundary in `directoryArcCodes` into a new directory.
 
 	(AI generated docstring)
@@ -273,7 +273,7 @@ def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMea
 		Parquet files with columns `arcCode` and `meanders` of the boundary before the transfer.
 	state : StateMeanders
 		The algorithm state, with the boundary already reduced.
-	datatypeMeanders : 形DatatypePolars
+	datatypeMeanders : 形PolarsUInt
 		Integer type for `meanders` and their sums. A 64-bit sum can wrap around.
 	pathParent : PathLike[str] | None
 		Directory for the new temporary directory.
