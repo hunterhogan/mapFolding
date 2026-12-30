@@ -231,8 +231,6 @@ def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 	maximum does not depend on the boundary, and A401694 does not apply.
 	"""
 	totalBuckets: int = 4 * totalArcCodes
-	if 2**16 < totalArcCodes:
-		totalBuckets = (355 * totalArcCodes + 99) // 100
 	if state.arcCodeMaximum <= 1 << 2 * state.boundary + 4:
 		totalBuckets = min(totalBuckets, totalBucketsMaximumBy_boundary.get(state.boundary, totalBuckets))
 	return totalBuckets
