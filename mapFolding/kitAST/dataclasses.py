@@ -22,10 +22,10 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Be, DOT, Make, NodeChanger, NodeTourist, Then
+from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import extractClassDef
 from astToolkit.filesystem import parseLogicalPath2astModule
-from astToolkit.ohWow import unparseFindReplace
+from humpyToolz import compose
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.kitFilesystem import importLogicalPath2Identifier
 from inspect import get_annotations
@@ -126,9 +126,6 @@ class ShatteredDataclass:
 
 	boxOfUnpack: list[ast.AnnAssign] = dataclasses.field(default_factory=list[ast.AnnAssign])
 	"""Annotated assignment statements to extract individual fields from dataclass instances."""
-
-	map_stateDOTfield2Name: dict[ast.AST, ast.Name] = dataclasses.field(default_factory=dict[ast.AST, ast.Name])
-	"""Maps dataclass attribute access expressions to field name nodes for find-replace operations."""
 
 	repack: ast.Assign = dataclasses.field(default_factory=lambda: Make.Assign([Make.Name("dummyTarget")], Make.Constant(None)))
 	"""AST assignment statement that reconstructs the original dataclass instance from individual fields."""
@@ -297,7 +294,7 @@ class DeReConstructField2ast:
 
 		self.astAnnotation = raiseIfNone(NodeTourist[ast.AnnAssign, ast.expr](
 			findThis=Be.AnnAssign.targetIs(IfThis.isNameIdentifier(self.name))
-			, doThat=Then.extractIt(DOT.annotation)
+			, doThat=DOT.annotation
 		).captureLastMatch(dataclassClassDef))
 
 		self.ast_argAnnotated = Make.arg(self.name, self.astAnnotation)
@@ -398,9 +395,8 @@ def shatterDataclass(logicalPathDataclass: identifierDotAttribute, identifierDat
 		boxOfAnnotations=[dictionaryDeReConstruction[field].astAnnotation for field in Official_fieldOrder],
 		boxOfName4Parameters=[dictionaryDeReConstruction[field].astName for field in Official_fieldOrder],
 		boxOfUnpack=[Make.AnnAssign(dictionaryDeReConstruction[field].astName, dictionaryDeReConstruction[field].astAnnotation, dictionaryDeReConstruction[field].ast_nameDOTname) for field in Official_fieldOrder],
-		map_stateDOTfield2Name={dictionaryDeReConstruction[field].ast_nameDOTname: dictionaryDeReConstruction[field].astName for field in Official_fieldOrder},
 	)
-	shatteredDataclass.fragments4AssignmentOrParameters = Make.Tuple(shatteredDataclass.boxOfName4Parameters, ast.Store())
+	shatteredDataclass.fragments4AssignmentOrParameters = Make.Tuple(shatteredDataclass.boxOfName4Parameters, Make.Store())
 	shatteredDataclass.repack = Make.Assign([Make.Name(identifierDataclassInstance)], value=Make.Call(Make.Name(identifierDataclass), list_keyword=shatteredDataclass.boxOf_keyword_field__field4init))
 	shatteredDataclass.signatureReturnAnnotation = Make.Subscript(Make.Name('tuple'), Make.Tuple(shatteredDataclass.boxOfAnnotations))
 
@@ -443,10 +439,14 @@ def removeDataclass(ingredients: IngredientsFunction, shatteredDataclass: Shatte
 		removeDataclass(ingredientsFunction, shatteredDataclass)
 		```
 	"""
-	ingredients.astFunctionDef.args = Make.arguments(list_arg=shatteredDataclass.boxOf_argAnnotated)
-	ingredients.astFunctionDef.returns = shatteredDataclass.signatureReturnAnnotation
-	NodeChanger(Be.Return, Then.replaceWith(Make.Return(shatteredDataclass.fragments4AssignmentOrParameters))).visit(ingredients.astFunctionDef)
-	ingredients.astFunctionDef = unparseFindReplace(ingredients.astFunctionDef, shatteredDataclass.map_stateDOTfield2Name)
+	名DataclassInstance: str = raiseIfNone(NodeTourist(Be.arg, DOT.arg).captureLastMatch(ingredients.astFunctionDef))
+	NodeChanger(Be.FunctionDef, Grab.andDoAllOf([
+		Grab.argsAttribute(Then.replaceWith(Make.arguments(list_arg=shatteredDataclass.boxOf_argAnnotated)))
+		, Grab.returnsAttribute(Then.replaceWith(shatteredDataclass.signatureReturnAnnotation))
+		, NodeChanger(Be.Return, Then.replaceWith(Make.Return(shatteredDataclass.fragments4AssignmentOrParameters))).visit
+		, NodeChanger(Be.Attribute.valueIs(IfThis.isNameIdentifier(名DataclassInstance))
+			, NodeChanger(Be.Attribute.attrIs(shatteredDataclass.lookupFields.__contains__), compose(Make.Name, DOT.attr)).visit).visit
+	])).visit(ingredients.astFunctionDef)
 	return ingredients
 
 def toFieldsToCallToDataclass(ingredients: IngredientsFunction, identifierCallee: str, shatteredDataclass: ShatteredDataclass) -> IngredientsFunction:
@@ -487,7 +487,6 @@ def toFieldsToCallToDataclass(ingredients: IngredientsFunction, identifierCallee
 		```
 	"""
 	AssignAndCall: ast.Assign = Make.Assign([shatteredDataclass.fragments4AssignmentOrParameters], value=Make.Call(Make.Name(identifierCallee), shatteredDataclass.boxOfName4Parameters))
-	NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(identifierCallee)), Then.replaceWith(AssignAndCall)).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(identifierCallee)), Then.insertThisAbove(shatteredDataclass.boxOfUnpack)).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(identifierCallee)), Then.insertThisBelow([shatteredDataclass.repack])).visit(ingredients.astFunctionDef)
+	NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(identifierCallee)), Then.replaceWith([
+		*shatteredDataclass.boxOfUnpack, AssignAndCall, shatteredDataclass.repack])).visit(ingredients.astFunctionDef)
 	return ingredients

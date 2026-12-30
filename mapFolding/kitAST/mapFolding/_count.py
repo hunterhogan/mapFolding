@@ -26,7 +26,8 @@ from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import inlineFunctionDef
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameFunctionDef, renameName, toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameAlias, renameFunctionDef,
+	renameName, toDisk)
 from mapFolding.kitAST.dataclasses import removeDataclass, shatterDataclass, ShatteredDataclass, toFieldsToCallToDataclass
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba
 from mapFolding.kitAST.paths import getLogicalPath
@@ -176,8 +177,8 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 		, doThat=Grab.andDoAllOf([
 			Grab.testAttribute(Grab.comparatorsAttribute(Then.replaceWith([Make.Constant(4)])))
 			, NodeChanger(IfThis.isIfAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
-			, NodeChanger(IfThis.isAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, NodeChanger(IfThis.isIfUnaryNotAttributeNamespaceIdentifier(名DataclassInstance, 'dimensionsUnconstrained'), Then.removeIt).visit
+			, NodeChanger(IfThis.isAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, NodeChanger(IfThis.isAttributeNamespaceIdentifierLessThanOrEqual0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, Grab.orelseAttribute(methodcaller('__add__', [doubleTheCount]))
 		])
@@ -298,7 +299,7 @@ def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None =
 	shatteredDataclass: ShatteredDataclass = shatterDataclass(logicalPathDataclass, 名DataclassParallel, 名DataclassInstance)
 
 	renameName(名Dataclass, 名DataclassParallel, astModule)
-	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(名Dataclass)), Grab.nameAttribute(Then.replaceWith(名DataclassParallel))).visit(astModule)
+	renameAlias(名Dataclass, 名DataclassParallel, astModule)
 	renameFunctionDef(名CallableSource, 名Callable, astModule)
 	renameName(名CallableSource, 名Callable, astModule)
 

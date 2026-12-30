@@ -25,19 +25,39 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Be, Grab, NodeChanger, Then
-from mapFolding.kitAST import IfThis
+from astToolkit import Be, Grab, Make, NodeChanger, Then
+from mapFolding.kitAST import IfThis, IngredientsModule
 from mapFolding.kitAST.paths import makePathFilenameModule
 from mapFolding.theSSOT import settingsPackage
+from more_itertools import consume
 from typing import TYPE_CHECKING
+import dataclasses
 
 if TYPE_CHECKING:
+	from collections.abc import Iterable
 	from hunterMakesPy import identifierDotAttribute
-	from mapFolding.kitAST import IngredientsFunction, IngredientsModule, Settings形
+	from mapFolding.kitAST import IngredientsFunction, Settings形
 	from mapFolding.theTypes import Default, DefaultOverride
 	from os import PathLike
 	from pathlib import PurePath
 	import ast
+
+@dataclasses.dataclass
+class MakeCall:
+	func: ast.expr
+
+	def __call__(self, ast_expr: ast.expr) -> ast.Call:
+		return Make.Call(self.func, [ast_expr])
+
+	def makeCalls(self, boxOf_expr: Iterable[ast.expr]) -> list[ast.expr]:
+		return list(map(self, boxOf_expr))
+
+def makeIngredientsModule(*astModule: ast.Module) -> IngredientsModule:
+	ingredientsModule = IngredientsModule()
+	consume(map(removeDocstringModule, astModule))
+	consume(map(ingredientsModule.appendEpilogue, astModule))
+	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
+	return ingredientsModule
 
 def removeFunctionDef(identifier: str, node: ast.AST) -> None:
 	"""Remove a function definition from `node` when the function name matches `identifier`.
@@ -93,6 +113,18 @@ def removeDocstringModule(astModule: ast.Module) -> None:
 	"""
 	NodeChanger(Be.Module.bodyIs(Be.at(0, Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))))
 		, Grab.bodyAttribute(Grab.index(0, Then.removeIt))).visit(astModule)
+
+def removeDocstrings(node: ast.AST) -> None:
+	NodeChanger(Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__)), Then.removeIt).visit(node)
+
+def renameAlias(identifier: str, identifierNew: str, node: ast.AST) -> None:
+	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(identifier)), Grab.nameAttribute(Then.replaceWith(identifierNew))).visit(node)
+
+def renameArg(identifier: str, identifierNew: str, node: ast.AST) -> None:
+	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(identifier)), Grab.argAttribute(Then.replaceWith(identifierNew))).visit(node)
+
+def renameAttribute(identifier: str, identifierNew: str, node: ast.AST) -> None:
+	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(identifier)), Grab.attrAttribute(Then.replaceWith(identifierNew))).visit(node)
 
 def renameFunctionDef(identifier: str, identifierNew: str, node: ast.AST) -> None:
 	"""Rename a function definition in `node` when the function name matches `identifier`.

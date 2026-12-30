@@ -10,8 +10,8 @@ from astToolkit.filesystem import parsePathFilename2astModule
 from hunterMakesPy import raiseIfNone
 from itertools import filterfalse
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, removeDocstringModule, removeFunctionDef,
-	renameFunctionDef, toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, makeIngredientsModule, removeDocstringModule,
+	removeFunctionDef, renameFunctionDef, toDisk)
 from mapFolding.kitAST.numba.kitNumba import makeNumbaCall
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMatrixMeanders
@@ -37,7 +37,7 @@ def makeCommonNumPy(astModule: ast.Module, astModuleDyck: ast.Module, identifier
 	名CallableWide: str = override.get('名CallableWide') or identifiers['function']['bigIntTestNumPy']
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	名ArrayMeanders: str = override.get('名ArrayMeanders') or identifiers['variable']['arrayMeanders']
-	NodeChanger(Be.FunctionDef, Grab.nameAttribute(Then.replaceWith(名CallableWide))).visit(ingredients.astFunctionDef)
+	renameFunctionDef(名Callable, 名CallableWide, ingredients.astFunctionDef)
 	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstance))
 		, Then.insertThisBelow([Make.arg(名ArrayMeanders, Make.Name(形ArrayArcCode.__name__))])
 	).visit(ingredients.astFunctionDef.args)
@@ -65,18 +65,17 @@ def makeCommonNumPy(astModule: ast.Module, astModuleDyck: ast.Module, identifier
 		'cache': True, 'nopython': True, 'target': 'parallel'
 		, 'signature_or_function': ('int64(int64)', f'{形ArcCode.__name__}({形ArcCode.__name__})')
 	})
-	NodeChanger(Be.FunctionDef, Grab.nameAttribute(Then.replaceWith(名CallableScalar))).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.FunctionDef, Grab.decorator_listAttribute(Then.replaceWith(list(filterfalse(
-		IfThis.isNameIdentifier('cache'), ingredients.astFunctionDef.decorator_list))))).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.Return, Grab.valueAttribute(Then.replaceWith(Make.BitXor.join([
-		Make.Name(名IntWithExtra_0b1)
-		, raiseIfNone(NodeTourist(Be.Return, DOT.value).captureLastMatch(ingredients.astFunctionDef))
-	])))).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.FunctionDef, Grab.bodyAttribute(Grab.index(0, Then.replaceWith(Make.Expr(Make.Constant(
-		'Flip the matched endpoint in each unbalanced Dyck path.\n\n'
-		'\t(AI generated docstring)\n\n'
-		'\tEvery input must contain a matching endpoint. The NumPy ufunc accepts signed and unsigned\n'
-		'\t64-bit scalars and arrays, including pandas columns.\n\t')))))).visit(ingredients.astFunctionDef)
+	NodeChanger(Be.FunctionDef, Grab.andDoAllOf([
+		Grab.nameAttribute(Then.replaceWith(名CallableScalar))
+		, Grab.decorator_listAttribute(Then.replaceWith(list(filterfalse(IfThis.isNameIdentifier('cache'), ingredients.astFunctionDef.decorator_list))))
+		, NodeChanger(Be.Return, Grab.valueAttribute(Grab.andDoAllOf([
+			Then.insertThisAbove([Make.Name(名IntWithExtra_0b1)]), Make.BitXor.join]))).visit
+		, Grab.bodyAttribute(Grab.index(0, Then.replaceWith(Make.Expr(Make.Constant(
+			'Flip the matched endpoint in each unbalanced Dyck path.\n\n'
+			'\t(AI generated docstring)\n\n'
+			'\tEvery input must contain a matching endpoint. The NumPy ufunc accepts signed and unsigned\n'
+			'\t64-bit scalars and arrays, including pandas columns.\n\t')))))
+	])).visit(ingredients.astFunctionDef)
 	ingredientsModule.appendIngredientsFunction(ingredients)
 	ast_exprUfunc: ast.expr = Make.Call(makeNumbaCall(名CallableDecorator, parametersNumba), [Make.Name(名CallableScalar)])
 	if parametersNumba.get('target', 'cpu') == 'cpu':
@@ -99,7 +98,7 @@ def makeCommonPandas(astModule: ast.Module, astModuleNumPy: ast.Module, identifi
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	名ArrayMeanders: str = override.get('名ArrayMeanders') or identifiers['variable']['arrayMeanders']
 	名DataframeAnalyzed: str = override.get('名DataframeAnalyzed') or identifiers['variable']['dataframeAnalyzed']
-	NodeChanger(Be.FunctionDef, Grab.nameAttribute(Then.replaceWith(名CallableWide))).visit(ingredients.astFunctionDef)
+	renameFunctionDef(名Callable, 名CallableWide, ingredients.astFunctionDef)
 	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名ArrayMeanders))
 		, Then.replaceWith(Make.arg(名DataframeAnalyzed, Make.Attribute(Make.Name('pandas'), 'DataFrame')))
 	).visit(ingredients.astFunctionDef.args)
@@ -118,35 +117,35 @@ def makeCommonPandas(astModule: ast.Module, astModuleNumPy: ast.Module, identifi
 
 	ingredients = astModuleToIngredientsFunction(astModule, override.get('名CallablePruneSource') or identifiers['function']['prune'])
 	名CallablePrune: str = override.get('名CallablePrune') or identifiers['function']['pruneDataFrame']
-	NodeChanger(Be.FunctionDef, Grab.nameAttribute(Then.replaceWith(名CallablePrune))).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstance))
-		, Then.insertThisBelow([Make.arg(名DataframeAnalyzed, Make.Attribute(Make.Name('pandas'), 'DataFrame'))])
-	).visit(ingredients.astFunctionDef.args)
-	NodeChanger(Be.FunctionDef, Grab.returnsAttribute(Then.replaceWith(Make.Subscript(Make.Name('tuple'), Make.Tuple([
-		raiseIfNone(ingredients.astFunctionDef.returns), Make.Attribute(Make.Name('pandas'), 'DataFrame')
-	]))))).visit(ingredients.astFunctionDef)
 	astCompare: ast.Compare = Make.Compare(Make.Subscript(Make.Name(名DataframeAnalyzed), Make.Constant('arcCodeAnalysis')), [Make.Eq()], [Make.Name('arcCode')])
 	astSubscript: ast.Subscript = Make.Subscript(Make.Attribute(Make.Name(名DataframeAnalyzed), 'loc')
 		, Make.Tuple([astCompare, Make.Constant('meanders')]))
 	astCallTotal: ast.Call = Make.Call(Make.Name('int'), [Make.Call(Make.Attribute(Make.Call(Make.Attribute(astSubscript, 'to_numpy')), 'sum')
 		, list_keyword=[Make.keyword('dtype', Make.Name('object'))])])
-	findThisSubtotal = Be.AnnAssign.targetIs(IfThis.isNameIdentifier('subtotalMeanders'))
-	NodeChanger(findThisSubtotal, Grab.valueAttribute(Then.replaceWith(astCallTotal))).visit(ingredients.astFunctionDef)
 	astAssign: ast.Assign = Make.Assign([Make.Name(名DataframeAnalyzed, Make.Store())], Make.Subscript(
 		Make.Attribute(Make.Name(名DataframeAnalyzed), 'loc'), Make.Compare(
 			Make.Subscript(Make.Name(名DataframeAnalyzed), Make.Constant('arcCodeAnalysis')), [Make.NotEq()], [Make.Name('arcCode')])))
-	NodeChanger(findThisSubtotal, Then.insertThisBelow([astAssign])).visit(ingredients.astFunctionDef)
-	NodeChanger(IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 'lookupMeanders'), Then.replaceWith(
-		Make.Call(Make.Name('len'), [Make.Attribute(Make.Name(名DataframeAnalyzed), 'index')]))).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.Return, Then.replaceWith(Make.Return(Make.Tuple([Make.Name(名DataclassInstance), Make.Call(
-		Make.Attribute(Make.Name(名DataframeAnalyzed), 'reset_index'), list_keyword=[Make.keyword('drop', Make.Constant(value=True))])])))).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.FunctionDef, Grab.bodyAttribute(Grab.index(0, Then.replaceWith(Make.Expr(Make.Constant(
-		'Accumulate known diagonal contributions and retain the remaining dataframe rows.\n\n'
-		'\t(AI generated docstring)\n\n'
-		'\tRepeated arc codes contribute all their counts, summed as Python integers.\n'
-		'\tThe returned dataframe preserves row order and has a fresh consecutive index.\n'
-		'\tThe state retains completed contributions in `countAddend`; an empty dataframe\n'
-		'\tsets `boundary` to zero. Retain both returned objects.\n\t')))))).visit(ingredients.astFunctionDef)
+	NodeChanger(Be.FunctionDef, Grab.andDoAllOf([
+		Grab.nameAttribute(Then.replaceWith(名CallablePrune))
+		, NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstance))
+			, Then.insertThisBelow([Make.arg(名DataframeAnalyzed, Make.Attribute(Make.Name('pandas'), 'DataFrame'))])).visit
+		, Grab.returnsAttribute(Then.replaceWith(Make.Subscript(Make.Name('tuple'), Make.Tuple([
+			raiseIfNone(ingredients.astFunctionDef.returns), Make.Attribute(Make.Name('pandas'), 'DataFrame')
+		]))))
+		, NodeChanger(Be.AnnAssign.targetIs(IfThis.isNameIdentifier('subtotalMeanders')), Grab.andDoAllOf([
+			Grab.valueAttribute(Then.replaceWith(astCallTotal)), Then.insertThisBelow([astAssign])])).visit
+		, NodeChanger(IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 'lookupMeanders'), Then.replaceWith(
+			Make.Call(Make.Name('len'), [Make.Attribute(Make.Name(名DataframeAnalyzed), 'index')]))).visit
+		, NodeChanger(Be.Return, Then.replaceWith(Make.Return(Make.Tuple([Make.Name(名DataclassInstance), Make.Call(
+			Make.Attribute(Make.Name(名DataframeAnalyzed), 'reset_index'), list_keyword=[Make.keyword('drop', Make.Constant(value=True))])])))).visit
+		, Grab.bodyAttribute(Grab.index(0, Then.replaceWith(Make.Expr(Make.Constant(
+			'Accumulate known diagonal contributions and retain the remaining dataframe rows.\n\n'
+			'\t(AI generated docstring)\n\n'
+			'\tRepeated arc codes contribute all their counts, summed as Python integers.\n'
+			'\tThe returned dataframe preserves row order and has a fresh consecutive index.\n'
+			'\tThe state retains completed contributions in `countAddend`; an empty dataframe\n'
+			'\tsets `boundary` to zero. Retain both returned objects.\n\t')))))
+	])).visit(ingredients.astFunctionDef)
 	ingredientsModule.appendIngredientsFunction(ingredients)
 	return ingredientsModule
 
@@ -205,26 +204,16 @@ def makeCountBigInt(astModule: ast.Module, identifiers: Default | None = None, *
 	removeFunctionDef(名CallableDispatcher, astModule)
 
 	# while (0 < state.boundary) and bigIntTest(state):
-	astCallBigIntTest: ast.Call = Make.Call(Make.Name(名CallableBigIntTest), listParameters=[Make.Name(名DataclassInstance)])
-	astCompare: ast.Compare = raiseIfNone(NodeTourist(
-		IfThis.is0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'boundary')
-		, Then.extractIt
-	).captureLastMatch(astModule))
-	testNew: ast.expr = Make.And.join([astCompare, astCallBigIntTest])
-
 	NodeChanger(IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'boundary')
-				, Grab.testAttribute(Then.replaceWith(testNew))
+		, Grab.testAttribute(Grab.andDoAllOf([
+			Then.insertThisBelow([Make.Call(Make.Name(名CallableBigIntTest), listParameters=[Make.Name(名DataclassInstance)])])
+			, Make.And.join]))
 	).visit(astModule)
 
 	astModuleShare: ast.Module = parsePathFilename2astModule(makePathFilenameModule(
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModuleShare))
 	removeFunctionDef(名Callable, astModuleShare)
-	removeDocstringModule(astModuleShare)
-	removeDocstringModule(astModule)
-	ingredientsModule = IngredientsModule(epilogue=astModuleShare)
-	ingredientsModule.appendEpilogue(astModule)
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	return toDisk(ingredientsModule, identifiers, override, 名Module)
+	return toDisk(makeIngredientsModule(astModuleShare, astModule), identifiers, override, 名Module)
 
 def makePrune(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Write a meander counting variant with state-pruning assignments.
@@ -261,8 +250,7 @@ def makePrune(astModule: ast.Module, identifiers: Default | None = None, **overr
 		makePrune(getModule(identifiers=defaultMatrixMeanders), defaultMatrixMeanders)
 		```
 	"""
-	if identifiers is None:
-		identifiers = defaultMatrixMeanders
+	identifiers = identifiers or defaultMatrixMeanders
 	logicalPathInfix: identifierDotAttribute = override.get('logicalPathInfix') or identifiers['logicalPath']['synthetic']
 	名CallableCounting: str = override.get('名CallableCounting') or identifiers['function']['counting']
 	名CallableBigInt: str = override.get('名CallableBigInt') or identifiers['function']['bigInt']
@@ -273,22 +261,16 @@ def makePrune(astModule: ast.Module, identifiers: Default | None = None, **overr
 	astModuleShare: ast.Module = parsePathFilename2astModule(makePathFilenameModule(
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModuleShare))
 	removeFunctionDef(override.get('名CallableDyck') or identifiers['function']['Dyck'], astModuleShare)
-	removeDocstringModule(astModuleShare)
-	removeDocstringModule(astModule)
-	ingredientsModule = IngredientsModule(epilogue=astModuleShare)
-	ingredientsModule.appendEpilogue(astModule)
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
+	ingredientsModule: IngredientsModule = makeIngredientsModule(astModuleShare, astModule)
 
 	astAssign_shortcut: ast.Assign = Make.Assign([Make.Name(名DataclassInstance, Make.Store())]
 		, value=Make.Call(Make.Name(名CallablePrune), [Make.Name(名DataclassInstance)]))
 
 	NodeChanger(IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'boundary')
 		, Then.insertThisAbove([astAssign_shortcut])).visit(ingredientsModule.epilogue)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableCounting))
-		, NodeChanger(Be.Expr.valueIs(IfThis.isCallIdentifier('tuple')), Then.insertThisBelow([astAssign_shortcut])).visit).visit(ingredientsModule.epilogue)
 	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableBigInt))
 		, NodeChanger(Be.While, Then.insertThisAbove([astAssign_shortcut])).visit).visit(ingredientsModule.epilogue)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableBigInt))
+	NodeChanger(Be.FunctionDef.nameIs({名CallableCounting, 名CallableBigInt}.__contains__)
 		, NodeChanger(Be.Expr.valueIs(IfThis.isCallIdentifier('tuple')), Then.insertThisBelow([astAssign_shortcut])).visit).visit(ingredientsModule.epilogue)
 
 	return toDisk(ingredientsModule, identifiers, override, 名Module)
@@ -351,8 +333,7 @@ def makePruneNumPy(astModule: ast.Module, identifiers: Default | None = None, **
 			defaultMatrixMeanders)
 		```
 	"""
-	if identifiers is None:
-		identifiers = defaultMatrixMeanders
+	identifiers = identifiers or defaultMatrixMeanders
 	logicalPathAlgorithm: identifierDotAttribute = override.get('logicalPathAlgorithm') or identifiers['logicalPath']['algorithm']
 	logicalPathInfix: identifierDotAttribute = override.get('logicalPathInfix') or identifiers['logicalPath']['synthetic']
 	名CallableCounting: str = override.get('名CallableCounting') or identifiers['function']['counting']
@@ -380,18 +361,13 @@ def makePruneNumPy(astModule: ast.Module, identifiers: Default | None = None, **
 	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher))
 		, NodeChanger(Be.While, Then.insertThisAbove([Make.Assign([Make.Name(名DataclassInstance, Make.Store())]
 			, value=Make.Call(Make.Name(名CallablePrune), [Make.Name(名DataclassInstance)]))])).visit).visit(astModule)
-	NodeChanger(Be.ImportFrom.moduleIs(IfThis.isIdentifier(getLogicalPath(名Package, logicalPathAlgorithm, 名ModuleCommon))), Then.removeIt).visit(astModule)
-	NodeChanger(Be.ImportFrom.moduleIs(IfThis.isIdentifier(getLogicalPath(名Package, logicalPathInfix, 名ModuleShare))), Then.removeIt).visit(astModule)
+	NodeChanger(Be.ImportFrom.moduleIs({getLogicalPath(名Package, logicalPathAlgorithm, 名ModuleCommon)
+		, getLogicalPath(名Package, logicalPathInfix, 名ModuleShare)}.__contains__), Then.removeIt).visit(astModule)
 	astModulePrune: ast.Module = parsePathFilename2astModule(makePathFilenameModule(
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModulePrune))
 	removeFunctionDef(名CallableCounting, astModulePrune)
 	removeFunctionDef(名CallableDispatcher, astModulePrune)
-	removeDocstringModule(astModulePrune)
-	removeDocstringModule(astModule)
-	ingredientsModule = IngredientsModule(epilogue=astModulePrune)
-	ingredientsModule.appendEpilogue(astModule)
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	return toDisk(ingredientsModule, identifiers, override, 名Module)
+	return toDisk(makeIngredientsModule(astModulePrune, astModule), identifiers, override, 名Module)
 
 def makePrunePandas(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Generate a dataframe meander module with formula pruning.
@@ -452,8 +428,7 @@ def makePrunePandas(astModule: ast.Module, identifiers: Default | None = None, *
 			defaultMatrixMeanders)
 		```
 	"""
-	if identifiers is None:
-		identifiers = defaultMatrixMeanders
+	identifiers = identifiers or defaultMatrixMeanders
 	logicalPathAlgorithm: identifierDotAttribute = override.get('logicalPathAlgorithm') or identifiers['logicalPath']['algorithm']
 	logicalPathInfix: identifierDotAttribute = override.get('logicalPathInfix') or identifiers['logicalPath']['synthetic']
 	名CallableAggregateArcCodes: str = override.get('名CallableAggregateArcCodes') or identifiers['function']['aggregateArcCodes']
@@ -472,27 +447,21 @@ def makePrunePandas(astModule: ast.Module, identifiers: Default | None = None, *
 	astAssign_shortcutPandas: ast.Assign = Make.Assign([
 		Make.Tuple([Make.Name(名DataclassInstance, Make.Store()), Make.Name(名DataframeAnalyzed, Make.Store())], Make.Store())]
 		, value=Make.Call(Make.Name(名CallablePruneDataFrame), [Make.Name(名DataclassInstance), Make.Name(名DataframeAnalyzed)]))
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableAggregateArcCodes))
-		, NodeChanger(Be.Nonlocal, Then.replaceWith(Make.Nonlocal([名DataframeAnalyzed, 名DataclassInstance]))).visit).visit(astModule)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableAggregateArcCodes))
-		, NodeChanger(Be.Assign, Then.insertThisBelow([astAssign_shortcutPandas])).visit).visit(astModule)
-
+	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableAggregateArcCodes)), Grab.andDoAllOf([
+		NodeChanger(Be.Nonlocal, Then.replaceWith(Make.Nonlocal([名DataframeAnalyzed, 名DataclassInstance]))).visit
+		, NodeChanger(Be.Assign, Then.insertThisBelow([astAssign_shortcutPandas])).visit
+	])).visit(astModule)
 	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher))
 		, NodeChanger(Be.While, Then.insertThisAbove([Make.Assign([Make.Name(名DataclassInstance, Make.Store())]
 			, value=Make.Call(Make.Name(名CallablePrune), [Make.Name(名DataclassInstance)]))])).visit).visit(astModule)
 
-	NodeChanger(Be.ImportFrom.moduleIs(IfThis.isIdentifier(getLogicalPath(名Package, logicalPathAlgorithm, 名ModuleCommon))), Then.removeIt).visit(astModule)
-	NodeChanger(Be.ImportFrom.moduleIs(IfThis.isIdentifier(getLogicalPath(名Package, logicalPathInfix, 名ModuleShare))), Then.removeIt).visit(astModule)
+	NodeChanger(Be.ImportFrom.moduleIs({getLogicalPath(名Package, logicalPathAlgorithm, 名ModuleCommon)
+		, getLogicalPath(名Package, logicalPathInfix, 名ModuleShare)}.__contains__), Then.removeIt).visit(astModule)
 	astModulePrune: ast.Module = parsePathFilename2astModule(makePathFilenameModule(
 		override.get('pathRoot') or identifiers['filesystem']['pathRoot'], logicalPathInfix, 名ModulePrune))
 	removeFunctionDef(名CallableCounting, astModulePrune)
 	removeFunctionDef(名CallableDispatcher, astModulePrune)
-	removeDocstringModule(astModulePrune)
-	removeDocstringModule(astModule)
-	ingredientsModule = IngredientsModule(epilogue=astModulePrune)
-	ingredientsModule.appendEpilogue(astModule)
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	return toDisk(ingredientsModule, identifiers, override, 名Module)
+	return toDisk(makeIngredientsModule(astModulePrune, astModule), identifiers, override, 名Module)
 
 def makeNumPyChopItUp(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Write a NumPy counting variant with selected control flow removed.
@@ -529,25 +498,18 @@ def makeNumPyChopItUp(astModule: ast.Module, identifiers: Default | None = None,
 	名Callable: str = override.get('名Callable') or identifiers['function']['counting']
 	ingredients = astModuleToIngredientsFunction(astModule, 名Callable)
 
-	NodeChanger(Be.While
-			, Then.insertThisAbove(raiseIfNone(NodeTourist(Be.While, DOT.body
-		).captureLastMatch(ingredients.astFunctionDef)))).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.While, Then.removeIt).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.Delete, Then.removeIt).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.If, Then.removeIt).visit(ingredients.astFunctionDef)
+	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
+	NodeChanger(Be.While, DOT.body).visit(ingredients.astFunctionDef)
+	NodeChanger(IfThis.isAnyOf(Be.AugAssign, Be.Delete, Be.If), Then.removeIt).visit(ingredients.astFunctionDef)
 	NodeChanger(Be.Expr.valueIs(IfThis.isCallIdentifier('goByeBye')), Then.removeIt).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.Expr.valueIs(Be.Call.funcIs(Be.Attribute.valueIs(IfThis.isNameIdentifier('tqdmBoundary'))))
-			, Then.removeIt).visit(ingredients.astFunctionDef)
+	NodeChanger(Be.Expr.valueIs(Be.Call.funcIs(Be.Attribute.valueIs(Be.Name.idIs({'tqdmBoundary', 名DataclassInstance}.__contains__))))
+		, Then.removeIt).visit(ingredients.astFunctionDef)
 	NodeChanger(Be.AnnAssign.targetIs(IfThis.isNameIdentifier('tqdmBoundary')), Then.removeIt).visit(ingredients.astFunctionDef)
 	totalArcCodes: ast.expr = raiseIfNone(NodeTourist(IfThis.isCallIdentifier('getTotalBuckets'),
 		NodeTourist(IfThis.isCallIdentifier('len'), Then.extractIt).captureLastMatch).captureLastMatch(ingredients.astFunctionDef))
-	totalArcCodes = Make.Call(Make.Name('max'), [Make.Constant(65536), Make.Mult.join([Make.Constant(4), totalArcCodes])])
-	NodeChanger(Be.Call.funcIs(IfThis.isNameIdentifier('getTotalBuckets')), Then.replaceWith(totalArcCodes)).visit(ingredients.astFunctionDef)
-
-	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
-	NodeChanger(Be.Expr.valueIs(Be.Call.funcIs(Be.Attribute.valueIs(IfThis.isNameIdentifier(名DataclassInstance))))
-			, Then.removeIt).visit(ingredients.astFunctionDef)
-	NodeChanger(Be.AugAssign, Then.removeIt).visit(ingredients.astFunctionDef)
+	NodeChanger(IfThis.isCallIdentifier('getTotalBuckets'), Then.replaceWith(
+		Make.Call(Make.Name('max'), [Make.Constant(65536), Make.Mult.join([Make.Constant(4), totalArcCodes])]))
+	).visit(ingredients.astFunctionDef)
 
 	ingredientsModule.appendIngredientsFunction(ingredients)
 

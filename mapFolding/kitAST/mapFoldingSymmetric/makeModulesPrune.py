@@ -19,8 +19,9 @@ from __future__ import annotations
 from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import extractFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
+from humpyToolz import curry as syntacticCurry
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import IfThis, IngredientsModule, removeDocstringModule, renameFunctionDef, renameName, toDisk
+from mapFolding.kitAST import IfThis, makeIngredientsModule, renameArg, renameAttribute, renameFunctionDef, renameName, toDisk
 from mapFolding.kitAST.mapFolding._count import makeTheorem2, makeTheorem2Numba
 from mapFolding.kitAST.paths import getModule
 from mapFolding.kitAST.theSSOT import defaultMapFoldingSymmetric
@@ -89,45 +90,36 @@ def addSymmetryPrune(astModule: ast.Module, identifiers: Default | None = None, 
 	astModuleSource: ast.Module = getModule(名ModuleSource, logicalPathSource, 名PackageSource)
 	renameName(名DataclassFilterSource, 名Dataclass, astModuleSource)
 	renameName(名DataclassInstanceFilterSource, 名DataclassInstance, astModuleSource)
-	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstanceFilterSource))
-			, Grab.argAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(astModuleSource)
-	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(名CountingFilterSource))
-			, Grab.attrAttribute(Then.replaceWith(名Counting))
-		).visit(astModuleSource)
+	renameArg(名DataclassInstanceFilterSource, 名DataclassInstance, astModuleSource)
+	renameAttribute(名CountingFilterSource, 名Counting, astModuleSource)
+	renameFunctionDef(名CallableFindNeighborsSource, 名CallableFindNeighbors, astModuleSource)
+	renameFunctionDef(名CallableNeighborsAreSymmetricSource, 名CallableNeighborsAreSymmetric, astModuleSource)
 
 	astAugAssignCounting: ast.AugAssign = raiseIfNone(NodeTourist(
 		findThis=Be.AugAssign.targetIs(IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 名Counting))
 		, doThat=Then.extractIt
 	).captureLastMatch(raiseIfNone(extractFunctionDef(astModuleSource, 名CallableFilterAsymmetricFoldsSource))))
 
-	findThis = Be.If.bodyIs(Be.at(0, Be.Assign.valueIs(IfThis.isCallIdentifier(名CallableFilterAsymmetricFolds))))
-	astIfLeavesComplete: ast.If = raiseIfNone(NodeTourist(findThis, Then.extractIt).captureLastMatch(astModule))
-	NodeChanger(findThis, Then.replaceWith([
-		Make.Assign([Make.Name(名DataclassInstance, Make.Store())]
-			, value=Make.Call(Make.Name(名CallableFindNeighbors), [Make.Name(名DataclassInstance)]))
-		, Make.If(Make.Call(Make.Name(名CallableNeighborsAreSymmetric), [Make.Name(名DataclassInstance)])
-			, body=[astIfLeavesComplete])
-	])).visit(astModule)
 	NodeChanger(
-		findThis=Be.Assign.valueIs(IfThis.isCallIdentifier(名CallableFilterAsymmetricFolds))
-		, doThat=Then.replaceWith(astAugAssignCounting)
+		findThis=Be.If.bodyIs(Be.at(0, Be.Assign.valueIs(IfThis.isCallIdentifier(名CallableFilterAsymmetricFolds))))
+		, doThat=Grab.andDoAllOf([
+			Grab.bodyAttribute(Grab.index(0, Then.replaceWith(astAugAssignCounting)))
+			, Then.insertThisAbove([])
+			, syntacticCurry(Make.If, Make.Call(Make.Name(名CallableNeighborsAreSymmetric), [Make.Name(名DataclassInstance)]))
+			, Then.insertThisAbove([
+				Make.Assign([Make.Name(名DataclassInstance, Make.Store())]
+					, value=Make.Call(Make.Name(名CallableFindNeighbors), [Make.Name(名DataclassInstance)]))])
+		])
 	).visit(astModule)
 
-	astFunctionDefFindNeighbors: ast.FunctionDef = raiseIfNone(extractFunctionDef(astModuleSource, 名CallableFindNeighborsSource))
-	renameFunctionDef(名CallableFindNeighborsSource, 名CallableFindNeighbors, astFunctionDefFindNeighbors)
-	astFunctionDefNeighborsAreSymmetric: ast.FunctionDef = raiseIfNone(extractFunctionDef(astModuleSource, 名CallableNeighborsAreSymmetricSource))
-	renameFunctionDef(名CallableNeighborsAreSymmetricSource, 名CallableNeighborsAreSymmetric, astFunctionDefNeighborsAreSymmetric)
 	NodeChanger(
 		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableFilterAsymmetricFolds))
-		, doThat=Then.replaceWith([astFunctionDefFindNeighbors, astFunctionDefNeighborsAreSymmetric])
+		, doThat=Then.replaceWith([
+			raiseIfNone(extractFunctionDef(astModuleSource, 名CallableFindNeighbors))
+			, raiseIfNone(extractFunctionDef(astModuleSource, 名CallableNeighborsAreSymmetric))])
 	).visit(astModule)
 
-	removeDocstringModule(astModule)
-	ingredientsModule = IngredientsModule(prologue=astModule)
-	ingredientsModule.imports.extractImports(ingredientsModule.prologue)
-
-	return toDisk(ingredientsModule, identifiers, override, 名Module)
+	return toDisk(makeIngredientsModule(astModule), identifiers, override, 名Module)
 
 def makeModulesFoldsSymmetricPrune() -> None:
 	"""Regenerate the pruning module and its Theorem 2 variants.

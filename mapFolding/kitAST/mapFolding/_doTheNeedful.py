@@ -13,10 +13,9 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Make, NodeTourist, Then
+from astToolkit import Grab, Make, NodeChanger, Then
 from astToolkit.changeDef import inlineFunctionDef
-from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, toDisk
+from mapFolding.kitAST import IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameFunctionDef, toDisk
 from mapFolding.kitAST.theSSOT import default
 from typing import TYPE_CHECKING
 
@@ -69,18 +68,18 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	identifiers = identifiers or default
 	名CallableSource: identifierDotAttribute = override.get('名CallableSource') or identifiers['function']['counting']
 	ingredientsFunction = IngredientsFunction(inlineFunctionDef(名CallableSource, astModule), LedgerOfImports(astModule))
-	ingredientsFunction.astFunctionDef.name = override.get('名Callable') or identifiers['function'].get('initializeState') or 名CallableSource
+	名Callable: str = override.get('名Callable') or identifiers['function'].get('initializeState') or 名CallableSource
+	renameFunctionDef(名CallableSource, 名Callable, ingredientsFunction.astFunctionDef)
 
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	名Counting: identifierDotAttribute = override.get('名Counting') or identifiers['variable']['counting']
 
-	astWhile: ast.While = raiseIfNone(NodeTourist(
+	NodeChanger(
 		findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
-		, doThat=Then.extractIt
-	).captureLastMatch(ingredientsFunction.astFunctionDef))
-	astWhile.test = Make.And.join([
-		Make.Compare(Make.Attribute(Make.Name(名DataclassInstance), 名Counting), [Make.Eq()], [Make.Constant(0)])
-		, astWhile.test])
+		, doThat=Grab.testAttribute(Grab.andDoAllOf([
+			Then.insertThisAbove([Make.Compare(Make.Attribute(Make.Name(名DataclassInstance), 名Counting), [Make.Eq()], [Make.Constant(0)])])
+			, Make.And.join]))
+	).visit(ingredientsFunction.astFunctionDef)
 
 	ingredientsModule = IngredientsModule(ingredientsFunction)
 

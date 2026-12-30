@@ -51,12 +51,13 @@ bits.
 """
 from __future__ import annotations
 
-from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
+from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.filesystem import parseLogicalPath2astModule
+from humpyToolz import compose, curry as syntacticCurry
 from hunterMakesPy import raiseIfNone
 from hunterMakesPy.dataStructures import autoDecodingRLE
 from mapFolding.dataBaskets import StateMapFolding
-from mapFolding.kitAST import IfThis, Settings形
+from mapFolding.kitAST import IfThis, MakeCall, Settings形
 from mapFolding.kitAST.dataclasses import shatterDataclass
 from mapFolding.kitAST.paths import makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMapFolding, lookupMapFoldingEstimates
@@ -66,7 +67,7 @@ from mapFolding.synthesized.initializeState import transitionOnGroupsOfFolds
 from mapFolding.theSSOT import settingsPackage
 from mapFolding.theWidths import 工datatype
 from pathlib import Path, PurePosixPath
-from typing import cast, TYPE_CHECKING
+from typing import TYPE_CHECKING
 import ast
 import dataclasses
 import numpy
@@ -76,9 +77,9 @@ if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
 	from mapFolding.dataBaskets import StateMapFoldingSymmetric
 	from mapFolding.kitAST import IngredientsFunction, IngredientsModule
-	from mapFolding.kitAST.dataclasses import ShatteredDataclass
+	from mapFolding.kitAST.dataclasses import DeReConstructField2ast, ShatteredDataclass
 	from mapFolding.theTypes import Default, DefaultOverride, 形ArrayInteger, 形ArraySelector1D, 形ArrayTotalLeaves3D, 形TotalLeaves
-	from typing import Any, TypeIs, Unpack
+	from typing import Any, Unpack
 
 @dataclasses.dataclass(slots=True)
 class RecipeJobTheorem2:
@@ -366,47 +367,39 @@ def move_argToBody(ingredientsFunction: IngredientsFunction, job: RecipeJobTheor
 	"""
 	ingredientsFunction.imports.update(raiseIfNone(job.shatteredDataclass).imports)
 
-	boxOf_argCuzMyBrainRefusesToThink: list[ast.arg] = ingredientsFunction.astFunctionDef.args.args + ingredientsFunction.astFunctionDef.args.posonlyargs + ingredientsFunction.astFunctionDef.args.kwonlyargs
-	boxOf_arg_arg: list[str] = [ast_arg.arg for ast_arg in boxOf_argCuzMyBrainRefusesToThink]
+	boxOf_arg: list[ast.arg] = []
+	NodeChanger(Be.arg.argIs(raiseIfNone(job.shatteredDataclass).lookupFields.__contains__), boxOf_arg.append).visit(ingredientsFunction.astFunctionDef.args)
 	boxOfName: list[ast.Name] = []
-	NodeTourist(Be.Name, Then.appendTo(boxOfName)).visit(ingredientsFunction.astFunctionDef)
-	boxOfIdentifiers: list[str] = [astName.id for astName in boxOfName]
-	boxOfIdentifiersNotUsed: list[str] = list(set(boxOf_arg_arg) - set(boxOfIdentifiers))
-
-	for ast_arg in boxOf_argCuzMyBrainRefusesToThink:
-		if ast_arg.arg in raiseIfNone(job.shatteredDataclass).lookupFields:
-			if ast_arg.arg in boxOfIdentifiersNotUsed:
-				pass
-			else:
-				field = raiseIfNone(job.shatteredDataclass).lookupFields[ast_arg.arg]
-				match field.constructor:
-					case 'scalar':
-						if job.initializationConstructor:
-							ImaAnnAssign: ast.AnnAssign | ast.Assign = Make.AnnAssign(Make.Name(field.name, Make.Store()), field.astAnnotation,
-								Make.Call(field.astConstructor, [Make.Constant(int(getattr(job.state, field.name)))]))
-						else:
-							ImaAnnAssign = Make.Assign([Make.Name(field.name, Make.Store())], Make.Constant(int(getattr(job.state, field.name))))
-					case 'array':
-						dataAsStrRLE: str = autoDecodingRLE(getattr(job.state, field.name), assumeAddSpaces=True)
-						dataAs_astExpr: ast.expr = cast('ast.Expr', ast.parse(dataAsStrRLE).body[0]).value
-						ImaAnnAssign = Make.Assign([Make.Name(field.name, Make.Store())], Make.Call(field.astConstructor,
-							[dataAs_astExpr], [Make.keyword('dtype', field.astAnnotation)]))
-					case 'tuple':
-						boxOf_exprDOTannotation: list[ast.expr] = []
-						boxOf_exprDOTvalue: list[ast.expr] = []
-						for dimension in getattr(job.state, field.name):
-							boxOf_exprDOTannotation.append(field.astConstructor)
-							boxOf_exprDOTvalue.append(Make.Call(field.astConstructor, [Make.Constant(dimension)]))
-						ImaAnnAssign = Make.AnnAssign(Make.Name(field.name, Make.Store()),
-							Make.Subscript(cast('ast.Subscript', field.astAnnotation).value, Make.Tuple(boxOf_exprDOTannotation)),
-							Make.Tuple(boxOf_exprDOTvalue))
-
-				ingredientsFunction.astFunctionDef.body.insert(0, ImaAnnAssign)
-
-			NodeChanger(IfThis.is_argIdentifier(ast_arg.arg), Then.removeIt).visit(ingredientsFunction.astFunctionDef)
+	NodeTourist(Be.Name, boxOfName.append).visit(ingredientsFunction.astFunctionDef)
+	boxOfStatements: list[ast.stmt] = list(map(syntacticCurry(_make_stmtField, job)
+		, filter(set(map(DOT.id, boxOfName)).__contains__, map(DOT.arg, reversed(boxOf_arg)))))
+	NodeChanger(Be.FunctionDef, Grab.bodyAttribute(boxOfStatements.__add__)).visit(ingredientsFunction.astFunctionDef)
 
 	ast.fix_missing_locations(ingredientsFunction.astFunctionDef)
 	return ingredientsFunction
+
+def _make_stmtField(job: RecipeJobTheorem2, identifier: str) -> ast.Assign | ast.AnnAssign:
+	field: DeReConstructField2ast = raiseIfNone(job.shatteredDataclass).lookupFields[identifier]
+	astName: ast.Name = Make.Name(identifier, Make.Store())
+	callConstructor = MakeCall(field.astConstructor)
+	match field.constructor:
+		case 'scalar':
+			ast_exprValue: ast.expr = Make.Constant(int(getattr(job.state, identifier)))
+			if job.initializationConstructor:
+				ast_stmt: ast.Assign | ast.AnnAssign = Make.AnnAssign(astName, field.astAnnotation, callConstructor(ast_exprValue))
+			else:
+				ast_stmt = Make.Assign([astName], ast_exprValue)
+		case 'array':
+			ast_stmt = Make.Assign([astName], Make.Call(field.astConstructor
+				, [ast.parse(autoDecodingRLE(getattr(job.state, identifier), assumeAddSpaces=True), mode='eval').body]
+				, [Make.keyword('dtype', field.astAnnotation)]))
+		case 'tuple':
+			boxOfCalls: list[ast.expr] = callConstructor.makeCalls(map(Make.Constant, getattr(job.state, identifier)))
+			ast_stmt = Make.AnnAssign(astName
+				, Make.Subscript(raiseIfNone(NodeTourist(Be.Subscript, DOT.value).captureLastMatch(field.astAnnotation))
+					, Make.Tuple([field.astConstructor] * len(boxOfCalls)))
+				, Make.Tuple(boxOfCalls))
+	return ast_stmt
 
 def moveStaticArrays(job: RecipeJobTheorem2, ingredientsFunction: IngredientsFunction, ingredientsModule: IngredientsModule) -> tuple[IngredientsFunction, IngredientsModule]:
 	"""Move static array initialization from a generated function to its module.
@@ -455,11 +448,10 @@ def moveStaticArrays(job: RecipeJobTheorem2, ingredientsFunction: IngredientsFun
 			job, ingredientsFunction, ingredientsModule)
 		```
 	"""
-	for identifier in raiseIfNone(job.shatteredDataclass).boxOfStaticArrays:
-		findThis: Callable[[ast.AST], TypeIs[ast.Assign]] = IfThis.isAssignAndTargets0Is(IfThis.isNameIdentifier(identifier))
-		ingredientsModule.appendEpilogue(
-			statement=raiseIfNone(NodeTourist(findThis, Then.extractIt).captureLastMatch(ingredientsFunction.astFunctionDef)))
-		NodeChanger(findThis, Then.removeIt).visit(ingredientsFunction.astFunctionDef)
+	boxOfAssign: list[ast.Assign] = []
+	NodeChanger(IfThis.isAssignAndTargets0Is(Be.Name.idIs(raiseIfNone(job.shatteredDataclass).boxOfStaticArrays.__contains__))
+		, boxOfAssign.append).visit(ingredientsFunction.astFunctionDef)
+	ingredientsModule.appendEpilogue(statement=boxOfAssign)
 	return ingredientsFunction, ingredientsModule
 
 def replaceStaticScalars(job: RecipeJobTheorem2, ingredientsCount: IngredientsFunction) -> None:
@@ -486,10 +478,9 @@ def replaceStaticScalars(job: RecipeJobTheorem2, ingredientsCount: IngredientsFu
 		replaceStaticScalars(job, ingredientsCount)
 		```
 	"""
-	for identifier in raiseIfNone(job.shatteredDataclass).boxOfStaticScalars:
-		NodeChanger(IfThis.isNameIdentifier(identifier)
-			, Then.replaceWith(Make.Constant(int(getattr(job.state, identifier))))
-		).visit(ingredientsCount.astFunctionDef)
+	NodeChanger(Be.Name.idIs(raiseIfNone(job.shatteredDataclass).boxOfStaticScalars.__contains__)
+		, compose(Make.Constant, int, syntacticCurry(getattr, job.state), DOT.id)
+	).visit(ingredientsCount.astFunctionDef)
 
 #================== Datatypes =======================================================================
 
@@ -567,7 +558,7 @@ def addLauncher(ingredientsModule: IngredientsModule, ingredientsFunction: Ingre
 		addLauncher(ingredientsModule, ingredientsCount, job)
 		```
 	"""
-	identifiers = defaultMapFolding if identifiers is None else identifiers
+	identifiers = identifiers or defaultMapFolding
 	ingredientsModule.imports.addImport_asStr('time')
 	boxOfLauncherBody: list[ast.stmt] = [Make.Assign(
 		[Make.Name('timeStart', Make.Store())]
@@ -580,13 +571,12 @@ def addLauncher(ingredientsModule: IngredientsModule, ingredientsFunction: Ingre
 		NodeChanger(Be.arguments, Grab.argsAttribute(Then.replaceWith([
 			*ingredientsFunction.astFunctionDef.args.args, Make.arg(名ProgressBar, annotation=Make.Name('ProgressBar'))
 		]))).visit(ingredientsFunction.astFunctionDef.args)
-		NodeChanger(
-			findThis=Be.AugAssign.targetIs(IfThis.isNameIdentifier(raiseIfNone(job.shatteredDataclass).countingVariableName.id))
-			, doThat=Then.replaceWith(Make.Expr(Make.Call(
-				Make.Attribute(Make.Name(名ProgressBar), 'update'), [Make.Constant(2)])))
-		).visit(ingredientsFunction.astFunctionDef)
-		NodeChanger(Be.Return, Then.removeIt).visit(ingredientsFunction.astFunctionDef)
-		NodeChanger(Be.FunctionDef, Grab.returnsAttribute(Then.replaceWith(Make.Constant(None)))).visit(ingredientsFunction.astFunctionDef)
+		NodeChanger(Be.FunctionDef, Grab.andDoAllOf([
+			NodeChanger(Be.AugAssign.targetIs(IfThis.isNameIdentifier(raiseIfNone(job.shatteredDataclass).countingVariableName.id))
+				, Then.replaceWith(Make.Expr(Make.Call(Make.Attribute(Make.Name(名ProgressBar), 'update'), [Make.Constant(2)])))).visit
+			, NodeChanger(Be.Return, Then.removeIt).visit
+			, Grab.returnsAttribute(Then.replaceWith(Make.Constant(None)))
+		])).visit(ingredientsFunction.astFunctionDef)
 		boxOfLauncherBody.extend([
 			Make.With([Make.withitem(Make.Call(Make.Name('ProgressBar'), list_keyword=[
 				Make.keyword('total', Make.Constant(job.totalFoldsEstimated // job.totalFoldsMultiplier))
@@ -596,10 +586,10 @@ def addLauncher(ingredientsModule: IngredientsModule, ingredientsFunction: Ingre
 			, Make.Assign([Make.Name('totalFolds', Make.Store())], Make.Mult.join([
 				Make.Attribute(Make.Name(identifierStatusUpdate), 'n'), Make.Constant(job.totalFoldsMultiplier)]))])
 	else:
-		NodeChanger(Be.Return, Then.replaceWith(Make.Return(Make.Name(
-			raiseIfNone(job.shatteredDataclass).countingVariableName.id)))).visit(ingredientsFunction.astFunctionDef)
-		NodeChanger(Be.FunctionDef, Grab.returnsAttribute(Then.replaceWith(
-			raiseIfNone(job.shatteredDataclass).countingVariableAnnotation))).visit(ingredientsFunction.astFunctionDef)
+		NodeChanger(Be.FunctionDef, Grab.andDoAllOf([
+			NodeChanger(Be.Return, Then.replaceWith(Make.Return(Make.Name(raiseIfNone(job.shatteredDataclass).countingVariableName.id)))).visit
+			, Grab.returnsAttribute(Then.replaceWith(raiseIfNone(job.shatteredDataclass).countingVariableAnnotation))
+		])).visit(ingredientsFunction.astFunctionDef)
 		boxOfLauncherBody.append(Make.Assign([Make.Name('totalFolds', Make.Store())]
 			, Make.Mult.join([Make.Call(Make.Name(job.identifierCallable))
 				, Make.Call(raiseIfNone(job.shatteredDataclass).countingVariableAnnotation, [Make.Constant(job.totalFoldsMultiplier)])

@@ -17,14 +17,17 @@ Functions
 from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, Then
+from humpyToolz import complement
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, setDatatypeViaImport
+from mapFolding.kitAST import (
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, MakeCall, setDatatypeViaImport)
 from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形
 from pathlib import Path
-from typing import cast, TYPE_CHECKING
+from typing import TYPE_CHECKING
 import sys
 
 if TYPE_CHECKING:
+	from collections.abc import Callable
 	from mapFolding.theTypes import 形TotalLeaves
 	from pathlib import PurePosixPath
 	import ast
@@ -59,7 +62,7 @@ def makeJob(job: RecipeJobTheorem2) -> PurePosixPath:
 		```
 	"""
 	ingredientsCount: IngredientsFunction = astModuleToIngredientsFunction(raiseIfNone(job.source_astModule), job.identifierCallableSource)
-	ingredientsCount.astFunctionDef.decorator_list = []
+	NodeChanger(Be.FunctionDef, Grab.decorator_listAttribute(Then.replaceWith([]))).visit(ingredientsCount.astFunctionDef)
 
 	replaceStaticScalars(job, ingredientsCount)
 
@@ -117,44 +120,33 @@ def variableCompatibility(ingredientsFunction: IngredientsFunction, job: RecipeJ
 		variableCompatibility(ingredientsCount, job)
 		```
 	"""
+	callInt = MakeCall(Make.Name('int'))
 	for ast_arg in raiseIfNone(job.shatteredDataclass).boxOf_argAnnotated:
-		identifier: str = ast_arg.arg
-		annotation: ast.expr = raiseIfNone(ast_arg.annotation)
+		findThis: Callable[[ast.AST], bool] = IfThis.isNestedNameIdentifier(ast_arg.arg)
+		callAnnotation = MakeCall(raiseIfNone(ast_arg.annotation))
 
-	#-------- `identifier` is target of Augmented Assignment, or --------------
+	#-------- `identifier` is target of Augmented Assignment. -----------------
+		NodeChanger(Be.AugAssign.targetIs(findThis), Grab.valueAttribute(callAnnotation)).visit(ingredientsFunction.astFunctionDef)
+
 	#-------- `identifier` is target of Assignment and value is Constant. -----
-		NodeChanger(
-			IfThis.isAnyOf(
-							Be.AugAssign.targetIs(IfThis.isNestedNameIdentifier(identifier))
-			, IfThis.isAllOf(Be.Assign.targetsIs(Be.at(0, IfThis.isNestedNameIdentifier(identifier)))
-							, Be.Assign.valueIs(Be.Constant))
-			)
-			, doThat=lambda node, annotation=annotation: Grab.valueAttribute(Then.replaceWith(Make.Call(annotation, listParameters=[node.value])))(node)
+		NodeChanger(Be.Assign.targetsIs(Be.at(0, findThis))
+			, NodeChanger(Be.Assign.valueIs(Be.Constant), Grab.valueAttribute(callAnnotation)).visit
 		).visit(ingredientsFunction.astFunctionDef)
 
 	#-------- `identifier` - 1. ----------------------------------------------
-		NodeChanger(Be.BinOp.leftIs(IfThis.isNestedNameIdentifier(identifier))
-			, doThat=lambda node, annotation=annotation: Grab.rightAttribute(Then.replaceWith(Make.Call(annotation, listParameters=[node.right])))(node)
-		).visit(ingredientsFunction.astFunctionDef)
+		NodeChanger(Be.BinOp.leftIs(findThis), Grab.rightAttribute(callAnnotation)).visit(ingredientsFunction.astFunctionDef)
 
 	#-------- `identifier` in Comparison. -------------------------------------
-		NodeChanger(Be.Compare.leftIs(IfThis.isNestedNameIdentifier(identifier))
-			, doThat=lambda node, annotation=annotation: Grab.comparatorsAttribute(lambda at, annotation=annotation: Then.replaceWith([Make.Call(annotation, listParameters=[node.comparators[0]])])(at[0]))(node)
-		).visit(ingredientsFunction.astFunctionDef)
+		NodeChanger(Be.Compare.leftIs(findThis), Grab.comparatorsAttribute(Grab.index(0, callAnnotation))).visit(ingredientsFunction.astFunctionDef)
 
 	#-------- `identifier` has exactly one index value. -----------------------
-		NodeChanger(IfThis.isAllOf(Be.Subscript.valueIs(IfThis.isNestedNameIdentifier(identifier))
-			, lambda node: not Be.Subscript.sliceIs(Be.Tuple)(node))
-			, doThat=lambda node: Grab.sliceAttribute(Then.replaceWith(Make.Call(Make.Name('int'), listParameters=[node.slice])))(node)
+		NodeChanger(IfThis.isAllOf(Be.Subscript.valueIs(findThis), Be.Subscript.sliceIs(complement(Be.Tuple)))
+			, Grab.sliceAttribute(callInt)
 		).visit(ingredientsFunction.astFunctionDef)
 
 	#-------- `identifier` has multiple index values. -------------------------
-		NodeChanger(IfThis.isAllOf(Be.Subscript.valueIs(IfThis.isNestedNameIdentifier(identifier))
-								, Be.Subscript.sliceIs(Be.Tuple))
-			, doThat=lambda node: Grab.sliceAttribute(Grab.eltsAttribute(
-				Then.replaceWith([
-					Make.Call(Make.Name('int'), listParameters=[cast('ast.Tuple', node.slice).elts[index]])
-					for index in range(len(cast('ast.Tuple', node.slice).elts))])))(node)
+		NodeChanger(IfThis.isAllOf(Be.Subscript.valueIs(findThis), Be.Subscript.sliceIs(Be.Tuple))
+			, Grab.sliceAttribute(Grab.eltsAttribute(callInt.makeCalls))
 		).visit(ingredientsFunction.astFunctionDef)
 
 	return ingredientsFunction

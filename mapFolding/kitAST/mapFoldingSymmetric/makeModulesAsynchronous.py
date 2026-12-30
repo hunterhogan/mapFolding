@@ -15,9 +15,9 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
-from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import IfThis, IngredientsModule, LedgerOfImports, removeDocstringModule, toDisk
+from astToolkit import Be, Grab, Make, NodeChanger, Then
+from mapFolding.kitAST import (
+	IfThis, makeIngredientsModule, removeFunctionDef, renameAlias, renameArg, renameAttribute, renameFunctionDef, renameName, toDisk)
 from mapFolding.kitAST.paths import getModule
 from mapFolding.kitAST.theSSOT import defaultMapFoldingSymmetric
 from typing import TYPE_CHECKING
@@ -78,160 +78,66 @@ def addSymmetryCheckAsynchronous(astModule: ast.Module, identifiers: Default | N
 	名CallableFilterAsymmetricFoldsPrivateAnnexSource: str = override.get('名CallableFilterAsymmetricFoldsPrivateAnnexSource') or identifiers['function'].get('filterAsymmetricFoldsPrivateAnnexSource') or f'_{名CallableFilterAsymmetricFoldsAnnexSource}'
 	名Module: str = override.get('名Module') or identifiers['module']['asynchronous']
 
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassSource))
-			, Grab.idAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModule)
-	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(名DataclassSource))
-			, Grab.nameAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModule)
-	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstanceSource))
-			, Grab.argAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(astModule)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassInstanceSource))
-			, Grab.idAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(astModule)
-	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(名CountingSource))
-			, Grab.attrAttribute(Then.replaceWith(名Counting))
-		).visit(astModule)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableFilterAsymmetricFoldsSource))
-			, Grab.nameAttribute(Then.replaceWith(名CallableFilterAsymmetricFolds))
-		).visit(astModule)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名CallableFilterAsymmetricFoldsSource))
-			, Grab.idAttribute(Then.replaceWith(名CallableFilterAsymmetricFolds))
-		).visit(astModule)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableActiveLeafGreaterThan0Source))
-			, Grab.nameAttribute(Then.replaceWith(名CallableActiveLeafGreaterThan0))
-		).visit(astModule)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名CallableActiveLeafGreaterThan0Source))
-			, Grab.idAttribute(Then.replaceWith(名CallableActiveLeafGreaterThan0))
-		).visit(astModule)
-
-	astFunctionDef_count: ast.FunctionDef = raiseIfNone(NodeTourist(
-		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableSource))
-		, doThat=Then.extractIt
-		).captureLastMatch(astModule))
-	astFunctionDef_count.name = 名Callable
+	renameName(名DataclassSource, 名Dataclass, astModule)
+	renameAlias(名DataclassSource, 名Dataclass, astModule)
+	renameArg(名DataclassInstanceSource, 名DataclassInstance, astModule)
+	renameName(名DataclassInstanceSource, 名DataclassInstance, astModule)
+	renameAttribute(名CountingSource, 名Counting, astModule)
+	renameFunctionDef(名CallableFilterAsymmetricFoldsSource, 名CallableFilterAsymmetricFoldsPrivate, astModule)
+	renameName(名CallableFilterAsymmetricFoldsSource, 名CallableFilterAsymmetricFolds, astModule)
+	renameFunctionDef(名CallableActiveLeafGreaterThan0Source, 名CallableActiveLeafGreaterThan0, astModule)
+	renameName(名CallableActiveLeafGreaterThan0Source, 名CallableActiveLeafGreaterThan0, astModule)
+	renameFunctionDef(名CallableSource, 名Callable, astModule)
+	renameName(名CallableSource, 名Callable, astModule)
 
 	exprCallFilterAsymmetricFoldsState: ast.Expr = Make.Expr(Make.Call(
 		Make.Name(名CallableFilterAsymmetricFolds)
 		, listParameters=[Make.Name(名DataclassInstance)]))
-
-	NodeChanger(
-		Be.Assign.valueIs(IfThis.isCallIdentifier(名CallableFilterAsymmetricFolds))
-		, Then.replaceWith(exprCallFilterAsymmetricFoldsState)).visit(astFunctionDef_count)
-
 	assignTotalToCountingIdentifier: ast.Assign = Make.Assign(
 		[Make.Attribute(Make.Name(名DataclassInstance), 名Counting, context=Make.Store())]
 		, value=Make.Call(Make.Name(名CallableGetSymmetricTotalFolds)))
-	NodeChanger(
-		findThis=Be.While.testIs(IfThis.isCallIdentifier(名CallableActiveLeafGreaterThan0))
-		, doThat=Grab.orelseAttribute(Then.replaceWith([assignTotalToCountingIdentifier]))
-	).visit(astFunctionDef_count)
-
-	NodeChanger(
-		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名Callable))
-		, doThat=Then.replaceWith(astFunctionDef_count)
-		).visit(astModule)
-	del astFunctionDef_count
-
-	astFunctionDefDispatcher: ast.FunctionDef = raiseIfNone(NodeTourist(
-		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcherSource))
-		, doThat=Then.extractIt
-		).captureLastMatch(astModule))
+	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名Callable)), Grab.andDoAllOf([
+		NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(名CallableFilterAsymmetricFolds))
+			, Then.replaceWith(exprCallFilterAsymmetricFoldsState)).visit
+		, NodeChanger(Be.While.testIs(IfThis.isCallIdentifier(名CallableActiveLeafGreaterThan0))
+			, Grab.orelseAttribute(Then.replaceWith([assignTotalToCountingIdentifier]))).visit
+	])).visit(astModule)
 
 	exprCallInitializeConcurrencyManager: ast.Expr = Make.Expr(Make.Call(
 		Make.Name(名CallableInitializeConcurrencyManager)
 		, listParameters=[Make.Name(名MaximumWorkers)]))
-	NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(名CallableSource)), Then.insertThisAbove([exprCallInitializeConcurrencyManager])).visit(astFunctionDefDispatcher)
-	astFunctionDefDispatcher.args.args.append(Make.arg(名MaximumWorkers, Make.Name('int')))
-	NodeChanger(
-		findThis=Be.Call.funcIs(Be.Name.idIs(IfThis.isIdentifier(名CallableSource)))
-		, doThat=Grab.funcAttribute(Grab.idAttribute(Then.replaceWith(名Callable)))
-	).visit(astFunctionDefDispatcher)
-	astFunctionDefDispatcher.name = 名CallableDispatcher
-	astFunctionDefDispatcher.body[0] = Make.Expr(Make.Constant(f'Count the symmetric foldings of the map in `{名DataclassInstance}`.\n\n'
-		'\t(AI generated docstring)\n\n'
-		'\tParameters\n\t----------\n'
-		f'\t{名DataclassInstance} : {名Dataclass}\n\t\tAn initialized insertion search.\n'
-		f'\t{名MaximumWorkers} : int\n\t\tMaximum number of concurrent workers that test the groups of foldings for symmetry.\n\n'
-		'\tReturns\n\t-------\n'
-		f'\t{名DataclassInstance} : {名Dataclass}\n\t\tThe same insertion search with `{名Counting}` complete.\n\t'))
-
-	NodeChanger(
-		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher))
-		, doThat=Then.replaceWith(astFunctionDefDispatcher)
-		).visit(astModule)
-	del astFunctionDefDispatcher
-
-	imports = LedgerOfImports(astModule)
-	imports.removeTYPE_CHECKING(astModule)
-	NodeChanger(IfThis.isAllOf(IfThis.isAnyOf(Be.ImportFrom, Be.Import), astModule.body.__contains__), Then.removeIt).visit(astModule)
+	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcherSource)), Grab.andDoAllOf([
+		Grab.nameAttribute(Then.replaceWith(名CallableDispatcher))
+		, NodeChanger(Be.arguments, Grab.argsAttribute(Grab.index(-1, Then.insertThisBelow([Make.arg(名MaximumWorkers, Make.Name('int'))])))).visit
+		, NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(名Callable)), Then.insertThisAbove([exprCallInitializeConcurrencyManager])).visit
+		, Grab.bodyAttribute(Grab.index(0, Then.replaceWith(Make.Expr(Make.Constant(
+			f'Count the symmetric foldings of the map in `{名DataclassInstance}`.\n\n'
+			'\t(AI generated docstring)\n\n'
+			'\tParameters\n\t----------\n'
+			f'\t{名DataclassInstance} : {名Dataclass}\n\t\tAn initialized insertion search.\n'
+			f'\t{名MaximumWorkers} : int\n\t\tMaximum number of concurrent workers that test the groups of foldings for symmetry.\n\n'
+			'\tReturns\n\t-------\n'
+			f'\t{名DataclassInstance} : {名Dataclass}\n\t\tThe same insertion search with `{名Counting}` complete.\n\t')))))
+	])).visit(astModule)
 
 	astModuleAsynchronousAnnex: ast.Module = getModule(名ModuleAsynchronousAnnex, logicalPathAssembly, 名PackageSource)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassAnnexSource))
-			, Grab.idAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(名DataclassAnnexSource))
-			, Grab.nameAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstanceAnnexSource))
-			, Grab.argAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassInstanceAnnexSource))
-			, Grab.idAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(名CountingAnnexSource))
-			, Grab.attrAttribute(Then.replaceWith(名Counting))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名MaximumWorkersAnnexSource))
-			, Grab.argAttribute(Then.replaceWith(名MaximumWorkers))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名MaximumWorkersAnnexSource))
-			, Grab.idAttribute(Then.replaceWith(名MaximumWorkers))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableInitializeConcurrencyManagerAnnexSource))
-			, Grab.nameAttribute(Then.replaceWith(名CallableInitializeConcurrencyManager))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名CallableInitializeConcurrencyManagerAnnexSource))
-			, Grab.idAttribute(Then.replaceWith(名CallableInitializeConcurrencyManager))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableGetSymmetricTotalFoldsAnnexSource))
-			, Grab.nameAttribute(Then.replaceWith(名CallableGetSymmetricTotalFolds))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名CallableGetSymmetricTotalFoldsAnnexSource))
-			, Grab.idAttribute(Then.replaceWith(名CallableGetSymmetricTotalFolds))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableFilterAsymmetricFoldsAnnexSource))
-			, Grab.nameAttribute(Then.replaceWith(名CallableFilterAsymmetricFolds))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名CallableFilterAsymmetricFoldsAnnexSource))
-			, Grab.idAttribute(Then.replaceWith(名CallableFilterAsymmetricFolds))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableFilterAsymmetricFoldsPrivateAnnexSource))
-			, Grab.nameAttribute(Then.replaceWith(名CallableFilterAsymmetricFoldsPrivate))
-		).visit(astModuleAsynchronousAnnex)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名CallableFilterAsymmetricFoldsPrivateAnnexSource))
-			, Grab.idAttribute(Then.replaceWith(名CallableFilterAsymmetricFoldsPrivate))
-		).visit(astModuleAsynchronousAnnex)
-	imports.walkThis(astModuleAsynchronousAnnex)
-	imports.removeTYPE_CHECKING(astModuleAsynchronousAnnex)
-	NodeChanger(IfThis.isAllOf(IfThis.isAnyOf(Be.ImportFrom, Be.Import), astModuleAsynchronousAnnex.body.__contains__), Then.removeIt).visit(astModuleAsynchronousAnnex)
+	removeFunctionDef(名CallableFilterAsymmetricFoldsPrivateAnnexSource, astModuleAsynchronousAnnex)
+	renameName(名DataclassAnnexSource, 名Dataclass, astModuleAsynchronousAnnex)
+	renameAlias(名DataclassAnnexSource, 名Dataclass, astModuleAsynchronousAnnex)
+	renameArg(名DataclassInstanceAnnexSource, 名DataclassInstance, astModuleAsynchronousAnnex)
+	renameName(名DataclassInstanceAnnexSource, 名DataclassInstance, astModuleAsynchronousAnnex)
+	renameAttribute(名CountingAnnexSource, 名Counting, astModuleAsynchronousAnnex)
+	renameArg(名MaximumWorkersAnnexSource, 名MaximumWorkers, astModuleAsynchronousAnnex)
+	renameName(名MaximumWorkersAnnexSource, 名MaximumWorkers, astModuleAsynchronousAnnex)
+	renameFunctionDef(名CallableInitializeConcurrencyManagerAnnexSource, 名CallableInitializeConcurrencyManager, astModuleAsynchronousAnnex)
+	renameName(名CallableInitializeConcurrencyManagerAnnexSource, 名CallableInitializeConcurrencyManager, astModuleAsynchronousAnnex)
+	renameFunctionDef(名CallableGetSymmetricTotalFoldsAnnexSource, 名CallableGetSymmetricTotalFolds, astModuleAsynchronousAnnex)
+	renameName(名CallableGetSymmetricTotalFoldsAnnexSource, 名CallableGetSymmetricTotalFolds, astModuleAsynchronousAnnex)
+	renameFunctionDef(名CallableFilterAsymmetricFoldsAnnexSource, 名CallableFilterAsymmetricFolds, astModuleAsynchronousAnnex)
+	renameName(名CallableFilterAsymmetricFoldsAnnexSource, 名CallableFilterAsymmetricFolds, astModuleAsynchronousAnnex)
+	renameName(名CallableFilterAsymmetricFoldsPrivateAnnexSource, 名CallableFilterAsymmetricFoldsPrivate, astModuleAsynchronousAnnex)
 
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableFilterAsymmetricFolds))
-			, Grab.nameAttribute(Then.replaceWith(名CallableFilterAsymmetricFoldsPrivate))
-		).visit(astModule)
-
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableFilterAsymmetricFoldsPrivate))
-			, Then.removeIt
-		).visit(astModuleAsynchronousAnnex)
-
-	removeDocstringModule(astModuleAsynchronousAnnex)
-	removeDocstringModule(astModule)
-	ingredientsModule = IngredientsModule(imports=imports)
-	ingredientsModule.appendPrologue(astModuleAsynchronousAnnex)
-	ingredientsModule.appendPrologue(astModule)
-
-	return toDisk(ingredientsModule, identifiers, override, 名Module)
+	return toDisk(makeIngredientsModule(astModuleAsynchronousAnnex, astModule), identifiers, override, 名Module)
 
 def makeModulesFoldsSymmetricAsynchronous() -> PurePath:
 	"""Regenerate the configured asynchronous symmetric counting module.

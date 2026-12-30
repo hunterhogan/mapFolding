@@ -15,11 +15,11 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then
-from astToolkit.changeDef import extractFunctionDef
+from astToolkit import Be, Grab, Make, NodeChanger, Then
 from astToolkit.filesystem import parsePathFilename2astModule
-from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import IfThis, IngredientsModule, LedgerOfImports, removeDocstringModule, toDisk
+from mapFolding.kitAST import (
+	astModuleToIngredientsFunction, IfThis, makeIngredientsModule, renameAlias, renameArg, renameAttribute, renameFunctionDef, renameName,
+	toDisk)
 from mapFolding.kitAST.mapFolding._count import makeTheorem2, makeTheorem2Numba
 from mapFolding.kitAST.mapFolding._doTheNeedful import makeInitializeState
 from mapFolding.kitAST.numba.kitNumba import make_jit_module
@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
+	from mapFolding.kitAST import IngredientsModule
 	from mapFolding.theTypes import Default, DefaultOverride
 	from pathlib import PurePath
 	from typing import Unpack
@@ -89,84 +90,40 @@ def addSymmetryCheck(astModule: ast.Module, identifiers: Default | None = None, 
 	名ModuleSource: str = override.get('名ModuleSource') or identifiers['module']['algorithmSource']
 	名Module: str = override.get('名Module') or identifiers['module']['algorithm']
 
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassSource))
-			, Grab.idAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModule)
-
-	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(名DataclassSource))
-			, Grab.nameAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModule)
-
-	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(名DataclassInstanceSource))
-			, Grab.argAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(astModule)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassInstanceSource))
-			, Grab.idAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(astModule)
-
-	FunctionDef_count: ast.FunctionDef = raiseIfNone(NodeTourist(
-		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableSource))
-		, doThat=Then.extractIt
-		).captureLastMatch(astModule))
-	FunctionDef_count.name = 名Callable
-	NodeChanger(
-		findThis=Be.Call.funcIs(Be.Name.idIs(IfThis.isIdentifier(名CallableSource)))
-		, doThat=Grab.funcAttribute(Grab.idAttribute(Then.replaceWith(名Callable)))
-	).visit(astModule)
-	NodeChanger(
-		findThis=Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcherSource))
-		, doThat=Grab.nameAttribute(Then.replaceWith(名CallableDispatcher))
-	).visit(astModule)
-	NodeChanger(
-		findThis=Be.Name.idIs(IfThis.isIdentifier(名CallableDispatcherSource))
-		, doThat=Grab.idAttribute(Then.replaceWith(名CallableDispatcher))
-	).visit(astModule)
+	renameName(名DataclassSource, 名Dataclass, astModule)
+	renameAlias(名DataclassSource, 名Dataclass, astModule)
+	renameArg(名DataclassInstanceSource, 名DataclassInstance, astModule)
+	renameName(名DataclassInstanceSource, 名DataclassInstance, astModule)
+	renameFunctionDef(名CallableSource, 名Callable, astModule)
+	renameName(名CallableSource, 名Callable, astModule)
+	renameFunctionDef(名CallableDispatcherSource, 名CallableDispatcher, astModule)
+	renameName(名CallableDispatcherSource, 名CallableDispatcher, astModule)
 
 	adjustTotalFolds: ast.Assign = Make.Assign(
 		[Make.Attribute(Make.Name(名DataclassInstance), 名Counting, context=Make.Store())]
 		, value=Make.FloorDiv.join([
 			Make.Add.join([Make.Attribute(Make.Name(名DataclassInstance), 名Counting), Make.Constant(1)])
 			, Make.Constant(2)]))
-
-	NodeChanger(Be.Return, Then.insertThisAbove([adjustTotalFolds])).visit(FunctionDef_count)
-
 	foldsSymmetricIncrementCount: ast.Assign = Make.Assign(
 		[Make.Name(名DataclassInstance, Make.Store())]
 		, value=Make.Call(Make.Name(名CallableFilterAsymmetricFolds), [Make.Name(名DataclassInstance)]))
-	NodeChanger(
-		findThis=Be.AugAssign.targetIs(IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 名CountingSource))
-		, doThat=Then.replaceWith(foldsSymmetricIncrementCount)
-		).visit(FunctionDef_count)
-
-	imports = LedgerOfImports(astModule)
-	imports.removeTYPE_CHECKING(astModule)
-	NodeChanger(IfThis.isAllOf(IfThis.isAnyOf(Be.ImportFrom, Be.Import), astModule.body.__contains__), Then.removeIt).visit(astModule)
-	imports.addImport_asStr('numpy')
+	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名Callable)), Grab.andDoAllOf([
+		NodeChanger(Be.Return, Then.insertThisAbove([adjustTotalFolds])).visit
+		, NodeChanger(Be.AugAssign.targetIs(IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 名CountingSource))
+			, Then.replaceWith(foldsSymmetricIncrementCount)).visit
+	])).visit(astModule)
 
 	astModuleFilterSource: ast.Module = getModule(名ModuleSource, logicalPathSource, 名PackageSource)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassFilterSource))
-			, Grab.idAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModuleFilterSource)
-	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(名DataclassFilterSource))
-			, Grab.nameAttribute(Then.replaceWith(名Dataclass))
-		).visit(astModuleFilterSource)
-	imports.walkThis(astModuleFilterSource)
-	FunctionDef_filterAsymmetricFolds: ast.FunctionDef = raiseIfNone(extractFunctionDef(
-		astModuleFilterSource
-		, 名CallableFilterAsymmetricFoldsSource))
-	FunctionDef_filterAsymmetricFolds.name = 名CallableFilterAsymmetricFolds
-	FunctionDef_filterAsymmetricFolds.args.args[0].arg = 名DataclassInstance
-	FunctionDef_filterAsymmetricFolds.args.args[0].annotation = Make.Name(名Dataclass)
-	FunctionDef_filterAsymmetricFolds.returns = Make.Name(名Dataclass)
-	NodeChanger(Be.Name.idIs(IfThis.isIdentifier(名DataclassInstanceFilterSource))
-			, Grab.idAttribute(Then.replaceWith(名DataclassInstance))
-		).visit(FunctionDef_filterAsymmetricFolds)
-	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(名CountingFilterSource))
-			, Grab.attrAttribute(Then.replaceWith(名Counting))
-		).visit(FunctionDef_filterAsymmetricFolds)
-	ingredientsModule = IngredientsModule(imports=imports, prologue=Make.Module([FunctionDef_filterAsymmetricFolds]))
-	removeDocstringModule(astModule)
-	ingredientsModule.appendPrologue(astModule)
+	renameName(名DataclassFilterSource, 名Dataclass, astModuleFilterSource)
+	renameAlias(名DataclassFilterSource, 名Dataclass, astModuleFilterSource)
+	renameArg(名DataclassInstanceFilterSource, 名DataclassInstance, astModuleFilterSource)
+	renameName(名DataclassInstanceFilterSource, 名DataclassInstance, astModuleFilterSource)
+	renameAttribute(名CountingFilterSource, 名Counting, astModuleFilterSource)
+	renameFunctionDef(名CallableFilterAsymmetricFoldsSource, 名CallableFilterAsymmetricFolds, astModuleFilterSource)
+
+	ingredientsModule: IngredientsModule = makeIngredientsModule(astModule)
+	ingredientsModule.appendIngredientsFunction(astModuleToIngredientsFunction(astModuleFilterSource, 名CallableFilterAsymmetricFolds))
+	ingredientsModule.imports.addImport_asStr('numpy')
 
 	return toDisk(ingredientsModule, identifiers, override, 名Module)
 
