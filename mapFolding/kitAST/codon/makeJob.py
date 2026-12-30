@@ -18,8 +18,7 @@ from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, Then
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, setDatatypeViaImport)
+from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, setDatatypeViaImport
 from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形
 from pathlib import Path
 from typing import cast, TYPE_CHECKING

@@ -32,7 +32,8 @@ from __future__ import annotations
 from mapFolding.beDRY import getTotalLeaves
 from mapFolding.dataStructures import makeConnectionGraph, makeDataContainer
 from mapFolding.theTypes import (
-	形ArcCode, 形ArrayMaximumGaps1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形BoundaryValues, 形MaximumGaps, 形Meanders, 形TotalFolds, 形TotalLeaves)
+	形ArcCode, 形ArrayMaximumGaps1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形BoundaryValues, 形MaximumGaps, 形Meanders, 形TotalFolds,
+	形TotalLeaves)
 from mapFolding.theWidths import 工datatype
 from typing import get_args, override, TYPE_CHECKING
 import dataclasses
