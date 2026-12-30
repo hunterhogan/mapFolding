@@ -233,9 +233,9 @@ def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 
 	(AI generated docstring)
 
-	You can use this function to choose an initial output-buffer length from the number of input
-	records and the transfer boundary. For more than 65,536 input records, the estimate can be smaller
-	than the required allocation; callers that write additional records must allow the buffer to grow.
+	You can use this function to choose an output-buffer length from the number of input records and
+	the transfer boundary. The estimate is never smaller than the number of records that the transfer
+	makes, so the buffer does not need to grow.
 
 	Parameters
 	----------
@@ -247,14 +247,13 @@ def getTotalBuckets(state: StateMeanders, totalArcCodes: int = 0) -> int:
 	Returns
 	-------
 	totalBuckets : int
-		The exact or estimated number of non-unique `arcCode` rows to allocate.
+		The number of rows to allocate, which is enough for every non-unique `arcCode`.
 
 	Records of One Transfer
 	-----------------------
 	Each `arcCode` has at most four moves: a new arch, `bitsAlfa`, `bitsZulu`, and a join. Therefore, four
-	records for each `arcCode` are always enough. A large dictionary needs fewer, about 3.55, and the
-	difference is a lot of memory. A small or intentionally incomplete dictionary can need more than 3.55,
-	but the difference is little memory, so it receives all four.
+	records for each `arcCode` are always enough. Every dictionary receives four rows for each `arcCode`,
+	unless the limit in the next section is smaller.
 
 	Largest Allocation
 	------------------
