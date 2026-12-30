@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 	, CartesianProduct(('A001418',), (4,), boxOfFlowsNumba)
 	, CartesianProduct(('A195646',), (2,), boxOfFlowsNumba)
 	, CartesianProduct(('A001418',), (1, 2, 3, 5), ('pNxN',))
-	, CartesianProduct(('A000136',), (2, 3, 12), (boxOfFlowsPython := ('daoOfMapFolding', 'theorem2', 'theorem2Trimmed')))
+	, CartesianProduct(('A000136',), (2, 3, 12), (boxOfFlowsPython := ('daoOfMapFolding', 'theorem2')))
 	, CartesianProduct(('A001415',), (2, 3, 6), boxOfFlowsPython)
 	, CartesianProduct(('A001416',), (2, 4), boxOfFlowsPython)
 	, CartesianProduct(('A001417',), (3,), boxOfFlowsPython)
@@ -82,7 +82,7 @@ def test_countFoldsError(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit, 
 	CartesianProduct(('A007822',), (2, 7), ('algorithmNumba', 'pruneTheorem2Numba', 'theorem2Numba'))
 	, CartesianProduct(('A007822',), (14,), ('pruneTheorem2Numba',))
 	, CartesianProduct(('A007822',), (1,), ('algorithm', 'prune'))
-	, CartesianProduct(('A007822',), (2, 5), ('algorithm', 'prune', 'pruneTheorem2', 'pruneTheorem2Trimmed', 'theorem2', 'theorem2Trimmed'))
+	, CartesianProduct(('A007822',), (2, 5), ('algorithm', 'prune', 'pruneTheorem2', 'theorem2'))
 	, CartesianProduct(('A007822',), (1, 2, 5, 17), ('matrixAxisStrip', 'matrixAxisStripOrbit'))
 	, CartesianProduct(('A007822',), (1, 2, 5, 17), ('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'))
 )))
@@ -91,7 +91,7 @@ def test_countFoldsSymmetric(oeisID: OEISid, n: int, flow: LiteralString, expect
 	assertEqualTo(countFoldsSymmetric(mapShape, flow), expected, countFoldsSymmetric.__name__, mapShape, flow)
 
 markParametrizeFlowsRestricted: pytest.MarkDecorator = pytest.mark.parametrize('flow', ('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'
-	, 'matrixAxisStrip', 'matrixAxisStripOrbit', 'pruneTheorem2', 'pruneTheorem2Numba', 'pruneTheorem2Trimmed', 'theorem2', 'theorem2Numba', 'theorem2Trimmed'))
+	, 'matrixAxisStrip', 'matrixAxisStripOrbit', 'pruneTheorem2', 'pruneTheorem2Numba', 'theorem2', 'theorem2Numba'))
 
 @pytest.mark.filterwarnings('ignore::numba.core.errors.NumbaPendingDeprecationWarning')
 @markParametrizeFlowsRestricted

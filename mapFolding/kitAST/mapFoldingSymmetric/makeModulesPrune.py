@@ -21,7 +21,7 @@ from astToolkit.changeDef import extractFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import IfThis, IngredientsModule, removeDocstringModule, renameFunctionDef, renameName, toDisk
-from mapFolding.kitAST.mapFolding._count import makeTheorem2, makeTheorem2Numba, trimTheorem2
+from mapFolding.kitAST.mapFolding._count import makeTheorem2, makeTheorem2Numba
 from mapFolding.kitAST.paths import getModule
 from mapFolding.kitAST.theSSOT import defaultMapFoldingSymmetric
 from typing import TYPE_CHECKING
@@ -143,9 +143,6 @@ def makeModulesFoldsSymmetricPrune() -> None:
 
 	pathFilename = makeTheorem2(parsePathFilename2astModule(pathFilename), defaultMapFoldingSymmetric
 		, 名Module=defaultMapFoldingSymmetric['module']['pruneTheorem2'])
-
-	pathFilename = trimTheorem2(parsePathFilename2astModule(pathFilename), defaultMapFoldingSymmetric
-		, 名Module=defaultMapFoldingSymmetric['module']['pruneTheorem2Trimmed'])
 
 	makeTheorem2Numba(parsePathFilename2astModule(pathFilename), defaultMapFoldingSymmetric
 		, 名Module=defaultMapFoldingSymmetric['module']['pruneTheorem2Numba'])

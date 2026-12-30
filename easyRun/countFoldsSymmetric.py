@@ -18,13 +18,11 @@ if __name__ == '__main__':
 	CPUlimit: ConcurrencyLimit = None
 	flow = 'asynchronous'
 	flow = 'theorem2'
-	flow = 'theorem2Trimmed'
 	flow = 'algorithm'
 	flow = 'algorithmNumba'
 	flow = 'theorem2Numba'
 	flow = 'prune'
 	flow = 'pruneTheorem2'
-	flow = 'pruneTheorem2Trimmed'
 	flow = 'pruneTheorem2Numba'
 
 	printEasyRunHeader(oeisID, flow)
