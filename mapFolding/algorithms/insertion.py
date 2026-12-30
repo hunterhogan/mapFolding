@@ -256,7 +256,7 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		mapDiagrams: Callable[[Callable[[Folding], tuple[Folding, ...]], Iterable[Folding]], Iterable[tuple[Folding, ...]]] = map
 		if 1 < workersMaximum:
 			concurrencyManager: ProcessPoolExecutor = resourceManager.enter_context(ProcessPoolExecutor(workersMaximum))
-			# TODO It is highly unlikely that chunksize or buffersize are appropriate here. Don't micromanage.
+			# With the default `chunksize`, the pool is slower than one process; without `buffersize`, `map` holds every pending diagram in memory.
 			mapDiagrams = partial(concurrencyManager.map, chunksize=2**10, buffersize=2 * workersMaximum)
 		while leaf < totalLeaves:
 			diagrams = chain.from_iterable(mapDiagrams(partial(_makeDescendants, mapShape=mapShape), diagrams))
