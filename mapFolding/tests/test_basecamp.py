@@ -174,13 +174,13 @@ def test_getTotalBuckets(totalArcCodes: int, totalRecords: int) -> None:
 	, pytest.param(7, 5, 20, id='boundary7-small')
 	, pytest.param(14, 11543292, 25134208, id='boundary14-semi-n38-prune')
 	, pytest.param(40, 65536, 262144, id='boundary40-small')
-	, pytest.param(40, 65537, 232657, id='boundary40-large')
-	, pytest.param(40, 1000000, 3550000, id='boundary40-larger')
+	, pytest.param(40, 65537, 262148, id='boundary40-large')
+	, pytest.param(40, 1000000, 4000000, id='boundary40-larger')
 ))
 def test_getTotalBucketsMaximum(boundary: int, totalArcCodes: int, expected: int) -> None:
 	"""A401694 counts the moves from every arch code that the boundary allows, so no allocation is larger.
 
-	Memory limits the largest counts, so more than 65,536 arch codes receive 3.55 rows for each code instead of 4.
+	Each arch code has at most four moves, so below that limit, every number of arch codes receives four rows for each code.
 
 	(AI generated docstring)
 	"""
