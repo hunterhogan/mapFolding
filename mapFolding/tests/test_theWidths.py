@@ -9,7 +9,8 @@ from mapFolding.dataBaskets import StateMapFolding, StateMeanders
 from mapFolding.kitAST.RecipeJob import 工boxOfSettings形
 from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.states import StateMapFoldingOffsets
-from mapFolding.theWidths import 工ceilingArcCode, 工ceilingArrayArcCode, 工ceilingMaximumGaps, 工ceilingMeanders, 工ceilingTotalLeaves, 工datatype
+from mapFolding.theWidths import (
+	工ceilingArcCode, 工ceilingArrayArcCode, 工ceilingMaximumGaps, 工ceilingMeanders, 工ceilingTotalLeaves, 工datatype)
 from math import comb as nCr
 from operator import attrgetter
 from typing import TYPE_CHECKING

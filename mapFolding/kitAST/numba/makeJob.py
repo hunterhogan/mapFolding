@@ -17,7 +17,8 @@ from astToolkit import Be, DOT, NodeTourist, Then
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsModule, setDatatypeViaImport
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba, ParametersNumba, parametersNumbaDefault
-from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, moveStaticArrays, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形
+from mapFolding.kitAST.RecipeJob import (
+	addLauncher, fromMapShape, move_argToBody, moveStaticArrays, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形)
 from mapFolding.kitAST.theSSOT import defaultMapFolding
 from operator import attrgetter, itemgetter
 from typing import TYPE_CHECKING
