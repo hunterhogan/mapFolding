@@ -15,8 +15,6 @@ linux
 	Prepare source, compile Linux jobs, and strip binaries.
 paths
 	Resolve source module identifiers and output filenames.
-prefab
-	Apply common syntax edits and write generated modules.
 RecipeJob
 	Configure and specialize counting jobs.
 theSSOT
@@ -39,10 +37,44 @@ oeis
 
 Exports
 -------
+astModuleToIngredientsFunction
+	Extract a function definition and the imports of its module.
 IfThis
 	Build comparison and control-flow predicates.
+IngredientsFunction
+	Hold a function definition and its imports.
+IngredientsModule
+	Assemble and write the sections of a generated module.
+LedgerOfImports
+	Collect and consolidate the imports of generated source.
+MakeCall
+	Build calls that pass one expression to the same callable.
+makeIngredientsModule
+	Assemble the statements of source modules into one `IngredientsModule`.
+removeDocstringModule
+	Remove the docstring of a module.
+removeDocstrings
+	Remove every bare string statement, including docstrings, from a syntax tree.
+removeFunctionDef
+	Remove a matching function definition.
+renameAlias
+	Rename an imported name in import statements.
+renameArg
+	Rename a parameter in function signatures.
+renameAttribute
+	Rename an attribute in attribute accesses.
+renameFunctionDef
+	Rename a matching function definition.
+renameName
+	Rename matching name nodes.
+resolvePathFilenameModule
+	Resolve the filename of a generated module.
+setDatatypeViaImport
+	Replace datatype import aliases in generated containers.
 Settings形
 	Configure datatype import substitutions.
+toDisk
+	Write a generated module to the resolved filename.
 """
 
 # isort: split

@@ -17,8 +17,6 @@ Functions
 		Write a counting module restricted to the initial fold-group search.
 	makeTheorem2Numba
 		Write a Numba counting module from a Theorem 2 source variant.
-	trimTheorem2
-		Write a Theorem 2 variant with unconstrained-dimension branches removed.
 """
 from __future__ import annotations
 
@@ -122,6 +120,11 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	The function inlines counting, changes the active-leaf loop threshold to four, doubles
 	the count after that loop, and adjusts matching control flow. A configured dispatcher
 	calls a generated state initializer before counting.
+
+	The function also removes the statements for a leaf that no dimension constrains, which are
+	the `if` statement that tests `not dimensionsUnconstrained`. Leaf 1 is the only such leaf, and
+	the loop of the variant runs only while the active leaf is greater than four, so the variant
+	never needs those statements.
 
 	Source Pattern
 	--------------

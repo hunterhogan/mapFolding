@@ -78,8 +78,6 @@ class ShatteredDataclass:
 		Name nodes for each dataclass field used as function parameters.
 	boxOfUnpack : list[ast.AnnAssign]
 		Annotated assignment statements to extract individual fields from dataclass instances.
-	map_stateDOTfield2Name : dict[ast.AST, ast.Name]
-		Attribute-access nodes mapped to replacement field-name nodes.
 	repack : ast.Assign
 		AST assignment statement that reconstructs the original dataclass instance from individual
 		fields.
@@ -358,7 +356,7 @@ def shatterDataclass(logicalPathDataclass: identifierDotAttribute, identifierDat
 	The module `mapFolding.kitAST.mapFolding._count` uses this call.
 
 		```python
-		shatterDataclass(logicalPathDataclass, identifierDataclass, identifierDataclassInstance)
+		shatterDataclass(logicalPathDataclass, 名Dataclass, 名DataclassInstance)
 		```
 	"""
 	Official_fieldOrder: list[str] = []
@@ -412,8 +410,8 @@ def removeDataclass(ingredients: IngredientsFunction, shatteredDataclass: Shatte
 
 	You can use this function to change `ingredients` into a function receiving each field from
 	`shatteredDataclass`. The function replaces the complete argument specification and every
-	return statement, then rewrites instance attribute access as field names.
-	The function updates `ingredients` and returns the original container.
+	return statement, then rewrites each access to a field of the dataclass instance as the field
+	name. The function updates `ingredients` and returns the original container.
 
 	Return Replacement
 	------------------
@@ -424,7 +422,7 @@ def removeDataclass(ingredients: IngredientsFunction, shatteredDataclass: Shatte
 	ingredients : IngredientsFunction
 		Function container to transform in place.
 	shatteredDataclass : ShatteredDataclass
-		Ordered field parameters, return annotation, and attribute replacement mapping.
+		Ordered field parameters, return annotation, and field identifiers.
 
 	Returns
 	-------
@@ -483,7 +481,7 @@ def toFieldsToCallToDataclass(ingredients: IngredientsFunction, identifierCallee
 	The module `mapFolding.kitAST.mapFolding._count` uses this call.
 
 		```python
-		toFieldsToCallToDataclass(unRepackDataclass, 名CallableTarget, shatteredDataclassParallel)
+		toFieldsToCallToDataclass(unRepackDataclass, 名Callable, shatteredDataclass)
 		```
 	"""
 	AssignAndCall: ast.Assign = Make.Assign([shatteredDataclass.fragments4AssignmentOrParameters], value=Make.Call(Make.Name(identifierCallee), shatteredDataclass.boxOfName4Parameters))

@@ -93,7 +93,7 @@ def countFolds(mapShape: Sequence[int]
 		- `int <= -1`: The number of available processors to *not* use.
 		- If the value of `CPUlimit` is a `float` greater than 1 or less than -1, `countFolds`
 		truncates the value to an `int` with the same sign as the `float`.
-	flow : Literal['daoOfMapFolding', 'numba', 'theorem2', 'theorem2Numba', 'theorem2Trimmed'] | LiteralString | None = None
+	flow : Literal['pNxN', 'daoOfMapFolding', 'daoOfMapFoldingNumba', 'numba', 'theorem2', 'theorem2Numba'] | LiteralString | None = None
 		My stupid way of selecting the version of the algorithm to use in the computation. There are
 		certainly better ways to do this, but I have not yet solved this issue.
 	suffix : str = ".totalFolds"
@@ -248,12 +248,10 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 		- `'asynchronous'`: `'algorithm'`, with the symmetry tests in concurrent workers.
 		- `'prune'`: test each inserted leaf, and discard a folding as soon as it is asymmetric.
 			`mapFolding.algorithms.foldsSymmetric` explains why no symmetric folding is lost.
-		- `'theorem2'`, `'theorem2Trimmed'`, `'theorem2Numba'`: count one of the two groups of
-			Theorem 2. `'theorem2Trimmed'` removes the statements for a leaf that no dimension
-			constrains, and `'theorem2Numba'` compiles the result with Numba.
-		- `'pruneTheorem2'`, `'pruneTheorem2Trimmed'`, `'pruneTheorem2Numba'`: the same three
-			variants of `'prune'`. `'pruneTheorem2Numba'` is the fastest flow that makes foldings one
-			at a time.
+		- `'theorem2'`: count one of the two groups of Theorem 2.
+		- `'theorem2Numba'`: `'theorem2'`, compiled with Numba.
+		- `'pruneTheorem2'`, `'pruneTheorem2Numba'`: the same two variants of `'prune'`.
+			`'pruneTheorem2Numba'` is the fastest flow that makes foldings one at a time.
 		- `'matrixAxisStrip'`, `'matrixAxisPileDeadEnd'`: count the halves of symmetric meanders
 			with a transfer matrix. The strip flow cuts each meander across the strip, and the pile
 			flow cuts along the road. `mapFolding.algorithms.matrixAxis` explains the cuts.

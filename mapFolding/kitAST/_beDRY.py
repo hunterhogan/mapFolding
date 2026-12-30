@@ -2,16 +2,31 @@
 
 (AI generated docstring)
 
-You can use this module to remove or rename function definitions, rename matching name nodes,
-and resolve output settings before writing source containers from `astToolkit`.
+You can use this module to wrap expressions in calls, assemble a generated module from source
+modules, remove docstrings and function definitions, rename identifiers in syntax trees, configure
+datatype imports, and resolve output settings before writing source containers from `astToolkit`.
 
 Contents
 --------
+Classes
+	MakeCall
+		Build calls that pass one expression to the same callable.
+
 Functions
+	makeIngredientsModule
+		Assemble the statements of source modules into one `IngredientsModule`.
 	removeDocstringModule
 		Remove the module docstring from `astModule`.
+	removeDocstrings
+		Remove every bare string statement, including docstrings, from `node`.
 	removeFunctionDef
 		Remove a function definition from `node` when the function name matches `identifier`.
+	renameAlias
+		Rename an imported name in the import statements of `node`.
+	renameArg
+		Rename a parameter in the function signatures of `node`.
+	renameAttribute
+		Rename an attribute in the attribute accesses of `node`.
 	renameFunctionDef
 		Rename a function definition in `node` when the function name matches `identifier`.
 	renameName
@@ -44,15 +59,110 @@ if TYPE_CHECKING:
 
 @dataclasses.dataclass
 class MakeCall:
+	"""Build calls that pass one expression to the same callable.
+
+	(AI generated docstring)
+
+	You can use this class to wrap one expression or many expressions in a call to the same
+	callable, such as `int`. Each new `ast.Call` has one expression as its only argument. Every
+	`ast.Call` holds the same `func` node, so a change to that node changes every call.
+
+	Attributes
+	----------
+	func : ast.expr
+		Expression that names the callable in each call.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.codon.makeJob`, the generated job converts values with calls to `int`.
+
+		```python
+		callInt = MakeCall(Make.Name('int'))
+		```
+	"""
+
 	func: ast.expr
 
 	def __call__(self, ast_expr: ast.expr) -> ast.Call:
+		"""Wrap `ast_expr` in a call to `func`.
+
+		(AI generated docstring)
+
+		You can call the object itself to wrap one expression.
+
+		Parameters
+		----------
+		ast_expr : ast.expr
+			Argument of the new call.
+
+		Returns
+		-------
+		ast_call : ast.Call
+			Call to `func` with `ast_expr` as the only argument.
+		"""
 		return Make.Call(self.func, [ast_expr])
 
 	def makeCalls(self, boxOf_expr: Iterable[ast.expr]) -> list[ast.expr]:
+		"""Wrap each expression in `boxOf_expr` in its own call to `func`.
+
+		(AI generated docstring)
+
+		You can use this method to convert several expressions in one step, such as every index of a
+		subscript.
+
+		Parameters
+		----------
+		boxOf_expr : Iterable[ast.expr]
+			Arguments of the new calls, one argument for each call.
+
+		Returns
+		-------
+		boxOfCalls : list[ast.expr]
+			One `ast.Call` for each expression, in the order of `boxOf_expr`.
+		"""
 		return list(map(self, boxOf_expr))
 
 def makeIngredientsModule(*astModule: ast.Module) -> IngredientsModule:
+	"""Assemble the statements of source modules into one `IngredientsModule`.
+
+	(AI generated docstring)
+
+	You can use this function when a transformation keeps whole source modules. The statements of
+	each module go into the epilogue of a new `IngredientsModule`, in the order of the arguments, so
+	the definitions keep their order and scope. Then the top-level imports move from the epilogue to
+	the imports of the `IngredientsModule`, which consolidates the imports of all the source modules.
+	`mapFolding.kitAST.LedgerOfImports.extractImports` decides which imports move.
+
+	Input Mutation
+	--------------
+	The function removes the module docstring from each `astModule`, so that a source docstring does
+	not become a bare string statement in the generated module. The new `IngredientsModule` holds the
+	same statement nodes as the source modules, so a later change to a node affects both.
+
+	Parameters
+	----------
+	*astModule : ast.Module
+		Source modules. Each `body` has at least one statement.
+
+	Returns
+	-------
+	ingredientsModule : IngredientsModule
+		New container with the statements and the imports of the source modules.
+
+	See Also
+	--------
+	`removeDocstringModule`
+		Remove the module docstring of one source module.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.matrixMeanders.makeModules`, two source modules become one generated
+	module with the following call.
+
+		```python
+		toDisk(makeIngredientsModule(astModuleShare, astModule), identifiers, override, 名Module)
+		```
+	"""
 	ingredientsModule = IngredientsModule()
 	consume(map(removeDocstringModule, astModule))
 	consume(map(ingredientsModule.appendEpilogue, astModule))
@@ -115,15 +225,140 @@ def removeDocstringModule(astModule: ast.Module) -> None:
 		, Grab.bodyAttribute(Grab.index(0, Then.removeIt))).visit(astModule)
 
 def removeDocstrings(node: ast.AST) -> None:
+	"""Remove every bare string statement, including docstrings, from `node`.
+
+	(AI generated docstring)
+
+	You can use this function to strip the documentation from source syntax before you reuse the
+	syntax in a generated module. The function mutates `node` in place and removes every statement
+	that is only a string literal, at every depth. A definition whose only statement is a docstring
+	is left with an empty body, which is not valid Python.
+
+	Parameters
+	----------
+	node : ast.AST
+		Syntax tree or subtree to traverse and modify.
+
+	See Also
+	--------
+	`removeDocstringModule`
+		Remove only the module docstring.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.matrixMeanders.makeModulesAxis`, a source function loses its docstring with
+	the following call.
+
+		```python
+		removeDocstrings(ingredientsFunction.astFunctionDef)
+		```
+	"""
 	NodeChanger(Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__)), Then.removeIt).visit(node)
 
 def renameAlias(identifier: str, identifierNew: str, node: ast.AST) -> None:
+	"""Rename an imported name in the import statements of `node`.
+
+	(AI generated docstring)
+
+	You can use this function to change which object an import statement imports, for example after
+	you rename a class in the rest of the source. The function mutates `node` in place and changes
+	each `ast.alias.name` that matches `identifier`. The name after the Python keyword `as` does not
+	change, and neither do the uses of the name outside import statements.
+
+	Parameters
+	----------
+	identifier : str
+		Current imported name to match.
+	identifierNew : str
+		Replacement imported name.
+	node : ast.AST
+		Syntax tree or subtree to traverse and modify.
+
+	See Also
+	--------
+	`renameName`
+		Rename the uses of the name outside import statements.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.mapFolding._count`, the imported dataclass changes to the parallel
+	dataclass with the following call.
+
+		```python
+		renameAlias(名Dataclass, 名DataclassParallel, astModule)
+		```
+	"""
 	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(identifier)), Grab.nameAttribute(Then.replaceWith(identifierNew))).visit(node)
 
 def renameArg(identifier: str, identifierNew: str, node: ast.AST) -> None:
+	"""Rename a parameter in the function signatures of `node`.
+
+	(AI generated docstring)
+
+	You can use this function to change the declaration of each parameter that is named
+	`identifier`. The function mutates `node` in place. The uses of the parameter inside a function
+	body do not change, so call `renameName` too when the body must follow. The keyword of an
+	argument in a call does not change either.
+
+	Parameters
+	----------
+	identifier : str
+		Current parameter name to match.
+	identifierNew : str
+		Replacement parameter name.
+	node : ast.AST
+		Syntax tree or subtree to traverse and modify.
+
+	See Also
+	--------
+	`renameName`
+		Rename the uses of the parameter.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.mapFoldingSymmetric.makeModules`, the state parameter is renamed with the
+	following call.
+
+		```python
+		renameArg(名DataclassInstanceSource, 名DataclassInstance, astModule)
+		```
+	"""
 	NodeChanger(Be.arg.argIs(IfThis.isIdentifier(identifier)), Grab.argAttribute(Then.replaceWith(identifierNew))).visit(node)
 
 def renameAttribute(identifier: str, identifierNew: str, node: ast.AST) -> None:
+	"""Rename an attribute in the attribute accesses of `node`.
+
+	(AI generated docstring)
+
+	You can use this function to change `identifier` to `identifierNew` in accesses such as
+	`state.identifier`, whatever object comes before the dot. The function mutates `node` in place.
+	The function does not search inside a matched access, so in a chain such as
+	`state.identifier.identifier`, only the last `identifier` changes. Field declarations in a class
+	and keywords in a call do not change.
+
+	Parameters
+	----------
+	identifier : str
+		Current attribute name to match.
+	identifierNew : str
+		Replacement attribute name.
+	node : ast.AST
+		Syntax tree or subtree to traverse and modify.
+
+	See Also
+	--------
+	`renameName`
+		Rename a name that is not an attribute.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.mapFoldingSymmetric.makeModules`, the counting field is renamed with the
+	following call.
+
+		```python
+		renameAttribute(名CountingFilterSource, 名Counting, astModuleFilterSource)
+		```
+	"""
 	NodeChanger(Be.Attribute.attrIs(IfThis.isIdentifier(identifier)), Grab.attrAttribute(Then.replaceWith(identifierNew))).visit(node)
 
 def renameFunctionDef(identifier: str, identifierNew: str, node: ast.AST) -> None:
