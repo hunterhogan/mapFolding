@@ -218,6 +218,19 @@ from mapFolding.oeis import configureStorage
 configureStorage(settingsPackage.pathTermsComputed)
 ```
 
+### You too can use `oeis-tools`
+
+[![pip install oeis-tools](https://img.shields.io/badge/pip_install-oeis--tools-3775A9?style=for-the-badge&logo=pypi&logoColor=white)](https://pypi.org/project/oeis-tools/)
+[![oeis-tools source on GitHub](https://img.shields.io/badge/GitHub-MathOpenTools%2Foeis--tools-181717?style=for-the-badge&logo=github)](https://github.com/MathOpenTools/oeis-tools)
+
+Fetch metadata, parse b-files, plot sequence values, and more with the [`oeis-tools` package](https://github.com/MathOpenTools/oeis-tools/).
+
+[![oeis-tools version on PyPI](https://img.shields.io/pypi/v/oeis-tools)](https://pypi.org/project/oeis-tools/)
+[![Python versions that can install oeis-tools](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpypi.org%2Fpypi%2Foeis-tools%2Fjson&query=%24.info.requires_python&label=Python)](https://pypi.org/project/oeis-tools/)
+[![oeis-tools tests on main](https://github.com/MathOpenTools/oeis-tools/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/MathOpenTools/oeis-tools/actions/workflows/tests.yml?query=branch%3Amain)
+[![oeis-tools license: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/MathOpenTools/oeis-tools/blob/main/LICENSE)
+[![oeis-tools documentation](https://img.shields.io/badge/docs-MkDocs-blue)](https://mathopentools.github.io/oeis-tools/)
+
 ## Repository guide
 
 | Path                                                                                                                                                                                                                                                                                                           | Contents                                                                   |
