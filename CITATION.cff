@@ -45,3 +45,5 @@ title: mapFolding
 type: software
 url: https://github.com/hunterhogan/mapFolding
 version: 0.47.0
+commit: 340295fce6a68c53599026a8848cb3ceaa64a088
+repository-artifact: https://pypi.org/project/mapfolding/0.47.0/
