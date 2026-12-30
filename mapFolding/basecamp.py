@@ -39,7 +39,7 @@ if TYPE_CHECKING:
 	from typing import Literal, LiteralString
 
 def countFolds(mapShape: Sequence[int]
-	, flow: Literal['pNxN', 'daoOfMapFolding', 'daoOfMapFoldingNumba', 'numba', 'theorem2', 'theorem2Numba', 'theorem2Trimmed'] | LiteralString | None = None
+	, flow: Literal['pNxN', 'daoOfMapFolding', 'daoOfMapFoldingNumba', 'numba', 'theorem2', 'theorem2Numba'] | LiteralString | None = None
 	, pathLikeWrite: PathLike[str] | None = None
 	, *
 	, CPUlimit: ConcurrencyLimit = None
@@ -175,8 +175,6 @@ def countFolds(mapShape: Sequence[int]
 			match flow:
 				case 'theorem2Numba':
 					from mapFolding.synthesized.theorem2Numba import doTheNeedful
-				case 'theorem2Trimmed':
-					from mapFolding.synthesized.theorem2Trimmed import doTheNeedful
 				case 'theorem2' | _:
 					from mapFolding.synthesized.theorem2 import doTheNeedful
 		else:
@@ -193,7 +191,7 @@ def countFolds(mapShape: Sequence[int]
 
 	return totalFolds
 
-def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip', 'matrixAxisStripOrbit', 'prune', 'pruneTheorem2', 'pruneTheorem2Numba', 'pruneTheorem2Trimmed', 'theorem2', 'theorem2Numba', 'theorem2Trimmed', ''] = '', pathLikeWrite: PathLike[str] | None = None, *, CPUlimit: ConcurrencyLimit = None, suffix: str = ".totalFolds") -> int:
+def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip', 'matrixAxisStripOrbit', 'prune', 'pruneTheorem2', 'pruneTheorem2Numba', 'theorem2', 'theorem2Numba', ''] = '', pathLikeWrite: PathLike[str] | None = None, *, CPUlimit: ConcurrencyLimit = None, suffix: str = ".totalFolds") -> int:
 	"""Count foldings constrained by rotational symmetry.
 
 	(AI generated docstring)
@@ -301,7 +299,7 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 
 	match flow:
 		case ('matrixAxisPileDeadEnd' | 'matrixAxisPileDeadEndOrbit' | 'matrixAxisStrip' | 'matrixAxisStripOrbit'
-			| 'pruneTheorem2' | 'pruneTheorem2Numba' | 'pruneTheorem2Trimmed' | 'theorem2' | 'theorem2Numba' | 'theorem2Trimmed'
+			| 'pruneTheorem2' | 'pruneTheorem2Numba' | 'theorem2' | 'theorem2Numba'
 			) if max(mapShape) < getTotalLeaves(mapShape) or getTotalLeaves(mapShape) % 2:
 			message: str = (f"`{flow = }` is restricted to a strip with an even number of leaves, such as `mapShape` = (1, 2 * n), but I received "
 				f"`{mapShape = }`. This flow uses relations that are true only for such a strip, so it could return a wrong count. "
@@ -345,14 +343,10 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 				from mapFolding.synthesized.mapFoldingSymmetric.pruneTheorem2 import doTheNeedful
 			case 'pruneTheorem2Numba':
 				from mapFolding.synthesized.mapFoldingSymmetric.pruneTheorem2Numba import doTheNeedful
-			case 'pruneTheorem2Trimmed':
-				from mapFolding.synthesized.mapFoldingSymmetric.pruneTheorem2Trimmed import doTheNeedful
 			case 'theorem2':
 				from mapFolding.synthesized.mapFoldingSymmetric.theorem2 import doTheNeedful
 			case 'theorem2Numba':
 				from mapFolding.synthesized.mapFoldingSymmetric.theorem2Numba import doTheNeedful
-			case 'theorem2Trimmed':
-				from mapFolding.synthesized.mapFoldingSymmetric.theorem2Trimmed import doTheNeedful
 			case 'algorithm' | _:
 				from mapFolding.synthesized.mapFoldingSymmetric.algorithm import doTheNeedful
 

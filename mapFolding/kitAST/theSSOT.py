@@ -93,7 +93,6 @@ defaultMapFolding['module'].update({
 	, 'inlineNumba': 'inlineNumba'
 	, 'theorem2': 'theorem2'
 	, 'theorem2Numba': 'theorem2Numba'
-	, 'theorem2Trimmed': 'theorem2Trimmed'
 })
 defaultMapFolding['variable'].update({
 	'counting': 'groupsOfFolds'
@@ -152,7 +151,6 @@ defaultMapFoldingSymmetric['module'].update({
 	, 'prune': 'prune'
 	, 'pruneTheorem2': 'pruneTheorem2'
 	, 'pruneTheorem2Numba': 'pruneTheorem2Numba'
-	, 'pruneTheorem2Trimmed': 'pruneTheorem2Trimmed'
 })
 defaultMapFoldingSymmetric['variable'].update({
 	'counting': 'symmetricFolds'

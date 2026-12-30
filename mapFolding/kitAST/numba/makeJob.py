@@ -13,22 +13,23 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Be, DOT, NodeTourist, Then
+from astToolkit import Be, DOT, NodeTourist
+from humpyToolz import compose
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsModule, setDatatypeViaImport
+from mapFolding.kitAST import astModuleToIngredientsFunction, IngredientsModule, setDatatypeViaImport
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba, ParametersNumba, parametersNumbaDefault
 from mapFolding.kitAST.RecipeJob import (
 	addLauncher, fromMapShape, move_argToBody, moveStaticArrays, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形)
 from mapFolding.kitAST.theSSOT import defaultMapFolding
-from operator import attrgetter, itemgetter
+from operator import attrgetter
 from typing import TYPE_CHECKING
-import ast
 
 if TYPE_CHECKING:
 	from mapFolding.kitAST import IngredientsFunction
 	from mapFolding.theTypes import Default, DefaultOverride, 形TotalLeaves
 	from pathlib import Path
 	from typing import Unpack
+	import ast
 
 def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> Path:
 	"""Write a specialized Numba counting job for an initialized map shape.
@@ -72,7 +73,7 @@ def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **o
 		makeJobNumba(fromMapShape(mapShape, initializationConstructor=False), parametersNumba=parametersNumbaLight)
 		```
 	"""
-	identifiers = defaultMapFolding if identifiers is None else identifiers
+	identifiers = identifiers or defaultMapFolding
 	parametersNumba: ParametersNumba = override.get('parametersNumba', parametersNumbaDefault).copy()
 	useNumbaProgressBar: bool = override.get('useNumbaProgressBar', True)
 	ingredientsFunction: IngredientsFunction = astModuleToIngredientsFunction(raiseIfNone(job.source_astModule), job.identifierCallableSource)
@@ -90,11 +91,9 @@ def makeJobNumba(job: RecipeJobTheorem2, identifiers: Default | None = None, **o
 	ingredientsFunction, ingredientsModule = moveStaticArrays(job, ingredientsFunction, ingredientsModule)
 	ingredientsFunction, ingredientsModule = setDatatypeViaImport(ingredientsFunction, ingredientsModule, override.get('boxOfSettings形') or 工boxOfSettings形(job.state, 'numba', 'int64'))
 
-	boxOfAssign: list[ast.Assign] = []
-	NodeTourist[ast.Assign, ast.Assign](
-		IfThis.isAllOf(IfThis.isAssignAndTargets0Is(Be.Name), Be.Assign.valueIs(Be.Constant))
-		, Then.appendTo(boxOfAssign)).visit(ingredientsFunction.astFunctionDef)
-	boxOfIdentifiers: list[str] = list(dict.fromkeys(map(DOT.id, map(itemgetter(0), map(DOT.targets, boxOfAssign)))))
+	boxOfTargets: list[ast.expr] = []
+	NodeTourist(Be.Assign.valueIs(Be.Constant), compose(boxOfTargets.extend, DOT.targets)).visit(ingredientsFunction.astFunctionDef)
+	boxOfIdentifiers: list[str] = list(dict.fromkeys(map(DOT.id, filter(Be.Name, boxOfTargets))))
 	numbaDOTjit_locals: dict[str, ast.expr] = dict(zip(boxOfIdentifiers, map(attrgetter('astAnnotation'),
 		map(raiseIfNone(job.shatteredDataclass).lookupFields.__getitem__, boxOfIdentifiers)), strict=True))
 	parametersNumba.setdefault('locals', numbaDOTjit_locals)

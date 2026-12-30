@@ -58,6 +58,7 @@ from mapFolding.kitAST._containers import (
 
 # isort: split
 from mapFolding.kitAST._beDRY import (
-	removeDocstringModule as removeDocstringModule, removeFunctionDef as removeFunctionDef, renameFunctionDef as renameFunctionDef,
-	renameName as renameName, resolvePathFilenameModule as resolvePathFilenameModule, setDatatypeViaImport as setDatatypeViaImport,
-	toDisk as toDisk)
+	MakeCall as MakeCall, makeIngredientsModule as makeIngredientsModule, removeDocstringModule as removeDocstringModule,
+	removeDocstrings as removeDocstrings, removeFunctionDef as removeFunctionDef, renameAlias as renameAlias, renameArg as renameArg,
+	renameAttribute as renameAttribute, renameFunctionDef as renameFunctionDef, renameName as renameName,
+	resolvePathFilenameModule as resolvePathFilenameModule, setDatatypeViaImport as setDatatypeViaImport, toDisk as toDisk)

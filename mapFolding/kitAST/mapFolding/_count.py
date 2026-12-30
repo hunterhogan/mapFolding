@@ -26,7 +26,8 @@ from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import inlineFunctionDef
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameFunctionDef, renameName, toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameAlias, renameFunctionDef,
+	renameName, toDisk)
 from mapFolding.kitAST.dataclasses import removeDataclass, shatterDataclass, ShatteredDataclass, toFieldsToCallToDataclass
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba
 from mapFolding.kitAST.paths import getLogicalPath
@@ -176,6 +177,7 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 		, doThat=Grab.andDoAllOf([
 			Grab.testAttribute(Grab.comparatorsAttribute(Then.replaceWith([Make.Constant(4)])))
 			, NodeChanger(IfThis.isIfAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
+			, NodeChanger(IfThis.isIfUnaryNotAttributeNamespaceIdentifier(名DataclassInstance, 'dimensionsUnconstrained'), Then.removeIt).visit
 			, NodeChanger(IfThis.isAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, NodeChanger(IfThis.isAttributeNamespaceIdentifierLessThanOrEqual0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, Grab.orelseAttribute(methodcaller('__add__', [doubleTheCount]))
@@ -232,68 +234,12 @@ def makeTheorem2Numba(astModule: ast.Module, identifiers: Default | None = None,
 	identifiers = identifiers or defaultMapFolding
 	override['名CallableSource'] = (
 		override.get('名CallableSource')
-		or identifiers['function'].get('theorem2Trimmed')
 		or identifiers['function'].get('theorem2')
 		or identifiers['function']['counting']
 	)
 	override['名Callable'] = override.get('名Callable') or identifiers['function'].get('theorem2Numba') or override['名CallableSource']
 	override['名Module'] = override.get('名Module') or identifiers['module']['theorem2Numba']
 	return makeInlineNumba(astModule, identifiers, **override)
-
-def trimTheorem2(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
-	"""Write a Theorem 2 variant with unconstrained-dimension branches removed.
-
-	(AI generated docstring)
-
-	You can use this function to derive a counting variant that assumes dimension constraints
-	already hold. The function removes conditionals testing the negation of the state
-	`dimensionsUnconstrained` attribute and updates a configured dispatcher to the target name.
-
-	Parameters
-	----------
-	astModule : ast.Module
-		Source module syntax expected by this transformation; generation may modify the supplied
-		nodes.
-	identifiers : Default | None = None
-		Identifier and destination defaults; a falsy value selects the defaults used by this
-		generator.
-	**override : Unpack[DefaultOverride]
-		Overrides for source and target callable identifiers, dispatcher source, module name, and
-		writer settings.
-
-	Returns
-	-------
-	pathFilename : PurePath
-		Path to the generated Python module written by the transformation.
-
-	Examples
-	--------
-	The module `mapFolding.kitAST.mapFolding.makeModules` uses this call.
-
-		```python
-		trimTheorem2(parsePathFilename2astModule(pathFilename), defaultMapFolding)
-		```
-	"""
-	identifiers = identifiers or defaultMapFolding
-	名CallableSource: str = override.get('名CallableSource') or identifiers['function'].get('theorem2') or identifiers['function']['counting']
-	名Callable: str = override.get('名Callable') or identifiers['function'].get('theorem2Trimmed') or 名CallableSource
-	名CallableDispatcherSource: str = override.get('名CallableDispatcherSource') or identifiers['function']['dispatcher']
-
-	renameFunctionDef(名CallableSource, 名Callable, astModule)
-	renameName(名CallableSource, 名Callable, astModule)
-
-	ingredientsFunction = IngredientsFunction(inlineFunctionDef(名Callable, astModule), LedgerOfImports(astModule))
-	名DataclassInstance: str = raiseIfNone(NodeTourist(Be.arg, DOT.arg).captureLastMatch(ingredientsFunction.astFunctionDef))
-
-	NodeChanger(
-		findThis=IfThis.isIfUnaryNotAttributeNamespaceIdentifier(名DataclassInstance, 'dimensionsUnconstrained')
-		, doThat=Then.removeIt
-	).visit(ingredientsFunction.astFunctionDef)
-
-	ingredientsModule = IngredientsModule([ingredientsFunction, astModuleToIngredientsFunction(astModule, 名CallableDispatcherSource)])
-
-	名Module: str = override.get('名Module') or identifiers['module']['theorem2Trimmed']
-	return toDisk(ingredientsModule, identifiers, override, 名Module)
 
 def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Write a counting module with compiled workers and a process dispatcher.
@@ -353,7 +299,7 @@ def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None =
 	shatteredDataclass: ShatteredDataclass = shatterDataclass(logicalPathDataclass, 名DataclassParallel, 名DataclassInstance)
 
 	renameName(名Dataclass, 名DataclassParallel, astModule)
-	NodeChanger(Be.alias.nameIs(IfThis.isIdentifier(名Dataclass)), Grab.nameAttribute(Then.replaceWith(名DataclassParallel))).visit(astModule)
+	renameAlias(名Dataclass, 名DataclassParallel, astModule)
 	renameFunctionDef(名CallableSource, 名Callable, astModule)
 	renameName(名CallableSource, 名Callable, astModule)
 

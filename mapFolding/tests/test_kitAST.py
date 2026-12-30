@@ -244,13 +244,12 @@ def test_IfThisStatement(predicate: CallableFunction[[str, str], Callable[[ast.A
 
 @pytest.mark.parametrize('makeModules, expected', (
 	pytest.param(makeModulesMapFolding, ('synthesized/countParallelNumba.py', 'synthesized/daoOfMapFoldingNumba.py', 'synthesized/initializeState.py'
-		, 'synthesized/inlineNumba.py', 'synthesized/pNxNNumba.py', 'synthesized/theorem2.py', 'synthesized/theorem2Numba.py'
-		, 'synthesized/theorem2Trimmed.py'), id='makeModulesMapFolding'),
+		, 'synthesized/inlineNumba.py', 'synthesized/pNxNNumba.py', 'synthesized/theorem2.py', 'synthesized/theorem2Numba.py'), id='makeModulesMapFolding'),
 	pytest.param(makeModulesFoldsSymmetric, ('synthesized/mapFoldingSymmetric/algorithm.py', 'synthesized/mapFoldingSymmetric/algorithmNumba.py'
 		, 'synthesized/mapFoldingSymmetric/initializeState.py', 'synthesized/mapFoldingSymmetric/theorem2.py'
-		, 'synthesized/mapFoldingSymmetric/theorem2Numba.py', 'synthesized/mapFoldingSymmetric/theorem2Trimmed.py'), id='makeModulesFoldsSymmetric'),
+		, 'synthesized/mapFoldingSymmetric/theorem2Numba.py'), id='makeModulesFoldsSymmetric'),
 	pytest.param(makeModulesFoldsSymmetricPrune, ('synthesized/mapFoldingSymmetric/prune.py', 'synthesized/mapFoldingSymmetric/pruneTheorem2.py'
-		, 'synthesized/mapFoldingSymmetric/pruneTheorem2Numba.py', 'synthesized/mapFoldingSymmetric/pruneTheorem2Trimmed.py'), id='makeModulesFoldsSymmetricPrune'),
+		, 'synthesized/mapFoldingSymmetric/pruneTheorem2Numba.py'), id='makeModulesFoldsSymmetricPrune'),
 	pytest.param(makeModulesFoldsSymmetricAsynchronous, ('synthesized/mapFoldingSymmetric/asynchronous.py',), id='makeModulesFoldsSymmetricAsynchronous'),
 	pytest.param(makeModulesMeanders, ('synthesized/matrixMeanders/matrixMeandersShare.py', 'synthesized/matrixMeanders/prune.py'
 		, 'synthesized/matrixMeanders/pruneNumPy.py', 'synthesized/matrixMeanders/prunePandas.py'), id='makeModulesMeanders'),

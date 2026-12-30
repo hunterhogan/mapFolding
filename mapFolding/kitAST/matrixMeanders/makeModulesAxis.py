@@ -57,11 +57,12 @@ from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import extractFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
 from copy import deepcopy
+from humpyToolz import curry as syntacticCurry
 from hunterMakesPy import raiseIfNone
 from itertools import filterfalse
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, removeDocstringModule, removeFunctionDef,
-	renameFunctionDef, renameName, toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, makeIngredientsModule, removeDocstringModule,
+	removeDocstrings, removeFunctionDef, renameFunctionDef, renameName, toDisk)
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMatrixAxis
 from typing import TYPE_CHECKING
@@ -106,7 +107,7 @@ def makeWalkDyckPathAlfa(astModule: ast.Module, identifiers: Default | None = No
 	名CallableDyckAlfa: str = override.get('名CallableDyckAlfa') or identifiers['function']['DyckAlfa']
 
 	ingredientsFunction: IngredientsFunction = astModuleToIngredientsFunction(astModule, 名CallableDyck)
-	NodeChanger(Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__)), Then.removeIt).visit(ingredientsFunction.astFunctionDef)
+	removeDocstrings(ingredientsFunction.astFunctionDef)
 	NodeChanger(Be.FunctionDef, Grab.andDoAllOf([Grab.nameAttribute(Then.replaceWith(名CallableDyckAlfa))
 		, Grab.decorator_listAttribute(Then.replaceWith(list(filterfalse(IfThis.isNameIdentifier('cache'), ingredientsFunction.astFunctionDef.decorator_list))))])
 	).visit(ingredientsFunction.astFunctionDef)
@@ -152,7 +153,7 @@ def makeWalkDyckPathZulu(ingredientsFunctionDyckAlfa: IngredientsFunction, ident
 	NodeChanger(Be.AnnAssign.targetIs(IfThis.isNameIdentifier(名Step)), Grab.valueAttribute(Then.replaceWith(Make.LShift.join([
 		Make.Constant(1), Make.Sub.join([Make.Call(Make.Attribute(Make.Name(名Parameter), 'bit_length')), Make.Constant(2)])])))
 	).visit(ingredientsFunction.astFunctionDef)
-	NodeChanger(Be.AugAssign.opIs(Be.LShift), NodeChanger(Be.LShift, Then.replaceWith(Make.RShift())).visit).visit(ingredientsFunction.astFunctionDef)
+	NodeChanger(Be.AugAssign.opIs(Be.LShift), Grab.opAttribute(Then.replaceWith(Make.RShift()))).visit(ingredientsFunction.astFunctionDef)
 	NodeChanger(Be.If, Grab.andDoAllOf([Grab.bodyAttribute(Then.replaceWith(astIf.orelse)), Grab.orelseAttribute(Then.replaceWith(astIf.body))])
 	).visit(ingredientsFunction.astFunctionDef)
 	return ingredientsFunction
@@ -199,7 +200,7 @@ def makeDispatcherAxis(astModule: ast.Module, identifiers: Default | None = None
 	名Package: str = override.get('名Package') or identifiers['module']['package']
 
 	ingredientsFunction: IngredientsFunction = astModuleToIngredientsFunction(astModule, 名CallableDispatcher)
-	NodeChanger(Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__)), Then.removeIt).visit(ingredientsFunction.astFunctionDef)
+	removeDocstrings(ingredientsFunction.astFunctionDef)
 	renameName(identifiers['variable']['stateDataclass'], identifiers['variable']['stateDataclassAxis'], ingredientsFunction.astFunctionDef)
 	ingredientsFunction.imports.typeChecking.addImportFrom_asStr(getLogicalPath(名Package, identifiers['module']['dataBasket'])
 		, identifiers['variable']['stateDataclassAxis'])
@@ -258,7 +259,7 @@ def makeCountAxis(astModule: ast.Module, identifiers: Default | None = None, **o
 	名Package: str = override.get('名Package') or identifiers['module']['package']
 
 	ingredientsFunction: IngredientsFunction = astModuleToIngredientsFunction(astModule, 名CallableCounting)
-	NodeChanger(Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__)), Then.removeIt).visit(ingredientsFunction.astFunctionDef)
+	removeDocstrings(ingredientsFunction.astFunctionDef)
 	renameName(identifiers['variable']['stateDataclass'], identifiers['variable']['stateDataclassAxis'], ingredientsFunction.astFunctionDef)
 	ingredientsFunction.imports.typeChecking.addImportFrom_asStr(getLogicalPath(名Package, identifiers['module']['dataBasket'])
 		, identifiers['variable']['stateDataclassAxis'])
@@ -317,8 +318,8 @@ def markArcCode(astFunctionDef: ast.FunctionDef, 名Mark: str, lookupMark: dict[
 	名ArcCodeAnalysis: str = override.get('名ArcCodeAnalysis') or identifiers['variable']['arcCodeAnalysis']
 
 	findThisAccumulate = Be.If.testIs(Be.Compare.leftIs(IfThis.isNameIdentifier(名ArcCodeAnalysis)))
-	astIfAccumulate: ast.If = raiseIfNone(NodeTourist[ast.If, ast.If](findThisAccumulate, Then.extractIt).captureLastMatch(astFunctionDef))
-	NodeChanger(findThisAccumulate, Then.removeIt).visit(astFunctionDef)
+	boxOfIfAccumulate: list[ast.If] = []
+	NodeChanger(findThisAccumulate, boxOfIfAccumulate.append).visit(astFunctionDef)
 
 	findThisMarkAbsent = IfThis.matchesNeitherMeNorAnyDescendant(Be.Name.idIs(set(lookupMark.values()).__contains__))
 	findThisTermLeftUnmarked = IfThis.isAllOf(Be.BinOp.opIs(IfThis.isAnyOf(Be.BitOr, Be.BitXor)), Be.BinOp.leftIs(findThisMarkAbsent))
@@ -354,7 +355,7 @@ def markArcCode(astFunctionDef: ast.FunctionDef, 名Mark: str, lookupMark: dict[
 			, Make.Name(名Mark)
 			, *(ast_exprCeiling for 名Ceiling, ast_exprCeiling in lookupMarkCeiling.items()
 				if NodeTourist(IfThis.isNameIdentifier(名Ceiling), Then.extractIt).captureLastMatch(astMove))]
-		lookupReplacement[astMove] = [astMove, boxOfPack[-1], astIfAccumulate]
+		lookupReplacement[astMove] = [astMove, boxOfPack[-1], boxOfIfAccumulate[-1]]
 		if 1 < len(list_ast_exprBound):
 			boxOfIfGuard.append(Make.If(Make.Compare(list_ast_exprBound[0], [Make.Lt()] * (len(list_ast_exprBound) - 1), list_ast_exprBound[1:])
 				, lookupReplacement[astMove]))
@@ -520,27 +521,23 @@ def makeCountAxisPileDeadEnd(astModule: ast.Module, identifiers: Default | None 
 
 	boxOfPack: list[ast.Assign] = markArcCode(astFunctionDefPlaced, 名BitStart
 		, {名BitsAlfa: identifiers['variable']['bitStartAlfa'], 名BitsZulu: identifiers['variable']['bitStartZulu']}, {}, {}, identifiers, **override)
-	lookupComplement: dict[ast.AST, ast.stmt] = {astAssign: Make.Assign(astAssign.targets, Make.UnaryOp(Make.Invert(), astAssign.value)) for astAssign in boxOfPack}
-	NodeChanger(lookupComplement.__contains__, lookupComplement.__getitem__).visit(astFunctionDefPlaced)
+	NodeChanger(boxOfPack.__contains__
+		, NodeChanger(Be.Assign, Grab.valueAttribute(syntacticCurry(Make.UnaryOp, Make.Invert()))).visit).visit(astFunctionDefPlaced)
 	NodeChanger(Be.FunctionDef, Grab.bodyAttribute([Make.Assign([Make.Name(名ArcCode, Make.Store())], Make.UnaryOp(Make.Invert(), Make.Name(名ArcCode)))].__add__)
 		).visit(astFunctionDefPlaced)
 
 	ast_exprStartIsAlfa: ast.expr = Make.Compare(Make.Name(名BitStart), [Make.Eq()], [Make.Constant(1)])
 	ast_exprStartIsZulu: ast.expr = Make.Compare(Make.Name(名BitStart), [Make.Eq()], [Make.Constant(2)])
-	boxOfIfAlfa: list[ast.If] = []
-	NodeChanger(Be.If.testIs(IfThis.isNameIdentifier(名BitsAlfaHasArcs)), Then.appendTo(boxOfIfAlfa)).visit(astFunctionDefPlaced)
-	boxOfIfZulu: list[ast.If] = []
-	NodeChanger(Be.If.testIs(IfThis.isNameIdentifier(名BitsZuluHasArcs)), Then.appendTo(boxOfIfZulu)).visit(astFunctionDefPlaced)
-	boxOfIfJoin: list[ast.If] = []
-	NodeChanger(Be.If.testIs(Be.BoolOp), Then.appendTo(boxOfIfJoin)).visit(astFunctionDefPlaced)
-	lookupAlternative: dict[ast.AST, ast.stmt] = {
-		**{astIf: Make.If(ast_exprStartIsAlfa, [astAssignPlaceZulu, astIfAccumulate], [astIf]) for astIf in boxOfIfAlfa}
-		, **{astIf: Make.If(ast_exprStartIsZulu, [astAssignPlaceAlfa, astIfAccumulate], [astIf]) for astIf in boxOfIfZulu}
-		, **{astIf: Make.If(Make.And.join([ast_exprStartIsAlfa, Make.Name(名BitsZuluHasArcs)]), [astAssignEndZulu, astIfAccumulate], [
-				Make.If(Make.And.join([ast_exprStartIsZulu, Make.Name(名BitsAlfaHasArcs)]), [astAssignEndAlfa, astIfAccumulate], [astIf])])
-			for astIf in boxOfIfJoin}
-	}
-	NodeChanger(lookupAlternative.__contains__, lookupAlternative.__getitem__).visit(astFunctionDefPlaced)
+	NodeChanger(Be.If.testIs(IfThis.isNameIdentifier(名BitsAlfaHasArcs)), Grab.andDoAllOf([
+		Then.insertThisAbove([]), syntacticCurry(Make.If, ast_exprStartIsAlfa, [astAssignPlaceZulu, astIfAccumulate])])).visit(astFunctionDefPlaced)
+	NodeChanger(Be.If.testIs(IfThis.isNameIdentifier(名BitsZuluHasArcs)), Grab.andDoAllOf([
+		Then.insertThisAbove([]), syntacticCurry(Make.If, ast_exprStartIsZulu, [astAssignPlaceAlfa, astIfAccumulate])])).visit(astFunctionDefPlaced)
+	NodeChanger(Be.If.testIs(Be.BoolOp), Grab.andDoAllOf([
+		Then.insertThisAbove([])
+		, syntacticCurry(Make.If, Make.And.join([ast_exprStartIsZulu, Make.Name(名BitsAlfaHasArcs)]), [astAssignEndAlfa, astIfAccumulate])
+		, Then.insertThisAbove([])
+		, syntacticCurry(Make.If, Make.And.join([ast_exprStartIsAlfa, Make.Name(名BitsZuluHasArcs)]), [astAssignEndZulu, astIfAccumulate])
+	])).visit(astFunctionDefPlaced)
 
 	NodeChanger(Be.FunctionDef, Grab.bodyAttribute(Then.replaceWith([Make.If(Make.Compare(Make.Constant(0), [Make.LtE()], [Make.Name(名ArcCode)])
 		, astFunctionDefAnalyze.body, astFunctionDefPlaced.body)]))).visit(astFunctionDefAnalyze)
@@ -772,9 +769,7 @@ def makeAxisStripGap(astModuleStrip: ast.Module, astModuleSource: ast.Module, id
 	renameName(identifiers['function']['isHalfJoinedStrip'], identifiers['function']['isHalfJoined'], astModuleStrip)
 	renameName(identifiers['function']['reflectStrip'], identifiers['function']['reflect'], astModuleStrip)
 
-	ingredientsModule = IngredientsModule(epilogue=astModuleStrip)
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	return toDisk(ingredientsModule, identifiers, override, 名Module)
+	return toDisk(makeIngredientsModule(astModuleStrip), identifiers, override, 名Module)
 
 def makeOrbit(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> ast.Module:
 	"""Count each arch code and its reflection under one representative in a counting module.
@@ -912,11 +907,8 @@ def makeAxisPileNumPy(astModuleAxisPile: ast.Module, astModuleNumPy: ast.Module,
 
 	NodeChanger(Be.ImportFrom.moduleIs(IfThis.isIdentifier(getLogicalPath(名Package, logicalPathAlgorithm, 名ModuleAlgorithm)))
 		, Then.removeIt).visit(astModuleAxisPile)
-	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher))
-		, NodeChanger(Be.FunctionDef.bodyIs(Be.at(0, Be.Expr.valueIs(Be.Constant.valueIs(str.__instancecheck__))))
-			, Grab.bodyAttribute(Grab.index(0, Then.removeIt))).visit).visit(astModuleAxisPile)
-	boxOfStatementsJoined: list[ast.stmt] = raiseIfNone(NodeTourist[ast.FunctionDef, list[ast.stmt]](
-		Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher)), Then.extractIt(DOT.body)).captureLastMatch(astModuleAxisPile))[1:-1]
+	astFunctionDefDispatcher: ast.FunctionDef = raiseIfNone(extractFunctionDef(astModuleAxisPile, 名CallableDispatcher))
+	removeDocstrings(astFunctionDefDispatcher)
 	removeFunctionDef(名CallableDispatcher, astModuleAxisPile)
 
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
@@ -930,7 +922,7 @@ def makeAxisPileNumPy(astModuleAxisPile: ast.Module, astModuleNumPy: ast.Module,
 		, Make.Call(Make.Name('dict'), [Make.Call(Make.Name('filter'), [Make.Call(Make.Name('itemgetter'), [Make.Constant(1)])
 			, Make.Call(Make.Attribute(astAttributeLookup, 'items'))])]))
 	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableDispatcher))
-		, NodeChanger(Be.Return, Then.insertThisAbove([astAssignStates, *boxOfStatementsJoined])).visit).visit(astModuleNumPy)
+		, NodeChanger(Be.Return, Then.insertThisAbove([astAssignStates, *astFunctionDefDispatcher.body[1:-1]])).visit).visit(astModuleNumPy)
 	removeDocstringModule(astModuleNumPy)
 	removeDocstringModule(astModuleAxisPile)
 	return Make.Module([Make.ImportFrom('operator', [Make.alias('itemgetter')]), *astModuleNumPy.body, *astModuleAxisPile.body])
@@ -963,29 +955,20 @@ def makeModulesAxis() -> None:
 	pathFilenameAxisStripGap: PurePath = makeAxisStripGap(parsePathFilename2astModule(pathFilenameAxisStrip), parsePathFilename2astModule(pathFilenameSource)
 		, identifiers)
 
-	ingredientsModule = IngredientsModule(epilogue=makeOrbit(parsePathFilename2astModule(pathFilenameAxisStrip), identifiers))
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisStripOrbit'])
-
-	ingredientsModule = IngredientsModule(epilogue=makeOrbit(parsePathFilename2astModule(pathFilenameAxisStripGap), identifiers
+	toDisk(makeIngredientsModule(makeOrbit(parsePathFilename2astModule(pathFilenameAxisStrip), identifiers))
+		, identifiers, {}, identifiers['module']['axisStripOrbit'])
+	toDisk(makeIngredientsModule(makeOrbit(parsePathFilename2astModule(pathFilenameAxisStripGap), identifiers
 		, 名CallableReflect=identifiers['function']['reflectStripGap']))
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisStripGapOrbit'])
-
-	ingredientsModule = IngredientsModule(epilogue=makeOrbit(parsePathFilename2astModule(pathFilenameAxisPileDeadEnd), identifiers
+		, identifiers, {}, identifiers['module']['axisStripGapOrbit'])
+	toDisk(makeIngredientsModule(makeOrbit(parsePathFilename2astModule(pathFilenameAxisPileDeadEnd), identifiers
 		, 名CallableReflect=identifiers['function']['reflectDeadEnd']))
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisPileDeadEndOrbit'])
-
-	ingredientsModule = IngredientsModule(epilogue=makeAxisPileOrbit(parsePathFilename2astModule(pathFilenameAxisPile)
+		, identifiers, {}, identifiers['module']['axisPileDeadEndOrbit'])
+	toDisk(makeIngredientsModule(makeAxisPileOrbit(parsePathFilename2astModule(pathFilenameAxisPile)
 		, parsePathFilename2astModule(pathFilenameAlgorithm), identifiers))
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisPileOrbit'])
-
-	ingredientsModule = IngredientsModule(epilogue=makeAxisPileNumPy(parsePathFilename2astModule(pathFilenameAxisPile)
+		, identifiers, {}, identifiers['module']['axisPileOrbit'])
+	toDisk(makeIngredientsModule(makeAxisPileNumPy(parsePathFilename2astModule(pathFilenameAxisPile)
 		, parsePathFilename2astModule(makePathFilenameModule(pathRoot, logicalPathAlgorithm, identifiers['module']['numpy'])), identifiers))
-	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
-	toDisk(ingredientsModule, identifiers, {}, identifiers['module']['axisPileNumPy'])
+		, identifiers, {}, identifiers['module']['axisPileNumPy'])
 
 if __name__ == '__main__':
 	makeModulesAxis()
