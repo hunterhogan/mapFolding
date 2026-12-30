@@ -25,7 +25,9 @@ from mapFolding.beDRY import (
 from mapFolding.kitFilesystem import makePathFilenameFolds, streamAlbum, writeAlbum
 from mapFolding.kitHuggingFace import downloadPathAbsent, locatePathFAILearly, pathExists吗
 from mapFolding.theSSOT import settingsPackage
+from math import ceil
 from pathlib import PurePosixPath
+from timeit import repeat
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -33,6 +35,10 @@ if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.theTypes import Folding, Leaf, Pile
 	from pathlib import Path
+
+# joblib measured that a task of at least 0.2 seconds hides the overhead of sending it to another process: `MIN_IDEAL_BATCH_DURATION`.
+secondsPerTaskHARDCODED: float = 0.2
+secondsPerTask: float = secondsPerTaskHARDCODED
 
 def _makeDescendants(diagram: Folding, mapShape: tuple[int, ...]) -> tuple[Folding, ...]:
 	"""I use this operation to retain valid diagrams after inserting the next leaf.
@@ -254,11 +260,14 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	with ExitStack() as resourceManager:
 		mapDiagrams: Callable[[Callable[[Folding], tuple[Folding, ...]], Iterable[Folding]], Iterable[tuple[Folding, ...]]] = map
+		concurrencyManager: ProcessPoolExecutor | None = None
 		if 1 < workersMaximum:
-			concurrencyManager: ProcessPoolExecutor = resourceManager.enter_context(ProcessPoolExecutor(workersMaximum))
-			# With the default `chunksize`, the pool is slower than one process; without `buffersize`, `map` holds every pending diagram in memory.
-			mapDiagrams = partial(concurrencyManager.map, chunksize=2**10, buffersize=2 * workersMaximum)
+			concurrencyManager = resourceManager.enter_context(ProcessPoolExecutor(workersMaximum))
 		while leaf < totalLeaves:
+			if concurrencyManager:
+				secondsPerDiagram: float = min(repeat(partial(_makeDescendants, tuple(range(leaf)), mapShape), number=1))
+				# Each worker has one task to execute and one that waits: fewer would idle the worker, and more would only use memory.
+				mapDiagrams = partial(concurrencyManager.map, chunksize=ceil(secondsPerTask / secondsPerDiagram), buffersize=2 * workersMaximum)
 			diagrams = chain.from_iterable(mapDiagrams(partial(_makeDescendants, mapShape=mapShape), diagrams))
 			if leaf in lookupLeaf_k:
 				diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
