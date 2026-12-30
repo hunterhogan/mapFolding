@@ -6,7 +6,7 @@ You can count meanders whose transfer tables are larger than memory. Between bou
 codes and their counts are Parquet files in a temporary directory. Each transfer streams the files
 through Polars expressions, and the aggregation holds the distinct successors of one hash partition
 at a time. The entry point accepts and returns a dictionary-backed
-`mapFolding.dataBaskets.StateMeanders`, and the transfer records `state.lookupBoundaryValues`.
+`mapFolding.dataBaskets.StateMeanders`.
 
 Contents
 --------
@@ -24,7 +24,7 @@ Functions
 	makeBuckets
 		Make the successor arch codes and their counts before aggregation.
 	transferArcCodes
-		Aggregate the successors of one boundary into Parquet files and measure them.
+		Aggregate the successors of one boundary into Parquet files.
 
 Settings
 	groupsPerPartition
@@ -34,7 +34,6 @@ from __future__ import annotations
 
 from mapFolding.kitFilesystem import makeDirectoryTemporary, makePathFilename
 from mapFolding.synthesized.matrixMeanders.matrixMeandersShare import countBigInt, integersWide吗
-from mapFolding.theTypes import 形BoundaryValues
 from mapFolding.theWidths import 工ceilingArcCode, 工ceilingArrayArcCode
 from pathlib import Path
 from tqdm.auto import tqdm
@@ -51,9 +50,9 @@ if TYPE_CHECKING:
 """Transfer flow, for each boundary:
 1. Scan `arcCode` and `meanders` from the Parquet files of the boundary.
 2. Make up to four successor `arcCode` from each `arcCode`; keep each successor below `arcCodeMaximum`. These are the buckets.
-3. Measure the buckets: their quantity, the sum of their `meanders`, and the estimated quantity of distinct `arcCode`.
+3. Measure the buckets: the sum of their `meanders` and the estimated quantity of distinct `arcCode`.
 4. For each hash partition of the successor `arcCode`, sum `meanders` of each distinct `arcCode` and write a Parquet file.
-5. Measure the distinct `arcCode`: their quantity, the largest `arcCode`, the largest `meanders`, and the sum of `meanders`.
+5. Measure the distinct `arcCode`: the largest `arcCode` and the sum of `meanders`.
 6. If the sum of `meanders` differs from the sum in step 3, a sum wrapped around: repeat steps 4 and 5 with 128-bit `meanders`.
 
 No step holds a table of the boundary in memory: each query streams, and step 4 holds the distinct `arcCode` of one partition.
@@ -76,7 +75,7 @@ def count(state: StateMeanders, pathParent: PathLike[str] | None = None) -> Stat
 	Returns
 	-------
 	state : StateMeanders
-		Updated state with `boundary`, `lookupMeanders`, and `lookupBoundaryValues`.
+		Updated state with `boundary` and `lookupMeanders`.
 	"""
 	directoryArcCodes: TemporaryDirectory[str] = makeDirectoryTemporary(pathParent)
 	totalMeanders: int = sum(state.lookupMeanders.values())
@@ -87,13 +86,6 @@ def count(state: StateMeanders, pathParent: PathLike[str] | None = None) -> Stat
 		, 'meanders': polars.Series(values=state.lookupMeanders.values(), dtype=datatypeMeanders)
 		}).write_parquet(makePathFilename(Path(directoryArcCodes.name), 'arcCodes', suffix='.parquet'))
 
-	if state.boundary + 1 == state.n:
-		state.lookupBoundaryValues[state.n] = 形BoundaryValues(
-			buckets=0
-			, arcCodes=len(state.lookupMeanders)
-			, bitWidthArcCode=state.bitWidthArcCode
-			, bitWidthMeanders=max(state.lookupMeanders.values()).bit_length()
-		)
 	state.lookupMeanders = {}
 
 	tqdmBoundary: tqdm[Never] = tqdm(total=state.n, initial=state.n - state.boundary, postfix={'boundary': state.boundary}, disable=state.n < 28)
@@ -103,17 +95,16 @@ def count(state: StateMeanders, pathParent: PathLike[str] | None = None) -> Stat
 		state.set_arcCodeMaximum()
 		tqdmBoundary.set_postfix(boundary=state.boundary)
 
-		directoryAnalyzed, boundaryValues, totalMeandersBuckets, totalMeandersAnalyzed = transferArcCodes(directoryArcCodes, state, datatypeMeanders, pathParent)
+		directoryAnalyzed, bitWidthArcCode, totalMeandersBuckets, totalMeandersAnalyzed = transferArcCodes(directoryArcCodes, state, datatypeMeanders, pathParent)
 		if totalMeandersAnalyzed != totalMeandersBuckets:
 			directoryAnalyzed.cleanup()
 			datatypeMeanders = polars.UInt128
-			directoryAnalyzed, boundaryValues, totalMeandersBuckets, totalMeandersAnalyzed = transferArcCodes(directoryArcCodes, state, datatypeMeanders, pathParent)
+			directoryAnalyzed, bitWidthArcCode, totalMeandersBuckets, totalMeandersAnalyzed = transferArcCodes(directoryArcCodes, state, datatypeMeanders, pathParent)
 
 		directoryArcCodes.cleanup()
 		directoryArcCodes = directoryAnalyzed
 		totalMeanders = totalMeandersAnalyzed
-		state.bitWidthArcCode = boundaryValues.bitWidthArcCode
-		state.lookupBoundaryValues[state.boundary + 1] = boundaryValues
+		state.bitWidthArcCode = bitWidthArcCode
 		if not totalMeanders:
 			state.boundary = 0
 		tqdmBoundary.update()
@@ -256,7 +247,7 @@ def makeBuckets(lazyArcCodes: polars.LazyFrame, state: StateMeanders) -> polars.
 			) // 4)
 	).unpivot(index='meanders', value_name='arcCode').select('arcCode', 'meanders').filter(polars.col('arcCode') < state.arcCodeMaximum)
 
-def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMeanders, datatypeMeanders: 形PolarsUInt, pathParent: PathLike[str] | None) -> tuple[TemporaryDirectory[str], 形BoundaryValues, int, int]:
+def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMeanders, datatypeMeanders: 形PolarsUInt, pathParent: PathLike[str] | None) -> tuple[TemporaryDirectory[str], int, int, int]:
 	"""Aggregate the successors of the boundary in `directoryArcCodes` into a new directory.
 
 	(AI generated docstring)
@@ -282,8 +273,8 @@ def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMea
 	-------
 	directoryAnalyzed : TemporaryDirectory[str]
 		Parquet files with each distinct successor `arcCode` and its summed `meanders`.
-	boundaryValues : 形BoundaryValues
-		The size of the transfer.
+	bitWidthArcCode : int
+		Bit length of the largest distinct successor `arcCode`.
 	totalMeandersBuckets : int
 		Sum of `meanders` of the successors before aggregation.
 	totalMeandersAnalyzed : int
@@ -294,8 +285,7 @@ def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMea
 		polars.col('meanders').cast(datatypeMeanders)), state)
 
 	measurementBuckets: dict[str, int] = lazyBuckets.select(
-		polars.len().alias('buckets')
-		, polars.col('meanders').cast(polars.UInt128).sum().alias('totalMeanders')
+		polars.col('meanders').cast(polars.UInt128).sum().alias('totalMeanders')
 		, polars.col('arcCode').approx_n_unique().alias('arcCodes')
 	).collect(engine='streaming').row(0, named=True)
 
@@ -309,18 +299,12 @@ def transferArcCodes(directoryArcCodes: TemporaryDirectory[str], state: StateMea
 		次partition += 1
 
 	measurementAnalyzed: dict[str, int] = polars.scan_parquet(Path(directoryAnalyzed.name)).select(
-		polars.len().alias('arcCodes')
-		, polars.col('arcCode').max().fill_null(0)
-		, polars.col('meanders').max().fill_null(0)
+		polars.col('arcCode').max().fill_null(0)
 		, polars.col('meanders').cast(polars.UInt128).sum().alias('totalMeanders')
 	).collect(engine='streaming').row(0, named=True)
 
 	return (directoryAnalyzed
-		, 形BoundaryValues(
-			buckets=measurementBuckets['buckets']
-			, arcCodes=measurementAnalyzed['arcCodes']
-			, bitWidthArcCode=measurementAnalyzed['arcCode'].bit_length()
-			, bitWidthMeanders=measurementAnalyzed['meanders'].bit_length())
+		, measurementAnalyzed['arcCode'].bit_length()
 		, measurementBuckets['totalMeanders']
 		, measurementAnalyzed['totalMeanders'])
 

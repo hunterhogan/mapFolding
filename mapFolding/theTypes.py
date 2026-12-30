@@ -44,8 +44,6 @@ Matrix meanders
 		Describe an arch-code array of unrestricted rank.
 	形ArrayArcCode1D
 		Describe a one-axis arch-code array.
-	形BoundaryValues
-		Record the size of the transfer that produced one boundary.
 	形PolarsUInt
 		Select unsigned Polars storage for arch codes and meander counts.
 	形Meanders
@@ -90,7 +88,7 @@ from collections.abc import Mapping, Sequence
 from numpy import (
 	dtype, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16, uint32 as numpy_uint32,
 	uint64 as numpy_uint64)
-from typing import NamedTuple, TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, TypeVar
 from typing_extensions import TypedDict
 
 if TYPE_CHECKING:
@@ -157,31 +155,6 @@ type 形ArrayArcCode = ndarray[tuple[Any, ...], dtype[形ArcCode]]
 """Describe an array with any number of axes containing `形ArcCode` values."""
 type 形ArrayArcCode1D = ndarray[tuple[int], dtype[形ArcCode]]
 """Describe an array with one axis containing `形ArcCode` values."""
-
-class 形BoundaryValues(NamedTuple):
-	"""Record the size of the transfer that produced the arch codes of one boundary.
-
-	(AI generated docstring)
-
-	The record of the starting arch codes has zero `buckets`.
-
-	Attributes
-	----------
-	buckets : int
-		Successor arch codes, with repetition, that the transfer kept before it summed the counts of
-		each arch code.
-	arcCodes : int
-		Distinct arch codes after the transfer.
-	bitWidthArcCode : int
-		Bit length of the largest arch code.
-	bitWidthMeanders : int
-		Bit length of the largest count.
-	"""
-
-	buckets: int
-	arcCodes: int
-	bitWidthArcCode: int
-	bitWidthMeanders: int
 
 type 形PolarsUInt = type[polars.UInt64 | polars.UInt128]
 """The unsigned Polars integer types that store `arcCode` and `meanders`."""
