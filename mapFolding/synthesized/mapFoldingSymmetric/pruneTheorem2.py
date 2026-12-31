@@ -17,7 +17,7 @@ def count(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 	replace the `StateMapFolding` parameter of this function with its fields, so this description
 	names the fields directly.
 	"""
-	while state.leaf1ndex > 4:
+	while 4 < state.leaf1ndex:
 		if state.leafBelow[0] == 1:
 			state.leafConnectee = state.totalLeaves
 			state.次Leaf = 0
@@ -29,7 +29,7 @@ def count(state: StateMapFoldingSymmetric) -> StateMapFoldingSymmetric:
 				while state.次Leaf <= state.totalLeaves + 1 - state.leaf1ndex or state.次Leaf == state.leaf1ndex - 1:
 					state.次Leaf = state.leafAbove[state.次Leaf]
 			if state.leafConnectee == state.totalLeaves - state.次Leaf:
-				if state.leaf1ndex > state.totalLeaves:
+				if state.totalLeaves < state.leaf1ndex:
 					state.symmetricFolds += 1 + state.totalLeaves % 2
 				else:
 					state.dimensionsUnconstrained = state.totalDimensions

@@ -17,9 +17,9 @@ def count(state: StateMapFolding) -> StateMapFolding:
 	replace the `StateMapFolding` parameter of this function with its fields, so this description
 	names the fields directly.
 	"""
-	while state.leaf1ndex > 4:
+	while 4 < state.leaf1ndex:
 		if state.leafBelow[0] == 1:
-			if state.leaf1ndex > state.totalLeaves:
+			if state.totalLeaves < state.leaf1ndex:
 				state.groupsOfFolds += 1
 			else:
 				state.dimensionsUnconstrained = state.totalDimensions

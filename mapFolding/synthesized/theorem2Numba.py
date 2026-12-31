@@ -51,9 +51,9 @@ def count(
 	replace the `StateMapFolding` parameter of this function with its fields, so this description
 	names the fields directly.
 	"""
-	while leaf1ndex > 4:
+	while 4 < leaf1ndex:
 		if leafBelow[0] == 1:
-			if leaf1ndex > totalLeaves:
+			if totalLeaves < leaf1ndex:
 				groupsOfFolds += 1
 			else:
 				dimensionsUnconstrained = totalDimensions

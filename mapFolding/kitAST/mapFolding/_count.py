@@ -237,12 +237,12 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 
 	doubleTheCount: ast.stmt = Make.AugAssign(Make.Attribute(Make.Name(名DataclassInstance), 名Counting, context=Make.Store()), Make.Mult(), Make.Constant(2))
 	NodeChanger(
-		findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
+		findThis=IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
 		, doThat=Grab.andDoAllOf([
-			Grab.testAttribute(Grab.comparatorsAttribute(Then.replaceWith([Make.Constant(4)])))
-			, NodeChanger(IfThis.isIfAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
+			Grab.testAttribute(Grab.leftAttribute(Then.replaceWith(Make.Constant(4))))
+			, NodeChanger(IfThis.isIf0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
 			, NodeChanger(IfThis.isIfUnaryNotAttributeNamespaceIdentifier(名DataclassInstance, 'dimensionsUnconstrained'), Then.removeIt).visit
-			, NodeChanger(IfThis.isAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
+			, NodeChanger(IfThis.is0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, NodeChanger(IfThis.isAttributeNamespaceIdentifierLessThanOrEqual0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, Grab.orelseAttribute(methodcaller('__add__', [doubleTheCount]))
 		])

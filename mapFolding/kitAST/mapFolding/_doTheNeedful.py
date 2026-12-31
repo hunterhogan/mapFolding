@@ -75,7 +75,7 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	名Counting: identifierDotAttribute = override.get('名Counting') or identifiers['variable']['counting']
 
 	NodeChanger(
-		findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
+		findThis=IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
 		, doThat=Grab.testAttribute(Grab.andDoAllOf([
 			Then.insertThisAbove([Make.Compare(Make.Attribute(Make.Name(名DataclassInstance), 名Counting), [Make.Eq()], [Make.Constant(0)])])
 			, Make.And.join]))

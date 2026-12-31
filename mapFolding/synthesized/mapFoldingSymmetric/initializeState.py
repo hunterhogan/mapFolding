@@ -16,9 +16,9 @@ def transitionOnGroupsOfFolds(state: StateMapFoldingSymmetric) -> StateMapFoldin
 	replace the `StateMapFolding` parameter of this function with its fields, so this description
 	names the fields directly.
 	"""
-	while state.symmetricFolds == 0 and state.leaf1ndex > 0:
+	while state.symmetricFolds == 0 and 0 < state.leaf1ndex:
 		if state.leaf1ndex <= 1 or state.leafBelow[0] == 1:
-			if state.leaf1ndex > state.totalLeaves:
+			if state.totalLeaves < state.leaf1ndex:
 				state.次Leaf = state.totalLeaves
 				while (
 					state.次Leaf and state.leafBelow[state.totalLeaves - state.leafBelow[state.次Leaf]] == state.totalLeaves - state.次Leaf
@@ -57,11 +57,11 @@ def transitionOnGroupsOfFolds(state: StateMapFoldingSymmetric) -> StateMapFoldin
 						state.gap1ndex += 1
 					state.countDimensionsGapped[state.gapsWhere[state.次MiniGap]] = 0
 					state.次MiniGap += 1
-		while state.leaf1ndex > 0 and state.gap1ndex == state.gapRangeStart[state.leaf1ndex - 1]:
+		while 0 < state.leaf1ndex and state.gap1ndex == state.gapRangeStart[state.leaf1ndex - 1]:
 			state.leaf1ndex -= 1
 			state.leafBelow[state.leafAbove[state.leaf1ndex]] = state.leafBelow[state.leaf1ndex]
 			state.leafAbove[state.leafBelow[state.leaf1ndex]] = state.leafAbove[state.leaf1ndex]
-		if state.leaf1ndex > 0:
+		if 0 < state.leaf1ndex:
 			state.gap1ndex -= 1
 			state.leafAbove[state.leaf1ndex] = state.gapsWhere[state.gap1ndex]
 			state.leafBelow[state.leaf1ndex] = state.leafBelow[state.leafAbove[state.leaf1ndex]]
