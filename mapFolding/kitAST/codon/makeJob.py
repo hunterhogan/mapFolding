@@ -139,6 +139,11 @@ def variableCompatibility(ingredientsFunction: IngredientsFunction, job: RecipeJ
 	#-------- `identifier` in Comparison. -------------------------------------
 		NodeChanger(Be.Compare.leftIs(findThis), Grab.comparatorsAttribute(Grab.index(0, callAnnotation))).visit(ingredientsFunction.astFunctionDef)
 
+	#-------- Constant in Comparison with `identifier`. -----------------------
+		NodeChanger(Be.Compare.comparatorsIs(Be.at(0, findThis))
+			, NodeChanger(Be.Compare.leftIs(Be.Constant), Grab.leftAttribute(callAnnotation)).visit
+		).visit(ingredientsFunction.astFunctionDef)
+
 	#-------- `identifier` has exactly one index value. -----------------------
 		NodeChanger(IfThis.isAllOf(Be.Subscript.valueIs(findThis), Be.Subscript.sliceIs(complement(Be.Tuple)))
 			, Grab.sliceAttribute(callInt)
