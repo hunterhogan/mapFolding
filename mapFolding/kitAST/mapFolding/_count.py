@@ -21,15 +21,16 @@ Functions
 from __future__ import annotations
 
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
-from astToolkit.changeDef import inlineFunctionDef
+from astToolkit.changeDef import extractFunctionDef, inlineFunctionDef
+from copy import deepcopy
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameAlias, renameFunctionDef,
-	renameName, toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeIngredientsModule, renameAlias,
+	renameFunctionDef, renameName, toDisk)
 from mapFolding.kitAST.dataclasses import removeDataclass, shatterDataclass, ShatteredDataclass, toFieldsToCallToDataclass
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba
-from mapFolding.kitAST.paths import getLogicalPath
-from mapFolding.kitAST.theSSOT import defaultMapFolding
+from mapFolding.kitAST.paths import getLogicalPath, getModule
+from mapFolding.kitAST.theSSOT import defaultMapFolding, defaultMapFoldingNxN
 from operator import methodcaller
 from typing import TYPE_CHECKING
 
@@ -40,6 +41,66 @@ if TYPE_CHECKING:
 	from pathlib import PurePath
 	from typing import Unpack
 	import ast
+
+def nestOrbitSearch(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
+	identifiers = identifiers or defaultMapFoldingNxN
+
+	名CallableActiveLeafGreaterThan0Source: str = override.get('名CallableActiveLeafGreaterThan0Source') or identifiers['function']['activeLeafGreaterThan0']
+	名CallableActiveLeafGreaterThanTotalLeavesSource: str = (override.get('名CallableActiveLeafGreaterThanTotalLeavesSource')
+		or identifiers['function']['activeLeafGreaterThanTotalLeaves'])
+	名CallableActiveLeafIsTheFirstLeafSource: str = (override.get('名CallableActiveLeafIsTheFirstLeafSource')
+		or identifiers['function']['activeLeafIsTheFirstLeaf'])
+	名CallableActiveLeafIsUnconstrainedSource: str = (override.get('名CallableActiveLeafIsUnconstrainedSource')
+		or identifiers['function']['activeLeafIsUnconstrained'])
+	名CallableCoreIsFoldedSource: str = override.get('名CallableCoreIsFoldedSource') or defaultMapFoldingNxN['function']['coreIsFolded']
+	名CallableCoreIsFolded: str = override.get('名CallableCoreIsFolded') or identifiers['function']['coreIsFolded']
+	名CallableCountExtensions: str = override.get('名CallableCountExtensions') or identifiers['function']['countExtensions']
+	名CallableGapAvailableSource: str = override.get('名CallableGapAvailableSource') or identifiers['function']['gapAvailable']
+	名CallableSource: str = override.get('名CallableSource') or identifiers['function']['counting']
+	名CallableWeighOrbitSource: str = override.get('名CallableWeighOrbitSource') or defaultMapFoldingNxN['function']['weighOrbit']
+	名CallableWeighOrbit: str = override.get('名CallableWeighOrbit') or identifiers['function']['weighOrbit']
+	名Counting: str = override.get('名Counting') or identifiers['variable']['counting']
+	名DataclassSource: str = override.get('名DataclassSource') or defaultMapFolding['variable']['stateDataclass']
+	名Dataclass: str = override.get('名Dataclass') or identifiers['variable']['stateDataclass']
+	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
+	名Multiplicity: str = override.get('名Multiplicity') or identifiers['variable']['multiplicity']
+	logicalPathSource: identifierDotAttribute = override.get('logicalPathSource') or identifiers['logicalPath']['algorithm']
+	名ModuleSource: str = override.get('名ModuleSource') or identifiers['module']['algorithmSource']
+	名PackageSource: str = override.get('名PackageSource') or defaultMapFoldingNxN['module']['package']
+	名Module: str = override.get('名Module') or identifiers['module']['algorithm']
+
+	renameName(名DataclassSource, 名Dataclass, astModule)
+	renameAlias(名DataclassSource, 名Dataclass, astModule)
+
+	multiplicity: ast.expr = Make.Attribute(Make.Name(名DataclassInstance), 名Multiplicity)
+	incrementCount吗 = Be.AugAssign.targetIs(IfThis.isAttributeNamespaceIdentifier(名DataclassInstance, 名Counting))
+
+	astFunctionDef: ast.FunctionDef = raiseIfNone(extractFunctionDef(astModule, 名CallableSource))
+	astFunctionDefExtensions: ast.FunctionDef = deepcopy(astFunctionDef)
+
+	renameFunctionDef(名CallableSource, 名CallableCountExtensions, astFunctionDefExtensions)
+	renameName(名CallableActiveLeafGreaterThan0Source, 名CallableCoreIsFolded, astFunctionDefExtensions)
+	renameName(名CallableGapAvailableSource, 名CallableCoreIsFolded, astFunctionDefExtensions)
+	NodeChanger(incrementCount吗, Grab.valueAttribute(Then.replaceWith(multiplicity))).visit(astFunctionDefExtensions)
+	NodeChanger(Be.If.testIs(IfThis.isCallIdentifier(名CallableActiveLeafIsUnconstrainedSource)), Then.removeIt).visit(astFunctionDefExtensions)
+	NodeChanger(Be.BoolOp, NodeChanger(IfThis.isCallIdentifier(名CallableActiveLeafIsTheFirstLeafSource), Then.removeIt).visit).visit(astFunctionDefExtensions)
+
+	renameName(名CallableActiveLeafGreaterThanTotalLeavesSource, 名CallableCoreIsFolded, astFunctionDef)
+	NodeChanger(incrementCount吗, Then.replaceWith([
+		Make.Assign([Make.Name(名DataclassInstance, Make.Store())], Make.Call(Make.Name(名CallableWeighOrbit), [Make.Name(名DataclassInstance)]))
+		, Make.If(multiplicity, [Make.Assign([Make.Name(名DataclassInstance, Make.Store())], Make.Call(Make.Name(名CallableCountExtensions), [Make.Name(名DataclassInstance)]))])
+	])).visit(astFunctionDef)
+
+	astModuleSource: ast.Module = getModule(名ModuleSource, logicalPathSource, 名PackageSource)
+	renameFunctionDef(名CallableCoreIsFoldedSource, 名CallableCoreIsFolded, astModuleSource)
+	renameFunctionDef(名CallableWeighOrbitSource, 名CallableWeighOrbit, astModuleSource)
+
+	NodeChanger(IfThis.isFunctionDefIdentifier(名CallableSource), Then.insertThisAbove([
+		raiseIfNone(extractFunctionDef(astModuleSource, 名CallableCoreIsFolded))
+		, raiseIfNone(extractFunctionDef(astModuleSource, 名CallableWeighOrbit))
+		, astFunctionDefExtensions
+	])).visit(astModule)
+	return toDisk(makeIngredientsModule(astModule), identifiers, override, 名Module)
 
 def makeInlineNumba(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Write a sequential counting module with field parameters and Numba compilation.

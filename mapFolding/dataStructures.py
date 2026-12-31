@@ -62,7 +62,8 @@ import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
-	from mapFolding.theTypes import 形Array1Dint64, 形Array2Dint64, 形ArrayArcCode, 形NumPyInteger, 形Triangle
+	from mapFolding.theTypes import (
+		形Array1Dint64, 形Array2Dint64, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector, 形ArraySelector1D, 形NumPyInteger, 形Triangle)
 	from numpy import dtype as numpy_dtype, int64 as numpy_int64, ndarray
 	from types import EllipsisType
 	from typing import Any
@@ -319,6 +320,55 @@ def makeConnectionGraph(
 
 	"""
 	return _makeConnectionGraph(mapShape, totalLeaves).astype(datatype)
+
+def makeConnectionSpiral(
+	mapShape: tuple[int, ...], totalLeaves: int, datatype: 形NumPyInteger | numpy_dtype[形NumPyInteger]
+) -> ndarray[tuple[int, int, int], numpy_dtype[形NumPyInteger]]:
+	leafAbsent: int = totalLeaves + 1
+	leaves: 形ArraySelector1D = numpy.arange(leafAbsent)
+	spiral: 形Array2Dint64 = numpy.full((mapShape[0] + 2, mapShape[1] + 2), leafAbsent, dtype=numpy.int64)
+	spiral[1:-1, 1:-1] = makeSpiral(mapShape[0])
+	coordinates: 形Array1Dint64 = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
+	leafPrior: 形Array1Dint64 = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
+	leafAfter: 形Array1Dint64 = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
+	connectionGraph: ndarray[tuple[int, int, int], numpy_dtype[形NumPyInteger]] = numpy.empty((len(mapShape), leafAbsent, leafAbsent), dtype=datatype)
+	次Dimension: int = 0
+	while 次Dimension < len(mapShape):
+		leafByAxis: 形Array2Dint64 = numpy.moveaxis(spiral, 次Dimension, 0)
+		coordinates[leafByAxis[1:-1]] = numpy.arange(mapShape[次Dimension])[:, None]
+		leafPrior[leafByAxis[1:-1]] = leafByAxis[:-2]
+		leafAfter[leafByAxis[1:-1]] = leafByAxis[2:]
+
+		isEven吗: 形ArrayBoolean1D = coordinates[:-1] % 2 == 0
+		connectPrior吗: 形ArrayInteger = (isEven吗 == isEven吗[:, None]) == (leafPrior[:-1] < leaves)[:, None]
+		leafConnectee: 形ArrayInteger = numpy.where(connectPrior吗, leafPrior[:-1], leafAfter[:-1])
+		connectionGraph[次Dimension] = numpy.tril(numpy.where(leafConnectee <= leaves[:, None], leafConnectee, leaves))
+		次Dimension += 1
+	return connectionGraph
+
+def makeSpiral(length: int) -> 形Array2Dint64:
+	spiral: 形Array2Dint64 = numpy.ones((length, length), dtype=numpy.int64)
+	start: int = 0
+	stop: int = length - 1
+	while start < stop:
+		boxOfSides: 形Array2Dint64 = numpy.arange((stop - start + 1) ** 2, (stop - start - 1) ** 2, -1).reshape(4, stop - start)
+		spiral[start, start:stop] = boxOfSides[0]
+		spiral[start:stop, stop] = boxOfSides[1]
+		spiral[stop, stop:start:-1] = boxOfSides[2]
+		spiral[stop:start:-1, start] = boxOfSides[3]
+		start += 1
+		stop -= 1
+	return spiral
+
+def makeSymmetries(leafByCoordinate: 形Array2Dint64, datatype: 形NumPyInteger | numpy_dtype[形NumPyInteger]) -> ndarray[tuple[int, int], numpy_dtype[形NumPyInteger]]:
+	leaves: 形Array1Dint64 = leafByCoordinate.ravel()
+	boxOfSymmetries: ndarray[tuple[int, int], numpy_dtype[形NumPyInteger]] = numpy.zeros((8, leaves.size + 1), dtype=datatype)
+	次Rotation: int = 0
+	while 次Rotation < 4:
+		boxOfSymmetries[次Rotation, leaves] = numpy.rot90(leafByCoordinate, 次Rotation).ravel()
+		boxOfSymmetries[次Rotation + 4, leaves] = numpy.rot90(leafByCoordinate.T, 次Rotation).ravel()
+		次Rotation += 1
+	return boxOfSymmetries
 
 #======== Triangles ================================================================================
 

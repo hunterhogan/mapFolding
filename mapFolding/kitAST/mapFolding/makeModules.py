@@ -13,17 +13,19 @@ Functions
 """
 from __future__ import annotations
 
+from astToolkit.changeDef import inlineFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
-from mapFolding.kitAST.mapFolding._count import makeInlineNumba, makeInlineParallelNumba, makeTheorem2, makeTheorem2Numba
+from mapFolding.kitAST.mapFolding._count import (
+	makeInlineNumba, makeInlineParallelNumba, makeTheorem2, makeTheorem2Numba, nestOrbitSearch)
 from mapFolding.kitAST.mapFolding._doTheNeedful import makeInitializeState
-from mapFolding.kitAST.numba.kitNumba import make_jit_module, makeNumbaModule
+from mapFolding.kitAST.numba.kitNumba import make_jit_module
 from mapFolding.kitAST.paths import getModule
 from mapFolding.kitAST.theSSOT import defaultMapFolding, defaultMapFoldingNxN
-from operator import itemgetter
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from pathlib import PurePath
+	import ast
 
 def makeModulesMapFolding() -> None:
 	"""Regenerate the configured multidimensional counting modules.
@@ -50,8 +52,11 @@ def makeModulesMapFolding() -> None:
 	makeInitializeState(getModule(identifiers=defaultMapFolding), defaultMapFolding)
 	pathFilename: PurePath = makeTheorem2(getModule(identifiers=defaultMapFolding), defaultMapFolding)
 	makeTheorem2Numba(parsePathFilename2astModule(pathFilename), defaultMapFolding)
-	makeNumbaModule(getModule(identifiers=defaultMapFoldingNxN)
-		, itemgetter('countBits', 'getGaps', 'counting', 'generateFolds')(defaultMapFoldingNxN['function']), defaultMapFoldingNxN)
+	pathFilename = nestOrbitSearch(getModule(identifiers=defaultMapFolding), defaultMapFoldingNxN)
+	astModule: ast.Module = parsePathFilename2astModule(pathFilename)
+	#=SIN= Separate step: `inlineFunctionDef` misses a function that both `count` and `countExtensions` call, unless `countExtensions` is inlined first.
+	inlineFunctionDef(defaultMapFoldingNxN['function']['countExtensions'], astModule)
+	makeInlineParallelNumba(astModule, defaultMapFoldingNxN)
 
 if __name__ == '__main__':
 	makeModulesMapFolding()

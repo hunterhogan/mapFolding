@@ -244,7 +244,8 @@ def test_IfThisStatement(predicate: CallableFunction[[str, str], Callable[[ast.A
 
 @pytest.mark.parametrize('makeModules, expected', (
 	pytest.param(makeModulesMapFolding, ('synthesized/countParallelNumba.py', 'synthesized/daoOfMapFoldingNumba.py', 'synthesized/initializeState.py'
-		, 'synthesized/inlineNumba.py', 'synthesized/pNxNNumba.py', 'synthesized/theorem2.py', 'synthesized/theorem2Numba.py'), id='makeModulesMapFolding'),
+		, 'synthesized/inlineNumba.py', 'synthesized/pNxN.py', 'synthesized/pNxNNumba.py', 'synthesized/theorem2.py'
+		, 'synthesized/theorem2Numba.py'), id='makeModulesMapFolding'),
 	pytest.param(makeModulesFoldsSymmetric, ('synthesized/mapFoldingSymmetric/algorithm.py', 'synthesized/mapFoldingSymmetric/algorithmNumba.py'
 		, 'synthesized/mapFoldingSymmetric/initializeState.py', 'synthesized/mapFoldingSymmetric/theorem2.py'
 		, 'synthesized/mapFoldingSymmetric/theorem2Numba.py'), id='makeModulesFoldsSymmetric'),

@@ -22,7 +22,8 @@ Functions
 from __future__ import annotations
 
 from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, mapShapeIs2上nDimensions, validateMapShape
-from mapFolding.dataBaskets import StateMapFolding, StateMapFoldingParallel, StateMapFoldingSymmetric, StateMeanders, StateMeandersAxis
+from mapFolding.dataBaskets import (
+	StateMapFolding, StateMapFoldingNxN, StateMapFoldingParallel, StateMapFoldingSymmetric, StateMeanders, StateMeandersAxis)
 from mapFolding.kitFilesystem import (
 	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly, writeAlbum)
 from mapFolding.theSSOT import settingsPackage
@@ -162,7 +163,8 @@ def countFolds(mapShape: Sequence[int]
 	elif flow == 'pNxN' and len(mapShape) == 2 and mapShape[0] == mapShape[1]:
 		from mapFolding.synthesized.pNxNNumba import doTheNeedful
 
-		totalFolds = doTheNeedful(mapShape[0], workersMaximum=defineProcessorLimit(CPUlimit, settingsPackage.concurrencyPackage))
+		mapFoldingNxNState: StateMapFoldingNxN = StateMapFoldingNxN(mapShape)
+		totalFolds, _boxOfStatesNxN = doTheNeedful(mapFoldingNxNState, defineProcessorLimit(CPUlimit, settingsPackage.concurrencyPackage))
 
 	else:
 		if flow == 'daoOfMapFolding':

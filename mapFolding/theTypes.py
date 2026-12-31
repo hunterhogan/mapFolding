@@ -280,9 +280,15 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名Callable: str
 	名CallableActiveLeafGreaterThan0: str
 	名CallableActiveLeafGreaterThan0Source: str
+	名CallableActiveLeafGreaterThanTotalLeavesSource: str
+	名CallableActiveLeafIsTheFirstLeafSource: str
+	名CallableActiveLeafIsUnconstrainedSource: str
 	名CallableAggregateArcCodes: str
 	名CallableBigInt: str
 	名CallableBigIntTest: str
+	名CallableCoreIsFolded: str
+	名CallableCoreIsFoldedSource: str
+	名CallableCountExtensions: str
 	名CallableCounting: str
 	名CallableDecorator: str
 	名CallableDispatcher: str
@@ -298,6 +304,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableFindNeighbors: str
 	名CallableFindNeighborsSource: str
 	名CallableFlip: str
+	名CallableGapAvailableSource: str
 	名CallableGetSymmetricTotalFolds: str
 	名CallableGetSymmetricTotalFoldsAnnexSource: str
 	名CallableInitializeConcurrencyManager: str
@@ -313,6 +320,8 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallablePruneSource: str
 	名CallableReflect: str
 	名CallableSource: str
+	名CallableWeighOrbit: str
+	名CallableWeighOrbitSource: str
 	名CallableWide: str
 	名Counting: str
 	名CountingAnnexSource: str
@@ -339,6 +348,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名ModulePrune: str
 	名ModuleShare: str
 	名ModuleSource: str
+	名Multiplicity: str
 	名Package: str
 	名PackageSource: str
 	名ProgressBar: str

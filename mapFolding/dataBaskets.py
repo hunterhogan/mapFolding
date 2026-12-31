@@ -30,9 +30,10 @@ Numba types
 from __future__ import annotations
 
 from mapFolding.beDRY import getTotalLeaves
-from mapFolding.dataStructures import makeConnectionGraph, makeDataContainer
+from mapFolding.dataStructures import makeConnectionGraph, makeConnectionSpiral, makeDataContainer, makeSpiral, makeSymmetries
 from mapFolding.theTypes import (
-	形ArcCode, 形ArrayMaximumGaps1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves3D, 形MaximumGaps, 形Meanders, 形TotalFolds, 形TotalLeaves)
+	形ArcCode, 形ArrayMaximumGaps1D, 形ArrayTotalLeaves1D, 形ArrayTotalLeaves2D, 形ArrayTotalLeaves3D, 形MaximumGaps, 形Meanders, 形TotalFolds,
+	形TotalLeaves)
 from mapFolding.theWidths import 工datatype
 from typing import get_args, override, TYPE_CHECKING
 import dataclasses
@@ -180,7 +181,7 @@ class StateMapFolding:
 
 		totalLeavesAsInt = int(self.totalLeaves)
 
-		self.connectionGraph = makeConnectionGraph(self.mapShape, totalLeavesAsInt, self._工datatype('connectionGraph'))
+		self.setConnectionGraph()
 
 		if self.gapsWhere.ndim == 0:
 			self.gapsWhere = makeDataContainer(totalLeavesAsInt * totalLeavesAsInt + 1, self._工datatype('gapsWhere'))
@@ -192,6 +193,9 @@ class StateMapFolding:
 			self.leafAbove = makeDataContainer(totalLeavesAsInt + 1, self._工datatype('leafAbove'))
 		if self.leafBelow.ndim == 0:
 			self.leafBelow = makeDataContainer(totalLeavesAsInt + 1, self._工datatype('leafBelow'))
+
+	def setConnectionGraph(self) -> None:
+		self.connectionGraph = makeConnectionGraph(self.mapShape, int(self.totalLeaves), self._工datatype('connectionGraph'))
 
 	def _工datatype(self, identifier: str) -> dtype[Any]:
 		"""I use the annotation of the field `identifier` to find its width."""
@@ -250,6 +254,24 @@ class StateMapFoldingParallel(StateMapFolding):
 		super().__post_init__()
 		if self.taskDivisions == 0:
 			self.taskDivisions = 形TotalLeaves(int(self.totalLeaves))
+
+@dataclasses.dataclass(slots=True)
+class StateMapFoldingNxN(StateMapFoldingParallel):
+	multiplicity: 形TotalFolds = dataclasses.field(default=形TotalFolds(1))
+
+	coreLeaves: 形TotalLeaves = dataclasses.field(init=False)
+	coreSymmetries: 形ArrayTotalLeaves2D = dataclasses.field(init=False, metadata={'dtype': get_args(get_args(形ArrayTotalLeaves2D)[1])[0]})
+
+	@override
+	def setConnectionGraph(self) -> None:
+		self.connectionGraph = makeConnectionSpiral(self.mapShape, int(self.totalLeaves), self._工datatype('connectionGraph'))
+
+	def __post_init__(self) -> None:
+		coreLength: int = max(1, self.mapShape[0] - 2)
+		self.coreLeaves = 形TotalLeaves(getTotalLeaves((coreLength, coreLength)))
+		self.taskDivisions = self.taskDivisions or min(self.coreLeaves + 1, getTotalLeaves(self.mapShape))
+		super().__post_init__()
+		self.coreSymmetries = makeSymmetries(makeSpiral(coreLength), self._工datatype('coreSymmetries'))
 
 @dataclasses.dataclass(slots=True)
 class StateMapFoldingSymmetric(StateMapFolding):

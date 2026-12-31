@@ -102,24 +102,35 @@ defaultMapFolding['variable'].update({
 defaultMapFolding['logicalPath']['default'] = defaultMapFolding['logicalPath']['algorithm']
 defaultMapFolding['module']['default'] = defaultMapFolding['module']['algorithm']
 
-defaultMapFoldingNxN: Default = deepcopy(default)
+defaultMapFoldingNxN: Default = deepcopy(defaultMapFolding)
 """Access identifier and output defaults for the modules that count the foldings of n × n maps.
 
 (AI generated docstring)
 
-This mapping extends the base defaults with the functions of `mapFolding.algorithms.pNxN` and the
-identifiers of that module and of its Numba variant.
+This mapping extends the map-folding defaults with the functions that `mapFolding.algorithms.pNxN`
+adds to the search, the state of that search, and the identifiers of the synthesized modules.
 """
 defaultMapFoldingNxN['function'].update({
-	'countBits': 'countBits'
-	, 'getGaps': 'getGaps'
-	, 'generateFolds': 'generateFolds'
+	'activeLeafGreaterThan0': 'activeLeafGreaterThan0'
+	, 'activeLeafGreaterThanTotalLeaves': 'activeLeafGreaterThanTotalLeaves'
+	, 'activeLeafIsTheFirstLeaf': 'activeLeafIsTheFirstLeaf'
+	, 'activeLeafIsUnconstrained': 'activeLeafIsUnconstrainedInAllDimensions'
+	, 'coreIsFolded': 'coreIsFolded吗'
+	, 'countExtensions': 'countExtensions'
+	, 'gapAvailable': 'gapAvailable'
+	, 'weighOrbit': 'weighOrbit'
 })
 defaultMapFoldingNxN['module'].update({
 	'algorithm': 'pNxN'
-	, 'algorithmNumba': 'pNxNNumba'
+	, 'algorithmSource': 'pNxN'
+	, 'countParallelNumba': 'pNxNNumba'
 })
-defaultMapFoldingNxN['logicalPath']['default'] = defaultMapFoldingNxN['logicalPath']['algorithm']
+defaultMapFoldingNxN['variable'].update({
+	'multiplicity': 'multiplicity'
+	, 'stateDataclass': 'StateMapFoldingNxN'
+	, 'stateDataclassParallel': 'StateMapFoldingNxN'
+})
+defaultMapFoldingNxN['logicalPath']['default'] = defaultMapFoldingNxN['logicalPath']['synthetic']
 defaultMapFoldingNxN['module']['default'] = defaultMapFoldingNxN['module']['algorithm']
 
 defaultMapFoldingSymmetric: Default = deepcopy(defaultMapFolding)
