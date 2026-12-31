@@ -97,8 +97,13 @@ def variableCompatibility(ingredientsFunction: IngredientsFunction, job: RecipeJ
 	--------------------
 	Matching augmented assignments and constant-valued assignments wrap the assigned value in
 	the field annotation constructor. Binary operations with a matching left operand wrap the
-	right operand. Matching comparisons retain one converted comparator. Matching subscripts
-	convert one index, or each tuple index, with `int`.
+	right operand. Matching subscripts convert one index, or each tuple index, with `int`.
+
+	In a comparison, the function converts the operand on the other side of the matching field.
+	When the field is the left operand, the function wraps the right operand. When the field is
+	the right operand, the function wraps the left operand only if the left operand is a constant,
+	as in `4 < leaf1ndex`. In a chained comparison, such as `0 < leaf1ndex < 4`, the function
+	examines only the first two operands.
 
 	Parameters
 	----------
@@ -138,6 +143,11 @@ def variableCompatibility(ingredientsFunction: IngredientsFunction, job: RecipeJ
 
 	#-------- `identifier` in Comparison. -------------------------------------
 		NodeChanger(Be.Compare.leftIs(findThis), Grab.comparatorsAttribute(Grab.index(0, callAnnotation))).visit(ingredientsFunction.astFunctionDef)
+
+	#-------- Constant in Comparison with `identifier`. -----------------------
+		NodeChanger(Be.Compare.comparatorsIs(Be.at(0, findThis))
+			, NodeChanger(Be.Compare.leftIs(Be.Constant), Grab.leftAttribute(callAnnotation)).visit
+		).visit(ingredientsFunction.astFunctionDef)
 
 	#-------- `identifier` has exactly one index value. -----------------------
 		NodeChanger(IfThis.isAllOf(Be.Subscript.valueIs(findThis), Be.Subscript.sliceIs(complement(Be.Tuple)))

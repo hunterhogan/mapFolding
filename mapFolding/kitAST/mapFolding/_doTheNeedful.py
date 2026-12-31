@@ -13,11 +13,12 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Grab, Make, NodeChanger, Then
+from astToolkit import Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import inlineFunctionDef
 from mapFolding.kitAST import IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameFunctionDef, toDisk
 from mapFolding.kitAST.theSSOT import default
 from typing import TYPE_CHECKING
+from warnings import warn
 
 if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
@@ -38,8 +39,9 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 
 	Loop Selection
 	--------------
-	The visitor searches only the first statement in the inlined function body. Generation
-	expects the source counting loop to be reachable within that statement.
+	The function searches the entire inlined function for the `while` statement that tests
+	`0 < leaf1ndex`, where `leaf1ndex` is an attribute of the state parameter. The equivalent test
+	`leaf1ndex > 0` does not match.
 
 	Parameters
 	----------
@@ -49,13 +51,19 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	identifiers : Default | None = None
 		Identifier and destination defaults; a falsy value selects the base default mapping.
 	**override : Unpack[DefaultOverride]
-		Overrides for source callable, target `identifierCallable`, counting field, module name, and
-		writer settings.
+		Overrides for source callable, target `名Callable`, state parameter, counting field, module
+		name, and writer settings.
 
 	Returns
 	-------
 	pathFilename : PurePath
 		Path to the generated Python module written by the transformation.
+
+	Warns
+	-----
+	UserWarning
+		If the function cannot find the search loop. The function still writes the module, but the
+		initializer does not stop after the first counted fold group.
 
 	Examples
 	--------
@@ -74,8 +82,13 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	名Counting: identifierDotAttribute = override.get('名Counting') or identifiers['variable']['counting']
 
+	findThisSearch = IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
+	if NodeTourist(findThisSearch, Then.extractIt).captureLastMatch(ingredientsFunction.astFunctionDef) is None:
+		message: str = f"I could not find `while 0 < {名DataclassInstance}.leaf1ndex` in `{名CallableSource}`, so I am writing `{名Callable}` without a stop after the first group."
+		warn(message, stacklevel=2)
+
 	NodeChanger(
-		findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
+		findThis=findThisSearch
 		, doThat=Grab.testAttribute(Grab.andDoAllOf([
 			Then.insertThisAbove([Make.Compare(Make.Attribute(Make.Name(名DataclassInstance), 名Counting), [Make.Eq()], [Make.Constant(0)])])
 			, Make.And.join]))

@@ -7,7 +7,7 @@ if TYPE_CHECKING:
 	from mapFolding.dataBaskets import StateMapFoldingNxN
 
 def coreIsFolded吗(state: StateMapFoldingNxN) -> bool:
-	return state.leaf1ndex > state.coreLeaves
+	return state.coreLeaves < state.leaf1ndex
 
 def weighOrbit(state: StateMapFoldingNxN) -> StateMapFoldingNxN:
 	symmetriesFixed: int = 0

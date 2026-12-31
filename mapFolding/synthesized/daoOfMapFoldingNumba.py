@@ -23,7 +23,7 @@ def activeLeafGreaterThan0(state: StateMapFolding) -> bool:
 	activeLeafGreaterThan0 : bool
 		`True` when `leaf1ndex` is greater than 0.
 	"""
-	return state.leaf1ndex > 0
+	return 0 < state.leaf1ndex
 
 def activeLeafGreaterThanTotalLeaves(state: StateMapFolding) -> bool:
 	"""Test whether every leaf is in the folding.
@@ -40,7 +40,7 @@ def activeLeafGreaterThanTotalLeaves(state: StateMapFolding) -> bool:
 	activeLeafGreaterThanTotalLeaves : bool
 		`True` when `leaf1ndex` is greater than `totalLeaves`.
 	"""
-	return state.leaf1ndex > state.totalLeaves
+	return state.totalLeaves < state.leaf1ndex
 
 def activeLeafIsTheFirstLeaf(state: StateMapFolding) -> bool:
 	"""Test whether the active leaf is the first leaf.
@@ -140,7 +140,7 @@ def gapAvailable(state: StateMapFolding) -> bool:
 	gapAvailable : bool
 		`True` when `leaf1ndex` is greater than 0.
 	"""
-	return state.leaf1ndex > 0
+	return 0 < state.leaf1ndex
 
 def incrementActiveGap(state: StateMapFolding) -> StateMapFolding:
 	"""Advance the cursor of kept gaps.
@@ -433,7 +433,7 @@ def noGapsHere(state: StateMapFolding) -> bool:
 		`True` when `leaf1ndex` is greater than 0 and `gap1ndex` is at the start of the gap range of
 		the previous leaf.
 	"""
-	return state.leaf1ndex > 0 and state.gap1ndex == state.gapRangeStart[state.leaf1ndex - 1]
+	return 0 < state.leaf1ndex and state.gap1ndex == state.gapRangeStart[state.leaf1ndex - 1]
 
 def tryAnotherLeafConnectee(state: StateMapFolding) -> StateMapFolding:
 	"""Select the next connectee of the active leaf in the current dimension.

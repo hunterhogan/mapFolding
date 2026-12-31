@@ -18,7 +18,7 @@ Test package organization (in mapFolding/tests/):
 	and the modules that the generators write
 - test_kitFilesystem.py: Filenames, paths, and reading and writing the package's files
 - test_kitNumba.py: Numba compiler calls and decorators, and the modules that receive them
-- test_makeJob.py: Generated Numba counting jobs
+- test_makeJob.py: Generated Numba counting jobs, and the datatype conversions in the source of a Codon counting job
 - test_matrixAxis.py: Arch codes of half meanders: reflections, terminal pairs, and whether a half joins its half-turn image
 - test_oeis.py: OEIS sequence access, the command line, triangle layouts, and local b-file updates
 - test_pyproject.py: The modules that import after an installation without extras, and after an installation with each extra

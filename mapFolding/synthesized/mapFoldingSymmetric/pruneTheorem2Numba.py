@@ -53,7 +53,7 @@ def count(
 	replace the `StateMapFolding` parameter of this function with its fields, so this description
 	names the fields directly.
 	"""
-	while leaf1ndex > 4:
+	while 4 < leaf1ndex:
 		if leafBelow[0] == 1:
 			leafConnectee = totalLeaves
 			次Leaf = 0
@@ -65,7 +65,7 @@ def count(
 				while 次Leaf <= totalLeaves + 1 - leaf1ndex or 次Leaf == leaf1ndex - 1:
 					次Leaf = leafAbove[次Leaf]
 			if leafConnectee == totalLeaves - 次Leaf:
-				if leaf1ndex > totalLeaves:
+				if totalLeaves < leaf1ndex:
 					symmetricFolds += 1 + totalLeaves % 2
 				else:
 					dimensionsUnconstrained = totalDimensions

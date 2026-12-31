@@ -33,6 +33,7 @@ from mapFolding.kitAST.paths import getLogicalPath, getModule
 from mapFolding.kitAST.theSSOT import defaultMapFolding, defaultMapFoldingNxN
 from operator import methodcaller
 from typing import TYPE_CHECKING
+from warnings import warn
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -190,7 +191,9 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	Source Pattern
 	--------------
 	The transformation rewrites the active-leaf comparisons and loop structure used by
-	`mapFolding.algorithms.daoOfMapFolding`.
+	`mapFolding.algorithms.daoOfMapFolding`. The function finds the search loop by its test,
+	`0 < leaf1ndex`, where `leaf1ndex` is an attribute of the state parameter. The equivalent test
+	`leaf1ndex > 0` does not match.
 
 	Parameters
 	----------
@@ -208,6 +211,12 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	-------
 	pathFilename : PurePath
 		Path to the generated Python module written by the transformation.
+
+	Warns
+	-----
+	UserWarning
+		If the function cannot find the search loop. The function still writes the module, but the
+		module counts without Theorem 2, so the module gives the correct total more slowly.
 
 	Examples
 	--------
@@ -236,13 +245,18 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	名DataclassInstance: str = raiseIfNone(NodeTourist(Be.arg, DOT.arg).captureLastMatch(ingredientsFunction.astFunctionDef))
 
 	doubleTheCount: ast.stmt = Make.AugAssign(Make.Attribute(Make.Name(名DataclassInstance), 名Counting, context=Make.Store()), Make.Mult(), Make.Constant(2))
+	findThisSearch = IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
+	if NodeTourist(findThisSearch, Then.extractIt).captureLastMatch(ingredientsFunction.astFunctionDef) is None:
+		message: str = f"I could not find `while 0 < {名DataclassInstance}.leaf1ndex` in `{名CallableSource}`, so I am writing `{名Callable}` without Theorem 2."
+		warn(message, stacklevel=2)
+
 	NodeChanger(
-		findThis=IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex')
+		findThis=findThisSearch
 		, doThat=Grab.andDoAllOf([
-			Grab.testAttribute(Grab.comparatorsAttribute(Then.replaceWith([Make.Constant(4)])))
-			, NodeChanger(IfThis.isIfAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
+			Grab.testAttribute(Grab.leftAttribute(Then.replaceWith(Make.Constant(4))))
+			, NodeChanger(IfThis.isIf0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
 			, NodeChanger(IfThis.isIfUnaryNotAttributeNamespaceIdentifier(名DataclassInstance, 'dimensionsUnconstrained'), Then.removeIt).visit
-			, NodeChanger(IfThis.isAttributeNamespaceIdentifierGreaterThan0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
+			, NodeChanger(IfThis.is0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, NodeChanger(IfThis.isAttributeNamespaceIdentifierLessThanOrEqual0(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit
 			, Grab.orelseAttribute(methodcaller('__add__', [doubleTheCount]))
 		])

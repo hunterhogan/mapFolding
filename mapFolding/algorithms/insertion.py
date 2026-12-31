@@ -142,7 +142,7 @@ def _archDiagramValid吗(diagram: Folding, mapShape: tuple[int, ...]) -> bool:
 				`True` when the arch is complete, has the new arch's parity, and crosses it.
 			"""
 			leafPost: Leaf | None = getArchPost(mapShape, leafComparand, dimension)
-			if leafPost is None or leafPost >= leafInserted:
+			if leafPost is None or leafInserted <= leafPost:
 				return False
 			if oddLeaf吗(mapShape, leafComparand, dimension) != archParity:
 				return False

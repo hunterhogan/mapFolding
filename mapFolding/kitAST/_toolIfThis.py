@@ -112,7 +112,8 @@ class IfThis(astToolkit_IfThis):
 		(AI generated docstring)
 
 		You can use this method to recognize an `ast.Compare` node whose left operand is the named
-		attribute and whose first operator is `<=`.
+		attribute and whose first operator is `<=`. The predicate does not check the right operand, so
+		the predicate matches `namespace.identifier <= 1` as well as `namespace.identifier <= 0`.
 
 		Parameters
 		----------
@@ -192,6 +193,14 @@ class IfThis(astToolkit_IfThis):
 		-------
 		predicate : Callable[[ast.AST], TypeIs[ast.If]]
 			Callable returning `True` when the inspected node matches the required syntax.
+
+		Examples
+		--------
+		The module `mapFolding.kitAST.mapFolding._count` uses this call.
+
+			```python
+			IfThis.isIf0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
+			```
 		"""
 		return Be.If.testIs(IfThis.is0LessThanAttributeNamespaceIdentifier(namespace, identifier))
 
@@ -219,14 +228,6 @@ class IfThis(astToolkit_IfThis):
 		-------
 		predicate : Callable[[ast.AST], TypeIs[ast.If]]
 			Callable returning `True` when the inspected node matches the required syntax.
-
-		Examples
-		--------
-		The module `mapFolding.kitAST.mapFolding._count` uses this call.
-
-			```python
-			IfThis.isIfAttributeNamespaceIdentifierGreaterThan0(名dataclassInstance, 'leaf1ndex')
-			```
 		"""
 		return Be.If.testIs(IfThis.isAttributeNamespaceIdentifierGreaterThan0(namespace, identifier))
 
@@ -289,13 +290,5 @@ class IfThis(astToolkit_IfThis):
 		-------
 		predicate : Callable[[ast.AST], TypeIs[ast.While]]
 			Callable returning `True` when the inspected node matches the required syntax.
-
-		Examples
-		--------
-		The module `mapFolding.kitAST.mapFolding._count` uses this call.
-
-			```python
-			IfThis.isWhileAttributeNamespaceIdentifierGreaterThan0(名dataclassInstance, 'leaf1ndex')
-			```
 		"""
 		return Be.While.testIs(IfThis.isAttributeNamespaceIdentifierGreaterThan0(namespace, identifier))

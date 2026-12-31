@@ -69,9 +69,9 @@ def count(
 	replace the `StateMapFolding` parameter of this function with its fields, so this description
 	names the fields directly.
 	"""
-	while leaf1ndex > 0:
+	while 0 < leaf1ndex:
 		if leaf1ndex <= 1 or leafBelow[0] == 1:
-			if leaf1ndex > coreLeaves:
+			if coreLeaves < leaf1ndex:
 				symmetriesFixed: int = 0
 				次Symmetry: int = 0
 				leaf: int = 0
@@ -95,9 +95,9 @@ def count(
 				if leaf < leafImage:
 					multiplicity = 次Symmetry // symmetriesFixed
 				if multiplicity:
-					while leaf1ndex > coreLeaves:
+					while coreLeaves < leaf1ndex:
 						if leafBelow[0] == 1:
-							if leaf1ndex > totalLeaves:
+							if totalLeaves < leaf1ndex:
 								groupsOfFolds += multiplicity
 							else:
 								dimensionsUnconstrained = totalDimensions
@@ -123,11 +123,11 @@ def count(
 										gap1ndex += 1
 									countDimensionsGapped[gapsWhere[次MiniGap]] = 0
 									次MiniGap += 1
-						while leaf1ndex > 0 and gap1ndex == gapRangeStart[leaf1ndex - 1]:
+						while 0 < leaf1ndex and gap1ndex == gapRangeStart[leaf1ndex - 1]:
 							leaf1ndex -= 1
 							leafBelow[leafAbove[leaf1ndex]] = leafBelow[leaf1ndex]
 							leafAbove[leafBelow[leaf1ndex]] = leafAbove[leaf1ndex]
-						if leaf1ndex > coreLeaves:
+						if coreLeaves < leaf1ndex:
 							gap1ndex -= 1
 							leafAbove[leaf1ndex] = gapsWhere[gap1ndex]
 							leafBelow[leaf1ndex] = leafBelow[leafAbove[leaf1ndex]]
@@ -165,11 +165,11 @@ def count(
 						gap1ndex += 1
 					countDimensionsGapped[gapsWhere[次MiniGap]] = 0
 					次MiniGap += 1
-		while leaf1ndex > 0 and gap1ndex == gapRangeStart[leaf1ndex - 1]:
+		while 0 < leaf1ndex and gap1ndex == gapRangeStart[leaf1ndex - 1]:
 			leaf1ndex -= 1
 			leafBelow[leafAbove[leaf1ndex]] = leafBelow[leaf1ndex]
 			leafAbove[leafBelow[leaf1ndex]] = leafAbove[leaf1ndex]
-		if leaf1ndex > 0:
+		if 0 < leaf1ndex:
 			gap1ndex -= 1
 			leafAbove[leaf1ndex] = gapsWhere[gap1ndex]
 			leafBelow[leaf1ndex] = leafBelow[leafAbove[leaf1ndex]]

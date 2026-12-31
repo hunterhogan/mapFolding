@@ -242,8 +242,8 @@ def makeBuckets(lazyArcCodes: polars.LazyFrame, state: StateMeanders) -> polars.
 		, arcCodeDragBitsAlfa=polars.when(bitsAlfaHasArcs).then(bitsAlfaIsEven * 2 | bitsAlfa // 4 | bitsZulu * 8)
 		, arcCodeDragBitsZulu=polars.when(bitsZuluHasArcs).then(bitsZuluIsEven | bitsAlfa * 4 | bitsZulu // 2)
 		, arcCodeJoinArcs=polars.when(bitsAlfaHasArcs & bitsZuluHasArcs & (0 < (bitsAlfaIsEven | bitsZuluIsEven))).then(
-			((polars.when(bitsZuluIsEven > bitsAlfaIsEven).then(flipDyckEndpoint(bitsZulu, state.bitWidthArcCode, datatypeArcCode)).otherwise(bitsZulu) // 4 * 8)
-			| polars.when(bitsAlfaIsEven > bitsZuluIsEven).then(flipDyckEndpoint(bitsAlfa, state.bitWidthArcCode, datatypeArcCode)).otherwise(bitsAlfa)
+			((polars.when(bitsAlfaIsEven < bitsZuluIsEven).then(flipDyckEndpoint(bitsZulu, state.bitWidthArcCode, datatypeArcCode)).otherwise(bitsZulu) // 4 * 8)
+			| polars.when(bitsZuluIsEven < bitsAlfaIsEven).then(flipDyckEndpoint(bitsAlfa, state.bitWidthArcCode, datatypeArcCode)).otherwise(bitsAlfa)
 			) // 4)
 	).unpivot(index='meanders', value_name='arcCode').select('arcCode', 'meanders').filter(polars.col('arcCode') < state.arcCodeMaximum)
 
