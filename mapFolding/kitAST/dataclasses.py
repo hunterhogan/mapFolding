@@ -447,29 +447,31 @@ def removeDataclass(ingredients: IngredientsFunction, shatteredDataclass: Shatte
 	])).visit(ingredients.astFunctionDef)
 	return ingredients
 
-def toFieldsToCallToDataclass(ingredients: IngredientsFunction, identifierCallee: str, shatteredDataclass: ShatteredDataclass) -> IngredientsFunction:
+def toFieldsToCallToDataclass(ingredients: IngredientsFunction, astFunctionDefCallee: ast.FunctionDef, shatteredDataclass: ShatteredDataclass) -> IngredientsFunction:
 	"""Adapt assigned calls to unpack fields and reconstruct a dataclass.
 
 	(AI generated docstring)
 
-	You can use this function to update a caller in `ingredients` after `identifierCallee` starts
-	accepting individual field values. Each matching assignment receives field extraction before
-	the call, tuple assignment for the result, and dataclass reconstruction after the call.
+	You can use this function to update a caller in `ingredients` after `removeDataclass` changes
+	`astFunctionDefCallee` to accept individual field values. Each matching assignment receives field
+	extraction before the call, tuple assignment for the result, and dataclass reconstruction after
+	the call. The call passes, and the tuple receives, only the parameters that
+	`astFunctionDefCallee` has, so remove its unused parameters first.
 	The function updates `ingredients` in place and returns the original container.
 
 	Call Selection
 	--------------
-	The transformation selects assignments whose value is a direct call to `identifierCallee`.
-	The replacement uses the field order and constructor keywords from `shatteredDataclass`.
+	The transformation selects assignments whose value is a direct call to `astFunctionDefCallee`.
+	The replacement uses the constructor keywords from `shatteredDataclass`.
 
 	Parameters
 	----------
 	ingredients : IngredientsFunction
 		Caller function container to transform in place.
-	identifierCallee : str
-		Function identifier whose assigned calls receive field extraction and state reconstruction.
+	astFunctionDefCallee : ast.FunctionDef
+		Finished function whose assigned calls receive field extraction and state reconstruction.
 	shatteredDataclass : ShatteredDataclass
-		Ordered argument names and syntax for extracting and reconstructing state.
+		Syntax for extracting and reconstructing state.
 
 	Returns
 	-------
@@ -481,10 +483,12 @@ def toFieldsToCallToDataclass(ingredients: IngredientsFunction, identifierCallee
 	The module `mapFolding.kitAST.mapFolding._count` uses this call.
 
 		```python
-		toFieldsToCallToDataclass(unRepackDataclass, 名Callable, shatteredDataclass)
+		toFieldsToCallToDataclass(unRepackDataclass, ingredientsFunction.astFunctionDef, shatteredDataclass)
 		```
 	"""
-	AssignAndCall: ast.Assign = Make.Assign([shatteredDataclass.fragments4AssignmentOrParameters], value=Make.Call(Make.Name(identifierCallee), shatteredDataclass.boxOfName4Parameters))
-	NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(identifierCallee)), Then.replaceWith([
-		*shatteredDataclass.boxOfUnpack, AssignAndCall, shatteredDataclass.repack])).visit(ingredients.astFunctionDef)
+	boxOfFields: list[ast.expr] = list(map(Make.Name, map(DOT.arg, astFunctionDefCallee.args.args)))
+	NodeChanger(Be.Assign.valueIs(IfThis.isCallIdentifier(astFunctionDefCallee.name)), Then.replaceWith([
+		*shatteredDataclass.boxOfUnpack
+		, Make.Assign([Make.Tuple(boxOfFields, Make.Store())], Make.Call(Make.Name(astFunctionDefCallee.name), boxOfFields))
+		, shatteredDataclass.repack])).visit(ingredients.astFunctionDef)
 	return ingredients

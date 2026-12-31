@@ -50,6 +50,7 @@ default = Default(
 	}
 	, logicalPath={
 		'algorithm': 'algorithms'
+		, 'dataclass': f"{settingsPackage.identifierPackage}.dataBaskets"
 		, 'default': ''
 		, 'synthetic': 'synthesized'
 		, 'numba': 'numba'

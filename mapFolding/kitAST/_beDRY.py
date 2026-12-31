@@ -15,6 +15,8 @@ Classes
 Functions
 	makeIngredientsModule
 		Assemble the statements of source modules into one `IngredientsModule`.
+	makeStateTransition
+		Make the statement that passes a state to a function and keeps the state that the function returns.
 	removeDocstringModule
 		Remove the module docstring from `astModule`.
 	removeDocstrings
@@ -168,6 +170,38 @@ def makeIngredientsModule(*astModule: ast.Module) -> IngredientsModule:
 	consume(map(ingredientsModule.appendEpilogue, astModule))
 	ingredientsModule.imports.extractImports(ingredientsModule.epilogue)
 	return ingredientsModule
+
+def makeStateTransition(名Callable: str, 名DataclassInstance: str) -> ast.Assign:
+	"""Make the statement that passes a state to a function and keeps the state that the function returns.
+
+	(AI generated docstring)
+
+	You can use this function to add a step to an algorithm whose functions take and return one state,
+	such as `state = transitionOnGroupsOfFolds(state)`. The statement assigns the returned state to the
+	same name, so it is correct whether the function changes the state or returns a new state.
+
+	Parameters
+	----------
+	名Callable : str
+		Function that receives the state.
+	名DataclassInstance : str
+		Name of the state.
+
+	Returns
+	-------
+	astAssign : ast.Assign
+		New statement.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.mapFolding._count`, `makeTheorem2` puts the initializer above the count with the
+	following action.
+
+		```python
+		Then.insertThisAbove([makeStateTransition(名CallableInitializeState, 名DataclassInstance)])
+		```
+	"""
+	return Make.Assign([Make.Name(名DataclassInstance, Make.Store())], Make.Call(Make.Name(名Callable), [Make.Name(名DataclassInstance)]))
 
 def removeFunctionDef(identifier: str, node: ast.AST) -> None:
 	"""Remove a function definition from `node` when the function name matches `identifier`.

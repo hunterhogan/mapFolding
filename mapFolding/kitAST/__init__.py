@@ -51,6 +51,8 @@ MakeCall
 	Build calls that pass one expression to the same callable.
 makeIngredientsModule
 	Assemble the statements of source modules into one `IngredientsModule`.
+makeStateTransition
+	Make the statement that passes a state to a function and keeps the returned state.
 removeDocstringModule
 	Remove the docstring of a module.
 removeDocstrings
@@ -90,7 +92,8 @@ from mapFolding.kitAST._containers import (
 
 # isort: split
 from mapFolding.kitAST._beDRY import (
-	MakeCall as MakeCall, makeIngredientsModule as makeIngredientsModule, removeDocstringModule as removeDocstringModule,
-	removeDocstrings as removeDocstrings, removeFunctionDef as removeFunctionDef, renameAlias as renameAlias, renameArg as renameArg,
-	renameAttribute as renameAttribute, renameFunctionDef as renameFunctionDef, renameName as renameName,
-	resolvePathFilenameModule as resolvePathFilenameModule, setDatatypeViaImport as setDatatypeViaImport, toDisk as toDisk)
+	MakeCall as MakeCall, makeIngredientsModule as makeIngredientsModule, makeStateTransition as makeStateTransition,
+	removeDocstringModule as removeDocstringModule, removeDocstrings as removeDocstrings, removeFunctionDef as removeFunctionDef,
+	renameAlias as renameAlias, renameArg as renameArg, renameAttribute as renameAttribute, renameFunctionDef as renameFunctionDef,
+	renameName as renameName, resolvePathFilenameModule as resolvePathFilenameModule, setDatatypeViaImport as setDatatypeViaImport,
+	toDisk as toDisk)
