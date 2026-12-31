@@ -23,8 +23,8 @@ contact:
 date-released: '2026-12-31'
 identifiers:
   - type: url
-    value: https://github.com/hunterhogan/mapFolding/releases/tag/0.50.0
-    description: The URL for mapFolding 0.50.0.
+    value: https://github.com/hunterhogan/mapFolding/releases/tag/0.51.0
+    description: The URL for mapFolding 0.51.0.
 keywords:
   - A001415
   - A001417
@@ -40,10 +40,10 @@ keywords:
 license: CC-BY-NC-4.0
 message: Cite this software with the metadata in this file.
 repository: https://github.com/hunterhogan/mapFolding.git
-repository-code: https://github.com/hunterhogan/mapFolding/releases/tag/0.50.0
+repository-code: https://github.com/hunterhogan/mapFolding/releases/tag/0.51.0
 title: mapFolding
 type: software
 url: https://github.com/hunterhogan/mapFolding
-version: 0.50.0
-commit: cbf23ef18b266ba3a56bfb989512bba03e939715
-repository-artifact: https://pypi.org/project/mapfolding/0.50.0/
+version: 0.51.0
+commit: f6f73498727a4b297c873ec08d39b9978e68797e
+repository-artifact: https://pypi.org/project/mapfolding/0.51.0/
