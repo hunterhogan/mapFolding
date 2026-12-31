@@ -39,8 +39,9 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 
 	Loop Selection
 	--------------
-	The visitor searches only the first statement in the inlined function body. Generation
-	expects the source counting loop to be reachable within that statement.
+	The function searches the entire inlined function for the `while` statement that tests
+	`0 < leaf1ndex`, where `leaf1ndex` is an attribute of the state parameter. The equivalent test
+	`leaf1ndex > 0` does not match.
 
 	Parameters
 	----------
@@ -50,13 +51,19 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	identifiers : Default | None = None
 		Identifier and destination defaults; a falsy value selects the base default mapping.
 	**override : Unpack[DefaultOverride]
-		Overrides for source callable, target `identifierCallable`, counting field, module name, and
-		writer settings.
+		Overrides for source callable, target `名Callable`, state parameter, counting field, module
+		name, and writer settings.
 
 	Returns
 	-------
 	pathFilename : PurePath
 		Path to the generated Python module written by the transformation.
+
+	Warns
+	-----
+	UserWarning
+		If the function cannot find the search loop. The function still writes the module, but the
+		initializer does not stop after the first counted fold group.
 
 	Examples
 	--------

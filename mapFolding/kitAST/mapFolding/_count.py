@@ -191,7 +191,9 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	Source Pattern
 	--------------
 	The transformation rewrites the active-leaf comparisons and loop structure used by
-	`mapFolding.algorithms.daoOfMapFolding`.
+	`mapFolding.algorithms.daoOfMapFolding`. The function finds the search loop by its test,
+	`0 < leaf1ndex`, where `leaf1ndex` is an attribute of the state parameter. The equivalent test
+	`leaf1ndex > 0` does not match.
 
 	Parameters
 	----------
@@ -209,6 +211,12 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	-------
 	pathFilename : PurePath
 		Path to the generated Python module written by the transformation.
+
+	Warns
+	-----
+	UserWarning
+		If the function cannot find the search loop. The function still writes the module, but the
+		module counts without Theorem 2, so the module gives the correct total more slowly.
 
 	Examples
 	--------
