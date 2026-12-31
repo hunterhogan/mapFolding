@@ -13,6 +13,8 @@ Classes
 		Build calls that pass one expression to the same callable.
 
 Functions
+	annexFunctions
+		Assemble a module in which the functions of another module replace the functions that have the same names.
 	makeIngredientsModule
 		Assemble the statements of source modules into one `IngredientsModule`.
 	makeStateTransition
@@ -42,11 +44,12 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Be, Grab, Make, NodeChanger, Then
+from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from mapFolding.kitAST import IfThis, IngredientsModule
 from mapFolding.kitAST.paths import makePathFilenameModule
 from mapFolding.theSSOT import settingsPackage
 from more_itertools import consume
+from operator import not_
 from typing import TYPE_CHECKING
 import dataclasses
 
@@ -57,6 +60,7 @@ if TYPE_CHECKING:
 	from mapFolding.theTypes import Default, DefaultOverride
 	from os import PathLike
 	from pathlib import PurePath
+	from typing import Unpack
 	import ast
 
 @dataclasses.dataclass
@@ -123,6 +127,56 @@ class MakeCall:
 			One `ast.Call` for each expression, in the order of `boxOf_expr`.
 		"""
 		return list(map(self, boxOf_expr))
+
+def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> IngredientsModule:
+	"""Assemble a module in which the functions of another module replace the functions that have the same names.
+
+	(AI generated docstring)
+
+	You can use this function to make a variant of an algorithm. Write only the functions that differ in a second module, the
+	annex, and give them the names and parameters of the functions that they replace. The other functions of the annex go into
+	the new module too. The annex can import functions from the module that it changes: the new module contains those functions,
+	so it does not import them.
+
+	Input Mutation
+	--------------
+	The function removes nodes from `astModule` and `astModuleAnnex`, and the new `IngredientsModule` holds the remaining nodes.
+	To use a source again, parse it again.
+
+	Parameters
+	----------
+	astModule : ast.Module
+		Complete algorithm.
+	astModuleAnnex : ast.Module
+		Functions to add to `astModule`, or to put in place of its functions.
+
+	Returns
+	-------
+	ingredientsModule : IngredientsModule
+		New container with the statements and the imports of both modules. The statements of the annex are last.
+
+	See Also
+	--------
+	`makeIngredientsModule`
+		Assemble source modules that define different functions.
+
+	Examples
+	--------
+	In `mapFolding.kitAST.mapFolding._count`, `nestOrbitSearch` adds the functions of a second search to `astModule` with the
+	following call.
+
+		```python
+		toDisk(annexFunctions(astModule, astModuleSource), identifiers, override, 名Module)
+		```
+	"""
+	lookupFunctionDef: dict[str, ast.FunctionDef] = {}
+	collectFunctionDef = NodeTourist(Be.FunctionDef, Then.updateKeyValueIn(DOT.name, Then.extractIt, lookupFunctionDef))
+	collectFunctionDef.visit(astModuleAnnex)
+	NodeChanger(Be.FunctionDef.nameIs(lookupFunctionDef.__contains__), Then.removeIt).visit(astModule)
+	collectFunctionDef.visit(astModule)
+	NodeChanger(Be.alias.nameIs(lookupFunctionDef.__contains__), Then.removeIt).visit(astModuleAnnex)
+	NodeChanger(Be.ImportFrom.namesIs(not_), Then.removeIt).visit(astModuleAnnex)
+	return makeIngredientsModule(astModule, astModuleAnnex)
 
 def makeIngredientsModule(*astModule: ast.Module) -> IngredientsModule:
 	"""Assemble the statements of source modules into one `IngredientsModule`.
