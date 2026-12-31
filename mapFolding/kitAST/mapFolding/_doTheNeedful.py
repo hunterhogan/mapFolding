@@ -13,11 +13,12 @@ Functions
 """
 from __future__ import annotations
 
-from astToolkit import Grab, Make, NodeChanger, Then
+from astToolkit import Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import inlineFunctionDef
 from mapFolding.kitAST import IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, renameFunctionDef, toDisk
 from mapFolding.kitAST.theSSOT import default
 from typing import TYPE_CHECKING
+from warnings import warn
 
 if TYPE_CHECKING:
 	from hunterMakesPy import identifierDotAttribute
@@ -74,8 +75,13 @@ def makeInitializeState(astModule: ast.Module, identifiers: Default | None = Non
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	名Counting: identifierDotAttribute = override.get('名Counting') or identifiers['variable']['counting']
 
+	findThisSearch = IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
+	if NodeTourist(findThisSearch, Then.extractIt).captureLastMatch(ingredientsFunction.astFunctionDef) is None:
+		message: str = f"I could not find `while 0 < {名DataclassInstance}.leaf1ndex` in `{名CallableSource}`, so I am writing `{名Callable}` without a stop after the first group."
+		warn(message, stacklevel=2)
+
 	NodeChanger(
-		findThis=IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
+		findThis=findThisSearch
 		, doThat=Grab.testAttribute(Grab.andDoAllOf([
 			Then.insertThisAbove([Make.Compare(Make.Attribute(Make.Name(名DataclassInstance), 名Counting), [Make.Eq()], [Make.Constant(0)])])
 			, Make.And.join]))

@@ -33,6 +33,7 @@ from mapFolding.kitAST.paths import getLogicalPath, getModule
 from mapFolding.kitAST.theSSOT import defaultMapFolding, defaultMapFoldingNxN
 from operator import methodcaller
 from typing import TYPE_CHECKING
+from warnings import warn
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -236,8 +237,13 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	名DataclassInstance: str = raiseIfNone(NodeTourist(Be.arg, DOT.arg).captureLastMatch(ingredientsFunction.astFunctionDef))
 
 	doubleTheCount: ast.stmt = Make.AugAssign(Make.Attribute(Make.Name(名DataclassInstance), 名Counting, context=Make.Store()), Make.Mult(), Make.Constant(2))
+	findThisSearch = IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
+	if NodeTourist(findThisSearch, Then.extractIt).captureLastMatch(ingredientsFunction.astFunctionDef) is None:
+		message: str = f"I could not find `while 0 < {名DataclassInstance}.leaf1ndex` in `{名CallableSource}`, so I am writing `{名Callable}` without Theorem 2."
+		warn(message, stacklevel=2)
+
 	NodeChanger(
-		findThis=IfThis.isWhile0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex')
+		findThis=findThisSearch
 		, doThat=Grab.andDoAllOf([
 			Grab.testAttribute(Grab.leftAttribute(Then.replaceWith(Make.Constant(4))))
 			, NodeChanger(IfThis.isIf0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
