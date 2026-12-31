@@ -395,10 +395,7 @@ def A000682(
 				)
 			)
 		case 'A339179_2':
-			if 2 <= n:
-				countTotal = getTriangleCells('A339179')[n + 2, 2]
-			else:
-				countTotal = (2 - n % 2) * A227167(n) // n
+			countTotal = getTriangleCells('A339179')[n + 2, 2]
 		case 'A339179_3':
 			if 2 <= n:
 				countTotal = getTriangleCells('A339179')[n + 2, 3]
@@ -2098,17 +2095,14 @@ def A077056(n: int, f: Literal['A380369'] | LiteralString | None = None) -> int:
 	countTotal: int
 	match f:
 		case 'A380369' | _:
-			if 1 <= n:
-				countTotal = sum(
-					map(
-						mul,
-						range(1, n + 1),
-						map(getitem, repeat(getTriangleCells('A380369')), zip(repeat(n), range(1, n + 1), strict=False), strict=False),
-						strict=True,
-					)
+			countTotal = sum(
+				map(
+					mul,
+					range(1, n + 1),
+					map(getitem, repeat(getTriangleCells('A380369')), zip(repeat(n), range(1, n + 1), strict=False), strict=False),
+					strict=True,
 				)
-			else:
-				countTotal = 0
+			)
 	return countTotal
 
 def A077460(n: int, f: Literal['A005315, A005316, and A060206'] | LiteralString | None = None) -> int:
@@ -2834,7 +2828,7 @@ def A301620(
 				)
 			)
 		case 'A259689 and A322507':
-			if 3 <= n:
+			if 2 <= n:
 				countTotal = A322507(n - 1) + sum(
 					map(
 						mul,
@@ -2889,17 +2883,14 @@ def A322507(n: int, f: Literal['A259689 and A301620'] | LiteralString | None = N
 	countTotal: int
 	match f:
 		case 'A259689 and A301620' | _:
-			if 2 <= n:
-				countTotal = A301620(n + 1) - sum(
-					map(
-						mul,
-						map(mul, range(2, n // 2 + 2), map(sub, range(2, n // 2 + 2), repeat(1), strict=False), strict=True),
-						map(getitem, repeat(getTriangleCells('A259689')), zip(repeat(n), range(2, n // 2 + 2), strict=False), strict=False),
-						strict=True,
-					)
+			countTotal = A301620(n + 1) - sum(
+				map(
+					mul,
+					map(mul, range(2, n // 2 + 2), map(sub, range(2, n // 2 + 2), repeat(1), strict=False), strict=True),
+					map(getitem, repeat(getTriangleCells('A259689')), zip(repeat(n), range(2, n // 2 + 2), strict=False), strict=False),
+					strict=True,
 				)
-			else:
-				countTotal = 0
+			)
 	return countTotal
 
 def A333971(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:

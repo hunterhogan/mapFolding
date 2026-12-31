@@ -46989,6 +46989,7 @@ if TYPE_CHECKING:
 			lookupValues['A000682', 15],
 			id='A000682_and_A339179_1-16',
 		),
+		pytest.param('A000682_and_A339179_2', 3, lookupValues['A000682', 1], lookupValues['A339179', 3], id='A000682_and_A339179_2-3'),
 		pytest.param('A000682_and_A339179_2', 4, lookupValues['A000682', 2], lookupValues['A339179', 4], id='A000682_and_A339179_2-4'),
 		pytest.param('A000682_and_A339179_2', 5, lookupValues['A000682', 3], lookupValues['A339179', 6], id='A000682_and_A339179_2-5'),
 		pytest.param('A000682_and_A339179_2', 6, lookupValues['A000682', 4], lookupValues['A339179', 8], id='A000682_and_A339179_2-6'),
@@ -48175,6 +48176,7 @@ if TYPE_CHECKING:
 			lookupValues['A301620', 25],
 			id='A259689_and_A301620_1-25',
 		),
+		pytest.param('A259689_1', 2, 1, lookupValues['A259689', 2], id='A259689_1-2'),
 		pytest.param('A259689_1', 3, 2, lookupValues['A259689', 3], id='A259689_1-3'),
 		pytest.param('A259689_1', 4, 2, lookupValues['A259689', 5], id='A259689_1-4'),
 		pytest.param('A259689_1', 5, 4, lookupValues['A259689', 7], id='A259689_1-5'),
@@ -54604,6 +54606,7 @@ if TYPE_CHECKING:
 			lookupValues['A077054', 20],
 			id='A077054_and_A380369_1-20',
 		),
+		pytest.param('A077056_and_A380369_1', 0, 0, lookupValues['A077056', 0], id='A077056_and_A380369_1-0'),
 		pytest.param('A077056_and_A380369_1', 1, lookupValues['A380369', 2], lookupValues['A077056', 1], id='A077056_and_A380369_1-1'),
 		pytest.param(
 			'A077056_and_A380369_1',
