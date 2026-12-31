@@ -527,7 +527,7 @@ def getTaskDivisions(computationDivisions: int | str | None, concurrencyLimit: i
 			message = f"I received {computationDivisions} for the parameter, `computationDivisions`, but the type {type(computationDivisions).__name__} is not supported."
 			raise ValueError(message)
 
-	if taskDivisions > totalLeaves:
+	if totalLeaves < taskDivisions:
 		message = (
 			f"I derived `{taskDivisions = }`, which is greater than `{totalLeaves = }`, but task divisions cannot exceed the map's "
 			"total leaves because that would count folds more than once."

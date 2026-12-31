@@ -121,7 +121,7 @@ def count(state: StateMeanders) -> StateMeanders:
 			dataframeMeanders['arcCodeAnalysis'] = dataframeMeanders['arcCode'].copy()
 			dataframeMeanders['arcCodeAnalysis'] &= state.bitsLocator								# `bitsAlfa`
 
-			dataframeMeanders['arcCodeAnalysis'] = dataframeMeanders['arcCodeAnalysis'].gt(1)		# `if bitsAlfaHasArcs`
+			dataframeMeanders['arcCodeAnalysis'] = 1 < dataframeMeanders['arcCodeAnalysis']			# `if bitsAlfaHasArcs`
 
 			bitsZulu: pandas.Series = dataframeMeanders['arcCode'].copy()
 			bitsZulu //= 2**1

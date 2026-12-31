@@ -9,7 +9,7 @@ from mapFolding.theWidths import 工ceilingArrayArcCode, 工datatype
 from numba import vectorize
 from numpy import (
 	add as Xadd, array, bitwise_and as Xand, bitwise_left_shift as XshiftLeft, bitwise_or as X_or, bitwise_right_shift as XshiftRight,
-	bitwise_xor as Xxor, bool as numpy_bool, greater as moreThan, iinfo, less_equal as lessThanEqual, memmap, multiply, uint64)
+	bitwise_xor as Xxor, bool as numpy_bool, iinfo, less as lessThan, less_equal as lessThanEqual, memmap, multiply, uint64)
 from operator import neg
 from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
@@ -510,10 +510,10 @@ def count(state: StateMeanders) -> StateMeanders:
 		state.boundary -= 1
 		tqdmBoundary.set_postfix_str(f'boundary={state.boundary}')
 		state.set_arcCodeMaximum()
-		moreThan(bitsAlfa, 1, out=toPrepArea)
+		lessThan(1, bitsAlfa, out=toPrepArea)
 		multiply(bitsZulu, toPrepArea, out=toPrepArea)
 		selectorGreaterThan1: 形ArrayBoolean1D = numpy.empty_like(toPrepArea, dtype=numpy_bool)
-		moreThan(toPrepArea, 1, out=selectorGreaterThan1)
+		lessThan(1, toPrepArea, out=selectorGreaterThan1)
 		Xand(bitsZulu, 1, out=toPrepArea)
 		Xxor(toPrepArea, 1, out=toPrepArea)
 		X_or(bitsAlfa, toPrepArea, out=toPrepArea)
