@@ -139,7 +139,8 @@ def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> Ingredi
 	the new module too. A `type` statement of the annex replaces the `type` statement for the same name, so the variant can hold
 	its data in another container. The annex can import functions and type aliases from the module that it changes: the new module
 	contains them, so it does not import them. To call a function that the annex replaces, import it from its own module with
-	another name, such as `from chicken import hatch as hatchSlowly`.
+	another name, such as `from chicken import hatch as hatchSlowly`. A `from` import of the annex replaces an import of the same
+	name, so the variant can call a function of another module. This applies only to imports at the top level of both modules.
 
 	Input Mutation
 	--------------
@@ -183,6 +184,13 @@ def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> Ingredi
 	collectTypeAlias.visit(astModule)
 	NodeChanger(IfThis.isAllOf(Be.alias.nameIs(boxOfDefinitions.__contains__), Be.alias.asnameIs(not_)), Then.removeIt).visit(astModuleAnnex)
 	NodeChanger(Be.ImportFrom.namesIs(not_), Then.removeIt).visit(astModuleAnnex)
+
+	boxOfImports: set[str] = set()
+	NodeTourist(IfThis.isAllOf(Be.alias, Be.alias.asnameIs(not_)), compose(boxOfImports.add, DOT.name)).visit(
+		Make.Module(list(filter(Be.ImportFrom, astModuleAnnex.body))))
+	NodeChanger(IfThis.isAllOf(Be.alias.nameIs(boxOfImports.__contains__), Be.alias.asnameIs(not_)), Then.removeIt).visit(
+		Make.Module(list(filter(Be.ImportFrom, astModule.body))))
+	NodeChanger(Be.ImportFrom.namesIs(not_), Then.removeIt).visit(astModule)
 	return makeIngredientsModule(astModule, astModuleAnnex)
 
 def makeIngredientsModule(*astModule: ast.Module) -> IngredientsModule:

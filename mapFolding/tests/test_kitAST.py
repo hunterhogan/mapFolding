@@ -138,6 +138,11 @@ def test_IngredientsModuleTypeIgnores(source: str) -> None:
 		, 'type 形Hen = str\n\ndef hatch(egg: 形Egg):\n    return egg\ntype 形Egg = float\n\ndef molt(egg: 形Egg):\n    return egg', id='replaceTypeAlias')
 	, pytest.param('type 形Egg = int\ndef hatch(egg: 形Egg): return egg', 'from chicken import 形Egg\ndef molt(egg: 形Egg): return egg'
 		, 'type 形Egg = int\n\ndef hatch(egg: 形Egg):\n    return egg\n\ndef molt(egg: 形Egg):\n    return egg', id='importOfTypeAlias')
+	, pytest.param('from chicken import egg, hen\ndef hatch(): return egg(hen)', 'from duck import egg\ndef molt(): return egg()'
+		, 'from chicken import hen\nfrom duck import egg\n\ndef hatch():\n    return egg(hen)\n\ndef molt():\n    return egg()', id='replaceImport')
+	, pytest.param('from chicken import egg\ndef hatch(): return egg()', 'from duck import egg as eggOfDuck\ndef molt(): return eggOfDuck()'
+		, 'from chicken import egg\nfrom duck import egg as eggOfDuck\n\ndef hatch():\n    return egg()\n\ndef molt():\n    return eggOfDuck()'
+		, id='importOfBoth')
 ))
 def test_annexFunctions(source: str, sourceAnnex: str, expected: str) -> None:
 	"""The annex defines `hatch`, `molt`, or `形Egg`, and it can import the functions and type aliases that `source` defines."""
