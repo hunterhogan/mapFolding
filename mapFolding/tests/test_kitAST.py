@@ -10,7 +10,7 @@ from collections import Counter
 from functools import partial
 from humpyToolz import compose_left
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeStateTransition,
+	annexFunctions, astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeStateTransition,
 	removeDocstringModule, removeFunctionDef, renameFunctionDef, renameName, setDatatypeViaImport, Settings形)
 from mapFolding.kitAST.mapFolding.makeModules import makeModulesMapFolding
 from mapFolding.kitAST.mapFoldingSymmetric.makeModules import makeModulesFoldsSymmetric
@@ -124,9 +124,24 @@ def test_IngredientsModuleTypeIgnores(source: str) -> None:
 	ingredientsModule.appendPrologue(ast.parse(source, type_comments=True))
 	assertEqualTo(len(ingredientsModule.type_ignores), len(ingredientsModule.type_ignores), 'IngredientsModule.type_ignores', source)
 
+@pytest.mark.parametrize('source, sourceAnnex, expected', (
+	pytest.param('def hatch(): return 13\ndef brood(): return hatch()', 'def hatch(): return 17'
+		, 'def brood():\n    return hatch()\n\ndef hatch():\n    return 17', id='replace')
+	, pytest.param('def hatch(): return 13', 'def molt(): return 17', 'def hatch():\n    return 13\n\ndef molt():\n    return 17', id='add')
+	, pytest.param('def hatch(): return 13', 'from chicken import hatch\ndef molt(): return hatch()'
+		, 'def hatch():\n    return 13\n\ndef molt():\n    return hatch()', id='importOfFunction')
+	, pytest.param('def hatch(): return 13', 'from chicken import egg, hatch\ndef molt(): return hatch(egg)'
+		, 'from chicken import egg\n\ndef hatch():\n    return 13\n\ndef molt():\n    return hatch(egg)', id='importOfVariable')
+))
+def test_annexFunctions(source: str, sourceAnnex: str, expected: str) -> None:
+	"""The annex defines `hatch` or `molt`, and it can import the functions that `source` defines."""
+	assertEqualTo(ast.unparse(ast.fix_missing_locations(ast.Module(annexFunctions(ast.parse(source), ast.parse(sourceAnnex)).body, [])))
+		, expected, annexFunctions.__name__, source, sourceAnnex)
+
 @pytest.mark.parametrize('名Callable, 名DataclassInstance, expected', (pytest.param('hatch', 'egg', 'egg = hatch(egg)', id='hatch-egg'),))
 def test_makeStateTransition(名Callable: str, 名DataclassInstance: str, expected: str) -> None:
-	assertEqualTo(ast.unparse(ast.fix_missing_locations(makeStateTransition(名Callable, 名DataclassInstance))), expected, makeStateTransition.__name__, 名Callable, 名DataclassInstance)
+	assertEqualTo(ast.unparse(ast.fix_missing_locations(makeStateTransition(名Callable, 名DataclassInstance))), expected
+		, makeStateTransition.__name__, 名Callable, 名DataclassInstance)
 
 @pytest.mark.parametrize('source, expected', (
 	pytest.param('"""Raise chickens."""\nchicken = 13', 'chicken = 13', id='docstring'),

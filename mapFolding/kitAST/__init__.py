@@ -37,6 +37,8 @@ oeis
 
 Exports
 -------
+annexFunctions
+	Replace functions of a module with the functions of another module.
 astModuleToIngredientsFunction
 	Extract a function definition and the imports of its module.
 IfThis
@@ -92,8 +94,8 @@ from mapFolding.kitAST._containers import (
 
 # isort: split
 from mapFolding.kitAST._beDRY import (
-	MakeCall as MakeCall, makeIngredientsModule as makeIngredientsModule, makeStateTransition as makeStateTransition,
-	removeDocstringModule as removeDocstringModule, removeDocstrings as removeDocstrings, removeFunctionDef as removeFunctionDef,
-	renameAlias as renameAlias, renameArg as renameArg, renameAttribute as renameAttribute, renameFunctionDef as renameFunctionDef,
-	renameName as renameName, resolvePathFilenameModule as resolvePathFilenameModule, setDatatypeViaImport as setDatatypeViaImport,
-	toDisk as toDisk)
+	annexFunctions as annexFunctions, MakeCall as MakeCall, makeIngredientsModule as makeIngredientsModule,
+	makeStateTransition as makeStateTransition, removeDocstringModule as removeDocstringModule, removeDocstrings as removeDocstrings,
+	removeFunctionDef as removeFunctionDef, renameAlias as renameAlias, renameArg as renameArg, renameAttribute as renameAttribute,
+	renameFunctionDef as renameFunctionDef, renameName as renameName, resolvePathFilenameModule as resolvePathFilenameModule,
+	setDatatypeViaImport as setDatatypeViaImport, toDisk as toDisk)

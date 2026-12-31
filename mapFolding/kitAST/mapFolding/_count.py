@@ -25,8 +25,8 @@ from astToolkit.changeDef import extractFunctionDef, inlineFunctionDef
 from copy import deepcopy
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeIngredientsModule,
-	makeStateTransition, renameAlias, renameFunctionDef, renameName, toDisk)
+	annexFunctions, astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeStateTransition,
+	renameAlias, renameFunctionDef, renameName, toDisk)
 from mapFolding.kitAST.dataclasses import removeDataclass, shatterDataclass, ShatteredDataclass, toFieldsToCallToDataclass
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba
 from mapFolding.kitAST.paths import getLogicalPath, getModule
@@ -96,12 +96,8 @@ def nestOrbitSearch(astModule: ast.Module, identifiers: Default | None = None, *
 	renameFunctionDef(名CallableCoreIsFoldedSource, 名CallableCoreIsFolded, astModuleSource)
 	renameFunctionDef(名CallableWeighOrbitSource, 名CallableWeighOrbit, astModuleSource)
 
-	NodeChanger(IfThis.isFunctionDefIdentifier(名CallableSource), Then.insertThisAbove([
-		raiseIfNone(extractFunctionDef(astModuleSource, 名CallableCoreIsFolded))
-		, raiseIfNone(extractFunctionDef(astModuleSource, 名CallableWeighOrbit))
-		, astFunctionDefExtensions
-	])).visit(astModule)
-	return toDisk(makeIngredientsModule(astModule), identifiers, override, 名Module)
+	NodeChanger(IfThis.isFunctionDefIdentifier(名CallableSource), Then.insertThisAbove([astFunctionDefExtensions])).visit(astModule)
+	return toDisk(annexFunctions(astModule, astModuleSource), identifiers, override, 名Module)
 
 def makeInlineNumba(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
 	"""Write a sequential counting module with field parameters and Numba compilation.
