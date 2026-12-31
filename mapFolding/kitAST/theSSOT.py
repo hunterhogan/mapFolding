@@ -223,7 +223,8 @@ This mapping extends the matrix-meander defaults with the functions, modules, an
 the axis-meander counters that `mapFolding.kitAST.matrixMeanders.makeModulesAxis` generates.
 """
 defaultMatrixAxis['function'].update({
-	'bitsLocator': 'getBitsLocator'
+	'bitLength': 'getBitLength'
+	, 'bitsLocator': 'getBitsLocator'
 	, 'DyckAlfa': 'walkDyckPathAlfa'
 	, 'DyckZulu': 'walkDyckPathZulu'
 	, 'endStrand': 'endStrandAtDeadEnd'
@@ -249,6 +250,8 @@ defaultMatrixAxis['module'].update({
 	, 'axisSource': 'matrixAxis'
 	, 'axisStrip': 'matrixAxisStrip'
 	, 'axisStripOrbit': 'matrixAxisStripOrbit'
+	, 'axisStripOrbitNumba': 'matrixAxisStripOrbitNumba'
+	, 'axisStripOrbitNumbaAnnex': 'matrixAxisNumba'
 	, 'axisStripGap': 'matrixAxisStripGap'
 	, 'axisStripGapOrbit': 'matrixAxisStripGapOrbit'
 })

@@ -72,7 +72,8 @@ def test_countFoldsError(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit, 
 	, CartesianProduct(('A007822',), (14,), ('pruneTheorem2Numba',))
 	, CartesianProduct(('A007822',), (1,), ('algorithm', 'prune'))
 	, CartesianProduct(('A007822',), (2, 5), ('algorithm', 'prune', 'pruneTheorem2', 'theorem2'))
-	, CartesianProduct(('A007822',), (1, 2, 5, 17), ('matrixAxisStrip', 'matrixAxisStripOrbit'))
+	, CartesianProduct(('A007822',), (1, 2, 5, 17), ('matrixAxisStrip', 'matrixAxisStripOrbit', 'matrixAxisStripOrbitNumba'))
+	, CartesianProduct(('A007822',), (25,), ('matrixAxisStripOrbitNumba',))
 	, CartesianProduct(('A007822',), (1, 2, 5, 17), ('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'))
 )))
 def test_countFoldsSymmetric(oeisID: OEISid, n: int, flow: LiteralString, expected: int) -> None:
@@ -80,7 +81,7 @@ def test_countFoldsSymmetric(oeisID: OEISid, n: int, flow: LiteralString, expect
 	assertEqualTo(countFoldsSymmetric(mapShape, flow), expected, countFoldsSymmetric.__name__, mapShape, flow)
 
 markParametrizeFlowsRestricted: pytest.MarkDecorator = pytest.mark.parametrize('flow', ('matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit'
-	, 'matrixAxisStrip', 'matrixAxisStripOrbit', 'pruneTheorem2', 'pruneTheorem2Numba', 'theorem2', 'theorem2Numba'))
+	, 'matrixAxisStrip', 'matrixAxisStripOrbit', 'matrixAxisStripOrbitNumba', 'pruneTheorem2', 'pruneTheorem2Numba', 'theorem2', 'theorem2Numba'))
 
 @pytest.mark.filterwarnings('ignore::numba.core.errors.NumbaPendingDeprecationWarning')
 @markParametrizeFlowsRestricted

@@ -136,7 +136,8 @@ def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> Ingredi
 	You can use this function to make a variant of an algorithm. Write only the functions that differ in a second module, the
 	annex, and give them the names and parameters of the functions that they replace. The other functions of the annex go into
 	the new module too. The annex can import functions from the module that it changes: the new module contains those functions,
-	so it does not import them.
+	so it does not import them. To call a function that the annex replaces, import it from its own module with another name, such as
+	`from chicken import hatch as hatchSlowly`.
 
 	Input Mutation
 	--------------
@@ -174,7 +175,7 @@ def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> Ingredi
 	collectFunctionDef.visit(astModuleAnnex)
 	NodeChanger(Be.FunctionDef.nameIs(lookupFunctionDef.__contains__), Then.removeIt).visit(astModule)
 	collectFunctionDef.visit(astModule)
-	NodeChanger(Be.alias.nameIs(lookupFunctionDef.__contains__), Then.removeIt).visit(astModuleAnnex)
+	NodeChanger(IfThis.isAllOf(Be.alias.nameIs(lookupFunctionDef.__contains__), Be.alias.asnameIs(not_)), Then.removeIt).visit(astModuleAnnex)
 	NodeChanger(Be.ImportFrom.namesIs(not_), Then.removeIt).visit(astModuleAnnex)
 	return makeIngredientsModule(astModule, astModuleAnnex)
 

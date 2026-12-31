@@ -193,7 +193,7 @@ def countFolds(mapShape: Sequence[int]
 
 	return totalFolds
 
-def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip', 'matrixAxisStripOrbit', 'prune', 'pruneTheorem2', 'pruneTheorem2Numba', 'theorem2', 'theorem2Numba', ''] = '', pathLikeWrite: PathLike[str] | None = None, *, CPUlimit: ConcurrencyLimit = None, suffix: str = ".totalFolds") -> int:
+def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal['algorithm', 'algorithmNumba', 'asynchronous', 'matrixAxisPileDeadEnd', 'matrixAxisPileDeadEndOrbit', 'matrixAxisStrip', 'matrixAxisStripOrbit', 'matrixAxisStripOrbitNumba', 'prune', 'pruneTheorem2', 'pruneTheorem2Numba', 'theorem2', 'theorem2Numba', ''] = '', pathLikeWrite: PathLike[str] | None = None, *, CPUlimit: ConcurrencyLimit = None, suffix: str = ".totalFolds") -> int:
 	"""Count foldings constrained by rotational symmetry.
 
 	(AI generated docstring)
@@ -258,13 +258,14 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 			with a transfer matrix. The strip flow cuts each meander across the strip, and the pile
 			flow cuts along the road. `mapFolding.algorithms.matrixAxis` explains the cuts.
 		- `'matrixAxisStripOrbit'`, `'matrixAxisPileDeadEndOrbit'`: the same counts, but a half
-			and its reflection share one entry. `'matrixAxisStripOrbit'` is the fastest flow for a
-			long strip.
+			and its reflection share one entry.
+		- `'matrixAxisStripOrbitNumba'`: `'matrixAxisStripOrbit'`, compiled with Numba, with the
+			halves divided among concurrent workers. This is the fastest flow for a long strip.
 	pathLikeWrite : PathLike[str] | None = None
 		Optional output file or existing directory. `None` disables saving.
 	CPUlimit : ConcurrencyLimit = None
 		Processor preference interpreted by `mapFolding.beDRY.defineProcessorLimit` only for
-		`'asynchronous'`.
+		`'asynchronous'` and `'matrixAxisStripOrbitNumba'`.
 	suffix : str = ".totalFolds"
 		Filename suffix when saving is enabled.
 
@@ -299,7 +300,7 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 
 	match flow:
 		case ('matrixAxisPileDeadEnd' | 'matrixAxisPileDeadEndOrbit' | 'matrixAxisStrip' | 'matrixAxisStripOrbit'
-			| 'pruneTheorem2' | 'pruneTheorem2Numba' | 'theorem2' | 'theorem2Numba'
+			| 'matrixAxisStripOrbitNumba' | 'pruneTheorem2' | 'pruneTheorem2Numba' | 'theorem2' | 'theorem2Numba'
 			) if max(mapShape) < getTotalLeaves(mapShape) or getTotalLeaves(mapShape) % 2:
 			message: str = (f"`{flow = }` is restricted to a strip with an even number of leaves, such as `mapShape` = (1, 2 * n), but I received "
 				f"`{mapShape = }`. This flow uses relations that are true only for such a strip, so it could return a wrong count. "
@@ -327,6 +328,9 @@ def countFoldsSymmetric(mapShape: tuple[int, ...], flow: LiteralString | Literal
 	elif flow == 'matrixAxisStripOrbit':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisStripOrbit import doTheNeedful
 		totalFolds = doTheNeedful(StateMeandersAxis(max(mapShape) // 2 - 1, 'strip')).totalMeanders
+	elif flow == 'matrixAxisStripOrbitNumba':
+		from mapFolding.synthesized.matrixMeanders.matrixAxisStripOrbitNumba import doTheNeedful
+		totalFolds = doTheNeedful(StateMeandersAxis(max(mapShape) // 2 - 1, 'strip'), defineProcessorLimit(CPUlimit)).totalMeanders
 	elif flow == 'matrixAxisPileDeadEnd':
 		from mapFolding.synthesized.matrixMeanders.matrixAxisPileDeadEnd import doTheNeedful
 		totalFolds = doTheNeedful(StateMeandersAxis(max(mapShape) // 2 - 1, 'pileDeadEnd')).totalMeanders

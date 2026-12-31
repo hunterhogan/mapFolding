@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
 	from collections.abc import Iterator, Sequence
 	from mapFolding.dataBaskets import StateMeandersAxis
+	from mapFolding.theTypes import 形Array1Dint64
 
 @cache
 def walkDyckPath(intWithExtra_0b1: int) -> int:
@@ -267,7 +268,7 @@ def makeLookupPartner(arcCode: int, *terminalUnpaired: int) -> list[int]:
 	tuple(map(lookupPartner.__setitem__, boxOfCrossZulu, boxOfCrossAlfa, strict=True))
 	return lookupPartner
 
-def isJoined吗(lookupPartner: Sequence[int]) -> bool:
+def isJoined吗(lookupPartner: Sequence[int] | 形Array1Dint64) -> bool:
 	"""Check whether a half and its half-turn image form one strand through every arch.
 
 	(AI generated docstring)
@@ -282,7 +283,7 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 
 	Parameters
 	----------
-	lookupPartner : Sequence[int]
+	lookupPartner : Sequence[int] | 形Array1Dint64
 		Partner of each circle position. A terminal without a partner is its own partner.
 
 	Returns

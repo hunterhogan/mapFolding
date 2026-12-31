@@ -18,7 +18,7 @@ import numpy
 if TYPE_CHECKING:
 	from collections.abc import Iterator, Sequence
 	from mapFolding.dataBaskets import StateMeanders
-	from mapFolding.theTypes import 形ArcCode, 形ArrayArcCode, 形ArrayArcCode1D, 形ArrayBoolean1D, 形ArraySelector1D, 形NumPyInteger
+	from mapFolding.theTypes import 形ArcCode, 形Array1Dint64, 形ArrayArcCode, 形ArrayArcCode1D, 形ArrayBoolean1D, 形ArraySelector1D, 形NumPyInteger
 	from numpy import dtype, ndarray
 	from numpy.lib._arraysetops_impl import UniqueInverseResult
 	from typing import Any, Never
@@ -441,7 +441,7 @@ def makeLookupPartner(arcCode: int, *terminalUnpaired: int) -> list[int]:
 	tuple(map(lookupPartner.__setitem__, boxOfCrossZulu, boxOfCrossAlfa, strict=True))
 	return lookupPartner
 
-def isJoined吗(lookupPartner: Sequence[int]) -> bool:
+def isJoined吗(lookupPartner: Sequence[int] | 形Array1Dint64) -> bool:
 	"""Check whether a half and its half-turn image form one strand through every arch.
 
 	(AI generated docstring)
@@ -456,7 +456,7 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 
 	Parameters
 	----------
-	lookupPartner : Sequence[int]
+	lookupPartner : Sequence[int] | 形Array1Dint64
 		Partner of each circle position. A terminal without a partner is its own partner.
 
 	Returns

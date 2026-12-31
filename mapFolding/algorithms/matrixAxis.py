@@ -85,6 +85,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from collections.abc import Iterator, Sequence
+	from mapFolding.theTypes import 形Array1Dint64
 
 def endStrandAtDeadEnd(bitsAlfa: int, bitsZulu: int) -> int:
 	"""End the innermost strand of side alfa at the dead end, and mark the start of the strand.
@@ -247,7 +248,7 @@ def isHalfJoinedStrip吗(arcCode: int) -> bool:
 	"""
 	return isJoined吗(makeLookupPartnerStrip(arcCode))
 
-def isJoined吗(lookupPartner: Sequence[int]) -> bool:
+def isJoined吗(lookupPartner: Sequence[int] | 形Array1Dint64) -> bool:
 	"""Check whether a half and its half-turn image form one strand through every arch.
 
 	(AI generated docstring)
@@ -262,7 +263,7 @@ def isJoined吗(lookupPartner: Sequence[int]) -> bool:
 
 	Parameters
 	----------
-	lookupPartner : Sequence[int]
+	lookupPartner : Sequence[int] | 形Array1Dint64
 		Partner of each circle position. A terminal without a partner is its own partner.
 
 	Returns

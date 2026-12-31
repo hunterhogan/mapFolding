@@ -10,7 +10,8 @@ which check whether a half joins its half-turn image. A pile counter cuts each m
 road, and a dead-end pile counter also follows the start of the strand of leaf 1 at a dead end. A
 strip counter cuts each meander across the strip, and a strip-gap counter also follows the gap
 through which the road leaves toward infinity. Each kind of counter has an orbit variant that
-combines the counts of an arch code and its reflection. The pile counter also has a NumPy variant.
+combines the counts of an arch code and its reflection. The pile counter also has a NumPy variant,
+and the strip orbit counter has a Numba variant.
 `makeModulesAxis` writes all of these modules.
 
 The transformations change the supplied syntax trees, because the function definitions that they
@@ -31,6 +32,8 @@ Functions
 		Write the strip-axis counter.
 	makeAxisStripGap
 		Write the strip-gap counter from the strip-axis counter.
+	makeAxisStripNumba
+		Write the compiled strip counter from the strip orbit counter and its annex.
 	makeCountAxis
 		Make the meander counting function annotated with the axis-meander state.
 	makeCountAxisPileDeadEnd
@@ -57,12 +60,13 @@ from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
 from astToolkit.changeDef import extractFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
 from copy import deepcopy
-from humpyToolz import curry as syntacticCurry
+from humpyToolz import compose, curry as syntacticCurry
 from hunterMakesPy import raiseIfNone
 from itertools import filterfalse
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, makeIngredientsModule, removeDocstringModule,
-	removeDocstrings, removeFunctionDef, renameFunctionDef, renameName, toDisk)
+	annexFunctions, astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, MakeCall, makeIngredientsModule,
+	removeDocstringModule, removeDocstrings, removeFunctionDef, renameFunctionDef, renameName, toDisk)
+from mapFolding.kitAST.numba.kitNumba import makeNumbaModule
 from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitAST.theSSOT import defaultMatrixAxis
 from typing import TYPE_CHECKING
@@ -70,9 +74,19 @@ import ast
 import operator
 
 if TYPE_CHECKING:
+	from mapFolding.kitAST.numba.kitNumba import ParametersNumba
 	from mapFolding.theTypes import Default, DefaultOverride
 	from pathlib import PurePath
 	from typing import Unpack
+
+parametersNumbaConcurrent: ParametersNumba = {'boundscheck': False, 'cache': True, 'error_model': 'numpy', 'nogil': True, 'nopython': True}
+"""Access the compiler options of a function that runs in concurrent threads.
+
+(AI generated docstring)
+
+`nogil=True` lets the threads run at the same time. `inline='always'` is absent because Numba cannot
+inline a function that calls itself.
+"""
 
 def makeWalkDyckPathAlfa(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> IngredientsFunction:
 	"""Make the Dyck-path walk that finds the partner of the first terminal of a strip arch code.
@@ -771,6 +785,72 @@ def makeAxisStripGap(astModuleStrip: ast.Module, astModuleSource: ast.Module, id
 
 	return toDisk(makeIngredientsModule(astModuleStrip), identifiers, override, 名Module)
 
+def makeAxisStripNumba(astModule: ast.Module, astModuleAnnex: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]
+	) -> PurePath:
+	"""Write the compiled strip counter from the strip orbit counter and its annex.
+
+	(AI generated docstring)
+
+	You can make a counter that Numba compiles. The analysis function of the counting function becomes
+	a function of the module, and it receives the lookup of the counts and the arch-code threshold in
+	place of the state. Each call of `int.bit_length` becomes a call of the annex function that Numba
+	compiles. Then `annexFunctions` puts the functions of the annex into the module. A Numba decorator
+	compiles every function except the dispatcher. The function changes both supplied modules.
+
+	Parameters
+	----------
+	astModule : ast.Module
+		Strip orbit counter, in which the counting function defines its analysis function.
+	astModuleAnnex : ast.Module
+		Module such as `mapFolding.algorithms.matrixAxisNumba`, which defines the dispatcher and the
+		replacement of `int.bit_length`.
+	identifiers : Default = defaultMatrixAxis
+		Identifiers of the functions, variables, and modules. `None` and an empty mapping use
+		`defaultMatrixAxis`.
+	**override : Unpack[DefaultOverride]
+		Nonempty `名CallableCounting`, `名CallableDispatcher`, and `名DataclassInstance` values replace
+		the identifiers of the counting function, the dispatcher, and the state. The keys of
+		`mapFolding.kitAST.numba.kitNumba.makeNumbaModule` also apply.
+
+	Returns
+	-------
+	pathFilename : PurePath
+		Path to the written module.
+
+	See Also
+	--------
+	`makeOrbit`
+		Count each arch code and its reflection under one representative in a counting module.
+	"""
+	identifiers = identifiers or defaultMatrixAxis
+	名CallableCounting: str = override.get('名CallableCounting') or identifiers['function']['counting']
+	名CallableDispatcher: str = override.get('名CallableDispatcher') or identifiers['function']['dispatcher']
+	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
+
+	astFunctionDefAnalyze: ast.FunctionDef = raiseIfNone(NodeTourist[ast.While, ast.FunctionDef | None](Be.While
+		, NodeTourist[ast.FunctionDef, ast.FunctionDef](Be.FunctionDef, Then.extractIt).captureLastMatch
+	).captureLastMatch(raiseIfNone(extractFunctionDef(astModule, 名CallableCounting))))
+	NodeChanger(Be.arguments, Grab.andDoAllOf([
+		Grab.argsAttribute(Grab.index(-1, Then.replaceWith([
+			Make.arg('lookupMeanders', Make.Subscript(Make.Name('dict'), Make.Tuple([Make.Name('int'), Make.Name('int')])))
+			, Make.arg('arcCodeMaximum', Make.Name('int'))
+		])))
+		, Grab.defaultsAttribute(Then.replaceWith([]))
+	])).visit(astFunctionDefAnalyze)
+	NodeChanger(Be.Attribute.valueIs(IfThis.isNameIdentifier(名DataclassInstance)), compose(Make.Name, DOT.attr)).visit(astFunctionDefAnalyze)
+
+	NodeChanger(Be.FunctionDef.nameIs(IfThis.isIdentifier(名CallableCounting)), Then.replaceWith(astFunctionDefAnalyze)).visit(astModule)
+	NodeChanger(Be.Call.funcIs(Be.Attribute.attrIs(IfThis.isIdentifier('bit_length')))
+		, compose(MakeCall(Make.Name(identifiers['function']['bitLength'])), DOT.value, DOT.func)).visit(astModule)
+
+	astModule = Make.Module(annexFunctions(astModule, astModuleAnnex).body)
+	boxOfCallable: set[str] = set()
+	NodeTourist(Be.FunctionDef, compose(boxOfCallable.add, DOT.name)).visit(astModule)
+	boxOfCallable.remove(名CallableDispatcher)
+	override.setdefault('parametersNumba', parametersNumbaConcurrent)
+	override.setdefault('名Module', identifiers['module']['axisStripOrbitNumba'])
+	return makeNumbaModule(astModule, boxOfCallable, identifiers, **override)
+
 def makeOrbit(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> ast.Module:
 	"""Count each arch code and its reflection under one representative in a counting module.
 
@@ -933,12 +1013,13 @@ def makeModulesAxis() -> None:
 
 	(AI generated docstring)
 
-	You can regenerate the nine axis-meander modules. The function parses the axis source module and
+	You can regenerate the ten axis-meander modules. The function parses the axis source module and
 	the meander algorithm modules that `defaultMatrixAxis` names. It writes the pile, dead-end pile,
 	strip, and strip-gap counters. It then parses the strip, strip-gap, and dead-end pile counters
-	that it wrote, and it writes their orbit variants with `makeOrbit`. Last, it parses the pile
-	counter that it wrote, and it writes the pile orbit counter with `makeAxisPileOrbit` and the
-	pile NumPy counter with `makeAxisPileNumPy`. Because later modules start from the files that
+	that it wrote, and it writes their orbit variants with `makeOrbit`. From the strip orbit counter,
+	it writes the compiled counter with `makeAxisStripNumba`. Last, it parses the pile counter that it
+	wrote, and it writes the pile orbit counter with `makeAxisPileOrbit` and the pile NumPy counter
+	with `makeAxisPileNumPy`. Because later modules start from the files that
 	earlier steps write, the function writes the modules in this order. `toDisk` resolves each
 	destination from `defaultMatrixAxis`.
 	"""
@@ -955,8 +1036,10 @@ def makeModulesAxis() -> None:
 	pathFilenameAxisStripGap: PurePath = makeAxisStripGap(parsePathFilename2astModule(pathFilenameAxisStrip), parsePathFilename2astModule(pathFilenameSource)
 		, identifiers)
 
-	toDisk(makeIngredientsModule(makeOrbit(parsePathFilename2astModule(pathFilenameAxisStrip), identifiers))
+	pathFilenameAxisStripOrbit: PurePath = toDisk(makeIngredientsModule(makeOrbit(parsePathFilename2astModule(pathFilenameAxisStrip), identifiers))
 		, identifiers, {}, identifiers['module']['axisStripOrbit'])
+	makeAxisStripNumba(parsePathFilename2astModule(pathFilenameAxisStripOrbit)
+		, parsePathFilename2astModule(makePathFilenameModule(pathRoot, logicalPathAlgorithm, identifiers['module']['axisStripOrbitNumbaAnnex'])), identifiers)
 	toDisk(makeIngredientsModule(makeOrbit(parsePathFilename2astModule(pathFilenameAxisStripGap), identifiers
 		, 名CallableReflect=identifiers['function']['reflectStripGap']))
 		, identifiers, {}, identifiers['module']['axisStripGapOrbit'])
