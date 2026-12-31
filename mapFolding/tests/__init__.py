@@ -46,8 +46,11 @@ Another package that counts or generates with `mapFolding` tests its own algorit
 - Its `tests/__init__.py` re-exports the assertion helpers of `hunterMakesPy.tests`.
 - Its tests receive the fixtures by name, and its own fixtures take other names, because a local fixture hides the plugin's.
 	`expected` is a(n) of the `oeisID` and `n` parameters, and `cellsKnown` is row n of the triangle `oeisID`, from the stored b-file;
-	`identifiers` gives a generator a `pathRoot` that one test owns; `albumKnown` and `pathAlbum` read the
+	`identifiers` gives a generator a `pathRoot` that one test owns, and `pathRoot` gives the same directory to every generator of the
+	package; `albumKnown` and `pathAlbum` read the
 	albums in `dataSamples`, which the distribution includes.
+- It replaces two fixtures, so that `test_kitAST.test_makeModules` compares the modules of its own generators: `boxOfIdentifiers`
+	returns each `Default` of the package, and `pathPackage` returns its directory.
 """
 from __future__ import annotations
 
