@@ -87,13 +87,6 @@ def binomial(top: int, degree: int) -> int:
 	-------
 	binomial : int
 		Exact binomial coefficient as a Python integer.
-
-	See Also
-	--------
-	`工boxOfBasisBinomial`
-		Select a sequence of degrees while keeping the top index fixed.
-	`dotProductBinomial`
-		Evaluate a weighted sum of binomial coefficients.
 	"""
 	return int(sympy_binomial(top, degree))
 

@@ -14,7 +14,7 @@ Classes
 
 Functions
 	annexFunctions
-		Assemble a module in which the functions of another module replace the functions that have the same names.
+		Assemble a module in which the functions and type aliases of another module replace those that have the same names.
 	makeIngredientsModule
 		Assemble the statements of source modules into one `IngredientsModule`.
 	makeStateTransition
@@ -45,6 +45,7 @@ Functions
 from __future__ import annotations
 
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
+from humpyToolz import compose
 from mapFolding.kitAST import IfThis, IngredientsModule
 from mapFolding.kitAST.paths import makePathFilenameModule
 from mapFolding.theSSOT import settingsPackage
@@ -129,15 +130,17 @@ class MakeCall:
 		return list(map(self, boxOf_expr))
 
 def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> IngredientsModule:
-	"""Assemble a module in which the functions of another module replace the functions that have the same names.
+	"""Assemble a module in which the functions and type aliases of another module replace those that have the same names.
 
 	(AI generated docstring)
 
 	You can use this function to make a variant of an algorithm. Write only the functions that differ in a second module, the
 	annex, and give them the names and parameters of the functions that they replace. The other functions of the annex go into
-	the new module too. The annex can import functions from the module that it changes: the new module contains those functions,
-	so it does not import them. To call a function that the annex replaces, import it from its own module with another name, such as
-	`from chicken import hatch as hatchSlowly`.
+	the new module too. A `type` statement of the annex replaces the `type` statement for the same name, so the variant can hold
+	its data in another container. The annex can import functions and type aliases from the module that it changes: the new module
+	contains them, so it does not import them. To call a function that the annex replaces, import it from its own module with
+	another name, such as `from chicken import hatch as hatchSlowly`. A `from` import of the annex replaces an import of the same
+	name, so the variant can call a function of another module. This applies only to imports at the top level of both modules.
 
 	Input Mutation
 	--------------
@@ -149,7 +152,7 @@ def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> Ingredi
 	astModule : ast.Module
 		Complete algorithm.
 	astModuleAnnex : ast.Module
-		Functions to add to `astModule`, or to put in place of its functions.
+		Functions and type aliases to add to `astModule`, or to put in place of those that have the same names.
 
 	Returns
 	-------
@@ -170,13 +173,24 @@ def annexFunctions(astModule: ast.Module, astModuleAnnex: ast.Module) -> Ingredi
 		toDisk(annexFunctions(astModule, astModuleSource), identifiers, override, 名Module)
 		```
 	"""
-	lookupFunctionDef: dict[str, ast.FunctionDef] = {}
-	collectFunctionDef = NodeTourist(Be.FunctionDef, Then.updateKeyValueIn(DOT.name, Then.extractIt, lookupFunctionDef))
+	boxOfDefinitions: set[str] = set()
+	collectFunctionDef = NodeTourist(Be.FunctionDef, compose(boxOfDefinitions.add, DOT.name))
+	collectTypeAlias = NodeTourist(Be.TypeAlias, compose(boxOfDefinitions.add, DOT.id, DOT.name))
 	collectFunctionDef.visit(astModuleAnnex)
-	NodeChanger(Be.FunctionDef.nameIs(lookupFunctionDef.__contains__), Then.removeIt).visit(astModule)
+	collectTypeAlias.visit(astModuleAnnex)
+	NodeChanger(Be.FunctionDef.nameIs(boxOfDefinitions.__contains__), Then.removeIt).visit(astModule)
+	NodeChanger(Be.TypeAlias.nameIs(Be.Name.idIs(boxOfDefinitions.__contains__)), Then.removeIt).visit(astModule)
 	collectFunctionDef.visit(astModule)
-	NodeChanger(IfThis.isAllOf(Be.alias.nameIs(lookupFunctionDef.__contains__), Be.alias.asnameIs(not_)), Then.removeIt).visit(astModuleAnnex)
+	collectTypeAlias.visit(astModule)
+	NodeChanger(IfThis.isAllOf(Be.alias.nameIs(boxOfDefinitions.__contains__), Be.alias.asnameIs(not_)), Then.removeIt).visit(astModuleAnnex)
 	NodeChanger(Be.ImportFrom.namesIs(not_), Then.removeIt).visit(astModuleAnnex)
+
+	boxOfImports: set[str] = set()
+	NodeTourist(IfThis.isAllOf(Be.alias, Be.alias.asnameIs(not_)), compose(boxOfImports.add, DOT.name)).visit(
+		Make.Module(list(filter(Be.ImportFrom, astModuleAnnex.body))))
+	NodeChanger(IfThis.isAllOf(Be.alias.nameIs(boxOfImports.__contains__), Be.alias.asnameIs(not_)), Then.removeIt).visit(
+		Make.Module(list(filter(Be.ImportFrom, astModule.body))))
+	NodeChanger(Be.ImportFrom.namesIs(not_), Then.removeIt).visit(astModule)
 	return makeIngredientsModule(astModule, astModuleAnnex)
 
 def makeIngredientsModule(*astModule: ast.Module) -> IngredientsModule:
