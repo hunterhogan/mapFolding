@@ -25,8 +25,8 @@ from astToolkit.changeDef import extractFunctionDef, inlineFunctionDef
 from copy import deepcopy
 from hunterMakesPy import raiseIfNone
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeIngredientsModule, renameAlias,
-	renameFunctionDef, renameName, toDisk)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeIngredientsModule,
+	makeStateTransition, renameAlias, renameFunctionDef, renameName, toDisk)
 from mapFolding.kitAST.dataclasses import removeDataclass, shatterDataclass, ShatteredDataclass, toFieldsToCallToDataclass
 from mapFolding.kitAST.numba.kitNumba import decorateCallableWithNumba
 from mapFolding.kitAST.paths import getLogicalPath, getModule
@@ -88,8 +88,8 @@ def nestOrbitSearch(astModule: ast.Module, identifiers: Default | None = None, *
 
 	renameName(名CallableActiveLeafGreaterThanTotalLeavesSource, 名CallableCoreIsFolded, astFunctionDef)
 	NodeChanger(incrementCount吗, Then.replaceWith([
-		Make.Assign([Make.Name(名DataclassInstance, Make.Store())], Make.Call(Make.Name(名CallableWeighOrbit), [Make.Name(名DataclassInstance)]))
-		, Make.If(multiplicity, [Make.Assign([Make.Name(名DataclassInstance, Make.Store())], Make.Call(Make.Name(名CallableCountExtensions), [Make.Name(名DataclassInstance)]))])
+		makeStateTransition(名CallableWeighOrbit, 名DataclassInstance)
+		, Make.If(multiplicity, [makeStateTransition(名CallableCountExtensions, 名DataclassInstance)])
 	])).visit(astFunctionDef)
 
 	astModuleSource: ast.Module = getModule(名ModuleSource, logicalPathSource, 名PackageSource)
@@ -141,10 +141,7 @@ def makeInlineNumba(astModule: ast.Module, identifiers: Default | None = None, *
 	名CallableSource: str = override.get('名CallableSource') or identifiers['function']['counting']
 	名Callable: str = override.get('名Callable') or identifiers['function'].get('inlineNumba') or 名CallableSource
 	名CallableDispatcherSource: str = override.get('名CallableDispatcherSource') or identifiers['function']['dispatcher']
-	logicalPathDataclass: identifierDotAttribute = (
-		override.get('logicalPathDataclass')
-		or getLogicalPath(identifiers['module']['package'], None, identifiers['module']['dataBasket'])
-	)
+	logicalPathDataclass: identifierDotAttribute = override.get('logicalPathDataclass') or identifiers['logicalPath']['dataclass']
 	名Dataclass: str = override.get('名Dataclass') or identifiers['variable']['stateDataclass']
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	shatteredDataclass: ShatteredDataclass = shatterDataclass(logicalPathDataclass, 名Dataclass, 名DataclassInstance)
@@ -160,12 +157,7 @@ def makeInlineNumba(astModule: ast.Module, identifiers: Default | None = None, *
 
 	ingredientsDispatcher: IngredientsFunction = astModuleToIngredientsFunction(astModule, 名CallableDispatcherSource)
 	ingredientsDispatcher.imports.update(shatteredDataclass.imports)
-	ingredientsDispatcher = toFieldsToCallToDataclass(ingredientsDispatcher, 名Callable, shatteredDataclass)
-	boxOfFields: list[ast.expr] = list(map(Make.Name, map(DOT.arg, ingredientsFunction.astFunctionDef.args.args)))
-	NodeChanger(
-		findThis=Be.Assign.valueIs(IfThis.isCallIdentifier(名Callable))
-		, doThat=Then.replaceWith(Make.Assign([Make.Tuple(boxOfFields, Make.Store())], Make.Call(Make.Name(名Callable), boxOfFields)))
-	).visit(ingredientsDispatcher.astFunctionDef)
+	ingredientsDispatcher = toFieldsToCallToDataclass(ingredientsDispatcher, ingredientsFunction.astFunctionDef, shatteredDataclass)
 
 	ingredientsModule = IngredientsModule([ingredientsFunction, ingredientsDispatcher])
 	ingredientsModule.removeImportFromModule('numpy')
@@ -266,8 +258,7 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	ingredientsDispatcher.imports.addImportFrom_asStr(logicalPathInitializeState, 名CallableInitializeState)
 	NodeChanger(
 		findThis=Be.Assign.valueIs(IfThis.isCallIdentifier(名Callable))
-		, doThat=Then.insertThisAbove([Make.Assign([Make.Name(名DataclassInstance, Make.Store())]
-			, Make.Call(Make.Name(名CallableInitializeState), [Make.Name(名DataclassInstance)]))])
+		, doThat=Then.insertThisAbove([makeStateTransition(名CallableInitializeState, 名DataclassInstance)])
 	).visit(ingredientsDispatcher.astFunctionDef)
 
 	ingredientsModule = IngredientsModule([ingredientsFunction, ingredientsDispatcher])
@@ -367,10 +358,7 @@ def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None =
 	名CallableDispatcherSource: str = override.get('名CallableDispatcherSource') or identifiers['function']['dispatcher']
 	名CallableDispatcher: str = override.get('名CallableDispatcher') or identifiers['function'].get('inlineParallelDispatcher') or 名CallableDispatcherSource
 	名Counting: str = override.get('名Counting') or identifiers['variable']['counting']
-	logicalPathDataclass: identifierDotAttribute = (
-		override.get('logicalPathDataclass')
-		or getLogicalPath(identifiers['module']['package'], None, identifiers['module']['dataBasket'])
-	)
+	logicalPathDataclass: identifierDotAttribute = override.get('logicalPathDataclass') or identifiers['logicalPath']['dataclass']
 	名Dataclass: str = override.get('名Dataclass') or identifiers['variable']['stateDataclass']
 	名DataclassInstance: str = override.get('名DataclassInstance') or identifiers['variable']['stateInstance']
 	名DataclassParallel: str = override.get('名DataclassParallel') or identifiers['variable']['stateDataclassParallel']
@@ -400,12 +388,7 @@ def makeInlineParallelNumba(astModule: ast.Module, identifiers: Default | None =
 	unRepackDataclass: IngredientsFunction = astModuleToIngredientsFunction(astModule, 名CallableDispatcherSource)
 	renameFunctionDef(名CallableDispatcherSource, 'unRepack' + 名DataclassParallel, unRepackDataclass.astFunctionDef)
 	unRepackDataclass.imports.update(shatteredDataclass.imports)
-	unRepackDataclass = toFieldsToCallToDataclass(unRepackDataclass, 名Callable, shatteredDataclass)
-	boxOfFields: list[ast.expr] = list(map(Make.Name, map(DOT.arg, ingredientsFunction.astFunctionDef.args.args)))
-	NodeChanger(
-		findThis=Be.Assign.valueIs(IfThis.isCallIdentifier(名Callable))
-		, doThat=Then.replaceWith(Make.Assign([Make.Tuple(boxOfFields, Make.Store())], Make.Call(Make.Name(名Callable), boxOfFields)))
-	).visit(unRepackDataclass.astFunctionDef)
+	unRepackDataclass = toFieldsToCallToDataclass(unRepackDataclass, ingredientsFunction.astFunctionDef, shatteredDataclass)
 
 	ImaIndent: str = '\t'
 	ingredientsDoTheNeedful: IngredientsFunction = IngredientsFunction(

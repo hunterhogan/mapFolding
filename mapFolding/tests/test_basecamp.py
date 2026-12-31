@@ -5,7 +5,7 @@ Each `flow` that selects an algorithm is a dimension, so a `flow` added to a par
 from __future__ import annotations
 
 from collections import Counter
-from itertools import chain, product as CartesianProduct, repeat
+from itertools import chain, product as CartesianProduct, repeat, starmap
 from mapFolding.algorithms.matrixMeandersShare import getTotalBuckets
 from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, enumerateSequences
 from mapFolding.dataBaskets import StateMeanders
@@ -15,7 +15,8 @@ from mapFolding.tests import assertEqualTo, messageTestFailure
 from mapFolding.tests.dataSamples.albums import (
 	albumMeanders3, albumMeanders4, albumMeanderShapes4, albumSemi4, albumSemi6, albumSemi7, albumSemiSymmetric4, albumSemiSymmetric7,
 	albumStamps4, albumStampsBlank4, contentsAlbumSemi4)
-from operator import attrgetter
+from mapFolding.tests.dataSamples.maps import boxOfMaps, boxOfMapsLarge
+from operator import add, attrgetter
 from pathlib import Path
 from typing import Literal, LiteralString, TYPE_CHECKING
 import pytest
@@ -25,25 +26,13 @@ if TYPE_CHECKING:
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Folding
 
-@pytest.mark.parametrize('oeisID, n, flow', tuple(chain(
-	CartesianProduct(('A000136',), (2, 3, 12), (boxOfFlowsNumba := ('numba', 'theorem2Numba', 'daoOfMapFoldingNumba')))
-	, CartesianProduct(('A001415',), (2, 3, 9), boxOfFlowsNumba)
-	, CartesianProduct(('A001416',), (2, 4, 6), boxOfFlowsNumba)
-	, CartesianProduct(('A001417',), (3, 5), boxOfFlowsNumba)
-	, CartesianProduct(('A001418',), (4,), boxOfFlowsNumba)
-	, CartesianProduct(('A195646',), (2,), boxOfFlowsNumba)
-	, CartesianProduct(('A001418',), (1, 2, 3, 5), ('pNxN',))
-	, CartesianProduct(('A000136',), (2, 3, 12), (boxOfFlowsPython := ('daoOfMapFolding', 'theorem2')))
-	, CartesianProduct(('A001415',), (2, 3, 6), boxOfFlowsPython)
-	, CartesianProduct(('A001416',), (2, 4), boxOfFlowsPython)
-	, CartesianProduct(('A001417',), (3,), boxOfFlowsPython)
-	, CartesianProduct(('A001418',), (3,), boxOfFlowsPython)
-	, CartesianProduct(('A195646',), (1,), boxOfFlowsPython)
-)))
+@pytest.mark.parametrize('oeisID, n, flow', tuple(starmap(add, chain(
+	CartesianProduct((*boxOfMaps, *boxOfMapsLarge), (('daoOfMapFoldingNumba',), ('numba',), ('theorem2Numba',)))
+	, CartesianProduct(boxOfMaps, (('daoOfMapFolding',), ('theorem2',)))
+	, CartesianProduct((('A001418', 1), ('A001418', 2), ('A001418', 3), ('A001418', 5)), (('pNxN',),))
+))))
 def test_countFolds(oeisID: OEISid, n: int, flow: LiteralString, expected: int) -> None:
-	"""Each sequence starts at its smallest index above the offset. The Python flows run about a hundred times slower, so they stop
-	sooner. `'pNxN'` counts only the square maps of A001418.
-	"""
+	"""`'pNxN'` counts only the square maps of A001418."""
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
 	assertEqualTo(countFolds(mapShape, flow), expected, countFolds.__name__, mapShape, flow)
 

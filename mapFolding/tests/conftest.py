@@ -54,6 +54,11 @@ if find_spec('pydantic') is None:
 	collect_ignore.append('test_exportFunctions.py')
 
 @pytest.fixture
+def boxOfIdentifiers() -> tuple[Default, ...]:
+	"""Each `Default` of the package whose module generators are under test. A package that builds on `mapFolding` replaces this fixture."""
+	return (default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)
+
+@pytest.fixture
 def expected(oeisID: OEISid, n: int) -> int:
 	"""a(n) of `oeisID` in the OEIS b-file that `mapFolding.oeis` stores."""
 	return getValuesKnown(oeisID)[n]
@@ -167,17 +172,21 @@ def identifiers(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Defa
 		yield request.param
 
 @pytest.fixture
-def pathRoot(tmp_path: Path) -> Iterator[Path]:
-	"""Directory, owned by one test, in place of the `pathRoot` of every `Default` in `mapFolding.kitAST.theSSOT`.
+def pathPackage() -> Path:
+	"""Directory of the package whose module generators are under test. A package that builds on `mapFolding` replaces this fixture."""
+	return settingsPackage.pathPackage
+
+@pytest.fixture
+def pathRoot(tmp_path: Path, boxOfIdentifiers: tuple[Default, ...]) -> Iterator[Path]:
+	"""Directory, owned by one test, in place of the `pathRoot` of every `Default` in `boxOfIdentifiers`.
 
 	(AI generated docstring)
 
-	Each `pathRoot` changes in place, so a module synthesizer that reads its `Default` from `mapFolding.kitAST.theSSOT` writes in the
-	directory. Each `pathRoot` is restored after the test.
+	Each `pathRoot` changes in place, so a module synthesizer that reads its `Default` from its package writes in the directory. Each
+	`pathRoot` is restored after the test.
 	"""
 	with ExitStack() as stackOfPatches:
-		consume(map(stackOfPatches.enter_context, map(partial(patch.dict, pathRoot=PurePosixPath(tmp_path)), map(itemgetter('filesystem')
-			, (default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)))))
+		consume(map(stackOfPatches.enter_context, map(partial(patch.dict, pathRoot=PurePosixPath(tmp_path)), map(itemgetter('filesystem'), boxOfIdentifiers))))
 		yield tmp_path
 
 @pytest.fixture

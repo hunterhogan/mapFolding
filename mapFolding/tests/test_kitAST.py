@@ -10,8 +10,8 @@ from collections import Counter
 from functools import partial
 from humpyToolz import compose_left
 from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, removeDocstringModule, removeFunctionDef,
-	renameFunctionDef, renameName, setDatatypeViaImport, Settings形)
+	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, LedgerOfImports, makeStateTransition,
+	removeDocstringModule, removeFunctionDef, renameFunctionDef, renameName, setDatatypeViaImport, Settings形)
 from mapFolding.kitAST.mapFolding.makeModules import makeModulesMapFolding
 from mapFolding.kitAST.mapFoldingSymmetric.makeModules import makeModulesFoldsSymmetric
 from mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous import makeModulesFoldsSymmetricAsynchronous
@@ -22,7 +22,6 @@ from mapFolding.kitAST.paths import getLogicalPath, makePathFilenameModule
 from mapFolding.kitFilesystem import readText
 from mapFolding.tests import assertEqualTo
 from mapFolding.tests.dataSamples.sourcesPython import sourceFunctionsChicken, sourceImportsTopLevel
-from mapFolding.theSSOT import settingsPackage
 from operator import methodcaller
 from pathlib import Path, PurePath
 from typing import TYPE_CHECKING
@@ -124,6 +123,10 @@ def test_IngredientsModuleTypeIgnores(source: str) -> None:
 	ingredientsModule = IngredientsModule()
 	ingredientsModule.appendPrologue(ast.parse(source, type_comments=True))
 	assertEqualTo(len(ingredientsModule.type_ignores), len(ingredientsModule.type_ignores), 'IngredientsModule.type_ignores', source)
+
+@pytest.mark.parametrize('名Callable, 名DataclassInstance, expected', (pytest.param('hatch', 'egg', 'egg = hatch(egg)', id='hatch-egg'),))
+def test_makeStateTransition(名Callable: str, 名DataclassInstance: str, expected: str) -> None:
+	assertEqualTo(ast.unparse(ast.fix_missing_locations(makeStateTransition(名Callable, 名DataclassInstance))), expected, makeStateTransition.__name__, 名Callable, 名DataclassInstance)
 
 @pytest.mark.parametrize('source, expected', (
 	pytest.param('"""Raise chickens."""\nchicken = 13', 'chicken = 13', id='docstring'),
@@ -260,7 +263,7 @@ def test_IfThisStatement(predicate: CallableFunction[[str, str], Callable[[ast.A
 		, 'synthesized/matrixMeanders/matrixAxisStripGap.py', 'synthesized/matrixMeanders/matrixAxisStripGapOrbit.py'
 		, 'synthesized/matrixMeanders/matrixAxisStripOrbit.py'), id='makeModulesAxis'),
 ))
-def test_makeModules(pathRoot: Path, makeModules: CallableFunction[[], PurePath | None], expected: tuple[str, ...]) -> None:
+def test_makeModules(pathRoot: Path, pathPackage: Path, makeModules: CallableFunction[[], PurePath | None], expected: tuple[str, ...]) -> None:
 	"""The synthesizers write exactly the modules that the package ships, with the same code.
 
 	(AI generated docstring)
@@ -274,4 +277,4 @@ def test_makeModules(pathRoot: Path, makeModules: CallableFunction[[], PurePath 
 	boxOfPathFilenames: tuple[Path, ...] = tuple(pathRoot.rglob('*.py'))
 	readCode: Callable[[Path], str] = compose_left(readText, partial(ast.parse, optimize=2), ast.unparse)
 	assertEqualTo(dict(zip(map(Path.as_posix, map(methodcaller('relative_to', pathRoot), boxOfPathFilenames)), map(readCode, boxOfPathFilenames), strict=True))
-		, dict(zip(expected, map(readCode, map(settingsPackage.pathPackage.joinpath, expected)), strict=True)), makeModules.__name__)
+		, dict(zip(expected, map(readCode, map(pathPackage.joinpath, expected)), strict=True)), makeModules.__name__)
