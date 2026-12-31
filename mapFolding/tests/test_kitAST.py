@@ -132,6 +132,8 @@ def test_IngredientsModuleTypeIgnores(source: str) -> None:
 		, 'def hatch():\n    return 13\n\ndef molt():\n    return hatch()', id='importOfFunction')
 	, pytest.param('def hatch(): return 13', 'from chicken import egg, hatch\ndef molt(): return hatch(egg)'
 		, 'from chicken import egg\n\ndef hatch():\n    return 13\n\ndef molt():\n    return hatch(egg)', id='importOfVariable')
+	, pytest.param('egg = 13\ndef hatch(): return egg', 'from chicken import hatch as hatchSlowly\ndef hatch(): return hatchSlowly()'
+		, 'from chicken import hatch as hatchSlowly\negg = 13\n\ndef hatch():\n    return hatchSlowly()', id='importRenamed')
 ))
 def test_annexFunctions(source: str, sourceAnnex: str, expected: str) -> None:
 	"""The annex defines `hatch` or `molt`, and it can import the functions that `source` defines."""
@@ -276,7 +278,7 @@ def test_IfThisStatement(predicate: CallableFunction[[str, str], Callable[[ast.A
 		, 'synthesized/matrixMeanders/matrixAxisPileDeadEndOrbit.py', 'synthesized/matrixMeanders/matrixAxisPileNumPy.py'
 		, 'synthesized/matrixMeanders/matrixAxisPileOrbit.py', 'synthesized/matrixMeanders/matrixAxisStrip.py'
 		, 'synthesized/matrixMeanders/matrixAxisStripGap.py', 'synthesized/matrixMeanders/matrixAxisStripGapOrbit.py'
-		, 'synthesized/matrixMeanders/matrixAxisStripOrbit.py'), id='makeModulesAxis'),
+		, 'synthesized/matrixMeanders/matrixAxisStripOrbit.py', 'synthesized/matrixMeanders/matrixAxisStripOrbitNumba.py'), id='makeModulesAxis'),
 ))
 def test_makeModules(pathRoot: Path, pathPackage: Path, makeModules: CallableFunction[[], PurePath | None], expected: tuple[str, ...]) -> None:
 	"""The synthesizers write exactly the modules that the package ships, with the same code.

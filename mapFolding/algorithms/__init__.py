@@ -12,6 +12,8 @@ insertion
 	Generate and save arch-diagram representatives by inserting leaves.
 matrixAxis
 	Supply the novel functions from which the axis-meander modules are synthesized.
+matrixAxisNumba
+	Supply the functions that the compiled strip counter has in place of the functions of the strip counter.
 matrixMeanders
 	Count meanders with dictionary-based transfer states.
 matrixMeandersNumPy

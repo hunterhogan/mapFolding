@@ -5,8 +5,14 @@ from mapFolding.algorithms.matrixAxis import (
 	endStrandAtDeadEnd, getBitsLocator, isHalfJoinedDeadEnd吗, isHalfJoinedStripGap吗, isHalfJoinedStrip吗, isHalfJoined吗, isJoined吗,
 	makeLookupPartner, makeLookupPartnerStrip, pairTerminals, reflectArcCode, reflectArcCodeDeadEnd, reflectArcCodeStrip,
 	reflectArcCodeStripGap)
+from mapFolding.dataBaskets import StateMeandersAxis
+from mapFolding.synthesized.matrixMeanders import matrixAxisStripOrbit, matrixAxisStripOrbitNumba
 from mapFolding.tests import assertEqualTo
+from typing import TYPE_CHECKING
 import pytest
+
+if TYPE_CHECKING:
+	from hunterMakesPy import CallableFunction
 
 @pytest.mark.parametrize('bitsAlfa, bitsZulu, expected', (
 	pytest.param(20, 1, -14, id='archAlfa'),
@@ -116,9 +122,11 @@ def test_reflectArcCode(arcCode: int, expected: int) -> None:
 def test_reflectArcCodeDeadEnd(arcCode: int, expected: int) -> None:
 	assertEqualTo(reflectArcCodeDeadEnd(arcCode), expected, reflectArcCodeDeadEnd.__name__, arcCode)
 
-@pytest.mark.parametrize('arcCode, expected', ((6, 6), (26, 26), (28, 28), (108, 114), (114, 108)))
-def test_reflectArcCodeStrip(arcCode: int, expected: int) -> None:
-	assertEqualTo(reflectArcCodeStrip(arcCode), expected, reflectArcCodeStrip.__name__, arcCode)
+@pytest.mark.parametrize('reflect', (pytest.param(reflectArcCodeStrip, id='Python'), pytest.param(matrixAxisStripOrbitNumba.reflectArcCode, id='Numba')))
+@pytest.mark.parametrize('arcCode, expected', ((6, 6), (26, 26), (28, 28), (108, 114), (114, 108)
+	, pytest.param((1 << 63) - (1 << 32) + 2, (3 << 61) + (1 << 60) - (1 << 30), id='bitWidth63')))
+def test_reflectArcCodeStrip(reflect: CallableFunction[[int], int], arcCode: int, expected: int) -> None:
+	assertEqualTo(reflect(arcCode), expected, reflect.__name__, arcCode)
 
 @pytest.mark.parametrize('arcCode, expected', (
 	pytest.param(49, 52, id='strip6gap0'),
@@ -130,3 +138,19 @@ def test_reflectArcCodeStrip(arcCode: int, expected: int) -> None:
 ))
 def test_reflectArcCodeStripGap(arcCode: int, expected: int) -> None:
 	assertEqualTo(reflectArcCodeStripGap(arcCode), expected, reflectArcCodeStripGap.__name__, arcCode)
+
+@pytest.mark.parametrize('count', (pytest.param(matrixAxisStripOrbit.doTheNeedful, id='Python'), pytest.param(matrixAxisStripOrbitNumba.doTheNeedful, id='Numba')))
+@pytest.mark.parametrize('boundary, lookupMeanders, expected', (
+	pytest.param(3, {6: 1}, 28, id='narrow'),
+	pytest.param(3, {(1 << 63) - (1 << 32) + 2: 2}, 83, id='wide'),
+	pytest.param(3, {6: 5, (1 << 63) - (1 << 32) + 2: 3}, 264, id='narrowAndWide'),
+))
+def test_matrixAxisStripOrbitWide(count: CallableFunction[[StateMeandersAxis], StateMeandersAxis], boundary: int, lookupMeanders: dict[int, int]
+		, expected: int) -> None:
+	"""An arch code that could outgrow 63 bits continues with Python integers, so both counters give the same total.
+
+	(AI generated docstring)
+
+	Three transfers of the first arch code, 6, count 28 meanders, which is A007822(5).
+	"""
+	assertEqualTo(count(StateMeandersAxis(40, 'strip', boundary, lookupMeanders)).totalMeanders, expected, count.__module__, boundary, lookupMeanders)

@@ -24,6 +24,7 @@ if __name__ == '__main__':
 	flow = 'prune'
 	flow = 'pruneTheorem2'
 	flow = 'pruneTheorem2Numba'
+	flow = 'matrixAxisStripOrbitNumba'
 
 	printEasyRunHeader(oeisID, flow)
 	ratio: int = 0

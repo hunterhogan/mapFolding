@@ -75,12 +75,13 @@ from mapFolding.basecamp import countFoldsSymmetric
 countFoldsSymmetric((1, 34), 'matrixAxisStripOrbit')
 ```
 
-| `flow`                 | Method                                                                     | Maps                                 |
-| ---------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
-| `algorithm`            | Make every folding, then test it for symmetry                              | All                                  |
-| `prune`                | Test each inserted leaf, and discard a folding as soon as it is asymmetric | All                                  |
-| `pruneTheorem2Numba`   | `prune` for one of two groups of equal size, compiled with Numba           | Strips with an even number of leaves |
-| `matrixAxisStripOrbit` | Count the halves of symmetric meanders with a transfer matrix              | Strips with an even number of leaves |
+| `flow`                      | Method                                                                     | Maps                                 |
+| --------------------------- | -------------------------------------------------------------------------- | ------------------------------------ |
+| `algorithm`                 | Make every folding, then test it for symmetry                              | All                                  |
+| `prune`                     | Test each inserted leaf, and discard a folding as soon as it is asymmetric | All                                  |
+| `pruneTheorem2Numba`        | `prune` for one of two groups of equal size, compiled with Numba           | Strips with an even number of leaves |
+| `matrixAxisStripOrbit`      | Count the halves of symmetric meanders with a transfer matrix              | Strips with an even number of leaves |
+| `matrixAxisStripOrbitNumba` | `matrixAxisStripOrbit`, compiled with Numba and divided among CPU cores    | Strips with an even number of leaves |
 
 The docstring of `countFoldsSymmetric` describes the other flows. [`foldsSymmetric.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/algorithms/foldsSymmetric.py) explains, with an example, why pruning does not lose a symmetric folding.
 
