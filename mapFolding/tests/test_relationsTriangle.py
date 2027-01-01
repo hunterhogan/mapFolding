@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from mapFolding.tests import assertEqualTo
 from mapFolding.tests.dataSamples.oeis import lookupValues
-from sympy import Pow
+from sympy import Pow, Rational
 from typing import TYPE_CHECKING
 import pytest
 
@@ -47314,6 +47314,16 @@ if TYPE_CHECKING:
 			lookupValues['A000108', 10],
 			id='A000108_and_A331499_3-10',
 		),
+		pytest.param('A331499_and_A354387_1', 2, lookupValues['A354387', 2], lookupValues['A331499', 3], id='A331499_and_A354387_1-2'),
+		pytest.param('A331499_and_A354387_1', 3, lookupValues['A354387', 3], lookupValues['A331499', 5], id='A331499_and_A354387_1-3'),
+		pytest.param('A331499_and_A354387_1', 4, lookupValues['A354387', 4], lookupValues['A331499', 8], id='A331499_and_A354387_1-4'),
+		pytest.param('A331499_and_A354387_1', 5, lookupValues['A354387', 5], lookupValues['A331499', 12], id='A331499_and_A354387_1-5'),
+		pytest.param('A331499_and_A354387_1', 6, lookupValues['A354387', 6], lookupValues['A331499', 17], id='A331499_and_A354387_1-6'),
+		pytest.param('A331499_and_A354387_1', 7, lookupValues['A354387', 7], lookupValues['A331499', 23], id='A331499_and_A354387_1-7'),
+		pytest.param('A331499_and_A354387_1', 8, lookupValues['A354387', 8], lookupValues['A331499', 30], id='A331499_and_A354387_1-8'),
+		pytest.param('A331499_and_A354387_1', 9, lookupValues['A354387', 9], lookupValues['A331499', 38], id='A331499_and_A354387_1-9'),
+		pytest.param('A331499_and_A354387_1', 10, lookupValues['A354387', 10], lookupValues['A331499', 47], id='A331499_and_A354387_1-10'),
+		pytest.param('A331499_and_A354387_1', 11, lookupValues['A354387', 11], lookupValues['A331499', 57], id='A331499_and_A354387_1-11'),
 		pytest.param('A000682_and_A259689_1', 2, 2 * lookupValues['A259689', 2], lookupValues['A000682', 3], id='A000682_and_A259689_1-2'),
 		pytest.param('A000682_and_A259689_1', 3, 2 * lookupValues['A259689', 3], lookupValues['A000682', 4], id='A000682_and_A259689_1-3'),
 		pytest.param(
@@ -49731,6 +49741,550 @@ if TYPE_CHECKING:
 			lookupValues['A322507', 26],
 			id='A259689_A301620_and_A322507_1-26',
 		),
+		pytest.param(
+			'A259689_and_A354387_1', 4, 6 * lookupValues['A259689', 2], 2 * lookupValues['A354387', 4], id='A259689_and_A354387_1-4'
+		),
+		pytest.param(
+			'A259689_and_A354387_1', 5, 6 * lookupValues['A259689', 3], 2 * lookupValues['A354387', 5], id='A259689_and_A354387_1-5'
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			6,
+			6 * lookupValues['A259689', 4] + 12 * lookupValues['A259689', 5],
+			2 * lookupValues['A354387', 6],
+			id='A259689_and_A354387_1-6',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			7,
+			6 * lookupValues['A259689', 6] + 12 * lookupValues['A259689', 7],
+			2 * lookupValues['A354387', 7],
+			id='A259689_and_A354387_1-7',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			8,
+			6 * lookupValues['A259689', 8] + 12 * lookupValues['A259689', 9] + 20 * lookupValues['A259689', 10],
+			2 * lookupValues['A354387', 8],
+			id='A259689_and_A354387_1-8',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			9,
+			6 * lookupValues['A259689', 11] + 12 * lookupValues['A259689', 12] + 20 * lookupValues['A259689', 13],
+			2 * lookupValues['A354387', 9],
+			id='A259689_and_A354387_1-9',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			10,
+			6 * lookupValues['A259689', 14]
+			+ 12 * lookupValues['A259689', 15]
+			+ 20 * lookupValues['A259689', 16]
+			+ 30 * lookupValues['A259689', 17],
+			2 * lookupValues['A354387', 10],
+			id='A259689_and_A354387_1-10',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			11,
+			6 * lookupValues['A259689', 18]
+			+ 12 * lookupValues['A259689', 19]
+			+ 20 * lookupValues['A259689', 20]
+			+ 30 * lookupValues['A259689', 21],
+			2 * lookupValues['A354387', 11],
+			id='A259689_and_A354387_1-11',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			12,
+			6 * lookupValues['A259689', 22]
+			+ 12 * lookupValues['A259689', 23]
+			+ 20 * lookupValues['A259689', 24]
+			+ 30 * lookupValues['A259689', 25]
+			+ 42 * lookupValues['A259689', 26],
+			2 * lookupValues['A354387', 12],
+			id='A259689_and_A354387_1-12',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			13,
+			6 * lookupValues['A259689', 27]
+			+ 12 * lookupValues['A259689', 28]
+			+ 20 * lookupValues['A259689', 29]
+			+ 30 * lookupValues['A259689', 30]
+			+ 42 * lookupValues['A259689', 31],
+			2 * lookupValues['A354387', 13],
+			id='A259689_and_A354387_1-13',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			14,
+			6 * lookupValues['A259689', 32]
+			+ 12 * lookupValues['A259689', 33]
+			+ 20 * lookupValues['A259689', 34]
+			+ 30 * lookupValues['A259689', 35]
+			+ 42 * lookupValues['A259689', 36]
+			+ 56 * lookupValues['A259689', 37],
+			2 * lookupValues['A354387', 14],
+			id='A259689_and_A354387_1-14',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			15,
+			6 * lookupValues['A259689', 38]
+			+ 12 * lookupValues['A259689', 39]
+			+ 20 * lookupValues['A259689', 40]
+			+ 30 * lookupValues['A259689', 41]
+			+ 42 * lookupValues['A259689', 42]
+			+ 56 * lookupValues['A259689', 43],
+			2 * lookupValues['A354387', 15],
+			id='A259689_and_A354387_1-15',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			16,
+			6 * lookupValues['A259689', 44]
+			+ 12 * lookupValues['A259689', 45]
+			+ 20 * lookupValues['A259689', 46]
+			+ 30 * lookupValues['A259689', 47]
+			+ 42 * lookupValues['A259689', 48]
+			+ 56 * lookupValues['A259689', 49]
+			+ 72 * lookupValues['A259689', 50],
+			2 * lookupValues['A354387', 16],
+			id='A259689_and_A354387_1-16',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			17,
+			6 * lookupValues['A259689', 51]
+			+ 12 * lookupValues['A259689', 52]
+			+ 20 * lookupValues['A259689', 53]
+			+ 30 * lookupValues['A259689', 54]
+			+ 42 * lookupValues['A259689', 55]
+			+ 56 * lookupValues['A259689', 56]
+			+ 72 * lookupValues['A259689', 57],
+			2 * lookupValues['A354387', 17],
+			id='A259689_and_A354387_1-17',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			18,
+			6 * lookupValues['A259689', 58]
+			+ 12 * lookupValues['A259689', 59]
+			+ 20 * lookupValues['A259689', 60]
+			+ 30 * lookupValues['A259689', 61]
+			+ 42 * lookupValues['A259689', 62]
+			+ 56 * lookupValues['A259689', 63]
+			+ 72 * lookupValues['A259689', 64]
+			+ 90 * lookupValues['A259689', 65],
+			2 * lookupValues['A354387', 18],
+			id='A259689_and_A354387_1-18',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			19,
+			6 * lookupValues['A259689', 66]
+			+ 12 * lookupValues['A259689', 67]
+			+ 20 * lookupValues['A259689', 68]
+			+ 30 * lookupValues['A259689', 69]
+			+ 42 * lookupValues['A259689', 70]
+			+ 56 * lookupValues['A259689', 71]
+			+ 72 * lookupValues['A259689', 72]
+			+ 90 * lookupValues['A259689', 73],
+			2 * lookupValues['A354387', 19],
+			id='A259689_and_A354387_1-19',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			20,
+			6 * lookupValues['A259689', 74]
+			+ 12 * lookupValues['A259689', 75]
+			+ 20 * lookupValues['A259689', 76]
+			+ 30 * lookupValues['A259689', 77]
+			+ 42 * lookupValues['A259689', 78]
+			+ 56 * lookupValues['A259689', 79]
+			+ 72 * lookupValues['A259689', 80]
+			+ 90 * lookupValues['A259689', 81]
+			+ 110 * lookupValues['A259689', 82],
+			2 * lookupValues['A354387', 20],
+			id='A259689_and_A354387_1-20',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			21,
+			6 * lookupValues['A259689', 83]
+			+ 12 * lookupValues['A259689', 84]
+			+ 20 * lookupValues['A259689', 85]
+			+ 30 * lookupValues['A259689', 86]
+			+ 42 * lookupValues['A259689', 87]
+			+ 56 * lookupValues['A259689', 88]
+			+ 72 * lookupValues['A259689', 89]
+			+ 90 * lookupValues['A259689', 90]
+			+ 110 * lookupValues['A259689', 91],
+			2 * lookupValues['A354387', 21],
+			id='A259689_and_A354387_1-21',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			22,
+			6 * lookupValues['A259689', 92]
+			+ 12 * lookupValues['A259689', 93]
+			+ 20 * lookupValues['A259689', 94]
+			+ 30 * lookupValues['A259689', 95]
+			+ 42 * lookupValues['A259689', 96]
+			+ 56 * lookupValues['A259689', 97]
+			+ 72 * lookupValues['A259689', 98]
+			+ 90 * lookupValues['A259689', 99]
+			+ 110 * lookupValues['A259689', 100]
+			+ 132 * lookupValues['A259689', 101],
+			2 * lookupValues['A354387', 22],
+			id='A259689_and_A354387_1-22',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			23,
+			6 * lookupValues['A259689', 102]
+			+ 12 * lookupValues['A259689', 103]
+			+ 20 * lookupValues['A259689', 104]
+			+ 30 * lookupValues['A259689', 105]
+			+ 42 * lookupValues['A259689', 106]
+			+ 56 * lookupValues['A259689', 107]
+			+ 72 * lookupValues['A259689', 108]
+			+ 90 * lookupValues['A259689', 109]
+			+ 110 * lookupValues['A259689', 110]
+			+ 132 * lookupValues['A259689', 111],
+			2 * lookupValues['A354387', 23],
+			id='A259689_and_A354387_1-23',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			24,
+			6 * lookupValues['A259689', 112]
+			+ 12 * lookupValues['A259689', 113]
+			+ 20 * lookupValues['A259689', 114]
+			+ 30 * lookupValues['A259689', 115]
+			+ 42 * lookupValues['A259689', 116]
+			+ 56 * lookupValues['A259689', 117]
+			+ 72 * lookupValues['A259689', 118]
+			+ 90 * lookupValues['A259689', 119]
+			+ 110 * lookupValues['A259689', 120]
+			+ 132 * lookupValues['A259689', 121]
+			+ 156 * lookupValues['A259689', 122],
+			2 * lookupValues['A354387', 24],
+			id='A259689_and_A354387_1-24',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			25,
+			6 * lookupValues['A259689', 123]
+			+ 12 * lookupValues['A259689', 124]
+			+ 20 * lookupValues['A259689', 125]
+			+ 30 * lookupValues['A259689', 126]
+			+ 42 * lookupValues['A259689', 127]
+			+ 56 * lookupValues['A259689', 128]
+			+ 72 * lookupValues['A259689', 129]
+			+ 90 * lookupValues['A259689', 130]
+			+ 110 * lookupValues['A259689', 131]
+			+ 132 * lookupValues['A259689', 132]
+			+ 156 * lookupValues['A259689', 133],
+			2 * lookupValues['A354387', 25],
+			id='A259689_and_A354387_1-25',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			26,
+			6 * lookupValues['A259689', 134]
+			+ 12 * lookupValues['A259689', 135]
+			+ 20 * lookupValues['A259689', 136]
+			+ 30 * lookupValues['A259689', 137]
+			+ 42 * lookupValues['A259689', 138]
+			+ 56 * lookupValues['A259689', 139]
+			+ 72 * lookupValues['A259689', 140]
+			+ 90 * lookupValues['A259689', 141]
+			+ 110 * lookupValues['A259689', 142]
+			+ 132 * lookupValues['A259689', 143]
+			+ 156 * lookupValues['A259689', 144]
+			+ 182 * lookupValues['A259689', 145],
+			2 * lookupValues['A354387', 26],
+			id='A259689_and_A354387_1-26',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			27,
+			6 * lookupValues['A259689', 146]
+			+ 12 * lookupValues['A259689', 147]
+			+ 20 * lookupValues['A259689', 148]
+			+ 30 * lookupValues['A259689', 149]
+			+ 42 * lookupValues['A259689', 150]
+			+ 56 * lookupValues['A259689', 151]
+			+ 72 * lookupValues['A259689', 152]
+			+ 90 * lookupValues['A259689', 153]
+			+ 110 * lookupValues['A259689', 154]
+			+ 132 * lookupValues['A259689', 155]
+			+ 156 * lookupValues['A259689', 156]
+			+ 182 * lookupValues['A259689', 157],
+			2 * lookupValues['A354387', 27],
+			id='A259689_and_A354387_1-27',
+		),
+		pytest.param(
+			'A259689_and_A354387_1',
+			28,
+			6 * lookupValues['A259689', 158]
+			+ 12 * lookupValues['A259689', 159]
+			+ 20 * lookupValues['A259689', 160]
+			+ 30 * lookupValues['A259689', 161]
+			+ 42 * lookupValues['A259689', 162]
+			+ 56 * lookupValues['A259689', 163]
+			+ 72 * lookupValues['A259689', 164]
+			+ 90 * lookupValues['A259689', 165]
+			+ 110 * lookupValues['A259689', 166]
+			+ 132 * lookupValues['A259689', 167]
+			+ 156 * lookupValues['A259689', 168]
+			+ 182 * lookupValues['A259689', 169]
+			+ 210 * lookupValues['A259689', 170],
+			2 * lookupValues['A354387', 28],
+			id='A259689_and_A354387_1-28',
+		),
+		pytest.param('A000682_and_A395719_1', 2, lookupValues['A395719', 2], lookupValues['A000682', 3], id='A000682_and_A395719_1-2'),
+		pytest.param(
+			'A000682_and_A395719_1',
+			3,
+			lookupValues['A395719', 3] + lookupValues['A395719', 4],
+			lookupValues['A000682', 4],
+			id='A000682_and_A395719_1-3',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			4,
+			lookupValues['A395719', 5] + lookupValues['A395719', 6] + lookupValues['A395719', 7],
+			lookupValues['A000682', 5],
+			id='A000682_and_A395719_1-4',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			5,
+			lookupValues['A395719', 8] + lookupValues['A395719', 9] + lookupValues['A395719', 10] + lookupValues['A395719', 11],
+			lookupValues['A000682', 6],
+			id='A000682_and_A395719_1-5',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			6,
+			lookupValues['A395719', 12]
+			+ lookupValues['A395719', 13]
+			+ lookupValues['A395719', 14]
+			+ lookupValues['A395719', 15]
+			+ lookupValues['A395719', 16],
+			lookupValues['A000682', 7],
+			id='A000682_and_A395719_1-6',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			7,
+			lookupValues['A395719', 17]
+			+ lookupValues['A395719', 18]
+			+ lookupValues['A395719', 19]
+			+ lookupValues['A395719', 20]
+			+ lookupValues['A395719', 21]
+			+ lookupValues['A395719', 22],
+			lookupValues['A000682', 8],
+			id='A000682_and_A395719_1-7',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			8,
+			lookupValues['A395719', 23]
+			+ lookupValues['A395719', 24]
+			+ lookupValues['A395719', 25]
+			+ lookupValues['A395719', 26]
+			+ lookupValues['A395719', 27]
+			+ lookupValues['A395719', 28]
+			+ lookupValues['A395719', 29],
+			lookupValues['A000682', 9],
+			id='A000682_and_A395719_1-8',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			9,
+			lookupValues['A395719', 30]
+			+ lookupValues['A395719', 31]
+			+ lookupValues['A395719', 32]
+			+ lookupValues['A395719', 33]
+			+ lookupValues['A395719', 34]
+			+ lookupValues['A395719', 35]
+			+ lookupValues['A395719', 36]
+			+ lookupValues['A395719', 37],
+			lookupValues['A000682', 10],
+			id='A000682_and_A395719_1-9',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			10,
+			lookupValues['A395719', 38]
+			+ lookupValues['A395719', 39]
+			+ lookupValues['A395719', 40]
+			+ lookupValues['A395719', 41]
+			+ lookupValues['A395719', 42]
+			+ lookupValues['A395719', 43]
+			+ lookupValues['A395719', 44]
+			+ lookupValues['A395719', 45]
+			+ lookupValues['A395719', 46],
+			lookupValues['A000682', 11],
+			id='A000682_and_A395719_1-10',
+		),
+		pytest.param(
+			'A000682_and_A395719_1',
+			11,
+			lookupValues['A395719', 47]
+			+ lookupValues['A395719', 48]
+			+ lookupValues['A395719', 49]
+			+ lookupValues['A395719', 50]
+			+ lookupValues['A395719', 51]
+			+ lookupValues['A395719', 52]
+			+ lookupValues['A395719', 53]
+			+ lookupValues['A395719', 54]
+			+ lookupValues['A395719', 55]
+			+ lookupValues['A395719', 56],
+			lookupValues['A000682', 12],
+			id='A000682_and_A395719_1-11',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			2,
+			Rational(1, 2) * lookupValues['A395719', 2],
+			lookupValues['A000682', 2],
+			id='A000682_and_A395719_2-2',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			3,
+			Rational(1, 3) * lookupValues['A395719', 3] + Rational(2, 3) * lookupValues['A395719', 4],
+			lookupValues['A000682', 3],
+			id='A000682_and_A395719_2-3',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			4,
+			Rational(1, 2) * lookupValues['A395719', 6]
+			+ Rational(1, 4) * lookupValues['A395719', 5]
+			+ Rational(3, 4) * lookupValues['A395719', 7],
+			lookupValues['A000682', 4],
+			id='A000682_and_A395719_2-4',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			5,
+			Rational(1, 5) * lookupValues['A395719', 8]
+			+ Rational(2, 5) * lookupValues['A395719', 9]
+			+ Rational(3, 5) * lookupValues['A395719', 10]
+			+ Rational(4, 5) * lookupValues['A395719', 11],
+			lookupValues['A000682', 5],
+			id='A000682_and_A395719_2-5',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			6,
+			Rational(1, 2) * lookupValues['A395719', 14]
+			+ Rational(1, 3) * lookupValues['A395719', 13]
+			+ Rational(1, 6) * lookupValues['A395719', 12]
+			+ Rational(2, 3) * lookupValues['A395719', 15]
+			+ Rational(5, 6) * lookupValues['A395719', 16],
+			lookupValues['A000682', 6],
+			id='A000682_and_A395719_2-6',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			7,
+			Rational(1, 7) * lookupValues['A395719', 17]
+			+ Rational(2, 7) * lookupValues['A395719', 18]
+			+ Rational(3, 7) * lookupValues['A395719', 19]
+			+ Rational(4, 7) * lookupValues['A395719', 20]
+			+ Rational(5, 7) * lookupValues['A395719', 21]
+			+ Rational(6, 7) * lookupValues['A395719', 22],
+			lookupValues['A000682', 7],
+			id='A000682_and_A395719_2-7',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			8,
+			Rational(1, 2) * lookupValues['A395719', 26]
+			+ Rational(1, 4) * lookupValues['A395719', 24]
+			+ Rational(1, 8) * lookupValues['A395719', 23]
+			+ Rational(3, 4) * lookupValues['A395719', 28]
+			+ Rational(3, 8) * lookupValues['A395719', 25]
+			+ Rational(5, 8) * lookupValues['A395719', 27]
+			+ Rational(7, 8) * lookupValues['A395719', 29],
+			lookupValues['A000682', 8],
+			id='A000682_and_A395719_2-8',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			9,
+			Rational(1, 3) * lookupValues['A395719', 32]
+			+ Rational(1, 9) * lookupValues['A395719', 30]
+			+ Rational(2, 3) * lookupValues['A395719', 35]
+			+ Rational(2, 9) * lookupValues['A395719', 31]
+			+ Rational(4, 9) * lookupValues['A395719', 33]
+			+ Rational(5, 9) * lookupValues['A395719', 34]
+			+ Rational(7, 9) * lookupValues['A395719', 36]
+			+ Rational(8, 9) * lookupValues['A395719', 37],
+			lookupValues['A000682', 9],
+			id='A000682_and_A395719_2-9',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			10,
+			Rational(1, 2) * lookupValues['A395719', 42]
+			+ Rational(1, 5) * lookupValues['A395719', 39]
+			+ Rational(1, 10) * lookupValues['A395719', 38]
+			+ Rational(2, 5) * lookupValues['A395719', 41]
+			+ Rational(3, 5) * lookupValues['A395719', 43]
+			+ Rational(3, 10) * lookupValues['A395719', 40]
+			+ Rational(4, 5) * lookupValues['A395719', 45]
+			+ Rational(7, 10) * lookupValues['A395719', 44]
+			+ Rational(9, 10) * lookupValues['A395719', 46],
+			lookupValues['A000682', 10],
+			id='A000682_and_A395719_2-10',
+		),
+		pytest.param(
+			'A000682_and_A395719_2',
+			11,
+			Rational(1, 11) * lookupValues['A395719', 47]
+			+ Rational(2, 11) * lookupValues['A395719', 48]
+			+ Rational(3, 11) * lookupValues['A395719', 49]
+			+ Rational(4, 11) * lookupValues['A395719', 50]
+			+ Rational(5, 11) * lookupValues['A395719', 51]
+			+ Rational(6, 11) * lookupValues['A395719', 52]
+			+ Rational(7, 11) * lookupValues['A395719', 53]
+			+ Rational(8, 11) * lookupValues['A395719', 54]
+			+ Rational(9, 11) * lookupValues['A395719', 55]
+			+ Rational(10, 11) * lookupValues['A395719', 56],
+			lookupValues['A000682', 11],
+			id='A000682_and_A395719_2-11',
+		),
+		pytest.param('A000682_and_A395719_3', 4, 2 * lookupValues['A000682', 2], lookupValues['A395719', 7], id='A000682_and_A395719_3-4'),
+		pytest.param('A000682_and_A395719_3', 5, 2 * lookupValues['A000682', 3], lookupValues['A395719', 11], id='A000682_and_A395719_3-5'),
+		pytest.param('A000682_and_A395719_3', 6, 2 * lookupValues['A000682', 4], lookupValues['A395719', 16], id='A000682_and_A395719_3-6'),
+		pytest.param('A000682_and_A395719_3', 7, 2 * lookupValues['A000682', 5], lookupValues['A395719', 22], id='A000682_and_A395719_3-7'),
+		pytest.param('A000682_and_A395719_3', 8, 2 * lookupValues['A000682', 6], lookupValues['A395719', 29], id='A000682_and_A395719_3-8'),
+		pytest.param('A000682_and_A395719_3', 9, 2 * lookupValues['A000682', 7], lookupValues['A395719', 37], id='A000682_and_A395719_3-9'),
+		pytest.param(
+			'A000682_and_A395719_3', 10, 2 * lookupValues['A000682', 8], lookupValues['A395719', 46], id='A000682_and_A395719_3-10'
+		),
+		pytest.param(
+			'A000682_and_A395719_3', 11, 2 * lookupValues['A000682', 9], lookupValues['A395719', 56], id='A000682_and_A395719_3-11'
+		),
+		pytest.param('A260785_and_A395719_1', 2, lookupValues['A260785', 3], lookupValues['A395719', 2], id='A260785_and_A395719_1-2'),
+		pytest.param('A260785_and_A395719_1', 3, lookupValues['A260785', 4], lookupValues['A395719', 3], id='A260785_and_A395719_1-3'),
+		pytest.param('A260785_and_A395719_1', 4, lookupValues['A260785', 5], lookupValues['A395719', 5], id='A260785_and_A395719_1-4'),
+		pytest.param('A260785_and_A395719_1', 5, lookupValues['A260785', 6], lookupValues['A395719', 8], id='A260785_and_A395719_1-5'),
+		pytest.param('A260785_and_A395719_1', 6, lookupValues['A260785', 7], lookupValues['A395719', 12], id='A260785_and_A395719_1-6'),
+		pytest.param('A260785_and_A395719_1', 7, lookupValues['A260785', 8], lookupValues['A395719', 17], id='A260785_and_A395719_1-7'),
+		pytest.param('A260785_and_A395719_1', 8, lookupValues['A260785', 9], lookupValues['A395719', 23], id='A260785_and_A395719_1-8'),
+		pytest.param('A260785_and_A395719_1', 9, lookupValues['A260785', 10], lookupValues['A395719', 30], id='A260785_and_A395719_1-9'),
+		pytest.param('A260785_and_A395719_1', 10, lookupValues['A260785', 11], lookupValues['A395719', 38], id='A260785_and_A395719_1-10'),
+		pytest.param('A260785_and_A395719_1', 11, lookupValues['A260785', 12], lookupValues['A395719', 47], id='A260785_and_A395719_1-11'),
 		pytest.param('A259698_1', 2, 1, lookupValues['A259698', 2], id='A259698_1-2'),
 		pytest.param('A259698_1', 3, 1, lookupValues['A259698', 3], id='A259698_1-3'),
 		pytest.param('A259698_1', 4, 1, lookupValues['A259698', 5], id='A259698_1-4'),

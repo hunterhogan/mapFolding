@@ -3,7 +3,7 @@ from __future__ import annotations
 from itertools import repeat
 from mapFolding.oeis import getTriangleCells, getValuesKnown, oeisIDfor_n
 from math import factorial, isqrt
-from operator import floordiv, getitem, mul, sub
+from operator import add, floordiv, getitem, mod, mul, sub
 from typing import Literal, LiteralString
 
 def A000108(
@@ -197,9 +197,10 @@ def A000136(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 			countTotal = n * oeisIDfor_n('A000682', n)
 	return countTotal
 
-def A000560(n: int, f: Literal['A000682', 'A259701', 'A259703'] | LiteralString | None = None) -> int:
+def A000560(n: int, f: Literal['A000682', 'A005316, A077055, and A086441', 'A259701', 'A259703'] | LiteralString | None = None) -> int:
 	"""
-	Compute A000560(n) as a function of A000682 or A259701 or A259703.
+	Compute A000560(n) as a function of A000682 or A005316, A077055, and A086441 or A259701 or
+	A259703.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A000560 is "Number of
 	symmetric ways of folding a strip of n labeled stamps.".
@@ -230,6 +231,8 @@ def A000560(n: int, f: Literal['A000682', 'A259701', 'A259703'] | LiteralString 
 	"""
 	countTotal: int
 	match f:
+		case 'A005316, A077055, and A086441':
+			countTotal = (oeisIDfor_n('A005316', n) - (A077055(n) - A086441(n)) * (n % 2 + 1)) // (n % 2 + 1)
 		case 'A259701':
 			countTotal = getTriangleCells('A259701')[n + 1, 1]
 		case 'A259703':
@@ -265,6 +268,10 @@ def A000682(
 		'A259698',
 		'A259703',
 		'A259689_2',
+		'A260785 and A346757',
+		'A395719',
+		'A395719_2',
+		'A395719_3',
 		'A400429',
 	]
 	| LiteralString
@@ -275,7 +282,7 @@ def A000682(
 	A001011 or A005316 and A223093 or A000682 and A223094 or A227167 or A223094 or A000682 and A301620
 	or A000682 and A333971 or A000682 and A334615 or A337581 or A301620 or A339179 or A339179_2 or
 	A339179_3 or A287548 or A331499 or A000682 and A259702 or A259689 or A259698 or A259703 or
-	A259689_2 or A400429.
+	A259689_2 or A260785 and A346757 or A395719 or A395719_2 or A395719_3 or A400429.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A000682 is "Semi-meanders:
 	number of ways a semi-infinite directed curve can cross a straight line n times.".
@@ -444,6 +451,38 @@ def A000682(
 				)
 			else:
 				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A260785 and A346757':
+			if 2 <= n:
+				countTotal = (A260785(n + 2) - A346757(n)) // 2
+			else:
+				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A395719':
+			if 3 <= n:
+				countTotal = sum(
+					map(getitem, repeat(getTriangleCells('A395719')), zip(repeat(n - 1), range(1, n - 1), strict=False), strict=False)
+				)
+			else:
+				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A395719_2':
+			if 2 <= n:
+				countTotal = (
+					sum(
+						map(
+							mul,
+							range(1, n),
+							map(getitem, repeat(getTriangleCells('A395719')), zip(repeat(n), range(1, n), strict=False), strict=False),
+							strict=True,
+						)
+					)
+					// n
+				)
+			else:
+				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A395719_3':
+			if 2 <= n:
+				countTotal = getTriangleCells('A395719')[n + 2, n + 1] // 2
+			else:
+				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A400429':
 			if 2 <= n:
 				countTotal = sum(
@@ -466,7 +505,7 @@ def A001010(n: int, f: Literal['A000682 and A007822', 'A000682 and A001011'] | L
 	template system?
 
 	The domain of A001010 starts at 1, therefore for values of `n` < 1, a(n) is undefined. The
-	smallest value of n for which a(n) has not yet been computed is 67.
+	smallest value of n for which a(n) has not yet been computed is 69.
 
 	Parameters
 	----------
@@ -1105,6 +1144,8 @@ def A005316(
 		'A005316 and A078592',
 		'A005316 and A077055',
 		'A077055 and A223096',
+		'A005316 and A107321',
+		'A000560, A077055, and A086441',
 		'A000682 and A223093',
 		'A217310, A217318, and A227167',
 		'A005315 and A400429',
@@ -1119,9 +1160,9 @@ def A005316(
 ) -> int:
 	"""
 	Compute A005316(n) as a function of A005315 or A077054 or A077014 or A005315, A060206, and A077460
-	or A005316 and A078592 or A005316 and A077055 or A077055 and A223096 or A000682 and A223093 or
-	A217310, A217318, and A227167 or A005315 and A400429 or A400429 or A259974 or A259974_2 or A006661
-	and A076876 or A380367.
+	or A005316 and A078592 or A005316 and A077055 or A077055 and A223096 or A005316 and A107321 or
+	A000560, A077055, and A086441 or A000682 and A223093 or A217310, A217318, and A227167 or A005315
+	and A400429 or A400429 or A259974 or A259974_2 or A006661 and A076876 or A380367.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A005316 is "Meandric
 	numbers: number of ways a river can cross a road n times.".
@@ -1183,6 +1224,38 @@ def A005316(
 		case 'A077055 and A223096':
 			if 3 <= n and (n + 1) % 2 == 0:
 				countTotal = 4 * A077055(n) - 2 * oeisIDfor_n('A223096', (n - 1) // 2)
+			else:
+				countTotal = A077014(n) // (2 - n % 2)
+		case 'A005316 and A107321':
+			if 1 <= n:
+				countTotal = A107321(n) - sum(
+					map(
+						mul,
+						map(
+							add,
+							map(
+								mul,
+								map(sub, map(A107321, range(1, n)), map(A005316, range(1, n)), strict=True),
+								map(
+									mod,
+									map(add, map(add, range(1, n), repeat(n), strict=False), repeat(1), strict=False),
+									repeat(2),
+									strict=False,
+								),
+								strict=True,
+							),
+							map(mul, map(A005316, range(1, n)), map(mod, range(1, n), repeat(2), strict=False), strict=True),
+							strict=True,
+						),
+						map(A005316, map(sub, repeat(n), range(1, n), strict=False)),
+						strict=True,
+					)
+				)
+			else:
+				countTotal = A077014(n) // (2 - n % 2)
+		case 'A000560, A077055, and A086441':
+			if 2 <= n:
+				countTotal = (n % 2 + 1) * (A000560(n) + A077055(n) - A086441(n))
 			else:
 				countTotal = A077014(n) // (2 - n % 2)
 		case 'A000682 and A223093':
@@ -1982,11 +2055,14 @@ def A077054(n: int, f: Literal['A005316', 'A005315 and A085973', 'A400429', 'A38
 	return countTotal
 
 def A077055(
-	n: int, f: Literal['A078592', 'A005316', 'A005316 and A223096', 'A223096 and A400429', 'A400429'] | LiteralString | None = None
+	n: int,
+	f: Literal['A078592', 'A005316', 'A005316 and A223096', 'A000560, A005316, and A086441', 'A223096 and A400429', 'A400429']
+	| LiteralString
+	| None = None,
 ) -> int:
 	"""
-	Compute A077055(n) as a function of A078592 or A005316 or A005316 and A223096 or A223096 and
-	A400429 or A400429.
+	Compute A077055(n) as a function of A078592 or A005316 or A005316 and A223096 or A000560, A005316,
+	and A086441 or A223096 and A400429 or A400429.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A077055 is "Number of
 	distinct meander shapes with n crossings of a line.".
@@ -2029,6 +2105,11 @@ def A077055(
 				countTotal = (oeisIDfor_n('A005316', n) + 2 * oeisIDfor_n('A223096', (n - 1) // 2)) // 4
 			elif 2 <= n and n % 2 == 0:
 				countTotal = A078592(n // 2)
+			else:
+				countTotal = 1
+		case 'A000560, A005316, and A086441':
+			if 2 <= n:
+				countTotal = (oeisIDfor_n('A005316', n) - (A000560(n) - A086441(n)) * (n % 2 + 1)) // (n % 2 + 1)
 			else:
 				countTotal = 1
 		case 'A223096 and A400429':
@@ -2272,6 +2353,111 @@ def A085973(n: int, f: Literal['A005315 and A077054'] | LiteralString | None = N
 				countTotal = A005315(n) + A077054(n)
 			else:
 				countTotal = 3
+	return countTotal
+
+def A086441(n: int, f: Literal['A000560, A005316, and A077055'] | LiteralString | None = None) -> int:
+	"""
+	Compute A086441(n) as a function of A000560, A005316, and A077055.
+
+	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A086441 is "Number of
+	inequivalent ways a semi-infinite curve can cross a straight line n times.".
+
+	I wish my template for these docstrings were better. Will you help me improve the template or
+	template system?
+
+	The domain of A086441 starts at 1, therefore for values of `n` < 1, a(n) is undefined. The
+	smallest value of n for which a(n) has not yet been computed is 49.
+
+	Parameters
+	----------
+	n : int
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions
+		in mathematics.
+	f : str | None = None
+		The sequences from which to compute a(n). Any other value selects
+		`'A000560, A005316, and A077055'`.
+
+	Returns
+	-------
+	a(n) : int
+		Number of inequivalent ways a semi-infinite curve can cross a straight line n times.
+
+	Would You Like to Know More?
+	----------------------------
+	OEIS : webpage
+		https://oeis.org/A086441
+	"""
+	countTotal: int
+	match f:
+		case 'A000560, A005316, and A077055' | _:
+			if 2 <= n:
+				countTotal = ((A000560(n) + A077055(n)) * (n % 2 + 1) - oeisIDfor_n('A005316', n)) // (n % 2 + 1)
+			else:
+				countTotal = getValuesKnown('A086441')[n]
+	return countTotal
+
+def A107321(n: int, f: Literal['A005316 and A107321'] | LiteralString | None = None) -> int:
+	"""
+	Compute A107321(n) as a function of A005316 and A107321.
+
+	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A107321 is
+	"a(n)=Sum(i+j+k+l+...+r+s=n) A005316(i)*A005316(j)*...*A005316(s) and the ordered partition of n
+	runs over all odd i, all even j,k,.., r, all i,j,...,r,s>=1.".
+
+	I wish my template for these docstrings were better. Will you help me improve the template or
+	template system?
+
+	The domain of A107321 starts at 0, therefore for values of `n` < 0, a(n) is undefined. The
+	smallest value of n for which a(n) has not yet been computed is 78.
+
+	Parameters
+	----------
+	n : int
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions
+		in mathematics.
+	f : str | None = None
+		The sequences from which to compute a(n). Any other value selects `'A005316 and A107321'`.
+
+	Returns
+	-------
+	a(n) : int
+		a(n)=Sum(i+j+k+l+...+r+s=n) A005316(i)*A005316(j)*...*A005316(s) and the ordered partition of
+		n runs over all odd i, all even j,k,.., r, all i,j,...,r,s>=1.
+
+	Would You Like to Know More?
+	----------------------------
+	OEIS : webpage
+		https://oeis.org/A107321
+	"""
+	countTotal: int
+	match f:
+		case 'A005316 and A107321' | _:
+			if 1 <= n:
+				countTotal = oeisIDfor_n('A005316', n) + sum(
+					map(
+						mul,
+						map(
+							add,
+							map(
+								mul,
+								map(sub, map(A107321, range(1, n)), map(A005316, range(1, n)), strict=True),
+								map(
+									mod,
+									map(add, map(add, range(1, n), repeat(n), strict=False), repeat(1), strict=False),
+									repeat(2),
+									strict=False,
+								),
+								strict=True,
+							),
+							map(mul, map(A005316, range(1, n)), map(mod, range(1, n), repeat(2), strict=False), strict=True),
+							strict=True,
+						),
+						map(A005316, map(sub, repeat(n), range(1, n), strict=False)),
+						strict=True,
+					)
+				)
+			else:
+				countTotal = getValuesKnown('A107321')[n]
 	return countTotal
 
 def A204352(n: int, f: Literal['A380367'] | LiteralString | None = None) -> int:
@@ -2724,9 +2910,9 @@ def A259702(n: int, f: Literal['A000682', 'A301620', 'A259701'] | LiteralString 
 				countTotal = 0
 	return countTotal
 
-def A260785(n: int, f: Literal['A259689'] | LiteralString | None = None) -> int:
+def A260785(n: int, f: Literal['A259689', 'A000682 and A346757', 'A395719'] | LiteralString | None = None) -> int:
 	"""
-	Compute A260785(n) as a function of A259689.
+	Compute A260785(n) as a function of A259689 or A000682 and A346757 or A395719.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A260785 is "Leading diagonal
 	of triangle in A259689: a(n)= number of permutations without overlaps that generate exactly 2
@@ -2759,6 +2945,16 @@ def A260785(n: int, f: Literal['A259689'] | LiteralString | None = None) -> int:
 	"""
 	countTotal: int
 	match f:
+		case 'A000682 and A346757':
+			if 4 <= n:
+				countTotal = 2 * oeisIDfor_n('A000682', n - 2) + A346757(n - 2)
+			else:
+				countTotal = getTriangleCells('A259689')[n, 2]
+		case 'A395719':
+			if 3 <= n:
+				countTotal = getTriangleCells('A395719')[n - 1, 1]
+			else:
+				countTotal = getTriangleCells('A259689')[n, 2]
 		case 'A259689' | _:
 			countTotal = getTriangleCells('A259689')[n, 2]
 	return countTotal
@@ -3026,6 +3222,104 @@ def A337581(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 				countTotal = 4 * oeisIDfor_n('A000682', n - 2)
 			else:
 				countTotal = n - 1
+	return countTotal
+
+def A346757(n: int, f: Literal['A000682 and A260785'] | LiteralString | None = None) -> int:
+	"""
+	Compute A346757(n) as a function of A000682 and A260785.
+
+	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A346757 is "a(n) is the
+	number of arches with a length of one and exactly one covering arch for semi-meanders with n top
+	arches.".
+
+	I wish my template for these docstrings were better. Will you help me improve the template or
+	template system?
+
+	The domain of A346757 starts at 2, therefore for values of `n` < 2, a(n) is undefined. The
+	smallest value of n for which a(n) has not yet been computed is 25.
+
+	Parameters
+	----------
+	n : int
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions
+		in mathematics.
+	f : str | None = None
+		The sequences from which to compute a(n). Any other value selects `'A000682 and A260785'`.
+
+	Returns
+	-------
+	a(n) : int
+		a(n) is the number of arches with a length of one and exactly one covering arch for
+		semi-meanders with n top arches.
+
+	Would You Like to Know More?
+	----------------------------
+	OEIS : webpage
+		https://oeis.org/A346757
+	"""
+	countTotal: int
+	match f:
+		case 'A000682 and A260785' | _:
+			countTotal = A260785(n + 2) - 2 * oeisIDfor_n('A000682', n)
+	return countTotal
+
+def A354387(n: int, f: Literal['A331499', 'A259689'] | LiteralString | None = None) -> int:
+	"""
+	Compute A354387(n) as a function of A331499 or A259689.
+
+	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A354387 is "a(n) is the
+	number of arch configuration solutions with n arches derived from 2 concentric arches using the
+	exterior arch splitting algorithm.".
+
+	I wish my template for these docstrings were better. Will you help me improve the template or
+	template system?
+
+	The domain of A354387 starts at 2, therefore for values of `n` < 2, a(n) is undefined. The
+	smallest value of n for which a(n) has not yet been computed is 29.
+
+	Parameters
+	----------
+	n : int
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions
+		in mathematics.
+	f : str | None = None
+		The sequences from which to compute a(n). Any other value selects `'A331499'`.
+
+	Returns
+	-------
+	a(n) : int
+		a(n) is the number of arch configuration solutions with n arches derived from 2 concentric
+		arches using the exterior arch splitting algorithm.
+
+	Would You Like to Know More?
+	----------------------------
+	OEIS : webpage
+		https://oeis.org/A354387
+	"""
+	countTotal: int
+	match f:
+		case 'A259689':
+			if 4 <= n:
+				countTotal = (
+					sum(
+						map(
+							mul,
+							map(mul, range(2, n // 2 + 1), map(add, range(2, n // 2 + 1), repeat(1), strict=False), strict=True),
+							map(
+								getitem,
+								repeat(getTriangleCells('A259689')),
+								zip(repeat(n - 2), range(2, n // 2 + 1), strict=False),
+								strict=False,
+							),
+							strict=True,
+						)
+					)
+					// 2
+				)
+			else:
+				countTotal = getTriangleCells('A331499')[n, 2]
+		case 'A331499' | _:
+			countTotal = getTriangleCells('A331499')[n, 2]
 	return countTotal
 
 def A400630(n: int, f: Literal['A400429', 'A400630'] | LiteralString | None = None) -> int:

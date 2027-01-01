@@ -415,6 +415,8 @@ dictionaryTriangle: dict[OEISid, MetadataOEISidTriangle] = {
 	# Antidiagonal cell (n, k) represents the source array entry T(k, n - k + 1).
 	'A380367': _makeMetadataOEISidTriangle('A380367', rowLength=partial(add, 1), rowStart=0, columnStart=0),
 	'A380369': _makeMetadataOEISidTriangle('A380369', rowLength=partial(add, 1), rowStart=0, columnStart=0),
+	# Row 1 has one cell, and row n has n - 1 cells if n is larger.
+	'A395719': _makeMetadataOEISidTriangle('A395719', rowLength=lambda nRow: max(1, nRow - 1), rowStart=1, columnStart=1),
 	'A400429': _makeMetadataOEISidTriangle('A400429', rowLength=lambda nRow: nRow // 2, rowStart=2, columnStart=1),
 }
 """Metadata, including the row layout, for every implemented triangle."""
