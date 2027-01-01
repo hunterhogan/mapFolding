@@ -657,9 +657,23 @@ def enumerateSequences(
 			saveTotal(pathFilenameAlbum, countTotal)
 		return countTotal
 
-	from mapFolding.algorithms.permutations import doTheNeedful
+	match kind:
+		case 'meanders' | 'meander shapes':
+			from mapFolding.algorithms.permutationsMeanders import doTheNeedful
 
-	album: list[Folding] = doTheNeedful(n, kind)
+			album: list[Folding] = doTheNeedful(n, equivalenceClasses=kind == 'meander shapes')
+		case 'stamps' | 'stamps blank':
+			from mapFolding.algorithms.permutationsStamps import doTheNeedful
+
+			album = doTheNeedful(n, equivalenceClasses=kind == 'stamps blank')
+		case 'semi-meanders symmetric':
+			from mapFolding.algorithms.permutationsSemi import doTheNeedful
+
+			album = doTheNeedful(n, symmetric=True)
+		case 'semi' | _:
+			from mapFolding.algorithms.permutationsSemi import doTheNeedful
+
+			album = doTheNeedful(n - 1, symmetric=False)
 
 	#================== Follow memorialization instructions =======================================
 
