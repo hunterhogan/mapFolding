@@ -98,6 +98,7 @@ A077460 = settingsOEIS.lookupSymbolic['A077460']
 A078591 = settingsOEIS.lookupSymbolic['A078591']
 A078592 = settingsOEIS.lookupSymbolic['A078592']
 A085973 = settingsOEIS.lookupSymbolic['A085973']
+A107321 = settingsOEIS.lookupSymbolic['A107321']
 A208357 = settingsOEIS.lookupSymbolic['A208357']
 A223096 = settingsOEIS.lookupSymbolic['A223096']
 
@@ -114,6 +115,8 @@ boxOfRelationsMeanders: tuple[形Relation, ...] = (
 	, (Eq(2 * A077055(2 * n), A005316(2 * n) + A005316(n)), Range(1, oo))
 	, (Eq(4 * A077055(2 * n + 1), A005316(2 * n + 1) + 2 * A223096(n)), Range(1, oo))
 	, (Eq(A077055(n), 1), Range(1, 4))
+	, (Eq(A107321(n), A005316(n) + Sum(A005316(n - k) * (Mod(k, 2) * A005316(k)
+		+ Mod(n - k + 1, 2) * (A107321(k) - A005316(k))), (k, 1, n - 1))), Range(1, oo))
 	, (Eq(A208357(n), A005315(n + 1) ** 2), Range(1, oo))
 	, (Eq(A000682(n), 1), Range(1, 3))
 	, (Eq(A005315(n), 1), Range(0, 2))
@@ -128,6 +131,7 @@ A000560 = settingsOEIS.lookupSymbolic['A000560']
 A001010 = settingsOEIS.lookupSymbolic['A001010']
 A001011 = settingsOEIS.lookupSymbolic['A001011']
 A007822 = settingsOEIS.lookupSymbolic['A007822']
+A086441 = settingsOEIS.lookupSymbolic['A086441']
 A217310 = settingsOEIS.lookupSymbolic['A217310']
 A217318 = settingsOEIS.lookupSymbolic['A217318']
 A223093 = settingsOEIS.lookupSymbolic['A223093']
@@ -140,6 +144,7 @@ boxOfRelationsStamps: tuple[形Relation, ...] = (
 	, (Eq(2 * A000560(n), A000682(n + 1)), Range(2, oo))
 	, (Eq(A001010(n), Piecewise((2 * A007822((n + 1) / 2), Eq(Mod(n, 2), 1)), (2 * A000682(n / 2 + 1), True))), Range(2, oo))
 	, (Eq(4 * A001011(n), A001010(n) + n * A000682(n)), Range(2, oo))
+	, (Eq((1 + Mod(n, 2)) * (A000560(n) + A077055(n) - A086441(n)), A005316(n)), Range(2, oo))
 	, (Eq(A217310(n), (1 + Mod(n, 2)) * A223093(n)), Range(1, oo))
 	, (Eq(2 * A217318(n), (1 + Mod(n, 2)) * A223095(n)), Range(1, oo))
 	, (Eq(A223093(n), A000682(n + 1) - (2 - Mod(n, 2)) * A005316(n)), Range(1, oo))
@@ -161,6 +166,7 @@ A333971 = settingsOEIS.lookupSymbolic['A333971']
 A334615 = settingsOEIS.lookupSymbolic['A334615']
 A337581 = settingsOEIS.lookupSymbolic['A337581']
 A339179 = settingsOEIS.lookupSymbolic['A339179']
+A346757 = settingsOEIS.lookupSymbolic['A346757']
 A354387 = settingsOEIS.lookupSymbolic['A354387']
 
 boxOfRelationsArches: tuple[形Relation, ...] = (
@@ -209,6 +215,7 @@ boxOfRelationsOverlaps: tuple[形Relation, ...] = (
 	, (Eq(A259703(n, 1), A000560(n - 1)), Range(3, oo))
 	, (Eq(A000682(n), Sum(A259689(n, k), (k, 2, floor(n / 2) + 1))), Range(2, oo))
 	, (Eq(A259689(n, 2), A260785(n)), Range(2, oo))
+	, (Eq(A346757(n), A260785(n + 2) - 2 * A000682(n)), Range(2, oo))
 	, (Eq(A259700(n), Sum(k * A259698(n, k), (k, 1, n - 1))), Range(2, oo))
 	, (Eq(A322507(n), A301620(n + 1) - Sum(k * (k - 1) * A259689(n, k), (k, 2, floor(n / 2) + 1))), Range(1, oo))
 	, (Eq(2 * A354387(n), Sum(k * (k + 1) * A259689(n - 2, k), (k, 2, floor(n / 2)))), Range(4, oo))
