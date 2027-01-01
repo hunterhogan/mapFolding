@@ -1,9 +1,9 @@
 """Test suite for the mapFolding package.
 
 Test package organization (in mapFolding/tests/):
-- conftest.py: Fixtures: job directories, album directories, b-file directories, known values, the processor total, written
-	files, Numba jobs, output directories of module generators, expected values and triangle cells from
-	OEIS, the computed-term storage, and the command that runs `importModules.py`
+- conftest.py: Fixtures: job directories, album directories, b-file directories, known values, the processor total, the
+	index that starts worker processes, written files, Numba jobs, output directories of module generators, expected values and
+	triangle cells from OEIS, the computed-term storage, and the command that runs `importModules.py`
 - dataSamples/: Samples shared by several test modules, and facts about them
 - test_A400429.py: Diagonals of the semi-meander triangle, the A005315 anchors, and rational-series coefficients
 - test_basecamp.py: Counting and enumerating foldings and meanders with each algorithm

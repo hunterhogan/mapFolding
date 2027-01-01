@@ -15,6 +15,7 @@ from importlib.metadata import packages_distributions, requires
 from importlib.util import find_spec
 from itertools import chain, product as CartesianProduct, repeat
 from mapFolding import kitFilesystem
+from mapFolding.algorithms import permutationsMeanders
 from mapFolding.dataBaskets import StateMapFolding
 from mapFolding.kitAST.RecipeJob import RecipeJobTheorem2
 from mapFolding.kitAST.theSSOT import (
@@ -24,6 +25,7 @@ from mapFolding.oeis import configureStorage, getMetadata, getTriangle, getValue
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
 from mapFolding.synthesized.initializeState import transitionOnGroupsOfFolds
+from mapFolding.synthesized.permutations import permutationsSemi, permutationsStamps
 from mapFolding.theSSOT import settingsPackage
 from more_itertools import consume
 from numba import get_num_threads, set_num_threads
@@ -198,6 +200,17 @@ def cpuTotal(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) ->
 	set_num_threads(min(request.param, NUMBA_NUM_THREADS))
 	yield request.param
 	set_num_threads(threadsNumba)
+
+@pytest.fixture
+def nConcurrency(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> int:
+	"""Least index `request.param` for which each enumerator of permutations starts worker processes.
+
+	(AI generated docstring)
+	"""
+	monkeypatch.setattr(permutationsMeanders, 'nConcurrency', request.param)
+	monkeypatch.setattr(permutationsSemi, 'nConcurrency', request.param)
+	monkeypatch.setattr(permutationsStamps, 'nConcurrency', request.param)
+	return request.param
 
 @pytest.fixture
 def commandImport(extra: str, pytestconfig: pytest.Config) -> list[str]:

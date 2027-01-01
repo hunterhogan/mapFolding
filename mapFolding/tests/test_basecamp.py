@@ -241,6 +241,28 @@ def test_enumerateSequencesRepeated(pathAlbum: Path, n: int, kind: LiteralString
 	album: list[Folding] = enumerateSequences(n, kind, flow)
 	assertEqualTo(enumerateSequences(n, kind, flow), album, enumerateSequences.__name__, n, kind, flow)
 
+@markParametrizePathAlbumEmpty
+@pytest.mark.parametrize('nConcurrency', (10,), indirect=True)
+@pytest.mark.parametrize('n', (11, 12))
+@pytest.mark.parametrize('kind', (
+	'meanders'
+	, pytest.param('meander shapes', id='meanderShapes')
+	, 'semi'
+	, pytest.param('semi-meanders symmetric', id='semiMeandersSymmetric')
+	, 'stamps'
+	, pytest.param('stamps blank', id='stampsBlank')
+))
+def test_enumerateSequencesConcurrency(pathAlbum: Path, nConcurrency: int, n: int, kind: LiteralString) -> None:
+	"""Two worker processes make the same foldings as one process, in another order.
+
+	(AI generated docstring)
+
+	`'semi'` passes n - 1 to its algorithm, so n starts at `nConcurrency` + 1. The two values have different parities, because
+	`'meanders'` has a different flow for each parity.
+	"""
+	assertEqualTo(Counter(enumerateSequences(n, kind, CPUlimit=2)), Counter(enumerateSequences(n, kind, CPUlimit=True)), enumerateSequences.__name__
+		, n, kind, CPUlimit=2)
+
 markParametrizeSuffix: pytest.MarkDecorator = pytest.mark.parametrize('suffix', (pytest.param('.album', id='album'), pytest.param('.csv', id='csv')))
 
 @markParametrizePathAlbumEmpty
