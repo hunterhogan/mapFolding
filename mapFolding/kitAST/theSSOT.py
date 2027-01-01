@@ -314,24 +314,22 @@ This mapping extends the base defaults with the functions, types, and variables 
 """
 defaultPermutations['function'].update({
 	'canonical': 'foldingsCanonical吗'
-	, 'crossings': 'enumerateCrossings'
-	, 'foldings': 'enumerateFoldings'
+	, 'crossingToDo': 'makeCrossingToDo'
+	, 'foldings': 'makeFoldings'
 })
 defaultPermutations['logicalPath']['synthetic'] += '.permutations'
 defaultPermutations['module'].update({
 	'algorithm': 'permutationsMeanders'
 	, 'semi': 'permutationsSemi'
 	, 'stamps': 'permutationsStamps'
-	, 'types': 'theTypes'
 })
 defaultPermutations['variable'].update({
-	'crossingToDo': 'CrossingToDo'
-	, 'equivalenceClasses': 'equivalenceClasses'
-	, 'interval': 'Interval'
-	, 'milepost': 'Milepost'
+	'equivalenceClasses': 'equivalenceClasses'
 	, 'symmetric': 'symmetric'
 	, 'wind': 'wind'
+	, 'windShort': 'windShort'
 	, 'windStop': 'windStop'
+	, 'windStopMilepost': 'windStopMilepost'
 	, 'windStopProximal': 'windStopProximal'
 })
 defaultPermutations['logicalPath']['default'] = defaultPermutations['logicalPath']['algorithm']
