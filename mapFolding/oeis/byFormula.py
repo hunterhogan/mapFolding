@@ -1526,7 +1526,7 @@ def A007822(n: int, f: Literal['A001010'] | LiteralString | None = None) -> int:
 	template system?
 
 	The domain of A007822 starts at 1, therefore for values of `n` < 1, a(n) is undefined. The
-	smallest value of n for which a(n) has not yet been computed is 34.
+	smallest value of n for which a(n) has not yet been computed is 35.
 
 	Parameters
 	----------
