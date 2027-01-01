@@ -539,6 +539,7 @@ def enumerateSequences(
 	, flow: Literal['permutations'] | None = None
 	, pathLikeWrite: PathLike[str] | None = None
 	, *
+	, CPUlimit: ConcurrencyLimit = None
 	, suffix: str = '.album'
 ) -> list[Folding]:
 	"""Generate stamp-folding or meander permutations at sequence index `n`.
@@ -631,19 +632,19 @@ def enumerateSequences(
 		case 'meanders' | 'meander shapes':
 			from mapFolding.algorithms.permutationsMeanders import doTheNeedful
 
-			album: list[Folding] = doTheNeedful(n, equivalenceClasses=kind == 'meander shapes')
+			album: list[Folding] = doTheNeedful(n, equivalenceClasses=kind == 'meander shapes', CPUlimit=CPUlimit)
 		case 'stamps' | 'stamps blank':
 			from mapFolding.synthesized.permutations.permutationsStamps import doTheNeedful
 
-			album = doTheNeedful(n, equivalenceClasses=kind == 'stamps blank')
+			album = doTheNeedful(n, equivalenceClasses=kind == 'stamps blank', CPUlimit=CPUlimit)
 		case 'semi-meanders symmetric':
 			from mapFolding.synthesized.permutations.permutationsSemi import doTheNeedful
 
-			album = doTheNeedful(n, symmetric=True)
+			album = doTheNeedful(n, symmetric=True, CPUlimit=CPUlimit)
 		case 'semi' | _:
 			from mapFolding.synthesized.permutations.permutationsSemi import doTheNeedful
 
-			album = doTheNeedful(n - 1, symmetric=False)
+			album = doTheNeedful(n - 1, symmetric=False, CPUlimit=CPUlimit)
 
 	#================== Follow memorialization instructions =======================================
 

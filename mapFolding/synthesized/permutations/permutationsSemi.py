@@ -1,68 +1,143 @@
 from __future__ import annotations
 
-from hunterMakesPy import oneIndexed
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import ExitStack
+from functools import partial
+from hunterMakesPy import inclusive, oneIndexed
+from hunterMakesPy.parseParameters import defineConcurrencyLimit
+from itertools import batched, chain, repeat
 from mapFolding import leafOrigin
 from typing import TYPE_CHECKING
+import gc
 import numpy
 
 if TYPE_CHECKING:
-	from mapFolding.theTypes import Folding, 形Array2Dint64, 形ArrayBoolean1D
-type Milepost = tuple[()] | tuple[Interval, Milepost]
-type Interval = tuple[int, Milepost, Milepost]
-type CrossingToDo = tuple[int, tuple[Interval, Milepost], Milepost, Milepost, int, tuple[int, ...]]
+	from collections.abc import Callable, Iterable
+	from hunterMakesPy import ConcurrencyLimit
+	from mapFolding.theTypes import CrossingToDo, Folding, 形Array1Dint32, 形Array1Dint64, 形Array2Dint32, 形Array2Duint8, 形ArrayBoolean1D
+crossingsPerBlockHARDCODED: int = 10000
+crossingsPerBlock: int = crossingsPerBlockHARDCODED
+crossingsPerTaskHARDCODED: int = 5
+crossingsPerTask: int = crossingsPerTaskHARDCODED
+n下iPerTaskHARDCODED: int = 9
+n下iPerTask: int = n下iPerTaskHARDCODED
+nConcurrencyHARDCODED: int = 18
+nConcurrency: int = nConcurrencyHARDCODED
 
-def enumerateCrossings(n: int) -> list[tuple[int, ...]]:
-	boxOfCoordinates: list[tuple[int, ...]] = []
-	displacement: int = 2 ** (n - 2)
-	milepost: tuple[Interval, Milepost] = ((-displacement, (), ()), ())
-	milepostComplement: tuple[Interval, Milepost] = ((displacement, (), ()), ())
-	toDoLIFO: list[CrossingToDo] = [(2, milepost, milepostComplement, (), -displacement // 2, (0,))]
-	while toDoLIFO:
-		n下i, milepost, complement, proximal, displacement, coordinates = toDoLIFO.pop()
-		(coordinate, milepostNext, complementNext), distal = milepost
-		if distal:
-			toDoLIFO.append((n下i, distal, complement, ((coordinate, complementNext, milepostNext), proximal), displacement, coordinates))
-		coordinates = (*coordinates, coordinate)
-		if n下i < n:
-			milepostNext = ((coordinate + displacement, distal, complement), milepostNext)
-			complementNext = ((coordinate - displacement, proximal, ()), complementNext)
-			displacement //= 2
-			toDoLIFO.extend(
-				(
-					(n下i + 1, complementNext, milepostNext, (), -displacement, coordinates),
-					(n下i + 1, milepostNext, complementNext, (), displacement, coordinates),
-				)
-			)
-		else:
-			boxOfCoordinates.append(coordinates)
-	return boxOfCoordinates
-
-def makeFoldings(boxOfCoordinates: list[tuple[int, ...]]) -> 形Array2Dint64:
-	return numpy.argsort(numpy.array(boxOfCoordinates, numpy.int64)) + oneIndexed
-
-def addReversed(foldings: 形Array2Dint64) -> 形Array2Dint64:
-	return numpy.concatenate((foldings, foldings[:, ::-1]))
-
-def foldingsCanonical吗(foldings: 形Array2Dint64) -> 形ArrayBoolean1D:
-	differences: 形Array2Dint64 = foldings + foldings[:, ::-1] - (foldings.shape[1] + 1)
-	次Difference = numpy.argmax(differences != 0, axis=1, keepdims=True)
-	return (numpy.argmin(foldings, axis=1) <= numpy.argmax(foldings, axis=1)) & (
-		numpy.take_along_axis(differences, 次Difference, axis=1)[:, 0] <= 0
+def makeCrossingToDo(n: int) -> CrossingToDo:
+	displacement: int = 2 ** (n + n.bit_length()) // 4
+	boxOfMilepost: list[tuple[int, ...]] = [(0, 1, 2, -displacement // 2)]
+	return (
+		2,
+		tuple(numpy.array([(0, 0, 0, 0), (-displacement, 0, 0, 0), (displacement, 0, 0, 0)], numpy.int32).T),
+		numpy.array(boxOfMilepost, numpy.int32).T,
+		numpy.full((1, n), oneIndexed, numpy.int32),
 	)
 
-def makeAlbum(foldings: 形Array2Dint64) -> list[Folding]:
-	return list(map(tuple, foldings.tolist()))
+def crossRoads(
+	n下i: int, boxOfInterval: tuple[形Array1Dint32, ...], boxOfMilepost: 形Array2Dint32, boxOfCoordinates: 形Array2Dint32
+) -> CrossingToDo:
+	n: int = boxOfCoordinates.shape[1]
+	coordinate, milepostNext, complementNext, distal = boxOfInterval
+	次Coordinates, milepost, complement, displacement = boxOfMilepost
+	crossing: 形Array2Dint32 = numpy.stack((milepost, numpy.zeros_like(milepost), numpy.arange(milepost.size, dtype=numpy.int32)))
+	boxOfCrossing: list[形Array2Dint32] = [crossing[:, :0]]
+	boxOfPassed: list[形Array2Dint32] = [crossing[:2, :0]]
+	intervalsTotal: int = coordinate.size
+	while crossing.size:
+		milepost, proximal, 次Milepost = crossing
+		boxOfCrossing.append(crossing)
+		crossing = crossing.compress(distal.take(milepost), axis=1)
+		boxOfPassed.append(crossing[:2])
+		milepost, proximal, 次Milepost = crossing
+		crossing = numpy.stack(
+			(distal.take(milepost), numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=numpy.int32), 次Milepost)
+		)
+		intervalsTotal += milepost.size
+	milepost, proximal, 次Milepost = numpy.concatenate(boxOfCrossing, axis=1)
+	coordinateMilepost = coordinate.take(milepost)
+	boxOfCoordinates = boxOfCoordinates.take(次Coordinates.take(次Milepost), axis=0)
+	boxOfCoordinates[:, n下i - oneIndexed] = coordinateMilepost + n下i
+	_次Coordinates, _milepost, complement, displacement = boxOfMilepost.take(次Milepost, axis=1)
+	boxOfMilepost = boxOfMilepost[:, :0]
+	if n下i < n:
+		passed, proximalPassed = numpy.concatenate(boxOfPassed, axis=1)
+		boxOfInterval = (
+			numpy.concatenate((coordinate, coordinate.take(passed), coordinateMilepost + displacement, coordinateMilepost - displacement)),
+			numpy.concatenate((milepostNext, complementNext.take(passed), distal.take(milepost), proximal)),
+			numpy.concatenate((complementNext, milepostNext.take(passed), complement, numpy.zeros_like(proximal))),
+			numpy.concatenate((distal, proximalPassed, milepostNext.take(milepost), complementNext.take(milepost))),
+		)
+		次Coordinates = numpy.arange(milepost.size, dtype=numpy.int32)
+		milepost = numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=numpy.int32)
+		complement = milepost + milepost.size
+		displacement //= 2
+		boxOfMilepost = numpy.concatenate(
+			(
+				numpy.stack((次Coordinates, milepost, complement, displacement)),
+				numpy.stack((次Coordinates, complement, milepost, -displacement)),
+			),
+			axis=1,
+		)
+	return (n下i + 1, boxOfInterval, boxOfMilepost, boxOfCoordinates)
 
-def enumerateFoldings(n: int, *, symmetric: bool) -> 形Array2Dint64:
-	boxOfCoordinates: list[tuple[int, ...]] = [(0,) * n]
-	if 1 < n:
-		boxOfCoordinates = enumerateCrossings(n)
-	foldings: 形Array2Dint64 = makeFoldings(boxOfCoordinates)
+def divideCrossings(toDo: CrossingToDo, crossingsMaximum: int) -> Iterable[CrossingToDo]:
+	n下i, boxOfInterval, boxOfMilepost, boxOfCoordinates = toDo
+	return zip(
+		repeat(n下i),
+		repeat(boxOfInterval),
+		numpy.array_split(boxOfMilepost, 1 + boxOfMilepost.shape[1] // crossingsMaximum, axis=1),
+		repeat(boxOfCoordinates),
+		strict=False,
+	)
+
+def addReversed(foldings: 形Array2Duint8) -> 形Array2Duint8:
+	return numpy.concatenate((foldings, foldings[:, ::-1]))
+
+def foldingsCanonical吗(foldings: 形Array2Duint8) -> 形ArrayBoolean1D:
+	n: int = foldings.shape[1]
+	placeValue: 形Array1Dint64 = n ** (numpy.abs(numpy.arange(1 - n, n, 2)) // 2)
+	return (foldings[(foldings == 1) | (foldings == n)][::2] == 1) & (foldings @ placeValue <= numpy.arange(1, n + inclusive) @ placeValue)
+
+def makeFoldings(boxOfCoordinates: 形Array2Dint32, *, symmetric: bool) -> 形Array2Duint8:
+	n: int = boxOfCoordinates.shape[1]
+	foldings: 形Array2Duint8 = (numpy.sort(boxOfCoordinates) & 2 ** n.bit_length() - 1).astype(numpy.uint8)
 	if 1 < n and (not symmetric):
 		foldings = addReversed(foldings)
 	if not symmetric:
 		foldings = numpy.insert(foldings + oneIndexed, 0, leafOrigin + oneIndexed, axis=1)
 	return foldings
 
-def doTheNeedful(n: int, *, symmetric: bool) -> list[Folding]:
-	return makeAlbum(enumerateFoldings(n, symmetric=symmetric))
+def enumerateFoldings(toDo: CrossingToDo, *, symmetric: bool) -> list[形Array2Duint8]:
+	boxOfFoldings: list[形Array2Duint8] = []
+	toDoLIFO: list[CrossingToDo] = [toDo]
+	while toDoLIFO:
+		n下i, boxOfInterval, boxOfMilepost, boxOfCoordinates = toDoLIFO.pop()
+		if n下i <= boxOfCoordinates.shape[1]:
+			toDoLIFO.extend(divideCrossings(crossRoads(n下i, boxOfInterval, boxOfMilepost, boxOfCoordinates), crossingsPerBlock))
+		else:
+			boxOfFoldings.append(makeFoldings(boxOfCoordinates, symmetric=symmetric))
+	return boxOfFoldings
+
+def makeAlbum(foldings: 形Array2Duint8) -> Iterable[Folding]:
+	album: Iterable[Folding] = map(tuple, foldings.tolist())
+	if foldings.size:
+		album = batched(foldings.tobytes(), foldings.shape[1], strict=True)
+	return album
+
+def doTheNeedful(n: int, *, symmetric: bool, CPUlimit: ConcurrencyLimit = None) -> list[Folding]:
+	workersMaximum: int = defineConcurrencyLimit(limit=CPUlimit)
+	toDo: CrossingToDo = makeCrossingToDo(n)
+	boxOfToDo: Iterable[CrossingToDo] = (toDo,)
+	with ExitStack() as resourceManager:
+		if gc.isenabled():
+			resourceManager.callback(gc.enable)
+			gc.disable()
+		mapToDo: Callable[[Callable[[CrossingToDo], list[形Array2Duint8]], Iterable[CrossingToDo]], Iterable[list[形Array2Duint8]]] = map
+		if 1 < workersMaximum and nConcurrency <= n:
+			while toDo[0] < min(n, n下iPerTask):
+				toDo = crossRoads(*toDo)
+			boxOfToDo = divideCrossings(toDo, crossingsPerTask)
+			mapToDo = partial(resourceManager.enter_context(ProcessPoolExecutor(workersMaximum)).map, buffersize=2 * workersMaximum)
+		boxOfFoldings: Iterable[形Array2Duint8] = chain.from_iterable(mapToDo(partial(enumerateFoldings, symmetric=symmetric), boxOfToDo))
+		return list(chain.from_iterable(map(makeAlbum, boxOfFoldings)))

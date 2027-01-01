@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import time
 
 if TYPE_CHECKING:
+	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Folding
 	from os import PathLike
@@ -19,6 +20,7 @@ if __name__ == '__main__':
 
 	boxOfKind: list[LiteralString] = []
 	pathLikeWrite: PathLike[str] | None = None
+	CPUlimit: ConcurrencyLimit = -2
 
 	if False:
 		n: int = 2
@@ -39,7 +41,7 @@ if __name__ == '__main__':
 		for n in range(6, 7):
 
 			timeStart: float = time.perf_counter()
-			album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite)
+			album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite, CPUlimit=CPUlimit)
 
 			printEasyRunBenchmark(oeisID, n, len(album), timeStart, ratio=ratio)
 

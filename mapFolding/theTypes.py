@@ -86,8 +86,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from numpy import (
-	dtype, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16, uint32 as numpy_uint32,
-	uint64 as numpy_uint64)
+	dtype, int32 as numpy_int32, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16,
+	uint32 as numpy_uint32, uint64 as numpy_uint64)
 from typing import TYPE_CHECKING, TypeVar
 from typing_extensions import TypedDict
 
@@ -119,10 +119,13 @@ type 形TriangleSparse = Mapping[int, Mapping[int, int]]
 
 #================== Generic NumPy =================================================================
 
+type 形Array1Dint32 = ndarray[tuple[int], dtype[numpy_int32]]
 type 形Array1Dint64 = ndarray[tuple[int], dtype[numpy_int64]]
 """Describe an array with one axis containing signed 64-bit integers."""
+type 形Array2Dint32 = ndarray[tuple[int, int], dtype[numpy_int32]]
 type 形Array2Dint64 = ndarray[tuple[int, int], dtype[numpy_int64]]
 """Describe an array with two axes containing signed 64-bit integers."""
+type 形Array2Duint8 = ndarray[tuple[int, int], dtype[numpy_uint8]]
 type 形ArrayBoolean1D = ndarray[tuple[int], dtype[numpy_bool]]
 """Describe an array with one axis containing boolean values."""
 type 形ArrayInteger = ndarray[tuple[Any, ...], dtype[integer]]
@@ -161,9 +164,7 @@ type 形PolarsUInt = type[polars.UInt64 | polars.UInt128]
 
 #================== Permutations ==================================================================
 
-type Milepost = tuple[()] | tuple[Interval, Milepost]
-type Interval = tuple[int, Milepost, Milepost, bool]
-type CrossingToDo = tuple[int, tuple[Interval, Milepost], Milepost, Milepost, int, tuple[int, ...], int, bool]
+type CrossingToDo = tuple[int, tuple[形Array1Dint32, ...], 形Array2Dint32, 形Array2Dint32]
 
 #================== Flexible `TypeAlias` for granular control over fixed-width integers ===========
 
@@ -297,7 +298,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableCoreIsFoldedSource: str
 	名CallableCountExtensions: str
 	名CallableCounting: str
-	名CallableCrossings: str
+	名CallableCrossingToDo: str
 	名CallableDecorator: str
 	名CallableDispatcher: str
 	名CallableDispatcherSource: str
@@ -336,7 +337,6 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CountingAnnexSource: str
 	名CountingFilterSource: str
 	名CountingSource: str
-	名CrossingToDo: str
 	名Dataclass: str
 	名DataclassAnnexSource: str
 	名DataclassFilterSource: str
@@ -348,11 +348,9 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名DataclassSource: str
 	名DataframeAnalyzed: str
 	名EquivalenceClasses: str
-	名Interval: str
 	名IntWithExtra_0b1: str
 	名MaximumWorkers: str
 	名MaximumWorkersAnnexSource: str
-	名Milepost: str
 	名Module: str
 	名ModuleAlgorithm: str
 	名ModuleAsynchronousAnnex: str
@@ -368,7 +366,9 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名Symmetric: str
 	名TqdmBoundary: str
 	名Wind: str
+	名WindShort: str
 	名WindStop: str
+	名WindStopMilepost: str
 	名WindStopProximal: str
 	logicalPathAlgorithm: identifierDotAttribute
 	logicalPathAssembly: identifierDotAttribute
