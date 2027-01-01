@@ -5,7 +5,7 @@ Each `flow` that selects an algorithm is a dimension, so a `flow` added to a par
 from __future__ import annotations
 
 from collections import Counter
-from itertools import chain, product as CartesianProduct, repeat, starmap
+from itertools import chain, product as CartesianProduct, starmap
 from mapFolding.algorithms.matrixMeandersShare import getTotalBuckets
 from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, enumerateSequences
 from mapFolding.dataBaskets import StateMeanders
@@ -16,7 +16,7 @@ from mapFolding.tests.dataSamples.albums import (
 	albumMeanders3, albumMeanders4, albumMeanderShapes4, albumSemi4, albumSemi6, albumSemi7, albumSemiSymmetric4, albumSemiSymmetric7,
 	albumStamps4, albumStampsBlank4, contentsAlbumSemi4)
 from mapFolding.tests.dataSamples.maps import boxOfMaps, boxOfMapsLarge
-from operator import add, attrgetter
+from operator import add
 from pathlib import Path
 from typing import Literal, LiteralString, TYPE_CHECKING
 import pytest
@@ -205,7 +205,7 @@ markParametrizePathAlbumEmpty: pytest.MarkDecorator = pytest.mark.parametrize('p
 @pytest.mark.parametrize(markParametrizeSequencesWritten.args[0]
 	, (pytest.param(0, 'meanders', 'A005316', id='0-meanders'), *markParametrizeSequencesWritten.args[1]), **markParametrizeSequencesWritten.kwargs)
 def test_enumerateSequences(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, oeisID: OEISid, expected: int) -> None:
-	"""The album has a(n) distinct foldings, and `pathLikeWrite=None` writes no file in the job directory.
+	"""The album has a(n) distinct foldings, and `pathLikeWrite=None` writes no file in the job directory or the album directory.
 
 	`readAlbum` skips empty records, so the album of zero meanders, which holds one empty folding, is not among the written albums.
 	"""
@@ -213,6 +213,7 @@ def test_enumerateSequences(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, k
 	assertEqualTo(len(album), expected, enumerateSequences.__name__, n, kind, flow)
 	assertEqualTo(len(set(album)), expected, enumerateSequences.__name__, n, kind, flow)
 	assertEqualTo(tuple(pathRootJobDEFAULT.iterdir()), (), enumerateSequences.__name__, n, kind, flow)
+	assertEqualTo(tuple(pathAlbum.iterdir()), (), enumerateSequences.__name__, n, kind, flow)
 
 @markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('flow', (None, 'permutations'))
@@ -235,42 +236,32 @@ def test_enumerateSequencesAlbum(pathAlbum: Path, n: int, kind: LiteralString, f
 
 @markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('flow', (None, 'permutations'))
-@pytest.mark.parametrize('n, kind, expected', (
-	pytest.param(1, None, ('p1x1.permutations',), id='1-None')
-	, pytest.param(4, None, ('p1x4.permutations',), id='4-None')
-	, pytest.param(2, 'semi', ('p1x2.permutations',), id='2-semi')
-	, pytest.param(7, 'semi', ('p1x7.permutations',), id='7-semi')
-	, pytest.param(4, 'meanders', (), id='4-meanders')
-	, pytest.param(4, 'meander shapes', (), id='4-meanderShapes')
-	, pytest.param(4, 'semi-meanders symmetric', (), id='4-semiMeandersSymmetric')
-	, pytest.param(4, 'stamps', (), id='4-stamps')
-	, pytest.param(4, 'stamps blank', (), id='4-stampsBlank')
-))
-def test_enumerateSequencesWritePermutations(pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, expected: tuple[str, ...]) -> None:
-	"""Without `pathLikeWrite`, the album directory receives only the semi-meanders, in `p1x{n}.permutations`, which holds the returned album.
-
-	(AI generated docstring)
-	"""
+@pytest.mark.parametrize('n, kind', (pytest.param(4, None, id='4-None'), pytest.param(5, 'semi', id='5-semi')))
+def test_enumerateSequencesRepeated(pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None) -> None:
 	album: list[Folding] = enumerateSequences(n, kind, flow)
-	boxOfPathFilenames: tuple[Path, ...] = tuple(pathAlbum.iterdir())
-	assertEqualTo(dict(zip(map(attrgetter('name'), boxOfPathFilenames), map(readAlbum, boxOfPathFilenames), strict=True))
-		, dict(zip(expected, repeat(tuple(album)))), enumerateSequences.__name__, n, kind, flow)
+	assertEqualTo(enumerateSequences(n, kind, flow), album, enumerateSequences.__name__, n, kind, flow)
 
 @markParametrizePathAlbumEmpty
-@pytest.mark.parametrize('flow', (None, 'permutations'))
-@pytest.mark.parametrize('n, kind, expected, match', (
-	pytest.param(4, None, FileExistsError, r"'p1x4\.permutations'` already exists", id='4-None')
-	, pytest.param(5, 'semi', FileExistsError, r"'p1x5\.permutations'` already exists", id='5-semi')
+@pytest.mark.parametrize('nConcurrency', (10,), indirect=True)
+@pytest.mark.parametrize('n', (11, 12))
+@pytest.mark.parametrize('kind', (
+	'meanders'
+	, pytest.param('meander shapes', id='meanderShapes')
+	, 'semi'
+	, pytest.param('semi-meanders symmetric', id='semiMeandersSymmetric')
+	, 'stamps'
+	, pytest.param('stamps blank', id='stampsBlank')
 ))
-def test_enumerateSequencesWritePermutationsError(pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None
-	, expected: type[Exception], match: str) -> None:
-	"""The second enumeration finds the `p1x{n}.permutations` that the first one wrote.
+def test_enumerateSequencesConcurrency(pathAlbum: Path, nConcurrency: int, n: int, kind: LiteralString) -> None:
+	"""Two worker processes make the same foldings as one process, in another order.
 
 	(AI generated docstring)
+
+	`'semi'` passes n - 1 to its algorithm, so n starts at `nConcurrency` + 1. The two values have different parities, because
+	`'meanders'` has a different flow for each parity.
 	"""
-	enumerateSequences(n, kind, flow)
-	with pytest.raises(expected, match=match):
-		enumerateSequences(n, kind, flow)
+	assertEqualTo(Counter(enumerateSequences(n, kind, CPUlimit=2)), Counter(enumerateSequences(n, kind, CPUlimit=True)), enumerateSequences.__name__
+		, n, kind, CPUlimit=2)
 
 markParametrizeSuffix: pytest.MarkDecorator = pytest.mark.parametrize('suffix', (pytest.param('.album', id='album'), pytest.param('.csv', id='csv')))
 

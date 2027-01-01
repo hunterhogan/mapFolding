@@ -3,7 +3,7 @@ from __future__ import annotations
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
 from functools import partial
-from hunterMakesPy import inclusive, oneIndexed
+from hunterMakesPy import oneIndexed
 from hunterMakesPy.parseParameters import defineConcurrencyLimit
 from itertools import batched, chain, repeat
 from mapFolding import leafOrigin
@@ -14,7 +14,7 @@ import numpy
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import CrossingToDo, Folding, 形Array1Dint32, 形Array1Dint64, 形Array2Dint32, 形Array2Duint8, 形ArrayBoolean1D
+	from mapFolding.theTypes import CrossingToDo, Folding, Leaf, 形Array1Dint32, 形Array1Dint64, 形Array2Dint32, 形Array2Duint8, 形ArrayBoolean1D
 crossingsPerBlockHARDCODED: int = 10000
 crossingsPerBlock: int = crossingsPerBlockHARDCODED
 crossingsPerTaskHARDCODED: int = 5
@@ -31,7 +31,7 @@ def makeCrossingToDo(n: int) -> CrossingToDo:
 		2,
 		tuple(numpy.array([(0, 0, 0, 0), (-displacement, 0, 0, 0), (displacement, 0, 0, 0)], numpy.int32).T),
 		numpy.array(boxOfMilepost, numpy.int32).T,
-		numpy.full((1, n), oneIndexed, numpy.int32),
+		numpy.full((1, n), leafOrigin, numpy.int32),
 	)
 
 def crossRoads(
@@ -57,7 +57,8 @@ def crossRoads(
 	milepost, proximal, 次Milepost = numpy.concatenate(boxOfCrossing, axis=1)
 	coordinateMilepost = coordinate.take(milepost)
 	boxOfCoordinates = boxOfCoordinates.take(次Coordinates.take(次Milepost), axis=0)
-	boxOfCoordinates[:, n下i - oneIndexed] = coordinateMilepost + n下i
+	leaf: Leaf = n下i - oneIndexed
+	boxOfCoordinates[:, leaf] = coordinateMilepost + leaf
 	_次Coordinates, _milepost, complement, displacement = boxOfMilepost.take(次Milepost, axis=1)
 	boxOfMilepost = boxOfMilepost[:, :0]
 	if n下i < n:
@@ -97,14 +98,16 @@ def addReversed(foldings: 形Array2Duint8) -> 形Array2Duint8:
 def foldingsCanonical吗(foldings: 形Array2Duint8) -> 形ArrayBoolean1D:
 	n: int = foldings.shape[1]
 	placeValue: 形Array1Dint64 = n ** (numpy.abs(numpy.arange(1 - n, n, 2)) // 2)
-	return (foldings[(foldings == 1) | (foldings == n)][::2] == 1) & (foldings @ placeValue <= numpy.arange(1, n + inclusive) @ placeValue)
+	return (foldings[(foldings == leafOrigin) | (foldings == n - 1)][::2] == leafOrigin) & (
+		foldings @ placeValue <= numpy.arange(n) @ placeValue
+	)
 
 def makeFoldings(boxOfCoordinates: 形Array2Dint32, *, equivalenceClasses: bool) -> 形Array2Duint8:
 	n: int = boxOfCoordinates.shape[1]
 	foldings: 形Array2Duint8 = (numpy.sort(boxOfCoordinates) & 2 ** n.bit_length() - 1).astype(numpy.uint8)
 	if 1 < n:
 		foldings = addReversed(foldings)
-	foldings = numpy.insert(foldings + oneIndexed, 0, leafOrigin + oneIndexed, axis=1)
+	foldings = numpy.insert(foldings + 1, 0, leafOrigin, axis=1)
 	foldings = foldings[:, numpy.add.outer(numpy.arange(n + 1), numpy.arange(n + 1)) % (n + 1)].reshape(-1, (n + 1))
 	if equivalenceClasses:
 		foldings = foldings[foldingsCanonical吗(foldings)]

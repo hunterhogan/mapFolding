@@ -49,9 +49,9 @@ def makeSemi(astModule: ast.Module, identifiers: Default | None = None, **overri
 		, NodeChanger(Be.If.testIs(IfThis.isNameIdentifier(名EquivalenceClasses)), Then.replaceWith(
 			Make.If(Make.UnaryOp(Make.Not(), Make.Name(名Symmetric)), [
 				Make.Assign([Make.Name(名Foldings, Make.Store())], Make.Call(Make.Attribute(Make.Name('numpy'), 'insert'), [
-					Make.Add.join([Make.Name(名Foldings), Make.Name('oneIndexed')])
+					Make.Add.join([Make.Name(名Foldings), Make.Constant(1)])
 					, Make.Constant(0)
-					, Make.Add.join([Make.Name('leafOrigin'), Make.Name('oneIndexed')])
+					, Make.Name('leafOrigin')
 				], [Make.keyword('axis', Make.Constant(1))]))]))).visit
 	])).visit(astModule)
 	renameParameter(名EquivalenceClasses, 名Symmetric, astModule)

@@ -50,20 +50,23 @@ locate a diagonal, so diagonal 1 selects the last cell only when that cell is av
 """
 from __future__ import annotations
 
-from functools import partial
+from functools import partial, reduce
+from humpyToolz import compose
 from hunterMakesPy import inclusive
-from itertools import accumulate, chain, count, takewhile, tee
+from itertools import accumulate, chain, count, permutations, takewhile, tee
 from mapFolding.kitFilesystem import openFileTemporary
 from more_itertools import split_into
 from numba import jit
 from numpy import dtype, memmap
+from operator import attrgetter, methodcaller
 from typing import NamedTuple, TYPE_CHECKING
 import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.theTypes import (
-		形Array1Dint64, 形Array2Dint64, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector, 形ArraySelector1D, 形NumPyInteger, 形Triangle)
+		形Array1Dint64, 形Array2Dint64, 形Array2Duint8, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector, 形ArraySelector1D,
+		形NumPyInteger, 形Triangle)
 	from numpy import dtype as numpy_dtype, int64 as numpy_int64, ndarray
 	from types import EllipsisType
 	from typing import Any
@@ -369,6 +372,34 @@ def makeSymmetries(leafByCoordinate: 形Array2Dint64, datatype: 形NumPyInteger 
 		boxOfSymmetries[次Rotation + 4, leaves] = numpy.rot90(leafByCoordinate.T, 次Rotation).ravel()
 		次Rotation += 1
 	return boxOfSymmetries
+
+#======== Foldings =================================================================================
+
+def _getFoldingsFirst(foldings: 形Array2Duint8, foldingsComparand: 形Array2Duint8) -> 形Array2Duint8:
+	pileDiffers: 形ArraySelector = (foldings != foldingsComparand).argmax(axis=1, keepdims=True)
+	return numpy.where(numpy.take_along_axis(foldings, pileDiffers, axis=1) < numpy.take_along_axis(foldingsComparand, pileDiffers, axis=1)
+		, foldings, foldingsComparand)
+
+def makeGroupsCycle(foldings: 形Array2Duint8) -> 形Array2Duint8:
+	return numpy.concatenate(tuple(map(partial(numpy.roll, foldings, axis=1), range(foldings.shape[1]))))
+
+def makeGroupsExchange(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 形Array2Duint8:
+	# Exchanging dimensions of length 1 moves no leaf, so `squeeze` removes them.
+	leaves: 形ArrayInteger = numpy.arange(foldings.shape[1], dtype=foldings.dtype).reshape(mapShape, order='F').squeeze()
+	boxOfLeaves: Iterable[形ArrayInteger] = filter(compose(leaves.shape.__eq__, attrgetter('shape'))
+		, map(leaves.transpose, permutations(range(leaves.ndim))))
+	return numpy.stack(tuple(map(methodcaller('ravel', order='F'), boxOfLeaves)))[:, foldings].reshape(-1, foldings.shape[1])
+
+def makeGroupsReverse(foldings: 形Array2Duint8) -> 形Array2Duint8:
+	# With one leaf or two leaves, the piles after the first have only one order.
+	if 2 < foldings.shape[1]:
+		foldings = numpy.concatenate((foldings, numpy.roll(foldings[:, ::-1], 1, axis=1)))
+	return foldings
+
+def selectFoldingOfGroup(foldings: 形Array2Duint8, makeGroups: Callable[[形Array2Duint8], 形Array2Duint8]) -> 形Array2Duint8:
+	foldingsFirst: 形Array2Duint8 = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
+	#=SIN= `numpy.sort`: `numpy.unique` orders the groups by `foldingsFirst`, but the selected rows keep the order of `foldings`.
+	return foldings[numpy.sort(numpy.unique(foldingsFirst, axis=0, return_index=True)[1])]
 
 #======== Triangles ================================================================================
 
