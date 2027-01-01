@@ -27,7 +27,7 @@ from mapFolding.dataBaskets import (
 from mapFolding.kitFilesystem import (
 	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly, writeAlbum)
 from mapFolding.theSSOT import settingsPackage
-from pathlib import PurePath, PurePosixPath
+from pathlib import PurePath
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -641,11 +641,6 @@ def enumerateSequences(
 	pathFilenameAlbum: Path | None = None
 	if pathLikeWrite is not None:
 		pathFilenameAlbum = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, makePathFilename(PurePath(), kind, str(n), suffix=suffix)))
-	elif kind == 'semi':
-		from mapFolding.kitHuggingFace import locatePathFAILearly
-
-		pathFilenameAlbum = locatePathFAILearly(makePathFilenameFolds((1, n), PurePosixPath(), suffix='.permutations')
-			, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 
 	#================== Algorithm selection and execution =========================================
 
