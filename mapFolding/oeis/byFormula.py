@@ -3,7 +3,7 @@ from __future__ import annotations
 from itertools import repeat
 from mapFolding.oeis import getTriangleCells, getValuesKnown, oeisIDfor_n
 from math import factorial, isqrt
-from operator import floordiv, getitem, mul, sub
+from operator import add, floordiv, getitem, mul, sub
 from typing import Literal, LiteralString
 
 def A000108(
@@ -466,7 +466,7 @@ def A001010(n: int, f: Literal['A000682 and A007822', 'A000682 and A001011'] | L
 	template system?
 
 	The domain of A001010 starts at 1, therefore for values of `n` < 1, a(n) is undefined. The
-	smallest value of n for which a(n) has not yet been computed is 67.
+	smallest value of n for which a(n) has not yet been computed is 69.
 
 	Parameters
 	----------
@@ -3026,6 +3026,65 @@ def A337581(n: int, f: Literal['A000682'] | LiteralString | None = None) -> int:
 				countTotal = 4 * oeisIDfor_n('A000682', n - 2)
 			else:
 				countTotal = n - 1
+	return countTotal
+
+def A354387(n: int, f: Literal['A331499', 'A259689'] | LiteralString | None = None) -> int:
+	"""
+	Compute A354387(n) as a function of A331499 or A259689.
+
+	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A354387 is "a(n) is the
+	number of arch configuration solutions with n arches derived from 2 concentric arches using the
+	exterior arch splitting algorithm.".
+
+	I wish my template for these docstrings were better. Will you help me improve the template or
+	template system?
+
+	The domain of A354387 starts at 2, therefore for values of `n` < 2, a(n) is undefined. The
+	smallest value of n for which a(n) has not yet been computed is 29.
+
+	Parameters
+	----------
+	n : int
+		Index (n-dex) for a(n) in the sequence of values. "n" (lower case) and "a(n)" are conventions
+		in mathematics.
+	f : str | None = None
+		The sequences from which to compute a(n). Any other value selects `'A331499'`.
+
+	Returns
+	-------
+	a(n) : int
+		a(n) is the number of arch configuration solutions with n arches derived from 2 concentric
+		arches using the exterior arch splitting algorithm.
+
+	Would You Like to Know More?
+	----------------------------
+	OEIS : webpage
+		https://oeis.org/A354387
+	"""
+	countTotal: int
+	match f:
+		case 'A259689':
+			if 4 <= n:
+				countTotal = (
+					sum(
+						map(
+							mul,
+							map(mul, range(2, n // 2 + 1), map(add, range(2, n // 2 + 1), repeat(1), strict=False), strict=True),
+							map(
+								getitem,
+								repeat(getTriangleCells('A259689')),
+								zip(repeat(n - 2), range(2, n // 2 + 1), strict=False),
+								strict=False,
+							),
+							strict=True,
+						)
+					)
+					// 2
+				)
+			else:
+				countTotal = getTriangleCells('A331499')[n, 2]
+		case 'A331499' | _:
+			countTotal = getTriangleCells('A331499')[n, 2]
 	return countTotal
 
 def A400630(n: int, f: Literal['A400429', 'A400630'] | LiteralString | None = None) -> int:
