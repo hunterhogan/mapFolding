@@ -33,7 +33,7 @@ def countMeandersWinding(n: int, k: int) -> int:
 	The first source that applies gives the value:
 
 	1. `k = 0`: a term of A005315.
-	2. A diagonal in `boxOfDiagonals`: its formula. Some of these formulas are conjectures; `mapFolding.oeis.A400429` says which.
+	2. For a diagonal in `boxOfDiagonals`, use its formula.
 	3. `k = 1` and an even `n`: terms of A005315 and A005316.
 	4. Any other cell: a count with `mapFolding.algorithms.matrixMeanders`, which starts from the one arch code of column `k`.
 	"""

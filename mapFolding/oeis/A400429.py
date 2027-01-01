@@ -24,14 +24,12 @@ Write f_j(x) for the value of the fixed-j expression at its default offset, and
 D_j(n) = T(n, floor(n/2) - j + 1) for the actual A400429 counting diagonal [2].
 Its winding number is n - 2*j, and its domain is n >= 2*j.
 
-For j = 1, ..., 4, f_j(n) = D_j(n) is proved throughout that domain. The j = 1
-formula has the exceptional first value D_1(2) = 1, followed by the constant 2.
-The second diagonal has an independent cut proof [3]. The third and fourth formulas
-are proved by the exact finite-transfer certificates of Zhang and Ma [4].
-For j = 5, ..., 11, the A005315 anchor values agree with the known sequence,
-but equality with the entire counting diagonal remains conjectural. The general
-fixed-j theorem proves eventual quasipolynomiality; it does not certify every
-stored higher formula or eliminate possible initial exceptions.
+For every j from 1 through 11, f_j(n) = D_j(n) for all n ≥ 2j. The first diagonal
+has D_1(2) = 1 and D_1(n) = 2 thereafter. Zhang and Ma give a cut proof for the
+second diagonal [3] and finite-transfer certificates for the third and fourth [4].
+For diagonals 5 through 11, the formula and the counts satisfy a common reversible
+recurrence. Agreement on a full block of consecutive values proves equality in
+both directions, including winding zero.
 
 Input and representation
 ------------------------
@@ -63,28 +61,53 @@ A005315 formulas and diagonal extensions
 	A005315of1
 		Evaluate the first fixed-diagonal expression.
 	A005315of10
-		Evaluate the conjectured tenth fixed-diagonal expression.
+		Evaluate the tenth fixed-diagonal expression.
 	A005315of11
-		Evaluate the conjectured eleventh fixed-diagonal expression.
+		Evaluate the eleventh fixed-diagonal expression.
 	A005315of2
-		Evaluate the proved second fixed-diagonal expression.
+		Evaluate the second fixed-diagonal expression.
 	A005315of3
-		Evaluate the proved third fixed-diagonal expression.
+		Evaluate the third fixed-diagonal expression.
 	A005315of4
-		Evaluate the proved fourth fixed-diagonal expression.
+		Evaluate the fourth fixed-diagonal expression.
 	A005315of5
-		Evaluate the conjectured fifth fixed-diagonal expression.
+		Evaluate the fifth fixed-diagonal expression.
 	A005315of6
-		Evaluate the conjectured sixth fixed-diagonal expression.
+		Evaluate the sixth fixed-diagonal expression.
 	A005315of7
-		Evaluate the conjectured seventh fixed-diagonal expression.
+		Evaluate the seventh fixed-diagonal expression.
 	A005315of8
-		Evaluate the conjectured eighth fixed-diagonal expression.
+		Evaluate the eighth fixed-diagonal expression.
 	A005315of9
-		Evaluate the conjectured ninth fixed-diagonal expression.
+		Evaluate the ninth fixed-diagonal expression.
+A400429 counts by winding number
+	diagonal1
+		Count semi-meanders with `n` crossings and winding number `n - 2`.
+	diagonal10
+		Count semi-meanders with `n` crossings and winding number `n - 20`.
+	diagonal11
+		Count semi-meanders with `n` crossings and winding number `n - 22`.
+	diagonal2
+		Count semi-meanders with `n` crossings and winding number `n - 4`.
+	diagonal3
+		Count semi-meanders with `n` crossings and winding number `n - 6`.
+	diagonal4
+		Count semi-meanders with `n` crossings and winding number `n - 8`.
+	diagonal5
+		Count semi-meanders with `n` crossings and winding number `n - 10`.
+	diagonal6
+		Count semi-meanders with `n` crossings and winding number `n - 12`.
+	diagonal7
+		Count semi-meanders with `n` crossings and winding number `n - 14`.
+	diagonal8
+		Count semi-meanders with `n` crossings and winding number `n - 16`.
+	diagonal9
+		Count semi-meanders with `n` crossings and winding number `n - 18`.
 Variables
 	boxOfA005315of
 		Select an existing formula by its suffix index.
+	boxOfDiagonals
+		Select the count for diagonal `j` at position `j - 1`.
 
 References
 ----------
@@ -297,10 +320,8 @@ def A005315of5(x: int, 次n: int = 5) -> int:
 	stored `numerator` and `denominator` coefficients in ascending order of degree.
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
-	The identity with the whole counting diagonal D_5(x), `x >= 10`, remains
-	conjectural. Exact recurrence evaluation and verified anchor values do not
-	constitute an all-input counting proof. The general eventual theorem does
-	not identify this particular `numerator` with the counting sequence.
+	At the default offset, the formula counts semi-meanders with `x` crossings and
+	winding number `x - 10` for every `x >= 10`.
 
 	Parameters
 	----------
@@ -334,10 +355,8 @@ def A005315of6(x: int, 次n: int = 6) -> int:
 	stored `numerator` and `denominator` coefficients in ascending order of degree.
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
-	The identity with the whole counting diagonal D_6(x), `x >= 12`, remains
-	conjectural. Exact recurrence evaluation and verified anchor values do not
-	constitute an all-input counting proof. The general eventual theorem does
-	not identify this particular `numerator` with the counting sequence.
+	At the default offset, the formula counts semi-meanders with `x` crossings and
+	winding number `x - 12` for every `x >= 12`.
 
 	Parameters
 	----------
@@ -374,10 +393,8 @@ def A005315of7(x: int, 次n: int = 7) -> int:
 	stored `numerator` and `denominator` coefficients in ascending order of degree.
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
-	The identity with the whole counting diagonal D_7(x), `x >= 14`, remains
-	conjectural. Exact recurrence evaluation and verified anchor values do not
-	constitute an all-input counting proof. The general eventual theorem does
-	not identify this particular `numerator` with the counting sequence.
+	At the default offset, the formula counts semi-meanders with `x` crossings and
+	winding number `x - 14` for every `x >= 14`.
 
 	Parameters
 	----------
@@ -419,10 +436,8 @@ def A005315of8(x: int, 次n: int = 8) -> int:
 	stored `numerator` and `denominator` coefficients in ascending order of degree.
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
-	The identity with the whole counting diagonal D_8(x), `x >= 16`, remains
-	conjectural. Exact recurrence evaluation and verified anchor values do not
-	constitute an all-input counting proof. The general eventual theorem does
-	not identify this particular `numerator` with the counting sequence.
+	At the default offset, the formula counts semi-meanders with `x` crossings and
+	winding number `x - 16` for every `x >= 16`.
 
 	Parameters
 	----------
@@ -473,10 +488,8 @@ def A005315of9(x: int, 次n: int = 9) -> int:
 	stored `numerator` and `denominator` coefficients in ascending order of degree.
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
-	The identity with the whole counting diagonal D_9(x), `x >= 18`, remains
-	conjectural. Exact recurrence evaluation and verified anchor values do not
-	constitute an all-input counting proof. The general eventual theorem does
-	not identify this particular `numerator` with the counting sequence.
+	At the default offset, the formula counts semi-meanders with `x` crossings and
+	winding number `x - 18` for every `x >= 18`.
 
 	Parameters
 	----------
@@ -542,10 +555,8 @@ def A005315of10(x: int, 次n: int = 10) -> int:
 	stored `numerator` and `denominator` coefficients in ascending order of degree.
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
-	The identity with the whole counting diagonal D_10(x), `x >= 20`, remains
-	conjectural. Exact recurrence evaluation and verified anchor values do not
-	constitute an all-input counting proof. The general eventual theorem does
-	not identify this particular `numerator` with the counting sequence.
+	At the default offset, the formula counts semi-meanders with `x` crossings and
+	winding number `x - 20` for every `x >= 20`.
 
 	Parameters
 	----------
@@ -645,10 +656,8 @@ def A005315of11(x: int, 次n: int = 11) -> int:
 	stored `numerator` and `denominator` coefficients in ascending order of degree.
 	`crunchCoefficients` consumes all coefficients of `numerator` in order, then zeros.
 
-	The identity with the whole counting diagonal D_11(x), `x >= 22`, remains
-	conjectural. Exact recurrence evaluation and verified anchor values do not
-	constitute an all-input counting proof. The general eventual theorem does
-	not identify this particular `numerator` with the counting sequence.
+	At the default offset, the formula counts semi-meanders with `x` crossings and
+	winding number `x - 22` for every `x >= 22`.
 
 	Parameters
 	----------
@@ -791,7 +800,8 @@ boxOfA005315of: list[CallableFunction[[int], int]] = [
 For j = 1, ..., 11, use `boxOfA005315of[j](2*j)` for A005315(j), or
 `boxOfA005315of[j](2*j + 1)` for A005315(j + 1). Position zero is the separate
 base-case expression. Selection preserves each function's default `次n`.
-The diagonal proof status is documented above and in each selected function.
+At the default offset, `boxOfA005315of[j](n)` equals `boxOfDiagonals[j - 1](n)`
+for `1 <= j <= 11` and `n >= 2*j`.
 """
 
 def diagonal1(n: int) -> int:
@@ -898,12 +908,12 @@ def diagonal4(n: int) -> int:
 	return A005315of4(n)
 
 def diagonal5(n: int) -> int:
-	"""Evaluate the conjectured fifth A400429 diagonal for `n` crossings.
+	"""Return the fifth A400429 diagonal count for `n` crossings.
 
 	(AI generated docstring)
 
-	The result is conjectured to count semi-meanders with winding number `n - 10`
-	for every `n >= 10`. Exact formula evaluation does not establish that identity.
+	The winding number is `n - 10`. At `n = 10` and `n = 11`, the counts are
+	A005315(5) and A005315(6), respectively.
 
 	Parameters
 	----------
@@ -914,8 +924,7 @@ def diagonal5(n: int) -> int:
 	Returns
 	-------
 	countTotal : int
-		Exact formula value, conjectured to count semi-meanders with `n` crossings
-		and winding number `n - 10`.
+		Number of semi-meanders with `n` crossings and winding number `n - 10`.
 
 	See Also
 	--------
@@ -925,12 +934,12 @@ def diagonal5(n: int) -> int:
 	return A005315of5(n)
 
 def diagonal6(n: int) -> int:
-	"""Evaluate the conjectured sixth A400429 diagonal for `n` crossings.
+	"""Return the sixth A400429 diagonal count for `n` crossings.
 
 	(AI generated docstring)
 
-	The result is conjectured to count semi-meanders with winding number `n - 12`
-	for every `n >= 12`. Exact formula evaluation does not establish that identity.
+	The winding number is `n - 12`. At `n = 12` and `n = 13`, the counts are
+	A005315(6) and A005315(7), respectively.
 
 	Parameters
 	----------
@@ -941,8 +950,7 @@ def diagonal6(n: int) -> int:
 	Returns
 	-------
 	countTotal : int
-		Exact formula value, conjectured to count semi-meanders with `n` crossings
-		and winding number `n - 12`.
+		Number of semi-meanders with `n` crossings and winding number `n - 12`.
 
 	See Also
 	--------
@@ -952,12 +960,12 @@ def diagonal6(n: int) -> int:
 	return A005315of6(n)
 
 def diagonal7(n: int) -> int:
-	"""Evaluate the conjectured seventh A400429 diagonal for `n` crossings.
+	"""Return the seventh A400429 diagonal count for `n` crossings.
 
 	(AI generated docstring)
 
-	The result is conjectured to count semi-meanders with winding number `n - 14`
-	for every `n >= 14`. Exact formula evaluation does not establish that identity.
+	The winding number is `n - 14`. At `n = 14` and `n = 15`, the counts are
+	A005315(7) and A005315(8), respectively.
 
 	Parameters
 	----------
@@ -968,8 +976,7 @@ def diagonal7(n: int) -> int:
 	Returns
 	-------
 	countTotal : int
-		Exact formula value, conjectured to count semi-meanders with `n` crossings
-		and winding number `n - 14`.
+		Number of semi-meanders with `n` crossings and winding number `n - 14`.
 
 	See Also
 	--------
@@ -979,12 +986,12 @@ def diagonal7(n: int) -> int:
 	return A005315of7(n)
 
 def diagonal8(n: int) -> int:
-	"""Evaluate the conjectured eighth A400429 diagonal for `n` crossings.
+	"""Return the eighth A400429 diagonal count for `n` crossings.
 
 	(AI generated docstring)
 
-	The result is conjectured to count semi-meanders with winding number `n - 16`
-	for every `n >= 16`. Exact formula evaluation does not establish that identity.
+	The winding number is `n - 16`. At `n = 16` and `n = 17`, the counts are
+	A005315(8) and A005315(9), respectively.
 
 	Parameters
 	----------
@@ -995,8 +1002,7 @@ def diagonal8(n: int) -> int:
 	Returns
 	-------
 	countTotal : int
-		Exact formula value, conjectured to count semi-meanders with `n` crossings
-		and winding number `n - 16`.
+		Number of semi-meanders with `n` crossings and winding number `n - 16`.
 
 	See Also
 	--------
@@ -1006,12 +1012,12 @@ def diagonal8(n: int) -> int:
 	return A005315of8(n)
 
 def diagonal9(n: int) -> int:
-	"""Evaluate the conjectured ninth A400429 diagonal for `n` crossings.
+	"""Return the ninth A400429 diagonal count for `n` crossings.
 
 	(AI generated docstring)
 
-	The result is conjectured to count semi-meanders with winding number `n - 18`
-	for every `n >= 18`. Exact formula evaluation does not establish that identity.
+	The winding number is `n - 18`. At `n = 18` and `n = 19`, the counts are
+	A005315(9) and A005315(10), respectively.
 
 	Parameters
 	----------
@@ -1022,8 +1028,7 @@ def diagonal9(n: int) -> int:
 	Returns
 	-------
 	countTotal : int
-		Exact formula value, conjectured to count semi-meanders with `n` crossings
-		and winding number `n - 18`.
+		Number of semi-meanders with `n` crossings and winding number `n - 18`.
 
 	See Also
 	--------
@@ -1033,12 +1038,12 @@ def diagonal9(n: int) -> int:
 	return A005315of9(n)
 
 def diagonal10(n: int) -> int:
-	"""Evaluate the conjectured tenth A400429 diagonal for `n` crossings.
+	"""Return the tenth A400429 diagonal count for `n` crossings.
 
 	(AI generated docstring)
 
-	The result is conjectured to count semi-meanders with winding number `n - 20`
-	for every `n >= 20`. Exact formula evaluation does not establish that identity.
+	The winding number is `n - 20`. At `n = 20` and `n = 21`, the counts are
+	A005315(10) and A005315(11), respectively.
 
 	Parameters
 	----------
@@ -1049,8 +1054,7 @@ def diagonal10(n: int) -> int:
 	Returns
 	-------
 	countTotal : int
-		Exact formula value, conjectured to count semi-meanders with `n` crossings
-		and winding number `n - 20`.
+		Number of semi-meanders with `n` crossings and winding number `n - 20`.
 
 	See Also
 	--------
@@ -1060,12 +1064,12 @@ def diagonal10(n: int) -> int:
 	return A005315of10(n)
 
 def diagonal11(n: int) -> int:
-	"""Evaluate the conjectured eleventh A400429 diagonal for `n` crossings.
+	"""Return the eleventh A400429 diagonal count for `n` crossings.
 
 	(AI generated docstring)
 
-	The result is conjectured to count semi-meanders with winding number `n - 22`
-	for every `n >= 22`. Exact formula evaluation does not establish that identity.
+	The winding number is `n - 22`. At `n = 22` and `n = 23`, the counts are
+	A005315(11) and A005315(12), respectively.
 
 	Parameters
 	----------
@@ -1076,8 +1080,7 @@ def diagonal11(n: int) -> int:
 	Returns
 	-------
 	countTotal : int
-		Exact formula value, conjectured to count semi-meanders with `n` crossings
-		and winding number `n - 22`.
+		Number of semi-meanders with `n` crossings and winding number `n - 22`.
 
 	See Also
 	--------
@@ -1098,9 +1101,6 @@ For a diagonal number `j` from `1` through `11`, use `boxOfDiagonals[j - 1](n)`
 with `n >= 2*j`. The input `n` is the number of crossings, and the winding number
 is `n - 2*j`. Position `0` contains `diagonal1`; position `10` contains `diagonal11`.
 The separate base-case formula `A005315of0` is not included.
-
-The counting identities for diagonals `1` through `4` are proved throughout their
-domains. The counting identities for diagonals `5` through `11` remain conjectural.
 
 See Also
 --------

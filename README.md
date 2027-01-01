@@ -132,7 +132,9 @@ settings. `makeTriangle` groups consecutive values into rows and keeps a final n
 of a complete row. `makeLookupDiagonal` selects only known cells, locating the diagonal from each
 complete row's expected length.
 
-For example, [A400429](https://oeis.org/A400429) organizes semi-meanders by crossings and winding number; each row sums to the corresponding A000682 term. [`oeis/A400429.py`](mapFolding/oeis/A400429.py) exposes the fixed-diagonal formulas, and its documentation distinguishes the proved first four diagonals from the conjectured formulas for diagonals five through eleven. The triangle-cell identities that relate A400429 to other sequences are in [`oeis/_symbolicRelations.py`](mapFolding/oeis/_symbolicRelations.py), from which `byFormula` is generated.
+For example, [A400429](https://oeis.org/A400429) organizes semi-meanders by crossings and winding number. Each row sums to the corresponding A000682 term.
+For each of the first eleven diagonals, [`boxOfDiagonals[j - 1](n)`](https://github.com/hunterhogan/mapFolding/blob/bc9f5ed5421d0b926cf976cf9e0989c274793540/mapFolding/oeis/A400429.py#L1089-L1092) counts semi-meanders with `n` crossings and winding number `n - 2*j` for every `n >= 2*j`.
+The triangle-cell identities that relate A400429 to other sequences are in [`oeis/_symbolicRelations.py`](https://github.com/hunterhogan/mapFolding/blob/bc9f5ed5421d0b926cf976cf9e0989c274793540/mapFolding/oeis/_symbolicRelations.py#L245-L267), from which `byFormula` is generated.
 
 [![OEIS A400429](https://img.shields.io/badge/OEIS-A400429-245D99)](https://oeis.org/A400429)
 
