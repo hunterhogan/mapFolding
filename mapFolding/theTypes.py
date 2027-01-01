@@ -23,10 +23,16 @@ Domain labels
 	形TriangleSparse
 		Map row and column numbers to individual terms.
 Generic NumPy
+	形Array1Dint32
+		Describe a one-axis signed 32-bit integer array.
 	形Array1Dint64
 		Describe a one-axis signed 64-bit integer array.
+	形Array2Dint32
+		Describe a two-axis signed 32-bit integer array.
 	形Array2Dint64
 		Describe a two-axis signed 64-bit integer array.
+	形Array2Duint8
+		Describe a two-axis unsigned 8-bit integer array.
 	形ArrayBoolean1D
 		Describe a one-axis boolean array.
 	形ArrayInteger
@@ -120,12 +126,15 @@ type 形TriangleSparse = Mapping[int, Mapping[int, int]]
 #================== Generic NumPy =================================================================
 
 type 形Array1Dint32 = ndarray[tuple[int], dtype[numpy_int32]]
+"""Describe an array with one axis containing signed 32-bit integers."""
 type 形Array1Dint64 = ndarray[tuple[int], dtype[numpy_int64]]
 """Describe an array with one axis containing signed 64-bit integers."""
 type 形Array2Dint32 = ndarray[tuple[int, int], dtype[numpy_int32]]
+"""Describe an array with two axes containing signed 32-bit integers."""
 type 形Array2Dint64 = ndarray[tuple[int, int], dtype[numpy_int64]]
 """Describe an array with two axes containing signed 64-bit integers."""
 type 形Array2Duint8 = ndarray[tuple[int, int], dtype[numpy_uint8]]
+"""Describe an array with two axes containing unsigned 8-bit integers."""
 type 形ArrayBoolean1D = ndarray[tuple[int], dtype[numpy_bool]]
 """Describe an array with one axis containing boolean values."""
 type 形ArrayInteger = ndarray[tuple[Any, ...], dtype[integer]]
