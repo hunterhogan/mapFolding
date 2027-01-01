@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 if __name__ == '__main__':
 	oeisID: OEISid = 'A007822'
 	pathLikeWrite: PathLike[str] | None = None
-	CPUlimit: ConcurrencyLimit = None
+	CPUlimit: ConcurrencyLimit = -2
 	flow = 'asynchronous'
 	flow = 'theorem2'
 	flow = 'algorithm'
@@ -29,7 +29,7 @@ if __name__ == '__main__':
 	printEasyRunHeader(oeisID, flow)
 	ratio: int = 0
 
-	for n in range(7, 9):
+	for n in range(34, 37):
 
 		mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
 

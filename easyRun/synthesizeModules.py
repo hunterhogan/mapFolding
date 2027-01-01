@@ -7,14 +7,10 @@ from mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous import makeMo
 from mapFolding.kitAST.mapFoldingSymmetric.makeModulesPrune import makeModulesFoldsSymmetricPrune
 from mapFolding.kitAST.matrixMeanders.makeModules import makeModulesMeanders
 from mapFolding.kitAST.matrixMeanders.makeModulesAxis import makeModulesAxis
-from mapFolding.kitAST.oeis.makeModules import makeModulesOEIS
-from mapFolding.oeis import update_oeisdata
 
-update_oeisdata()
 makeModulesMapFolding()
 makeModulesFoldsSymmetric()
 makeModulesFoldsSymmetricAsynchronous()
 makeModulesFoldsSymmetricPrune()
 makeModulesMeanders()
 makeModulesAxis()
-makeModulesOEIS()
