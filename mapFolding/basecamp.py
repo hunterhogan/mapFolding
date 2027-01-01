@@ -568,6 +568,22 @@ def enumerateSequences(
 	the local copy or in the repository. Asking the repository requires a connection unless you set
 	the environment variable `HF_HUB_OFFLINE` to `1`. Nothing uploads the file automatically.
 
+	Concurrency
+	-----------
+	The permutation algorithms use worker processes when the index passed to the algorithm is
+	18 or more (`nConcurrencyHARDCODED = 18`) and more than one worker is allowed. That index
+	is the sequence index `n` for `'meanders'`, `'meander shapes'`, `'stamps'`, `'stamps blank'`
+	and `'semi-meanders symmetric'`, and `n - 1` for `'semi'`. The `'stamps'` and
+	`'stamps blank'` algorithms enumerate `n - 1` crossings, so their worker pool starts at
+	sequence index 18, with 17 crossings. A script on Windows must call `enumerateSequences`
+	under `if __name__ == '__main__':` when it runs at those sizes, because each worker
+	re-imports the main module.
+
+	While it makes the album, `enumerateSequences` pauses the garbage collector of the
+	process when it is enabled and enables it again when the computation finishes. The
+	tuples of an album cannot form a cycle, but the garbage collector would examine them
+	repeatedly as the album grows.
+
 	Parameters
 	----------
 	n : int
@@ -581,6 +597,11 @@ def enumerateSequences(
 		the semi-meander permutations described in "Semi-meander Permutations". An existing directory
 		receives a filename formed from the canonical family name, `n`, and `suffix`. Relative file
 		paths resolve under the default job directory.
+	CPUlimit : ConcurrencyLimit = None
+		Limit on worker processes. It has the same meaning as in `countFolds`: `None` uses all
+		available processors, `True` limits to one processor, an `int` of at least 1 sets the
+		maximum number of workers, and a `float` between -1 and 1 is a fraction of available
+		processors to use or not use.
 	suffix : str = '.album'
 		Suffix for a generated filename. An explicit filename keeps its supplied suffix. This
 		parameter does not select the output format.
