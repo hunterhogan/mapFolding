@@ -269,6 +269,9 @@ def A000682(
 		'A259703',
 		'A259689_2',
 		'A260785 and A346757',
+		'A395719',
+		'A395719_2',
+		'A395719_3',
 		'A400429',
 	]
 	| LiteralString
@@ -279,7 +282,7 @@ def A000682(
 	A001011 or A005316 and A223093 or A000682 and A223094 or A227167 or A223094 or A000682 and A301620
 	or A000682 and A333971 or A000682 and A334615 or A337581 or A301620 or A339179 or A339179_2 or
 	A339179_3 or A287548 or A331499 or A000682 and A259702 or A259689 or A259698 or A259703 or
-	A259689_2 or A260785 and A346757 or A400429.
+	A259689_2 or A260785 and A346757 or A395719 or A395719_2 or A395719_3 or A400429.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A000682 is "Semi-meanders:
 	number of ways a semi-infinite directed curve can cross a straight line n times.".
@@ -451,6 +454,33 @@ def A000682(
 		case 'A260785 and A346757':
 			if 2 <= n:
 				countTotal = (A260785(n + 2) - A346757(n)) // 2
+			else:
+				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A395719':
+			if 3 <= n:
+				countTotal = sum(
+					map(getitem, repeat(getTriangleCells('A395719')), zip(repeat(n - 1), range(1, n - 1), strict=False), strict=False)
+				)
+			else:
+				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A395719_2':
+			if 2 <= n:
+				countTotal = (
+					sum(
+						map(
+							mul,
+							range(1, n),
+							map(getitem, repeat(getTriangleCells('A395719')), zip(repeat(n), range(1, n), strict=False), strict=False),
+							strict=True,
+						)
+					)
+					// n
+				)
+			else:
+				countTotal = (2 - n % 2) * A227167(n) // n
+		case 'A395719_3':
+			if 2 <= n:
+				countTotal = getTriangleCells('A395719')[n + 2, n + 1] // 2
 			else:
 				countTotal = (2 - n % 2) * A227167(n) // n
 		case 'A400429':
@@ -2880,9 +2910,9 @@ def A259702(n: int, f: Literal['A000682', 'A301620', 'A259701'] | LiteralString 
 				countTotal = 0
 	return countTotal
 
-def A260785(n: int, f: Literal['A259689', 'A000682 and A346757'] | LiteralString | None = None) -> int:
+def A260785(n: int, f: Literal['A259689', 'A000682 and A346757', 'A395719'] | LiteralString | None = None) -> int:
 	"""
-	Compute A260785(n) as a function of A259689 or A000682 and A346757.
+	Compute A260785(n) as a function of A259689 or A000682 and A346757 or A395719.
 
 	*The On-Line Encyclopedia of Integer Sequences* (OEIS) description of A260785 is "Leading diagonal
 	of triangle in A259689: a(n)= number of permutations without overlaps that generate exactly 2
@@ -2918,6 +2948,11 @@ def A260785(n: int, f: Literal['A259689', 'A000682 and A346757'] | LiteralString
 		case 'A000682 and A346757':
 			if 4 <= n:
 				countTotal = 2 * oeisIDfor_n('A000682', n - 2) + A346757(n - 2)
+			else:
+				countTotal = getTriangleCells('A259689')[n, 2]
+		case 'A395719':
+			if 3 <= n:
+				countTotal = getTriangleCells('A395719')[n - 1, 1]
 			else:
 				countTotal = getTriangleCells('A259689')[n, 2]
 		case 'A259689' | _:

@@ -200,6 +200,7 @@ A259701 = settingsOEIS.lookupSymbolic['A259701']
 A259702 = settingsOEIS.lookupSymbolic['A259702']
 A259703 = settingsOEIS.lookupSymbolic['A259703']
 A260785 = settingsOEIS.lookupSymbolic['A260785']
+A395719 = settingsOEIS.lookupSymbolic['A395719']
 
 boxOfRelationsOverlaps: tuple[形Relation, ...] = (
 	(Eq(2 * A259702(n), A000682(n) - 2 * A000682(n - 1)), Range(3, oo))
@@ -219,6 +220,10 @@ boxOfRelationsOverlaps: tuple[形Relation, ...] = (
 	, (Eq(A259700(n), Sum(k * A259698(n, k), (k, 1, n - 1))), Range(2, oo))
 	, (Eq(A322507(n), A301620(n + 1) - Sum(k * (k - 1) * A259689(n, k), (k, 2, floor(n / 2) + 1))), Range(1, oo))
 	, (Eq(2 * A354387(n), Sum(k * (k + 1) * A259689(n - 2, k), (k, 2, floor(n / 2)))), Range(4, oo))
+	, (Eq(A000682(n + 1), Sum(A395719(n, k), (k, 1, n - 1))), Range(2, oo))
+	, (Eq(A000682(n), Sum(k * A395719(n, k), (k, 1, n - 1)) / n), Range(2, oo))
+	, (Eq(A395719(n, 1), A260785(n + 1)), Range(2, oo))
+	, (Eq(A395719(n, n - 1), 2 * A000682(n - 2)), Range(4, oo))
 	, (Eq(A259702(n), 0), Range(2, 3))
 	, (Eq(A259689(n, floor(n / 2) - 1), (2 ** floor((n - 1) / 2) * (2 * n ** 2 - 15 * n + 4 + 3 * Mod(n, 2))
 		+ 2 * n ** 2 + 4 * n + 2 * Mod(n, 2)) / 4), Range(6, oo))
