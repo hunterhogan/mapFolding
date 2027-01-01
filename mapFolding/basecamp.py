@@ -570,9 +570,12 @@ def enumerateSequences(
 
 	Concurrency
 	-----------
-	The permutation algorithms use worker processes when the number of crossings is 18 or
-	more (`nConcurrencyHARDCODED = 18`; the `'semi'` family passes `n - 1` to its algorithm)
-	and more than one worker is allowed. A script on Windows must call `enumerateSequences`
+	The permutation algorithms use worker processes when the index passed to the algorithm is
+	18 or more (`nConcurrencyHARDCODED = 18`) and more than one worker is allowed. That index
+	is the sequence index `n` for `'meanders'`, `'meander shapes'`, `'stamps'`, `'stamps blank'`
+	and `'semi-meanders symmetric'`, and `n - 1` for `'semi'`. The `'stamps'` and
+	`'stamps blank'` algorithms enumerate `n - 1` crossings, so their worker pool starts at
+	sequence index 18, with 17 crossings. A script on Windows must call `enumerateSequences`
 	under `if __name__ == '__main__':` when it runs at those sizes, because each worker
 	re-imports the main module.
 
