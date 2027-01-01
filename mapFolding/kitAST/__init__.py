@@ -34,6 +34,8 @@ numba
 	Assemble compiler settings, decorators, and counting jobs.
 oeis
 	Generate sequence-formula modules, their tests, and their reference samples.
+permutations
+	Generate the modules that enumerate semi-meanders and stamp foldings.
 
 Exports
 -------

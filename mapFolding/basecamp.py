@@ -17,7 +17,7 @@ Functions
 	countMeanders
 		Compute a meander term and return the completed computation state.
 	enumerateSequences
-		Generate stamp-folding or meander permutations, or return a bilateral count.
+		Generate stamp-folding or meander permutations.
 """
 from __future__ import annotations
 
@@ -536,20 +536,17 @@ def countMeanders(
 def enumerateSequences(
 	n: int
 	, kind: LiteralString | Literal['stamps', 'stamps blank', 'meanders', 'meander shapes', 'semi', 'semi-meanders symmetric'] | None = None
-	, flow: Literal['permutations', 'bilateral', 'bilateralConcurrent'] | None = None
+	, flow: Literal['permutations'] | None = None
 	, pathLikeWrite: PathLike[str] | None = None
 	, *
-	, CPUlimit: ConcurrencyLimit = None
 	, suffix: str = '.album'
-) -> list[Folding] | int:
+) -> list[Folding]:
 	"""Generate stamp-folding or meander permutations at sequence index `n`.
 
 	(AI generated docstring)
 
-	You can use this function to obtain the permutations for a selected sequence, or count
-	semi-meanders without retaining the permutations. The permutation algorithm returns a list.
-	Either bilateral algorithm returns an integer count. Providing `pathLikeWrite` also saves
-	the list or count to a new file.
+	You can use this function to obtain the permutations for a selected sequence. Providing
+	`pathLikeWrite` also saves the list to a new file.
 
 	Output Files
 	------------
@@ -558,8 +555,7 @@ def enumerateSequences(
 	`FileExistsError`, then writes and reads a test integer for a new file. The test integer
 	remains in the output file if subsequent computation fails. Successful permutation
 	enumeration replaces the test integer with one comma-separated record per folding through
-	`mapFolding.kitFilesystem.writeAlbum`. Bilateral counting writes the integer count through
-	`mapFolding.kitFilesystem.saveTotal`, even when the filename ends in `'.album'`.
+	`mapFolding.kitFilesystem.writeAlbum`.
 
 	Semi-meander Permutations
 	-------------------------
@@ -577,29 +573,21 @@ def enumerateSequences(
 		Sequence index.
 	kind : LiteralString | Literal['stamps', 'stamps blank', 'meanders', 'meander shapes', 'semi', 'semi-meanders symmetric'] | None = 'semi'
 		Sequence family.
-	flow : Literal['permutations', 'bilateral', 'bilateralConcurrent'] | None = 'permutations'
-		`'permutations'` generates a list for any supported family. `'bilateral'` and
-		`'bilateralConcurrent'` only count at the moment.
+	flow : Literal['permutations'] | None = 'permutations'
+		`'permutations'` generates a list for any supported family.
 	pathLikeWrite : PathLike[str] | None = None
 		New output filename or existing output directory. `None` skips all file output, except for
 		the semi-meander permutations described in "Semi-meander Permutations". An existing directory
 		receives a filename formed from the canonical family name, `n`, and `suffix`. Relative file
 		paths resolve under the default job directory.
-	CPUlimit : ConcurrencyLimit = None
-		Processor preference used only by `'bilateralConcurrent'`. `None`, `False`, and zero use the
-		default processor count; `True` selects one worker. Positive integers request a worker
-		count; negative integers reserve processors. Fractions between zero and one request a share
-		of processors; fractions between minus one and zero reserve a share. Other floats truncate
-		to integers. Resolution follows `mapFolding.beDRY.defineProcessorLimit`.
 	suffix : str = '.album'
 		Suffix for a generated filename. An explicit filename keeps its supplied suffix. This
 		parameter does not select the output format.
 
 	Returns
 	-------
-	album : list[Folding] | int
-		List of leaf-label tuples in generation order for the permutation algorithm, or an integer
-		count for either bilateral algorithm. Each tuple lists leaf labels by pile position.
+	album : list[Folding]
+		List of leaf-label tuples in generation order. Each tuple lists leaf labels by pile position.
 
 	Raises
 	------
@@ -608,12 +596,10 @@ def enumerateSequences(
 
 	Examples
 	--------
-	The script `easyRun/permutations.py` supplies the computation choices and handles both return
-	types with this call.
+	The script `easyRun/enumeratePermutations.py` supplies the computation choices with this call.
 
 		```python
-		album = enumerateSequences(n, kind, flow, pathLikeWrite, CPUlimit=CPUlimit)
-		total: int = album if isinstance(album, int) else len(album)
+		album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite)
 		```
 
 	"""
@@ -633,7 +619,7 @@ def enumerateSequences(
 	pathFilenameAlbum: Path | None = None
 	if pathLikeWrite is not None:
 		pathFilenameAlbum = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, makePathFilename(PurePath(), kind, str(n), suffix=suffix)))
-	elif kind == 'semi' and flow not in {'bilateral', 'bilateralConcurrent'}:
+	elif kind == 'semi':
 		from mapFolding.kitHuggingFace import locatePathFAILearly
 
 		pathFilenameAlbum = locatePathFAILearly(makePathFilenameFolds((1, n), PurePosixPath(), suffix='.permutations')
@@ -641,37 +627,21 @@ def enumerateSequences(
 
 	#================== Algorithm selection and execution =========================================
 
-	if flow in {'bilateral', 'bilateralConcurrent'}:
-		n = {'semi': n - 1, 'semi-meanders symmetric': n}[kind]
-		symmetric: bool = kind == 'semi-meanders symmetric'
-		if flow == 'bilateralConcurrent':
-			from mapFolding.algorithms.permutationsBilateralConcurrent import doTheNeedful
-
-			countTotal: int = doTheNeedful(n, symmetric=symmetric, concurrencyLimit=defineProcessorLimit(CPUlimit))
-		else:
-			from mapFolding.algorithms.permutationsBilateral import doTheNeedful
-
-			countTotal = doTheNeedful(n, symmetric=symmetric)
-
-		if pathFilenameAlbum is not None:
-			saveTotal(pathFilenameAlbum, countTotal)
-		return countTotal
-
 	match kind:
 		case 'meanders' | 'meander shapes':
 			from mapFolding.algorithms.permutationsMeanders import doTheNeedful
 
 			album: list[Folding] = doTheNeedful(n, equivalenceClasses=kind == 'meander shapes')
 		case 'stamps' | 'stamps blank':
-			from mapFolding.algorithms.permutationsStamps import doTheNeedful
+			from mapFolding.synthesized.permutations.permutationsStamps import doTheNeedful
 
 			album = doTheNeedful(n, equivalenceClasses=kind == 'stamps blank')
 		case 'semi-meanders symmetric':
-			from mapFolding.algorithms.permutationsSemi import doTheNeedful
+			from mapFolding.synthesized.permutations.permutationsSemi import doTheNeedful
 
 			album = doTheNeedful(n, symmetric=True)
 		case 'semi' | _:
-			from mapFolding.algorithms.permutationsSemi import doTheNeedful
+			from mapFolding.synthesized.permutations.permutationsSemi import doTheNeedful
 
 			album = doTheNeedful(n - 1, symmetric=False)
 

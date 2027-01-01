@@ -11,7 +11,7 @@ from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, 
 from mapFolding.dataBaskets import StateMeanders
 from mapFolding.kitFilesystem import readAlbum, readText
 from mapFolding.oeis import makeMapShape
-from mapFolding.tests import assertEqualTo, messageTestFailure
+from mapFolding.tests import assertEqualTo
 from mapFolding.tests.dataSamples.albums import (
 	albumMeanders3, albumMeanders4, albumMeanderShapes4, albumSemi4, albumSemi6, albumSemi7, albumSemiSymmetric4, albumSemiSymmetric7,
 	albumStamps4, albumStampsBlank4, contentsAlbumSemi4)
@@ -209,8 +209,7 @@ def test_enumerateSequences(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, k
 
 	`readAlbum` skips empty records, so the album of zero meanders, which holds one empty folding, is not among the written albums.
 	"""
-	album: list[Folding] | int = enumerateSequences(n, kind, flow)
-	assert isinstance(album, list), messageTestFailure(type(album), list, enumerateSequences.__name__, n, kind, flow)
+	album: list[Folding] = enumerateSequences(n, kind, flow)
 	assertEqualTo(len(album), expected, enumerateSequences.__name__, n, kind, flow)
 	assertEqualTo(len(set(album)), expected, enumerateSequences.__name__, n, kind, flow)
 	assertEqualTo(tuple(pathRootJobDEFAULT.iterdir()), (), enumerateSequences.__name__, n, kind, flow)
@@ -231,8 +230,7 @@ def test_enumerateSequences(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, k
 ))
 def test_enumerateSequencesAlbum(pathAlbum: Path, n: int, kind: LiteralString, flow: Literal['permutations'] | None, expected: list[Folding]) -> None:
 	"""The album holds the recorded foldings. The docstring promises no order, so the albums are compared as collections."""
-	album: list[Folding] | int = enumerateSequences(n, kind, flow)
-	assert isinstance(album, list), messageTestFailure(type(album), list, enumerateSequences.__name__, n, kind, flow)
+	album: list[Folding] = enumerateSequences(n, kind, flow)
 	assertEqualTo(Counter(album), Counter(expected), enumerateSequences.__name__, n, kind, flow)
 
 @markParametrizePathAlbumEmpty
@@ -253,8 +251,7 @@ def test_enumerateSequencesWritePermutations(pathAlbum: Path, n: int, kind: Lite
 
 	(AI generated docstring)
 	"""
-	album: list[Folding] | int = enumerateSequences(n, kind, flow)
-	assert isinstance(album, list), messageTestFailure(type(album), list, enumerateSequences.__name__, n, kind, flow)
+	album: list[Folding] = enumerateSequences(n, kind, flow)
 	boxOfPathFilenames: tuple[Path, ...] = tuple(pathAlbum.iterdir())
 	assertEqualTo(dict(zip(map(attrgetter('name'), boxOfPathFilenames), map(readAlbum, boxOfPathFilenames), strict=True))
 		, dict(zip(expected, repeat(tuple(album)))), enumerateSequences.__name__, n, kind, flow)
@@ -277,34 +274,6 @@ def test_enumerateSequencesWritePermutationsError(pathAlbum: Path, n: int, kind:
 
 markParametrizeSuffix: pytest.MarkDecorator = pytest.mark.parametrize('suffix', (pytest.param('.album', id='album'), pytest.param('.csv', id='csv')))
 
-markParametrizeSequencesBilateral: pytest.MarkDecorator = pytest.mark.parametrize('n, kind, oeisID', (
-	pytest.param(1, 'semi', 'A000682', id='1-semi')
-	, pytest.param(2, 'semi', 'A000682', id='2-semi')
-	, pytest.param(4, 'semi', 'A000682', id='4-semi')
-	, pytest.param(7, 'semi', 'A000682', id='7-semi')
-	, pytest.param(2, 'semi-meanders symmetric', 'A000560', id='2-semiMeandersSymmetric')
-	, pytest.param(4, 'semi-meanders symmetric', 'A000560', id='4-semiMeandersSymmetric')
-	, pytest.param(7, 'semi-meanders symmetric', 'A000560', id='7-semiMeandersSymmetric')
-))
-"""The bilateral flows count only semi-meanders and symmetric semi-meanders."""
-
-markParametrizeFlowsBilateral: pytest.MarkDecorator = pytest.mark.parametrize('flow, CPUlimit', (
-	pytest.param('bilateral', None, id='bilateral')
-	, pytest.param('bilateralConcurrent', 1, id='bilateralConcurrent-1')
-	, pytest.param('bilateralConcurrent', 2, id='bilateralConcurrent-2')
-))
-
-@markParametrizePathAlbumEmpty
-@markParametrizeFlowsBilateral
-@markParametrizeSequencesBilateral
-def test_enumerateSequencesBilateral(pathAlbum: Path, n: int, kind: LiteralString, flow: Literal['bilateral', 'bilateralConcurrent'], CPUlimit: ConcurrencyLimit, oeisID: OEISid, expected: int) -> None:
-	"""The album directory stays empty.
-
-	(AI generated docstring)
-	"""
-	assertEqualTo(enumerateSequences(n, kind, flow, CPUlimit=CPUlimit), expected, enumerateSequences.__name__, n, kind, flow, CPUlimit=CPUlimit)
-	assertEqualTo(tuple(pathAlbum.iterdir()), (), enumerateSequences.__name__, n, kind, flow, CPUlimit=CPUlimit)
-
 @markParametrizePathAlbumEmpty
 @markParametrizeSuffix
 @markParametrizePathLikeWrite
@@ -312,42 +281,18 @@ def test_enumerateSequencesBilateral(pathAlbum: Path, n: int, kind: LiteralStrin
 @markParametrizeSequencesWritten
 def test_enumerateSequencesWriteAlbum(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, pathLikeWrite: Path, suffix: str, oeisID: OEISid) -> None:
 	"""The only file in the job directory holds the returned album, and the album directory stays empty."""
-	album: list[Folding] | int = enumerateSequences(n, kind, flow, pathLikeWrite, suffix=suffix)
-	assert isinstance(album, list), messageTestFailure(type(album), list, enumerateSequences.__name__, n, kind, flow)
+	album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite, suffix=suffix)
 	assertEqualTo(tuple(map(readAlbum, filter(Path.is_file, pathRootJobDEFAULT.rglob('*')))), (tuple(album),), enumerateSequences.__name__
 		, n, kind, flow, pathLikeWrite, suffix=suffix)
 	assertEqualTo(tuple(pathAlbum.iterdir()), (), enumerateSequences.__name__, n, kind, flow, pathLikeWrite, suffix=suffix)
 
-@markParametrizePathAlbumEmpty
-@markParametrizeSuffix
-@markParametrizePathLikeWrite
-@markParametrizeFlowsBilateral
-@markParametrizeSequencesBilateral
-def test_enumerateSequencesWriteCount(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, kind: LiteralString, flow: Literal['bilateral', 'bilateralConcurrent'], pathLikeWrite: Path, CPUlimit: ConcurrencyLimit, suffix: str
-	, oeisID: OEISid, expected: int) -> None:
-	"""The only file in the job directory holds the count as decimal text, whatever its suffix, and the album directory stays empty."""
-	enumerateSequences(n, kind, flow, pathLikeWrite, CPUlimit=CPUlimit, suffix=suffix)
-	assertEqualTo(tuple(map(readText, filter(Path.is_file, pathRootJobDEFAULT.rglob('*')))), (str(expected),), enumerateSequences.__name__
-		, n, kind, flow, pathLikeWrite, CPUlimit=CPUlimit, suffix=suffix)
-	assertEqualTo(tuple(pathAlbum.iterdir()), (), enumerateSequences.__name__, n, kind, flow, pathLikeWrite, CPUlimit=CPUlimit, suffix=suffix)
-
-@pytest.mark.parametrize('n, kind, flow, pathFilename, CPUlimit, expected, match', (
-	pytest.param(6, 'unknown', 'permutations', None, None, KeyError, "'UNKNOWN'", id='kindUnknown-permutations')
-	, pytest.param(4, '', 'permutations', None, None, KeyError, "^''$", id='kindEmpty-permutations')
-	, pytest.param(0, 'meander shapes', 'permutations', None, None, ArithmeticError, 'not defined for values below `offset = 1`', id='0-meanderShapes')
-	, pytest.param(1, 'semi-meanders symmetric', 'permutations', None, None, ArithmeticError, 'not defined for values below `offset = 2`', id='1-semiMeandersSymmetric')
-	, pytest.param(4, 'semi', 'permutations', contentsAlbumSemi4, None, FileExistsError, 'exists', id='albumExists-permutations')
-	, pytest.param(4, 'semi', 'bilateral', contentsAlbumSemi4, None, FileExistsError, 'exists', id='albumExists-bilateral')
-	, pytest.param(4, 'semi', 'bilateralConcurrent', contentsAlbumSemi4, 2, FileExistsError, 'exists', id='albumExists-bilateralConcurrent')
-	, pytest.param(4, 'stamps', 'bilateral', None, None, KeyError, "'stamps'", id='stamps-bilateral')
-	, pytest.param(4, 'stamps blank', 'bilateral', None, None, KeyError, "'stamps blank'", id='stampsBlank-bilateral')
-	, pytest.param(4, 'meanders', 'bilateral', None, None, KeyError, "'meanders'", id='meanders-bilateral')
-	, pytest.param(4, 'meander shapes', 'bilateral', None, None, KeyError, "'meander shapes'", id='meanderShapes-bilateral')
-	, pytest.param(4, 'stamps', 'bilateralConcurrent', None, 2, KeyError, "'stamps'", id='stamps-bilateralConcurrent')
-	, pytest.param(4, 'stamps blank', 'bilateralConcurrent', None, 2, KeyError, "'stamps blank'", id='stampsBlank-bilateralConcurrent')
-	, pytest.param(4, 'meanders', 'bilateralConcurrent', None, 2, KeyError, "'meanders'", id='meanders-bilateralConcurrent')
-	, pytest.param(4, 'meander shapes', 'bilateralConcurrent', None, 2, KeyError, "'meander shapes'", id='meanderShapes-bilateralConcurrent')
+@pytest.mark.parametrize('n, kind, flow, pathFilename, expected, match', (
+	pytest.param(6, 'unknown', 'permutations', None, KeyError, "'UNKNOWN'", id='kindUnknown-permutations')
+	, pytest.param(4, '', 'permutations', None, KeyError, "^''$", id='kindEmpty-permutations')
+	, pytest.param(0, 'meander shapes', 'permutations', None, ArithmeticError, 'not defined for values below `offset = 1`', id='0-meanderShapes')
+	, pytest.param(1, 'semi-meanders symmetric', 'permutations', None, ArithmeticError, 'not defined for values below `offset = 2`', id='1-semiMeandersSymmetric')
+	, pytest.param(4, 'semi', 'permutations', contentsAlbumSemi4, FileExistsError, 'exists', id='albumExists-permutations')
 ), indirect=['pathFilename'])
-def test_enumerateSequencesError(n: int, kind: LiteralString, flow: Literal['permutations', 'bilateral', 'bilateralConcurrent'], pathFilename: Path, CPUlimit: ConcurrencyLimit, expected: type[Exception], match: str) -> None:
+def test_enumerateSequencesError(n: int, kind: LiteralString, flow: Literal['permutations'], pathFilename: Path, expected: type[Exception], match: str) -> None:
 	with pytest.raises(expected, match=match):
-		enumerateSequences(n, kind, flow, pathFilename, CPUlimit=CPUlimit)
+		enumerateSequences(n, kind, flow, pathFilename)

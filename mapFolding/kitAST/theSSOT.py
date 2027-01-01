@@ -23,6 +23,8 @@ Variables
 		Access identifier and output defaults for matrix-meander modules.
 	defaultOEIS
 		Access identifier and output defaults for the OEIS formula module and its tests and samples.
+	defaultPermutations
+		Access identifier and output defaults for the modules that enumerate permutations.
 	lookupMapFoldingEstimates
 		Look up selected estimates of `totalFolds` for expensive map shapes.
 """
@@ -301,6 +303,39 @@ defaultOEIS['module'].update({
 defaultOEIS['variable'].update({
 	'samples': 'lookupValues'
 })
+
+defaultPermutations: Default = deepcopy(default)
+"""Access identifier and output defaults for the modules that enumerate permutations.
+
+(AI generated docstring)
+
+This mapping extends the base defaults with the functions, types, and variables of
+`mapFolding.algorithms.permutationsMeanders` and the identifiers of the modules derived from it.
+"""
+defaultPermutations['function'].update({
+	'canonical': 'foldingsCanonical吗'
+	, 'crossings': 'enumerateCrossings'
+	, 'foldings': 'enumerateFoldings'
+})
+defaultPermutations['logicalPath']['synthetic'] += '.permutations'
+defaultPermutations['module'].update({
+	'algorithm': 'permutationsMeanders'
+	, 'semi': 'permutationsSemi'
+	, 'stamps': 'permutationsStamps'
+	, 'types': 'theTypes'
+})
+defaultPermutations['variable'].update({
+	'crossingToDo': 'CrossingToDo'
+	, 'equivalenceClasses': 'equivalenceClasses'
+	, 'interval': 'Interval'
+	, 'milepost': 'Milepost'
+	, 'symmetric': 'symmetric'
+	, 'wind': 'wind'
+	, 'windStop': 'windStop'
+	, 'windStopProximal': 'windStopProximal'
+})
+defaultPermutations['logicalPath']['default'] = defaultPermutations['logicalPath']['algorithm']
+defaultPermutations['module']['default'] = defaultPermutations['module']['algorithm']
 
 lookupMapFoldingEstimates: Final[dict[tuple[int, ...], int]] = {
 	(2,) * 10: 17606645494439359639697

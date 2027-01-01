@@ -1,23 +1,22 @@
 from __future__ import annotations
 
-from mapFolding.algorithms.permutationsShare import addReversed, foldingsCanonical吗, makeAlbum, makeFoldings
+from hunterMakesPy import oneIndexed
 from typing import TYPE_CHECKING
+import numpy
 
 if TYPE_CHECKING:
-	from mapFolding.theTypes import Folding, 形Array2Dint64
-
-type Milepost = tuple[()] | tuple[Interval, Milepost]
-type Interval = tuple[int, Milepost, Milepost, bool]
+	from mapFolding.theTypes import CrossingToDo, Folding, Interval, Milepost, 形Array2Dint64, 形ArrayBoolean1D
 
 def enumerateCrossings(n: int) -> list[tuple[int, ...]]:
 	boxOfCoordinates: list[tuple[int, ...]] = []
 	displacement: int = 2**(n - 2)
-	milepost: tuple[Interval, Milepost] = ((-displacement, (), (), False), ())
-	milepostComplement: tuple[Interval, Milepost] = ((displacement, (), (), True), ())
-	toDoLIFO: list[tuple[int, tuple[Interval, Milepost], Milepost, Milepost, int, tuple[int, ...], int, bool]] = [
-		(2, milepost, milepostComplement, (), -displacement // 2, (0,), 0, False)]
+	wind: int = 0
+	windStop: bool = False
+	milepost: tuple[Interval, Milepost] = ((-displacement, (), (), windStop), ())
+	milepostComplement: tuple[Interval, Milepost] = ((displacement, (), (), not windStop), ())
+	toDoLIFO: list[CrossingToDo] = [(2, milepost, milepostComplement, (), -displacement // 2, (0,), wind, windStop)]
 	if n % 2 == 0:
-		toDoLIFO.append((2, milepostComplement, milepost, (), displacement // 2, (0,), 0, False))
+		toDoLIFO.append((2, milepostComplement, milepost, (), displacement // 2, (0,), wind, windStop))
 
 	while toDoLIFO:
 		n下i, milepost, complement, proximal, displacement, coordinates, wind, windStopProximal = toDoLIFO.pop()
@@ -33,13 +32,28 @@ def enumerateCrossings(n: int) -> list[tuple[int, ...]]:
 				complementNext = ((coordinate - displacement, proximal, (), windStopProximal), complementNext)
 				displacement //= 2
 				wind = max(0, wind + 1 - 2 * windStop)
+				windStopProximal = False
 				toDoLIFO.extend((
-					(n下i + 1, complementNext, milepostNext, (), -displacement, coordinates, wind, False)
-					, (n下i + 1, milepostNext, complementNext, (), displacement, coordinates, wind, False)
+					(n下i + 1, complementNext, milepostNext, (), -displacement, coordinates, wind, windStopProximal)
+					, (n下i + 1, milepostNext, complementNext, (), displacement, coordinates, wind, windStopProximal)
 				))
 			else:
 				boxOfCoordinates.append(coordinates)
 	return boxOfCoordinates
+
+def makeFoldings(boxOfCoordinates: list[tuple[int, ...]]) -> 形Array2Dint64:
+	return numpy.argsort(numpy.array(boxOfCoordinates, numpy.int64)) + oneIndexed
+
+def addReversed(foldings: 形Array2Dint64) -> 形Array2Dint64:
+	return numpy.concatenate((foldings, foldings[:, ::-1]))
+
+def foldingsCanonical吗(foldings: 形Array2Dint64) -> 形ArrayBoolean1D:
+	differences: 形Array2Dint64 = foldings + foldings[:, ::-1] - (foldings.shape[1] + 1)
+	次Difference = numpy.argmax(differences != 0, axis=1, keepdims=True)
+	return (numpy.argmin(foldings, axis=1) <= numpy.argmax(foldings, axis=1)) & (numpy.take_along_axis(differences, 次Difference, axis=1)[:, 0] <= 0)
+
+def makeAlbum(foldings: 形Array2Dint64) -> list[Folding]:
+	return list(map(tuple, foldings.tolist()))
 
 def enumerateFoldings(n: int, *, equivalenceClasses: bool) -> 形Array2Dint64:
 	boxOfCoordinates: list[tuple[int, ...]] = [(0,) * n]

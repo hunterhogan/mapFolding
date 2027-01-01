@@ -12,7 +12,7 @@
 ## Computing terms
 
 - mapFolding computes OEIS terms. A new term comes from a counter in `mapFolding/algorithms/` reached through `basecamp` and `oeisIDfor_n`, or from a relation in `mapFolding/oeis/_symbolicRelations.py` that `mapFolding.oeis.updateValuesSolved` solves. Terms from papers or other literature are never stored. New term-finding machinery belongs in the package; propose a new generalized algorithm to Hunter first.
-- Counts, not enumeration: leave `permutations.py` and the bilateral permutation algorithms alone.
+- Counts, not enumeration: leave `permutationsMeanders.py` alone.
 - Terms first: b-files, OEIS drafts, tests, and README work wait until the terms exist. Never submit anything to OEIS.
 - Correctness is the output. A relation, domain, or algorithm is right when it gives the known values, so check it instead of asking. A relation's domain covers every index where it gives the right value.
 - Variants are cheap. When several approaches might work, build all of them with astToolkit and `mapFolding.kitAST` and measure. Package working variants even when they count nothing new; many modules are fine, one huge file is not.

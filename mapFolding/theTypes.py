@@ -159,6 +159,12 @@ type 形ArrayArcCode1D = ndarray[tuple[int], dtype[形ArcCode]]
 type 形PolarsUInt = type[polars.UInt64 | polars.UInt128]
 """The unsigned Polars integer types that store `arcCode` and `meanders`."""
 
+#================== Permutations ==================================================================
+
+type Milepost = tuple[()] | tuple[Interval, Milepost]
+type Interval = tuple[int, Milepost, Milepost, bool]
+type CrossingToDo = tuple[int, tuple[Interval, Milepost], Milepost, Milepost, int, tuple[int, ...], int, bool]
+
 #================== Flexible `TypeAlias` for granular control over fixed-width integers ===========
 
 形TotalLeaves: TypeAlias = int
@@ -286,10 +292,12 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableAggregateArcCodes: str
 	名CallableBigInt: str
 	名CallableBigIntTest: str
+	名CallableCanonical: str
 	名CallableCoreIsFolded: str
 	名CallableCoreIsFoldedSource: str
 	名CallableCountExtensions: str
 	名CallableCounting: str
+	名CallableCrossings: str
 	名CallableDecorator: str
 	名CallableDispatcher: str
 	名CallableDispatcherSource: str
@@ -304,6 +312,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CallableFindNeighbors: str
 	名CallableFindNeighborsSource: str
 	名CallableFlip: str
+	名CallableFoldings: str
 	名CallableGapAvailableSource: str
 	名CallableGetSymmetricTotalFolds: str
 	名CallableGetSymmetricTotalFoldsAnnexSource: str
@@ -327,6 +336,7 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名CountingAnnexSource: str
 	名CountingFilterSource: str
 	名CountingSource: str
+	名CrossingToDo: str
 	名Dataclass: str
 	名DataclassAnnexSource: str
 	名DataclassFilterSource: str
@@ -337,9 +347,12 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名DataclassParallel: str
 	名DataclassSource: str
 	名DataframeAnalyzed: str
+	名EquivalenceClasses: str
+	名Interval: str
 	名IntWithExtra_0b1: str
 	名MaximumWorkers: str
 	名MaximumWorkersAnnexSource: str
+	名Milepost: str
 	名Module: str
 	名ModuleAlgorithm: str
 	名ModuleAsynchronousAnnex: str
@@ -352,7 +365,11 @@ class DefaultOverride(TypedDict, total=False, closed=True):
 	名Package: str
 	名PackageSource: str
 	名ProgressBar: str
+	名Symmetric: str
 	名TqdmBoundary: str
+	名Wind: str
+	名WindStop: str
+	名WindStopProximal: str
 	logicalPathAlgorithm: identifierDotAttribute
 	logicalPathAssembly: identifierDotAttribute
 	logicalPathDataclass: identifierDotAttribute

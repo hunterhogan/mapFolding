@@ -24,12 +24,8 @@ matrixMeandersPolars
 	Count meanders with Polars queries that stream Parquet storage.
 matrixMeandersShare
 	Initialize meander states, check integer capacity, and prune dictionary states.
-permutations
-	Generate stamp-folding and meander permutations.
-permutationsBilateral
-	Count ordinary or symmetric semi-meanders with bilateral search.
-permutationsBilateralConcurrent
-	Count ordinary or symmetric semi-meanders with bilateral search in worker processes.
+permutationsMeanders
+	Enumerate meanders, and supply the source from which the semi-meander and stamp-folding modules are synthesized.
 """
 
 from __future__ import annotations

@@ -7,6 +7,7 @@ from mapFolding.kitAST.mapFoldingSymmetric.makeModulesAsynchronous import makeMo
 from mapFolding.kitAST.mapFoldingSymmetric.makeModulesPrune import makeModulesFoldsSymmetricPrune
 from mapFolding.kitAST.matrixMeanders.makeModules import makeModulesMeanders
 from mapFolding.kitAST.matrixMeanders.makeModulesAxis import makeModulesAxis
+from mapFolding.kitAST.permutations.makeModules import makeModulesPermutations
 
 makeModulesMapFolding()
 makeModulesFoldsSymmetric()
@@ -14,3 +15,4 @@ makeModulesFoldsSymmetricAsynchronous()
 makeModulesFoldsSymmetricPrune()
 makeModulesMeanders()
 makeModulesAxis()
+makeModulesPermutations()

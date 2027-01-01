@@ -9,19 +9,16 @@ from typing import TYPE_CHECKING
 import time
 
 if TYPE_CHECKING:
-	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.oeis import OEISid
+	from mapFolding.theTypes import Folding
 	from os import PathLike
 	from typing import LiteralString
 
 if __name__ == '__main__':
 	flow = 'permutations'
-	flow = 'bilateralConcurrent'
-	flow = 'bilateral'
 
 	boxOfKind: list[LiteralString] = []
 	pathLikeWrite: PathLike[str] | None = None
-	CPUlimit: ConcurrencyLimit = None
 
 	if False:
 		n: int = 2
@@ -42,9 +39,8 @@ if __name__ == '__main__':
 		for n in range(6, 7):
 
 			timeStart: float = time.perf_counter()
-			album = enumerateSequences(n, kind, flow, pathLikeWrite, CPUlimit=CPUlimit)
-			total: int = album if isinstance(album, int) else len(album)
+			album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite)
 
-			printEasyRunBenchmark(oeisID, n, total, timeStart, ratio=ratio)
+			printEasyRunBenchmark(oeisID, n, len(album), timeStart, ratio=ratio)
 
 			# pprint(album)
