@@ -3,7 +3,7 @@
 
 (AI generated docstring)
 
-You can use this module to persist counts, albums, integer triangles, and diagonals, and to open
+You can use this module to persist counts, integer triangles, and diagonals, and to open
 temporary binary files.
 
 Contents
@@ -35,8 +35,6 @@ Functions
 			Remove each empty directory two levels below a root directory.
 		saveTotal
 			Save an integer with fallback output on failure.
-		writeAlbum
-			Write each folding as one CSV record.
 		writeDiagonal
 			Write sorted group, diagonal, and value records.
 		writeText
@@ -48,8 +46,6 @@ Functions
 			Test whether a path is a directory that holds nothing.
 		filterPathAbsent
 			Select the items whose file is absent.
-		readAlbum
-			Load all folding records into a tuple.
 		readDiagonal
 			Read one diagonal from group, diagonal, and value records.
 		readText
@@ -57,8 +53,6 @@ Functions
 		readTriangle
 			Read numbered integer groups.
 	Stream
-		streamAlbum
-			Yield folding records as the file is read.
 		streamCSV
 			Yield nonempty CSV records as strings.
 		streamCSVintegers
@@ -176,7 +170,7 @@ def makePathFilenameFolds[形PurePath: PurePath](mapShape: tuple[int, ...], path
 
 	(AI generated docstring)
 
-	You can use this function to locate the count or the album of a map. The filename is the letter
+	You can use this function to name a result file for a map. The filename is the letter
 	`'p'` followed by the dimension lengths joined with `'x'`, followed by `suffix`, such as
 	`'p2x3.totalFolds'`. This function preserves the supplied order of the dimensions; this function
 	does not sort or validate dimensions, and this function does not read or change the filesystem.
@@ -189,7 +183,7 @@ def makePathFilenameFolds[形PurePath: PurePath](mapShape: tuple[int, ...], path
 	path : 形PurePath
 		Directory that holds the file. `PurePath()` produces a relative path that is only the filename.
 	suffix : str = '.totalFolds'
-		Suffix appended to the filename, such as `'.album'`.
+		Suffix appended to the filename, such as `'.totalFolds'`.
 
 	Returns
 	-------
@@ -203,10 +197,10 @@ def makePathFilenameFolds[形PurePath: PurePath](mapShape: tuple[int, ...], path
 
 	Examples
 	--------
-	The module `mapFolding.algorithms.insertion` names the album of a smaller map.
+	`mapFolding.basecamp.countFolds` names the file for a map's total.
 
 		```python
-		relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.album')
+		relativePath = makePathFilenameFolds(mapShape, PurePath(), suffix=suffix)
 		```
 	"""
 	return makePathFilename(path, makeIdentifierMap(mapShape), suffix=suffix)
@@ -423,10 +417,10 @@ def iterableToCSV(boxOfBoxes: Iterable[Iterable[Any]], pathFilename: Path, *, ap
 
 	Examples
 	--------
-	`writeAlbum` writes each folding as a CSV record.
+	`writeTriangle` writes a row number followed by the cells of that row.
 
 		```python
-		iterableToCSV(album, pathFilename.with_name(f'{pathFilename.name}.incomplete'))
+		iterableToCSV(((n, *triangle[n]) for n in sorted(triangle)), pathFilename, append=append)
 		```
 	"""
 	pathFilename.parent.mkdir(parents=True, exist_ok=True)

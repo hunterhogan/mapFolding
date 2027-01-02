@@ -550,7 +550,8 @@ def enumerateSequences(
 	(AI generated docstring)
 
 	You can use this function to obtain the permutations for a selected sequence. Providing
-	`pathLikeWrite` also saves the list to a new file.
+	`pathLikeWrite` also saves the list to a new Parquet file. `pathLikeWrite=None` writes no file
+	for any sequence family.
 
 	Output Files
 	------------
@@ -558,18 +559,15 @@ def enumerateSequences(
 	`mapFolding.kitFilesystem.saveTotalFAILearly` rejects an existing output file with
 	`FileExistsError`, then writes and reads a test integer for a new file. The test integer
 	remains in the output file if subsequent computation fails. Successful permutation
-	enumeration replaces the test integer with one comma-separated record per folding through
-	`mapFolding.kitFilesystem.writeAlbum`.
+	enumeration replaces the test integer with an ordinary Parquet table, compressed with Zstandard,
+	with one row per folding and one column per pile, named `'pile0'`, `'pile1'`, and so on. Rows
+	keep the order of the returned list, and leaf labels count from zero.
 
 	Semi-meander Permutations
 	-------------------------
-	When you enumerate semi-meanders with the permutation algorithm and do not supply
-	`pathLikeWrite`, the semi-meanders of `n` leaves are the foldings of the 1 × `n` map with leaf
-	1 in the first pile, and `enumerateSequences` writes them to the file `p1x{n}.permutations` in
-	`settingsPackage.Z0Z_pathHuggingFace`, the local copy of `settingsPackage.repositoryDataRoot`. Before computing,
-	`mapFolding.kitHuggingFace.locatePathFAILearly` raises `FileExistsError` if that file exists in
-	the local copy or in the repository. Asking the repository requires a connection unless you set
-	the environment variable `HF_HUB_OFFLINE` to `1`. Nothing uploads the file automatically.
+	The semi-meanders of `n` leaves are the foldings of the 1 × `n` map with leaf zero in the
+	first pile. The same file-output rule applies to semi-meanders: only an explicit
+	`pathLikeWrite` requests a file. Enumeration does not read a folding dataset or upload results.
 
 	Concurrency
 	-----------
@@ -596,16 +594,15 @@ def enumerateSequences(
 	flow : Literal['permutations'] | None = 'permutations'
 		`'permutations'` generates a list for any supported family.
 	pathLikeWrite : PathLike[str] | None = None
-		New output filename or existing output directory. `None` skips all file output, except for
-		the semi-meander permutations described in "Semi-meander Permutations". An existing directory
-		receives a filename formed from the canonical family name, `n`, and `suffix`. Relative file
-		paths resolve under the default job directory.
+		New output filename or existing output directory. `None` skips all file output. An existing
+		directory receives a filename formed from the canonical family name, `n`, and `suffix`.
+		Relative file paths resolve under the default job directory.
 	CPUlimit : ConcurrencyLimit = None
 		Limit on worker processes. It has the same meaning as in `countFolds`: `None` uses all
 		available processors, `True` limits to one processor, an `int` of at least 1 sets the
 		maximum number of workers, and a `float` between -1 and 1 is a fraction of available
 		processors to use or not use.
-	suffix : str = '.album'
+	suffix : str = '.parquet'
 		Suffix for a generated filename. An explicit filename keeps its supplied suffix. This
 		parameter does not select the output format.
 

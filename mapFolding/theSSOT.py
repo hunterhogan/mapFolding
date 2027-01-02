@@ -53,16 +53,14 @@ class MapFoldingPackageSettings(PackageSettings):
 		Directory, in the oeisdata layout, of the terms that the package computes. The default is
 		`pathPackage / 'terms'`. Initialization does not create the directory.
 	pathDataRoot : Path
-		Directory that holds the local copy of each data repository, and `oeisdata`, the clone of
-		oeis/oeisdata. The default is the user-data directory of `mapFolding`. To keep the data in
-		another place, make that directory a link to it: then every package finds it. The default
-		does not depend on `identifierPackage`, so packages that build on mapFolding share one local
-		copy. Initialization does not create the directory.
-	repositoryDataRoot : str = 'hunterhogan/mapFoldingAlbums'
-		Hugging Face dataset repository of the albums and of the semi-meander permutations.
-	Z0Z_pathHuggingFace : Path
-		Local copy of `repositoryDataRoot`, shared by the readers and writers of its files. The default
-		is `getPathRepository(repositoryDataRoot)`.
+		Directory that holds `oeisdata`, the clone of oeis/oeisdata. The default is the user-data
+		directory of `mapFolding`, independent of `identifierPackage`, so packages that build on
+		mapFolding share the clone. Initialization does not create the directory. Hugging Face
+		datasets use their own storage and are not kept here.
+	repositoryDataRoot : str = 'hunterhogan/mapFolding'
+		Hugging Face folding dataset. Each map is a configuration named by
+		`mapFolding.beDRY.makeIdentifierMap`, and its cumulative parts are splits named by
+		`mapFolding.theTypes.形PartFoldings`.
 
 	Examples
 	--------
@@ -86,7 +84,10 @@ class MapFoldingPackageSettings(PackageSettings):
 	pathTermsComputed: Path = Path('terms')
 	"""Directory, in the oeisdata layout, of the terms that this package computes. A relative path starts at `pathPackage`."""
 	pathDataRoot: Path = dataclasses.field(default_factory=Path)
-	"""Directory that holds the local copies of each data repository."""
+	"""Locate the directory holding the shared oeisdata clone.
+
+	(AI generated docstring)
+	"""
 
 	repositoryDataRoot: str = 'hunterhogan/mapFolding'
 	"""Hugging Face dataset repository."""
@@ -99,9 +100,10 @@ class MapFoldingPackageSettings(PackageSettings):
 		This method completes initialization of `MapFoldingPackageSettings`. This method delegates
 		package discovery and package-root resolution to the inherited initialization logic using
 		`identifierPackageFALLBACK`. This method then selects a default for each of
-		`pathTestsDataSamples`, `pathTermsComputed`, `pathDataRoot`, and `Z0Z_pathHuggingFace` that you
-		did not supply. The first two are directories in `pathPackage`, so the package can locate its
-		bundled files. The default `Z0Z_pathHuggingFace` is a directory in `pathDataRoot`.
+		`pathTestsDataSamples`, `pathTermsComputed`, and `pathDataRoot`. Relative sample and term
+		paths start at `pathPackage`; absolute paths are preserved. An unspecified `pathDataRoot`
+		uses the shared user-data directory for the oeisdata clone. Dataset storage is managed by
+		`datasets` and `huggingface_hub`.
 
 		Parameters
 		----------

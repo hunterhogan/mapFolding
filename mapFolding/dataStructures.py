@@ -19,6 +19,19 @@ Array storage
 Connection graphs
 	makeConnectionGraph
 		Construct a connection graph with the requested integer datatype.
+Foldings
+	makeGroupsCycle
+		Make every cyclic rotation of each folding.
+	makeGroupsExchange
+		Exchange dimensions of equal length in each folding.
+	makeGroupsReverse
+		Reverse each folding while keeping its first leaf.
+	makePartsFoldings
+		Make cumulative parts for the splits of a map's dataset.
+	makeTableFoldings
+		Store leaf labels in one Arrow column per pile.
+	selectFoldingOfGroup
+		Keep the first supplied folding of each symmetry group.
 Triangles
 	flattenTriangle
 		Key each cell of a triangle by its index in the flat sequence.
@@ -68,8 +81,8 @@ import numpy
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.theTypes import (
-		Leaf, Pile, 形Array1Dint64, 形Array2Dint64, 形Array2Duint8, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector,
-		形ArraySelector1D, 形NumPyInteger, 形PartFoldings, 形Triangle)
+		Leaf, Pile, 形Array1Dint64, 形Array2Dint64, 形Array2Duint8, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector, 形ArraySelector1D,
+		形NumPyInteger, 形PartFoldings, 形Triangle)
 	from numpy import dtype as numpy_dtype, int64 as numpy_int64, ndarray
 	from types import EllipsisType
 	from typing import Any
@@ -406,9 +419,36 @@ def _leavesOrdered吗(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> �
 	return (foldings[:, pileOrigin] == leafOrigin) & (0 < numpy.diff(piles, axis=1)).all(axis=1)
 
 def makeGroupsCycle(foldings: 形Array2Duint8) -> 形Array2Duint8:
+	"""Make every cyclic rotation of each folding.
+
+	(AI generated docstring)
+
+	Each row of `foldings` lists leaves, numbered from zero, in pile order. The result starts with
+	the supplied rows, then the same rows rotated by one pile, then by two piles, and so on.
+	Each block keeps the input row order, as `selectFoldingOfGroup` requires.
+
+	Cycling changes the first leaf. Apply it after `makeGroupsReverse` and `makeGroupsExchange`
+	when those operations must keep leaf zero first. The result has one block per leaf and keeps
+	duplicates when supplied rows belong to the same group.
+	"""
 	return numpy.concatenate(tuple(map(partial(numpy.roll, foldings, axis=1), range(foldings.shape[1]))))
 
 def makeGroupsExchange(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 形Array2Duint8:
+	"""Make the foldings obtained by exchanging dimensions of equal length.
+
+	(AI generated docstring)
+
+	Each row of `foldings` lists leaves, numbered from zero, in pile order. Leaf labels increase
+	fastest along the first dimension of `mapShape`, as in the counting algorithms. Dimensions of
+	length one do not move leaves and are omitted from the exchanges.
+
+	The result starts with the supplied rows. Each later block applies one dimension permutation
+	to those rows in the same order, as `selectFoldingOfGroup` requires. The result has one block
+	per permutation that preserves `mapShape` after omitting dimensions of length one.
+
+	For a 2 × 2 map with leaf zero first, the exchange and `makeGroupsReverse` make the same
+	folding. Applying both operations therefore makes each folding twice.
+	"""
 	# Exchanging dimensions of length 1 moves no leaf, so `squeeze` removes them.
 	leaves: 形ArrayInteger = numpy.arange(foldings.shape[1], dtype=foldings.dtype).reshape(mapShape, order='F').squeeze()
 	boxOfLeaves: Iterable[形ArrayInteger] = filter(compose(leaves.shape.__eq__, attrgetter('shape'))
@@ -416,6 +456,19 @@ def makeGroupsExchange(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 
 	return numpy.stack(tuple(map(methodcaller('ravel', order='F'), boxOfLeaves)))[:, foldings].reshape(-1, foldings.shape[1])
 
 def makeGroupsReverse(foldings: 形Array2Duint8) -> 形Array2Duint8:
+	"""Make the reverse of each folding while keeping its first leaf.
+
+	(AI generated docstring)
+
+	Each row of `foldings` lists leaves, numbered from zero, in pile order. The result starts with
+	the supplied rows, followed by their reverses in the same row order. Only the piles after the
+	first pile are reversed. With one or two leaves, the result is the input array alone.
+
+	This block order lets `selectFoldingOfGroup` compare corresponding members of each group.
+	Use `makeGroupsCycle` last when composing operations that must keep leaf zero first. For a
+	2 × 2 map with leaf zero first, reversal and dimension exchange make the same folding, so
+	applying both operations makes each folding twice.
+	"""
 	# With one leaf or two leaves, the piles after the first have only one order.
 	if 2 < foldings.shape[1]:
 		foldings = numpy.concatenate((foldings, numpy.roll(foldings[:, ::-1], 1, axis=1)))
@@ -423,6 +476,39 @@ def makeGroupsReverse(foldings: 形Array2Duint8) -> 形Array2Duint8:
 
 def makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...], partLast: 形PartFoldings = 'everyFolding'
 	) -> Iterable[tuple[形PartFoldings, Table]]:
+	"""Make cumulative folding parts for the splits of a map's dataset.
+
+	(AI generated docstring)
+
+	You can supply the foldings returned by `mapFolding.algorithms.insertion.doTheNeedful`, or
+	any collection containing every folding of the part `'leavesOrdered'`. Other supplied rows
+	are ignored, so every folding of the map is also suitable input. Each row lists leaves,
+	numbered from zero, in pile order. Supply each required row once.
+
+	The parts follow the order defined by `mapFolding.theTypes.形PartFoldings`. Each part contains
+	the preceding parts as its first rows. Rows added within each part are in lexicographic order.
+	Each table has one column per pile, as defined by `makeTableFoldings`.
+
+	Parameters
+	----------
+	foldings : 形Array2Duint8
+		Rows containing all foldings with leaf zero first and the required leaves in order.
+	mapShape : tuple[int, ...]
+		Map dimensions, with leaf labels increasing fastest along the first dimension.
+	partLast : 形PartFoldings = 'everyFolding'
+		Last part to produce, inclusive. Later parts are never constructed. Stop early for large
+		maps: every folding of 2⁷ needs more memory than a computer can hold.
+
+	Returns
+	-------
+	parts : Iterable[tuple[形PartFoldings, Table]]
+		Iterator of split names and complete cumulative tables, starting with `'foldingOfGroup'`.
+
+	See Also
+	--------
+	`mapFolding.theTypes.形PartFoldings`
+		Read the restrictions defining each part.
+	"""
 	return takewhile_inclusive(compose(partLast.__ne__, itemgetter(0)), _makePartsFoldings(foldings, mapShape))
 
 def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> Iterable[tuple[形PartFoldings, Table]]:
@@ -442,9 +528,36 @@ def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 
 	yield 'everyFolding', concat_tables(map(compose(makeTableFoldings, partial(_cycleUntilLeafFirst, foldings)), range(foldings.shape[1])))
 
 def makeTableFoldings(foldings: 形Array2Duint8) -> Table:
+	"""Store folding rows in an Arrow table with one column per pile.
+
+	(AI generated docstring)
+
+	Each input row lists leaves, numbered from zero, in pile order. The result preserves the row
+	order, duplicates, and element datatype. Columns are named `'pile0'`, `'pile1'`, and so on;
+	each cell holds the leaf at that pile. The table can become a `datasets.Dataset` or be written
+	with `pyarrow.parquet.write_table`. An array with zero columns makes a table with zero rows.
+	No file is written here.
+	"""
 	return Table.from_arrays(list(foldings.T), names=list(map('pile{}'.format, range(foldings.shape[1]))))
 
 def selectFoldingOfGroup(foldings: 形Array2Duint8, makeGroups: Callable[[形Array2Duint8], 形Array2Duint8]) -> 形Array2Duint8:
+	"""Keep the first supplied folding from each complete symmetry group.
+
+	(AI generated docstring)
+
+	Each row of `foldings` lists leaves, numbered from zero, in pile order. You can supply any
+	`makeGroups` that produces complete groups, including a composition of `makeGroupsReverse`,
+	`makeGroupsExchange`, and `makeGroupsCycle`.
+
+	The rows returned by `makeGroups` must form blocks of `len(foldings)` rows. The first block is
+	the input, and each later block contains another member of every group in input row order.
+	This order aligns the members that the selection compares. The input can contain several
+	members of a group; the result keeps its first supplied member and preserves input row order.
+
+	All groups are materialized before selection, so memory grows as the input size multiplied
+	by the number of members produced per group. Duplicate members, such as those made by both
+	reversal and exchange on a 2 × 2 map, do not change which input row is selected.
+	"""
 	foldingsFirst: 形Array2Duint8 = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
 	#=SIN= `numpy.sort`: `numpy.unique` orders the groups by `foldingsFirst`, but the selected rows keep the order of `foldings`.
 	return foldings[numpy.sort(numpy.unique(foldingsFirst, axis=0, return_index=True)[1])]

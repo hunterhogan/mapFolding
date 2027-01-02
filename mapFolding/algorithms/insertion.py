@@ -1,15 +1,16 @@
-"""Generate and save arch-diagram representatives by inserting leaves.
+"""Generate arch-diagram representatives by inserting leaves.
 
 (AI generated docstring)
 
-You can build leaf orders incrementally and save surviving diagrams as an album. You can start from
-the album of a smaller map. You check the arches of each newly inserted leaf in every dimension of the supplied map shape.
+You can build leaf orders incrementally and receive the surviving diagrams as an array. When the
+dataset holds a suitable smaller map, enumeration streams its `'leavesOrdered'` split as a starting
+point. Each newly inserted leaf is checked for crossing arches in every map dimension.
 
 Contents
 --------
 Functions
 	doTheNeedful
-		Generate arch-diagram representatives and write an album.
+		Generate arch-diagram representatives and return their leaf orders.
 """
 from __future__ import annotations
 
@@ -172,13 +173,13 @@ def _archesCross吗(pilesArch: tuple[Pile, Pile], pilesComparand: tuple[Pile, Pi
 	return archesCross吗(archesSorted[0][0], archesSorted[1][0], archesSorted[0][1], archesSorted[1][1])
 
 def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> 形Array2Duint8:
-	"""Generate arch-diagram representatives and write an album.
+	"""Generate arch-diagram representatives and return their leaf orders.
 
 	(AI generated docstring)
 
 	You can insert leaves in label order, retain diagrams whose new arches do not cross existing
-	arches on the same side of the axis, and save them with `mapFolding.kitFilesystem.writeAlbum`. You
-	use the shared `settingsPackage.Z0Z_pathHuggingFace` as the output directory.
+	arches on the same side of the axis, and receive the resulting leaf orders as an array.
+	No result file is written and no result is uploaded.
 
 	Representative selection
 	------------------------
@@ -186,20 +187,17 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	`mapShape` has at least three dimensions and every length is two, you also retain only diagrams where
 	the leaves one, two, four, and each later power of two are in that order. The dimensions of such a map
 	are interchangeable, so this order retains one diagram from each group of `factorial(len(mapShape))`
-	diagrams. You receive an album containing representatives subject to those restrictions, without a
-	returned count or recorded symmetry multipliers.
+	diagrams. These rows form the part `'leavesOrdered'` described by
+	`mapFolding.theTypes.形PartFoldings`.
 
-	Existing Album
-	--------------
-	Before computing, `mapFolding.kitHuggingFace.locatePathFAILearly` raises `FileExistsError` if the album of
-	`mapShape` exists in `settingsPackage.Z0Z_pathHuggingFace` or in `settingsPackage.repositoryDataRoot`. Asking the
-	repository requires a connection unless you set the environment variable `HF_HUB_OFFLINE` to `1`.
-
-	Starting Album
-	--------------
-	If the album of the smaller map from `mapFolding.beDRY.makeMapShapeAnte` exists, you extend that album
-	instead of starting with one leaf. An album whose map has at least three dimensions, all of length two,
-	lacks representatives that other maps need, so you extend such an album only for a map of the same kind.
+	Starting Foldings
+	-----------------
+	If `settingsPackage.repositoryDataRoot` holds the smaller map named by
+	`mapFolding.beDRY.makeMapShapeAnte`, you stream its `'leavesOrdered'` split with
+	`datasets.load_dataset` instead of starting with one leaf. A smaller map with at least three
+	dimensions, all of length two, lacks representatives that other maps need, so it is used only
+	to extend a map of the same kind. Dataset access needs a connection unless the required data
+	is available locally.
 
 	Parameters
 	----------
@@ -212,8 +210,9 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	Returns
 	-------
-	pathFilenameAlbum : Path
-		Path of the album written for `mapShape`.
+	foldings : 形Array2Duint8
+		One folding per row, with zero-based leaf labels in pile order. Every row has leaf zero
+		first and the representative leaf order described above.
 
 	Raises
 	------
@@ -222,11 +221,11 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	Examples
 	--------
-	The `easyRun.insertion` module generates albums for the connections of a rectangular map.
+	The `easyRun.insertion` module generates foldings for the connections of a rectangular map.
 
 		```python
 		mapShape = (2, 3)
-		pathFilenameAlbum = doTheNeedful(mapShape, -2)
+		foldings = doTheNeedful(mapShape, -2)
 		```
 
 	"""

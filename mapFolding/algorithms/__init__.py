@@ -9,7 +9,7 @@ foldsSymmetric
 iff
 	Check leaf arrangements for forbidden crease crossings.
 insertion
-	Generate and save arch-diagram representatives by inserting leaves.
+	Generate arch-diagram representatives as an array by inserting leaves.
 matrixAxis
 	Supply the novel functions from which the axis-meander modules are synthesized.
 matrixAxisNumba

@@ -185,12 +185,60 @@ remains available while the memory map or its views retain it.
 
 `mapFolding.theSSOT.settingsPackage` holds the location of each kind of data. The package creates the user-data directory when it needs the directory: when it writes a file there, or when you import `mapFolding.kitAST`.
 
-| Setting                | Holds                                                                                                                  | Default                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `pathDataRoot`         | The local copy of each data repository, and `oeisdata`, the clone of [oeis/oeisdata](https://github.com/oeis/oeisdata) | The user-data directory of `mapFolding`        |
-| `repositoryDataRoot`   | The Hugging Face dataset repository of the albums and of the semi-meander permutations                                 | `hunterhogan/mapFoldingAlbums`                 |
-| `pathTermsComputed`    | Terms that the package computes and OEIS does not have                                                                 | `mapFolding/oeis/terms`, in the package        |
-| `pathTestsDataSamples` | Sample data for the tests                                                                                              | `mapFolding/tests/dataSamples`, in the package |
+| Setting                | Holds                                                                 | Default                                        |
+| ---------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| `pathDataRoot`         | The shared clone of [oeis/oeisdata](https://github.com/oeis/oeisdata) | The user-data directory of `mapFolding`        |
+| `repositoryDataRoot`   | The Hugging Face folding dataset                                      | `hunterhogan/mapFolding`                       |
+| `pathTermsComputed`    | Terms that the package computes and OEIS does not have                | `mapFolding/oeis/terms`, in the package        |
+| `pathTestsDataSamples` | Sample data for the tests                                             | `mapFolding/tests/dataSamples`, in the package |
+
+Foldings are stored in the [mapFolding dataset on Hugging Face](https://huggingface.co/datasets/hunterhogan/mapFolding).
+Each map is a subset, also called a configuration, named by `mapFolding.beDRY.makeIdentifierMap`:
+for example, `(2, 3)` is `p2x3`. Each row holds one folding with zero-based leaf labels in pile
+order, in the columns `pile0`, `pile1`, and so on.
+
+Each split holds a complete cumulative part. The first rows of each part are the preceding parts.
+
+| Split             | Foldings included                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `foldingOfGroup`  | One representative per group under reversal, exchange of equal dimensions, and cyclic rotation           |
+| `leavesOrdered`   | Leaf zero first, with leaf one before leaf two; for 2ⁿ maps from 2³, leaves 1, 2, 4, … are in that order |
+| `leafOriginFirst` | Every folding with leaf zero first                                                                       |
+| `everyFolding`    | Every folding of the map                                                                                 |
+
+For a 1 × n map, `leafOriginFirst` holds the semi-meanders and `everyFolding` holds the stamp
+foldings. Large maps can omit later splits: every folding of 2⁷ cannot fit in a computer's memory.
+Request the split you need with streaming so that reading begins without downloading and preparing
+the complete subset:
+
+```python
+from datasets import load_dataset
+from mapFolding.beDRY import makeIdentifierMap
+from mapFolding.theSSOT import settingsPackage
+
+foldings = load_dataset(
+    settingsPackage.repositoryDataRoot,
+    makeIdentifierMap((2, 3)),
+    split='leavesOrdered',
+    streaming=True,
+)
+print(next(iter(foldings)))
+```
+
+The `datasets` and `huggingface_hub` libraries manage dataset access and caching separately from
+`pathDataRoot`. `load_dataset` also accepts a local dataset directory with the same layout and its
+dataset card. Tests use the downloaded samples in `pathTestsDataSamples` with downloads disabled.
+
+Algorithms return foldings in memory. `mapFolding.dataStructures.makePartsFoldings` turns the
+rows returned by insertion into Arrow tables for the dataset splits; `partLast` stops construction
+after the requested part. The runner
+[`easyRun/updateHuggingFace.py`](https://github.com/hunterhogan/mapFolding/blob/2546adbc73fcfe09d97e9c290e7265f57886d182/easyRun/updateHuggingFace.py#L22-L29)
+checks upload access before computation, saves the resulting `DatasetDict` locally with
+`save_to_disk`, and uploads it with `push_to_hub`.
+
+`mapFolding.basecamp.enumerateSequences` returns permutation tuples and writes a file only when
+you supply `pathLikeWrite`. Its output is ordinary Parquet with Zstandard compression, with one
+column per pile. The default suffix is `.parquet`; a different suffix does not change the format.
 
 | Operating system | User-data directory                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------ |
@@ -204,7 +252,9 @@ To keep the data on another disk, make the user-data directory a link to the dir
 mklink /J "%LOCALAPPDATA%\mapFolding" "D:\mapFolding"
 ```
 
-A package that builds on `mapFolding` makes its own settings from the same class. The paths of terms and samples start at that package, and `pathDataRoot` stays the same, so the packages share one copy of the albums:
+A package that builds on `mapFolding` makes its own settings from the same class. The paths of
+terms and samples start at that package, and `pathDataRoot` stays the same, so the packages share
+the oeisdata clone. Supply `repositoryDataRoot` when the package uses a different folding dataset:
 
 ```python
 from mapFolding.theSSOT import MapFoldingPackageSettings
@@ -285,7 +335,9 @@ To cite this software, use [`CITATION.cff`](https://github.com/hunterhogan/mapFo
 pip install mapFolding
 ```
 
-NumPy and Numba are included in the base dependencies. Optional extras add other implementations and development tools:
+NumPy, Numba, `datasets`, `huggingface_hub`, and PyArrow are included in the base dependencies.
+The dataset libraries read and publish foldings, and PyArrow supplies the tables and Parquet
+output. Optional extras add other implementations and development tools:
 
 | Extra         | Purpose                                                                     |
 | ------------- | --------------------------------------------------------------------------- |
