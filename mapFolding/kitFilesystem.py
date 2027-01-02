@@ -86,7 +86,7 @@ if TYPE_CHECKING:
 	from _csv import Writer
 	from collections.abc import Callable, Iterable, Mapping
 	from io import TextIOWrapper
-	from mapFolding.theTypes import Folding, 形Triangle
+	from mapFolding.theTypes import 形Triangle
 	from os import PathLike
 	from typing import Any, IO
 
@@ -512,42 +512,6 @@ def saveTotal(pathFilename: PathLike[str], countTotal: int) -> PurePosixPath:
 			pathFilenameWritten = ''
 	return PurePosixPath(pathFilenameWritten)
 
-def writeAlbum(album: Iterable[Folding], pathFilename: Path) -> Path:
-	"""Write each folding in `album` as one CSV record.
-
-	(AI generated docstring)
-
-	You can use this function to persist a collection of foldings for `readAlbum` or
-	`streamAlbum`. This function delegates writing to `iterableToCSV`, which creates missing
-	parent directories.
-
-	Incomplete Albums
-	-----------------
-	This function writes the records to a file in the same directory, whose name is the name of
-	`pathFilename` followed by `'.incomplete'`. After all records have been written, that file
-	replaces `pathFilename`. If `album` fails or the computation stops, `pathFilename` is unchanged.
-
-	Parameters
-	----------
-	album : Iterable[Folding]
-		Foldings in their supplied order, with each tuple containing leaf labels by pile position.
-	pathFilename : Path
-		Destination CSV file.
-
-	Returns
-	-------
-	pathFilenameWritten : Path
-		The supplied path after all records have been written.
-
-	See Also
-	--------
-	`readAlbum`
-		Load the saved folding records into a tuple.
-	`streamAlbum`
-		Read saved folding records without loading the complete album.
-	"""
-	return iterableToCSV(album, pathFilename.with_name(f'{pathFilename.name}.incomplete')).replace(pathFilename)
-
 def writeDiagonal(lookupDiagonal: Mapping[int, int], pathFilename: Path, 次diagonal: int, *, append: bool = False) -> Path:
 	"""Write `lookupDiagonal` as sorted group, diagonal-offset, and value records.
 
@@ -698,31 +662,6 @@ def filterPathAbsent[形Item](boxOfItem: Iterable[形Item], makePathFilenameOfIt
 	"""
 	return (*filterfalse(compose(Path.exists, makePathFilenameOfItem), boxOfItem),)
 
-def readAlbum(pathFilename: Path) -> tuple[Folding, ...]:
-	"""Load all foldings from `pathFilename` into a tuple.
-
-	(AI generated docstring)
-
-	You can use this function to read an album saved by `writeAlbum`. This function converts each
-	nonempty CSV record to a tuple of integers and loads every record into memory.
-
-	Parameters
-	----------
-	pathFilename : Path
-		UTF-8 album file without a header.
-
-	Returns
-	-------
-	album : tuple[Folding, ...]
-		Foldings in file order. An empty file returns an empty tuple.
-
-	See Also
-	--------
-	`streamAlbum`
-		Iterate over folding records as the file is read.
-	"""
-	return tuple(streamAlbum(pathFilename))
-
 def readDiagonal(pathFilename: Path, 次diagonal: int) -> dict[int, int]:
 	"""Read diagonal `次diagonal` from three-field integer CSV records.
 
@@ -846,36 +785,6 @@ def readTriangle(pathFilename: Path) -> dict[int, tuple[int, ...]]:
 	return dict(map(itemgetter(0, slice(oneIndexed, None)), streamCSVintegers(pathFilename)))
 
 #======== Stream ===================================================================================
-
-def streamAlbum(pathFilename: Path) -> Iterable[Folding]:
-	"""Yield foldings from `pathFilename` as the records are read.
-
-	(AI generated docstring)
-
-	You can use this function to process an album saved by `writeAlbum` without loading all
-	records into memory. Each nonempty CSV record becomes a tuple of integers.
-
-	Parameters
-	----------
-	pathFilename : Path
-		UTF-8 album file without a header.
-
-	Yields
-	------
-	folding : Folding
-		One folding in file order.
-
-	See Also
-	--------
-	`readAlbum`
-		Load all folding records into a tuple.
-
-	Open File Lifetime
-	------------------
-	The file is opened when iteration starts and remains open until the generator finishes or is
-	closed. Retain and close the generator if iteration stops before exhausting the file.
-	"""
-	yield from streamCSVintegers(pathFilename)
 
 def streamCSV(pathFilename: Path) -> Iterable[list[str]]:
 	"""Yield nonempty CSV records from `pathFilename` as lists of strings.
