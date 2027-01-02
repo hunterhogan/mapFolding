@@ -22,18 +22,20 @@ from mapFolding import leafOrigin, pileOrigin
 from mapFolding.algorithms.iff import creaseViolation吗 as archesCross吗, getCreasePost as getArchPost, leaf_kBeforeLeaf_r吗, oddLeaf吗
 from mapFolding.beDRY import (
 	defineProcessorLimit, getMapShapeProducts, getTotalLeaves, makeMapShapeAnte, mapShapeIs2上nDimensions, validateMapShape)
-from mapFolding.kitFilesystem import makePathFilenameFolds, streamAlbum, writeAlbum
+from mapFolding.dataStructures import makePartsFoldings
+from mapFolding.kitFilesystem import makePathFilenameFolds, readPermutations, writePermutations
 from mapFolding.kitHuggingFace import downloadPathAbsent, locatePathFAILearly, pathExists吗
 from mapFolding.theSSOT import settingsPackage
 from math import ceil
 from pathlib import PurePosixPath
 from timeit import repeat
 from typing import TYPE_CHECKING
+import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import Folding, Leaf, Pile
+	from mapFolding.theTypes import Folding, Leaf, Pile, 形Array2Duint8, 形PartFoldings
 	from pathlib import Path
 
 # joblib measured that a task of at least 0.2 seconds hides the overhead of sending it to another process: `MIN_IDEAL_BATCH_DURATION`.
@@ -173,7 +175,7 @@ def _archesCross吗(pilesArch: tuple[Pile, Pile], pilesComparand: tuple[Pile, Pi
 	archesSorted: list[tuple[Pile, Pile]] = sorted((pilesArch, pilesComparand))
 	return archesCross吗(archesSorted[0][0], archesSorted[1][0], archesSorted[0][1], archesSorted[1][1])
 
-def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> Path:
+def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None, partLast: 形PartFoldings = 'everyFolding') -> Path:
 	"""Generate arch-diagram representatives and write an album.
 
 	(AI generated docstring)
@@ -238,7 +240,7 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		message: str = f'I received `{mapShape = }` with `{totalLeaves = }`, but I need at least one leaf.'
 		raise ValueError(message)
 
-	pathFilenameAlbum: Path = locatePathFAILearly(makePathFilenameFolds(mapShape, PurePosixPath(), suffix='.album')
+	pathFilename: Path = locatePathFAILearly(makePathFilenameFolds(mapShape, PurePosixPath(), suffix='.permutations')
 		, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 	workersMaximum: int = defineProcessorLimit(CPUlimit)
 
@@ -248,12 +250,13 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		lookupLeaf_k = dict(zip(mapShapeProducts[1:], mapShapeProducts, strict=False))
 
 	mapShapeAnte: tuple[int, ...] = makeMapShapeAnte(mapShape)
-	relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.album')
+	relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.permutations')
 	if ((mapShapeIs2上nDimensions(mapShape) or not mapShapeIs2上nDimensions(mapShapeAnte))
 		and pathExists吗(relativePathAnte, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 	):
 		leaf: Leaf = getTotalLeaves(mapShapeAnte)
-		diagrams: Iterable[Folding] = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot))
+		diagrams: Iterable[Folding] = map(tuple, readPermutations(downloadPathAbsent(relativePathAnte
+			, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot), 'leavesOrdered').tolist())
 	else:
 		leaf = leafOrigin + 1
 		diagrams = ((leafOrigin,),)
@@ -272,4 +275,5 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 			if leaf in lookupLeaf_k:
 				diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
 			leaf += 1
-		return writeAlbum(diagrams, pathFilenameAlbum)
+		foldings: 形Array2Duint8 = numpy.fromiter(chain.from_iterable(diagrams), dtype=numpy.uint8).reshape(-1, totalLeaves)
+	return writePermutations(makePartsFoldings(foldings, mapShape, partLast), totalLeaves, pathFilename)

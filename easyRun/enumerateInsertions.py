@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from mapFolding.algorithms import insertion
+from mapFolding.kitFilesystem import readPartsPermutations
 from mapFolding.kitTerminal import printEasyRunHeader
 from mapFolding.oeis import makeMapShape, printEasyRunBenchmark
 from time import perf_counter
@@ -31,9 +32,9 @@ if __name__ == '__main__':
 
 	timeStart: float = time.perf_counter()
 
-	pathFilenameAlbum: Path = insertion.doTheNeedful(mapShape, CPUlimit)
+	pathFilename: Path = insertion.doTheNeedful(mapShape, CPUlimit)
 
-	totalFolds: int = len(pathFilenameAlbum.read_text(encoding='utf-8').splitlines())
+	totalFolds: int = readPartsPermutations(pathFilename)['everyFolding']
 
 	printEasyRunBenchmark(oeisID, n, totalFolds, timeStart, ratio=ratio)
-	print(pathFilenameAlbum)
+	print(pathFilename)

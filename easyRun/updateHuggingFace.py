@@ -8,7 +8,7 @@ from pathlib import PurePosixPath
 
 if __name__ == '__main__':
 	boxOfMapShape: tuple[tuple[int, ...], ...] = ((2, 3),)
-	commit_message: str = 'Update albums'
+	commit_message: str = 'Update permutations'
 
-	print(uploadPaths(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.album'), boxOfMapShape)
+	print(uploadPaths(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.permutations'), boxOfMapShape)
 		, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot, commit_message))
