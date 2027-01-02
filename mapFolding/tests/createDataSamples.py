@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-from functools import partial
-from mapFolding.kitFilesystem import copyTexts, makePathFilenameFolds
-from mapFolding.kitHuggingFace import downloadPathAbsent
+from huggingface_hub import snapshot_download
+from humpyToolz import compose
+from mapFolding.beDRY import makeIdentifierMap
 from mapFolding.theSSOT import settingsPackage
-from more_itertools import consume
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -31,6 +30,5 @@ def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
 	pathTestsDataSamples : Path
 		The directory that received the albums.
 	"""
-	boxOfRelativePath: tuple[PurePosixPath, ...] = tuple(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.album'), boxOfMapShape))
-	consume(map(partial(downloadPathAbsent, pathRepository=settingsPackage.Z0Z_pathHuggingFace, repo_id=settingsPackage.repositoryDataRoot), boxOfRelativePath))
-	return copyTexts(boxOfRelativePath, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.pathTestsDataSamples)
+	return Path(snapshot_download(settingsPackage.repositoryDataRoot, repo_type='dataset', local_dir=settingsPackage.pathTestsDataSamples
+		, allow_patterns=['README.md', *map(compose('{}/*'.format, makeIdentifierMap), boxOfMapShape)]))

@@ -54,19 +54,22 @@ from functools import partial, reduce
 from humpyToolz import compose
 from hunterMakesPy import inclusive
 from itertools import accumulate, chain, count, permutations, takewhile, tee
+from mapFolding import leafOrigin, pileOrigin
+from mapFolding.beDRY import getMapShapeProducts, mapShapeIs2上nDimensions
 from mapFolding.kitFilesystem import openFileTemporary
-from more_itertools import split_into
+from more_itertools import split_into, takewhile_inclusive
 from numba import jit
 from numpy import dtype, memmap
-from operator import attrgetter, methodcaller
+from operator import attrgetter, itemgetter, methodcaller
+from pyarrow import concat_tables, Table
 from typing import NamedTuple, TYPE_CHECKING
 import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.theTypes import (
-		形Array1Dint64, 形Array2Dint64, 形Array2Duint8, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector, 形ArraySelector1D,
-		形NumPyInteger, 形Triangle)
+		Leaf, Pile, 形Array1Dint64, 形Array2Dint64, 形Array2Duint8, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector,
+		形ArraySelector1D, 形NumPyInteger, 形PartFoldings, 形Triangle)
 	from numpy import dtype as numpy_dtype, int64 as numpy_int64, ndarray
 	from types import EllipsisType
 	from typing import Any
@@ -375,10 +378,32 @@ def makeSymmetries(leafByCoordinate: 形Array2Dint64, datatype: 形NumPyInteger 
 
 #======== Foldings =================================================================================
 
+def _cycleUntilLeafFirst(foldings: 形Array2Duint8, leaf: Leaf) -> 形Array2Duint8:
+	def cyclePile(pile: Pile) -> 形Array2Duint8:
+		return numpy.roll(foldings[foldings[:, pile] == leaf], -pile, axis=1)
+
+	return _sortFoldings(numpy.concatenate(tuple(map(cyclePile, range(foldings.shape[1])))))
+
+def _exchangeUntilOrdered(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 形Array2Duint8:
+	piles: 形ArraySelector = numpy.argsort(foldings, axis=1)[:, list(getMapShapeProducts(mapShape)[:-1])]
+	dimensionsOrdered: 形Array2Duint8 = numpy.argsort(numpy.argsort(piles, axis=1), axis=1).astype(foldings.dtype)
+
+	def exchangeDimension(dimension: int) -> 形Array2Duint8:
+		return numpy.left_shift(foldings >> dimension & 1, dimensionsOrdered[:, dimension, None], dtype=foldings.dtype)
+
+	return reduce(numpy.bitwise_or, map(exchangeDimension, range(len(mapShape))))
+
 def _getFoldingsFirst(foldings: 形Array2Duint8, foldingsComparand: 形Array2Duint8) -> 形Array2Duint8:
 	pileDiffers: 形ArraySelector = (foldings != foldingsComparand).argmax(axis=1, keepdims=True)
 	return numpy.where(numpy.take_along_axis(foldings, pileDiffers, axis=1) < numpy.take_along_axis(foldingsComparand, pileDiffers, axis=1)
 		, foldings, foldingsComparand)
+
+def _leavesOrdered吗(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 形ArrayBoolean1D:
+	leaves: list[Leaf] = list(range(foldings.shape[1])[1:3])
+	if mapShapeIs2上nDimensions(mapShape):
+		leaves = list(getMapShapeProducts(mapShape)[:-1])
+	piles: 形ArraySelector = numpy.argsort(foldings, axis=1)[:, leaves]
+	return (foldings[:, pileOrigin] == leafOrigin) & (0 < numpy.diff(piles, axis=1)).all(axis=1)
 
 def makeGroupsCycle(foldings: 形Array2Duint8) -> 形Array2Duint8:
 	return numpy.concatenate(tuple(map(partial(numpy.roll, foldings, axis=1), range(foldings.shape[1]))))
@@ -396,10 +421,37 @@ def makeGroupsReverse(foldings: 形Array2Duint8) -> 形Array2Duint8:
 		foldings = numpy.concatenate((foldings, numpy.roll(foldings[:, ::-1], 1, axis=1)))
 	return foldings
 
+def makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...], partLast: 形PartFoldings = 'everyFolding'
+	) -> Iterable[tuple[形PartFoldings, Table]]:
+	return takewhile_inclusive(compose(partLast.__ne__, itemgetter(0)), _makePartsFoldings(foldings, mapShape))
+
+def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> Iterable[tuple[形PartFoldings, Table]]:
+	makeGroupsPart: Callable[[形Array2Duint8], 形Array2Duint8] = makeGroupsReverse
+	makeGroups: Callable[[形Array2Duint8], 形Array2Duint8] = compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
+	if mapShapeIs2上nDimensions(mapShape):
+		makeGroupsPart = partial(makeGroupsExchange, mapShape=mapShape)
+		# Each group has `2 * factorial(len(mapShape))` foldings, which need too much memory for 2^7, but only two have the leaves in order.
+		makeGroups = compose(partial(_exchangeUntilOrdered, mapShape=mapShape), makeGroupsReverse)
+
+	foldings = _sortFoldings(foldings[_leavesOrdered吗(foldings, mapShape)])
+	yield 'foldingOfGroup', makeTableFoldings(selectFoldingOfGroup(foldings, makeGroups))
+	yield 'leavesOrdered', makeTableFoldings(foldings)
+
+	foldings = _sortFoldings(makeGroupsPart(foldings))
+	yield 'leafOriginFirst', makeTableFoldings(foldings)
+	yield 'everyFolding', concat_tables(map(compose(makeTableFoldings, partial(_cycleUntilLeafFirst, foldings)), range(foldings.shape[1])))
+
+def makeTableFoldings(foldings: 形Array2Duint8) -> Table:
+	return Table.from_arrays(list(foldings.T), names=list(map('pile{}'.format, range(foldings.shape[1]))))
+
 def selectFoldingOfGroup(foldings: 形Array2Duint8, makeGroups: Callable[[形Array2Duint8], 形Array2Duint8]) -> 形Array2Duint8:
 	foldingsFirst: 形Array2Duint8 = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
 	#=SIN= `numpy.sort`: `numpy.unique` orders the groups by `foldingsFirst`, but the selected rows keep the order of `foldings`.
 	return foldings[numpy.sort(numpy.unique(foldingsFirst, axis=0, return_index=True)[1])]
+
+def _sortFoldings(foldings: 形Array2Duint8) -> 形Array2Duint8:
+	#=SIN= `numpy.lexsort`: each part has sorted rows, which compress better, and the operations that make `foldings` do not keep an order.
+	return foldings[numpy.lexsort(foldings.T[::-1])]
 
 #======== Triangles ================================================================================
 

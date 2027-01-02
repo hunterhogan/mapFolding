@@ -15,26 +15,24 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
+from datasets import get_dataset_config_names, load_dataset
 from functools import partial
 from hunterMakesPy import decreasing
 from itertools import chain
 from mapFolding import leafOrigin, pileOrigin
 from mapFolding.algorithms.iff import creaseViolation吗 as archesCross吗, getCreasePost as getArchPost, leaf_kBeforeLeaf_r吗, oddLeaf吗
 from mapFolding.beDRY import (
-	defineProcessorLimit, getMapShapeProducts, getTotalLeaves, makeMapShapeAnte, mapShapeIs2上nDimensions, validateMapShape)
-from mapFolding.kitFilesystem import makePathFilenameFolds, streamAlbum, writeAlbum
-from mapFolding.kitHuggingFace import downloadPathAbsent, locatePathFAILearly, pathExists吗
+	defineProcessorLimit, getMapShapeProducts, getTotalLeaves, makeIdentifierMap, makeMapShapeAnte, mapShapeIs2上nDimensions, validateMapShape)
 from mapFolding.theSSOT import settingsPackage
 from math import ceil
-from pathlib import PurePosixPath
 from timeit import repeat
 from typing import TYPE_CHECKING
+import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import Folding, Leaf, Pile
-	from pathlib import Path
+	from mapFolding.theTypes import Folding, Leaf, Pile, 形Array2Duint8
 
 # joblib measured that a task of at least 0.2 seconds hides the overhead of sending it to another process: `MIN_IDEAL_BATCH_DURATION`.
 secondsPerTaskHARDCODED: float = 0.2
@@ -173,7 +171,7 @@ def _archesCross吗(pilesArch: tuple[Pile, Pile], pilesComparand: tuple[Pile, Pi
 	archesSorted: list[tuple[Pile, Pile]] = sorted((pilesArch, pilesComparand))
 	return archesCross吗(archesSorted[0][0], archesSorted[1][0], archesSorted[0][1], archesSorted[1][1])
 
-def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> Path:
+def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> 形Array2Duint8:
 	"""Generate arch-diagram representatives and write an album.
 
 	(AI generated docstring)
@@ -238,8 +236,6 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		message: str = f'I received `{mapShape = }` with `{totalLeaves = }`, but I need at least one leaf.'
 		raise ValueError(message)
 
-	pathFilenameAlbum: Path = locatePathFAILearly(makePathFilenameFolds(mapShape, PurePosixPath(), suffix='.album')
-		, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
 	workersMaximum: int = defineProcessorLimit(CPUlimit)
 
 	lookupLeaf_k: dict[Leaf, Leaf] = {2: 1}
@@ -248,12 +244,13 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		lookupLeaf_k = dict(zip(mapShapeProducts[1:], mapShapeProducts, strict=False))
 
 	mapShapeAnte: tuple[int, ...] = makeMapShapeAnte(mapShape)
-	relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.album')
+	identifierMapAnte: str = makeIdentifierMap(mapShapeAnte)
 	if ((mapShapeIs2上nDimensions(mapShape) or not mapShapeIs2上nDimensions(mapShapeAnte))
-		and pathExists吗(relativePathAnte, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot)
+		and identifierMapAnte in get_dataset_config_names(settingsPackage.repositoryDataRoot)
 	):
 		leaf: Leaf = getTotalLeaves(mapShapeAnte)
-		diagrams: Iterable[Folding] = streamAlbum(downloadPathAbsent(relativePathAnte, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot))
+		diagrams: Iterable[Folding] = map(tuple, map(dict.values
+			, load_dataset(settingsPackage.repositoryDataRoot, identifierMapAnte, split='leavesOrdered', streaming=True)))
 	else:
 		leaf = leafOrigin + 1
 		diagrams = ((leafOrigin,),)
@@ -272,4 +269,4 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 			if leaf in lookupLeaf_k:
 				diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
 			leaf += 1
-		return writeAlbum(diagrams, pathFilenameAlbum)
+		return numpy.fromiter(chain.from_iterable(diagrams), dtype=numpy.uint8).reshape(-1, totalLeaves)

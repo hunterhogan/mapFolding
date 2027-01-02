@@ -71,6 +71,7 @@ from humpyToolz import compose
 from hunterMakesPy import errorL33T, oneIndexed
 from hunterMakesPy.kitFilesystem import writeStringToHere
 from itertools import chain, filterfalse, repeat, tee
+from mapFolding.beDRY import makeIdentifierMap
 from mapFolding.theSSOT import settingsPackage
 from more_itertools import consume
 from operator import itemgetter
@@ -208,7 +209,7 @@ def makePathFilenameFolds[形PurePath: PurePath](mapShape: tuple[int, ...], path
 		relativePathAnte: PurePosixPath = makePathFilenameFolds(mapShapeAnte, PurePosixPath(), suffix='.album')
 		```
 	"""
-	return makePathFilename(path, 'p' + 'x'.join(map(str, mapShape)), suffix=suffix)
+	return makePathFilename(path, makeIdentifierMap(mapShape), suffix=suffix)
 
 def resolvePathLikeWrite(pathLikeWrite: PathLike[str], relativePath: PurePath) -> Path:
 	"""Resolve the write destination `pathLikeWrite` against the default job directory.

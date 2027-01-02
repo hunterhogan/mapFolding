@@ -24,11 +24,14 @@ from __future__ import annotations
 from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, mapShapeIs2上nDimensions, validateMapShape
 from mapFolding.dataBaskets import (
 	StateMapFolding, StateMapFoldingNxN, StateMapFoldingParallel, StateMapFoldingSymmetric, StateMeanders, StateMeandersAxis)
+from mapFolding.dataStructures import makeTableFoldings
 from mapFolding.kitFilesystem import (
-	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly, writeAlbum)
+	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly)
 from mapFolding.theSSOT import settingsPackage
 from pathlib import PurePath
+from pyarrow.parquet import write_table
 from typing import TYPE_CHECKING
+import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
@@ -540,7 +543,7 @@ def enumerateSequences(
 	, pathLikeWrite: PathLike[str] | None = None
 	, *
 	, CPUlimit: ConcurrencyLimit = None
-	, suffix: str = '.album'
+	, suffix: str = '.parquet'
 ) -> list[Folding]:
 	"""Generate stamp-folding or meander permutations at sequence index `n`.
 
@@ -665,6 +668,6 @@ def enumerateSequences(
 	#================== Follow memorialization instructions =======================================
 
 	if pathFilenameAlbum is not None:
-		writeAlbum(album, pathFilenameAlbum)
+		write_table(makeTableFoldings(numpy.array(album, dtype=numpy.uint8)), pathFilenameAlbum, compression='zstd')
 
 	return album

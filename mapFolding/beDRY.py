@@ -337,6 +337,9 @@ def getTotalLeaves(mapShape: tuple[int, ...]) -> int:
 		productDimensions *= dimension
 	return productDimensions
 
+def makeIdentifierMap(mapShape: tuple[int, ...]) -> str:
+	return 'p' + 'x'.join(map(str, mapShape))
+
 def makeMapShapeAnte(mapShape: tuple[int, ...]) -> tuple[int, ...]:
 	"""Make the shape of the smaller map that holds the first leaves of `mapShape`.
 
