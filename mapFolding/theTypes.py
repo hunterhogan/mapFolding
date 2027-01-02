@@ -115,9 +115,9 @@ Leaf: TypeAlias = int
 """Identify an individual panel in a folding."""
 
 type Pile = int
+"""Location of a `Leaf` in a `Folding`."""
 
 type 形PartFoldings = Literal['foldingOfGroup', 'leavesOrdered', 'leafOriginFirst', 'everyFolding']
-"""Location of a `Leaf` in a `Folding`."""
 
 type 形Triangle = Mapping[int, Sequence[int]]
 """Map each row number to the ordered values of the row."""

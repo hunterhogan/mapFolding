@@ -108,7 +108,7 @@ def pathAlbum(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, t
 	if request.param is not None:
 		writeAlbum(readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathTestsDataSamples, suffix='.album'))
 			, makePathFilenameFolds(request.param, pathAlbum, suffix='.album'))
-	monkeypatch.setattr(settingsPackage, 'Z0Z_pathHuggingFace', pathAlbum)
+	monkeypatch.setattr(settingsPackage, 'repositoryDataRoot', str(pathAlbum))
 	return pathAlbum
 
 @pytest.fixture(scope='session')

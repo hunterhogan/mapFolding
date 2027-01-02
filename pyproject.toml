@@ -44,6 +44,7 @@ dependencies = [
   "Z0Z_tools>=6.0.0",
   "anyascii>=0.3.3",
   "astToolkit>=0.18.0",
+  "datasets>=5.2.0",
   "dulwich>=1.2.21",
   "gmpy2>=2.2.2",
   "huggingface_hub>=1.16.4",

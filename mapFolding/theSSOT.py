@@ -17,7 +17,7 @@ Shared settings
 from __future__ import annotations
 
 from hunterMakesPy import PackageSettings
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from platformdirs import user_data_path
 import dataclasses
 
@@ -88,10 +88,8 @@ class MapFoldingPackageSettings(PackageSettings):
 	pathDataRoot: Path = dataclasses.field(default_factory=Path)
 	"""Directory that holds the local copies of each data repository."""
 
-	repositoryDataRoot: str = 'hunterhogan/mapFoldingAlbums'
+	repositoryDataRoot: str = 'hunterhogan/mapFolding'
 	"""Hugging Face dataset repository."""
-	Z0Z_pathHuggingFace: Path = dataclasses.field(default_factory=Path)
-	"""Local copy of `repositoryDataRoot`."""
 
 	def __post_init__(self, identifierPackageFALLBACK: str) -> None:
 		"""Finish package initialization from `identifierPackageFALLBACK` and derive the data paths.
@@ -116,29 +114,6 @@ class MapFoldingPackageSettings(PackageSettings):
 		self.pathTermsComputed = self.pathPackage / self.pathTermsComputed
 		if self.pathDataRoot == Path():
 			self.pathDataRoot = user_data_path('mapFolding', appauthor=False)
-		if self.Z0Z_pathHuggingFace == Path():
-			self.Z0Z_pathHuggingFace = self.getPathRepository(self.repositoryDataRoot)
-
-	def getPathRepository(self, repo_id: str) -> Path:
-		"""Locate the local copy of the data repository `repo_id` in `pathDataRoot`.
-
-		(AI generated docstring)
-
-		You can use this method to get the same directory for a data repository wherever you read or
-		write its files. The method does not create the directory.
-
-		Parameters
-		----------
-		repo_id : str
-			Dataset repository in the form `'owner/name'`.
-
-		Returns
-		-------
-		pathRepository : Path
-			`pathDataRoot` joined with the name of the repository, without the owner. Repositories
-			that have the same name and different owners therefore share one directory.
-		"""
-		return self.pathDataRoot / PurePosixPath(repo_id).name
 
 settingsPackage = MapFoldingPackageSettings('mapFolding', pathTermsComputed=Path('oeis', 'terms'))
 """Global package settings."""

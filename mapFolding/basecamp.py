@@ -24,19 +24,20 @@ from __future__ import annotations
 from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, mapShapeIs2上nDimensions, validateMapShape
 from mapFolding.dataBaskets import (
 	StateMapFolding, StateMapFoldingNxN, StateMapFoldingParallel, StateMapFoldingSymmetric, StateMeanders, StateMeandersAxis)
-from mapFolding.dataStructures import makePartsFoldings
+from mapFolding.dataStructures import makeTableFoldings
 from mapFolding.kitFilesystem import (
-	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly, writePermutations)
+	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly)
 from mapFolding.theSSOT import settingsPackage
 from pathlib import PurePath
+from pyarrow.parquet import write_table
 from typing import TYPE_CHECKING
 import numpy
 
 if TYPE_CHECKING:
-	from collections.abc import Iterable, Sequence
+	from collections.abc import Sequence
 	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.oeis import OEISid
-	from mapFolding.theTypes import Folding, 形Array2Duint8, 形PartFoldings
+	from mapFolding.theTypes import Folding
 	from os import PathLike
 	from pathlib import Path
 	from typing import Literal, LiteralString
@@ -542,7 +543,7 @@ def enumerateSequences(
 	, pathLikeWrite: PathLike[str] | None = None
 	, *
 	, CPUlimit: ConcurrencyLimit = None
-	, suffix: str = '.permutations'
+	, suffix: str = '.parquet'
 ) -> list[Folding]:
 	"""Generate stamp-folding or meander permutations at sequence index `n`.
 
@@ -640,12 +641,9 @@ def enumerateSequences(
 
 	#================== memorialization instructions ==============================================
 
-	relativePath: PurePath = makePathFilename(PurePath(), kind, str(n), suffix=suffix)
-	if kind in {'semi', 'stamps'}:
-		relativePath = makePathFilenameFolds((1, n), PurePath(), suffix=suffix)
 	pathFilenameAlbum: Path | None = None
 	if pathLikeWrite is not None:
-		pathFilenameAlbum = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, relativePath))
+		pathFilenameAlbum = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, makePathFilename(PurePath(), kind, str(n), suffix=suffix)))
 
 	#================== Algorithm selection and execution =========================================
 
@@ -670,11 +668,6 @@ def enumerateSequences(
 	#================== Follow memorialization instructions =======================================
 
 	if pathFilenameAlbum is not None:
-		#=SIN= `sorted`: a `.permutations` file has sorted rows, and the algorithms return `album` in the order of generation.
-		foldings: 形Array2Duint8 = numpy.array(sorted(album), dtype=numpy.uint8)
-		partsFoldings: Iterable[tuple[形PartFoldings, Iterable[形Array2Duint8]]] = (('everyFolding', (foldings,)),)
-		if kind in {'semi', 'stamps'}:
-			partsFoldings = makePartsFoldings(foldings, (1, n))
-		writePermutations(partsFoldings, foldings.shape[1], pathFilenameAlbum)
+		write_table(makeTableFoldings(numpy.array(album, dtype=numpy.uint8)), pathFilenameAlbum, compression='zstd')
 
 	return album

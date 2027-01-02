@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from mapFolding.algorithms import insertion
-from mapFolding.kitFilesystem import readPartsPermutations
+from mapFolding.dataStructures import makePartsFoldings
 from mapFolding.kitTerminal import printEasyRunHeader
 from mapFolding.oeis import makeMapShape, printEasyRunBenchmark
 from time import perf_counter
@@ -10,7 +10,7 @@ import time
 
 if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit
-	from pathlib import Path
+	from mapFolding.theTypes import 形Array2Duint8
 
 if __name__ == '__main__':
 	flow = 'insertion'
@@ -32,9 +32,8 @@ if __name__ == '__main__':
 
 	timeStart: float = time.perf_counter()
 
-	pathFilename: Path = insertion.doTheNeedful(mapShape, CPUlimit)
+	foldings: 形Array2Duint8 = insertion.doTheNeedful(mapShape, CPUlimit)
 
-	totalFolds: int = readPartsPermutations(pathFilename)['everyFolding']
+	totalFolds: int = len(dict(makePartsFoldings(foldings, mapShape))['everyFolding'])
 
 	printEasyRunBenchmark(oeisID, n, totalFolds, timeStart, ratio=ratio)
-	print(pathFilename)

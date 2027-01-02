@@ -61,6 +61,7 @@ from more_itertools import split_into, takewhile_inclusive
 from numba import jit
 from numpy import dtype, memmap
 from operator import attrgetter, itemgetter, methodcaller
+from pyarrow import concat_tables, Table
 from typing import NamedTuple, TYPE_CHECKING
 import numpy
 
@@ -404,11 +405,6 @@ def _leavesOrdered吗(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> �
 	piles: 形ArraySelector = numpy.argsort(foldings, axis=1)[:, leaves]
 	return (foldings[:, pileOrigin] == leafOrigin) & (0 < numpy.diff(piles, axis=1)).all(axis=1)
 
-def _locateFoldingOfGroup(foldings: 形Array2Duint8, makeGroups: Callable[[形Array2Duint8], 形Array2Duint8]) -> 形ArraySelector1D:
-	foldingsFirst: 形Array2Duint8 = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
-	#=SIN= `numpy.sort`: `numpy.unique` orders the groups by `foldingsFirst`, but the selected rows keep the order of `foldings`.
-	return numpy.sort(numpy.unique(foldingsFirst, axis=0, return_index=True)[1])
-
 def makeGroupsCycle(foldings: 形Array2Duint8) -> 形Array2Duint8:
 	return numpy.concatenate(tuple(map(partial(numpy.roll, foldings, axis=1), range(foldings.shape[1]))))
 
@@ -426,10 +422,10 @@ def makeGroupsReverse(foldings: 形Array2Duint8) -> 形Array2Duint8:
 	return foldings
 
 def makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...], partLast: 形PartFoldings = 'everyFolding'
-	) -> Iterable[tuple[形PartFoldings, Iterable[形Array2Duint8]]]:
+	) -> Iterable[tuple[形PartFoldings, Table]]:
 	return takewhile_inclusive(compose(partLast.__ne__, itemgetter(0)), _makePartsFoldings(foldings, mapShape))
 
-def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> Iterable[tuple[形PartFoldings, Iterable[形Array2Duint8]]]:
+def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> Iterable[tuple[形PartFoldings, Table]]:
 	makeGroupsPart: Callable[[形Array2Duint8], 形Array2Duint8] = makeGroupsReverse
 	makeGroups: Callable[[形Array2Duint8], 形Array2Duint8] = compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
 	if mapShapeIs2上nDimensions(mapShape):
@@ -438,20 +434,23 @@ def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 
 		makeGroups = compose(partial(_exchangeUntilOrdered, mapShape=mapShape), makeGroupsReverse)
 
 	foldings = _sortFoldings(foldings[_leavesOrdered吗(foldings, mapShape)])
-	次Folding: 形ArraySelector1D = _locateFoldingOfGroup(foldings, makeGroups)
-	yield 'foldingOfGroup', (foldings[次Folding],)
-	yield 'leavesOrdered', (numpy.delete(foldings, 次Folding, axis=0),)
+	yield 'foldingOfGroup', makeTableFoldings(selectFoldingOfGroup(foldings, makeGroups))
+	yield 'leavesOrdered', makeTableFoldings(foldings)
 
-	leavesOrdered: int = len(foldings)
-	foldings = makeGroupsPart(foldings)
-	yield 'leafOriginFirst', (_sortFoldings(foldings[leavesOrdered:]),)
-	yield 'everyFolding', map(partial(_cycleUntilLeafFirst, foldings), range(leafOrigin + 1, foldings.shape[1]))
+	foldings = _sortFoldings(makeGroupsPart(foldings))
+	yield 'leafOriginFirst', makeTableFoldings(foldings)
+	yield 'everyFolding', concat_tables(map(compose(makeTableFoldings, partial(_cycleUntilLeafFirst, foldings)), range(foldings.shape[1])))
+
+def makeTableFoldings(foldings: 形Array2Duint8) -> Table:
+	return Table.from_arrays(list(foldings.T), names=list(map('pile{}'.format, range(foldings.shape[1]))))
 
 def selectFoldingOfGroup(foldings: 形Array2Duint8, makeGroups: Callable[[形Array2Duint8], 形Array2Duint8]) -> 形Array2Duint8:
-	return foldings[_locateFoldingOfGroup(foldings, makeGroups)]
+	foldingsFirst: 形Array2Duint8 = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
+	#=SIN= `numpy.sort`: `numpy.unique` orders the groups by `foldingsFirst`, but the selected rows keep the order of `foldings`.
+	return foldings[numpy.sort(numpy.unique(foldingsFirst, axis=0, return_index=True)[1])]
 
 def _sortFoldings(foldings: 形Array2Duint8) -> 形Array2Duint8:
-	#=SIN= `numpy.lexsort`: a `.permutations` file has sorted rows, and the operations that make `foldings` do not keep an order.
+	#=SIN= `numpy.lexsort`: each part has sorted rows, which compress better, and the operations that make `foldings` do not keep an order.
 	return foldings[numpy.lexsort(foldings.T[::-1])]
 
 #======== Triangles ================================================================================

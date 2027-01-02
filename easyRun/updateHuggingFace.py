@@ -1,14 +1,29 @@
 from __future__ import annotations
 
-from functools import partial
-from mapFolding.kitFilesystem import makePathFilenameFolds
-from mapFolding.kitHuggingFace import uploadPaths
+from datasets import Dataset, DatasetDict
+from huggingface_hub import auth_check
+from humpyToolz import valmap
+from mapFolding.algorithms import insertion
+from mapFolding.beDRY import makeIdentifierMap
+from mapFolding.dataStructures import makePartsFoldings
+from mapFolding.kitFilesystem import getPathRootJobDEFAULT
 from mapFolding.theSSOT import settingsPackage
-from pathlib import PurePosixPath
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+	from hunterMakesPy import ConcurrencyLimit
+	from mapFolding.theTypes import 形Array2Duint8, 形PartFoldings
 
 if __name__ == '__main__':
 	boxOfMapShape: tuple[tuple[int, ...], ...] = ((2, 3),)
-	commit_message: str = 'Update permutations'
+	CPUlimit: ConcurrencyLimit = -2
+	partLast: 形PartFoldings = 'everyFolding'
 
-	print(uploadPaths(map(partial(makePathFilenameFolds, path=PurePosixPath(), suffix='.permutations'), boxOfMapShape)
-		, settingsPackage.Z0Z_pathHuggingFace, settingsPackage.repositoryDataRoot, commit_message))
+	auth_check(settingsPackage.repositoryDataRoot, repo_type='dataset', write=True)
+
+	for mapShape in boxOfMapShape:
+		identifierMap: str = makeIdentifierMap(mapShape)
+		foldings: 形Array2Duint8 = insertion.doTheNeedful(mapShape, CPUlimit)
+		partsFoldings = DatasetDict(valmap(Dataset, dict(makePartsFoldings(foldings, mapShape, partLast))).items())
+		partsFoldings.save_to_disk(getPathRootJobDEFAULT() / identifierMap)
+		print(partsFoldings.push_to_hub(settingsPackage.repositoryDataRoot, identifierMap))
