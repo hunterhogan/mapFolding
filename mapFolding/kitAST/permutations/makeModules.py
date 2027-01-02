@@ -61,6 +61,20 @@ def makeSemi(astModule: ast.Module, identifiers: Default | None = None, **overri
 	return toDisk(ingredientsModule, identifiers, override, 名Module)
 
 def makeStamps(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> PurePath:
+	"""Derive stamp-folding enumeration from the semi-meander module and write the result.
+
+	(AI generated docstring)
+
+	You can supply the syntax tree of the module written by `makeSemi`. Each stamp folding has
+	one cyclic rotation with leaf zero first, and those rotations are the semi-meanders. The
+	generated `makeFoldings` therefore includes every cyclic rotation of each semi-meander,
+	then selects canonical representatives when equivalence classes are requested.
+
+	The generated entry point enumerates one fewer crossing than its number of stamps.
+	`identifiers` and `override` select the source identifiers and output location through
+	`mapFolding.kitAST.theSSOT.defaultPermutations` and `mapFolding.kitAST.toDisk`. The input tree
+	is modified in place. The returned path names the written module.
+	"""
 	identifiers = identifiers or defaultPermutations
 	名CallableCanonical: str = override.get('名CallableCanonical') or identifiers['function']['canonical']
 	名CallableCrossingToDo: str = override.get('名CallableCrossingToDo') or identifiers['function']['crossingToDo']
