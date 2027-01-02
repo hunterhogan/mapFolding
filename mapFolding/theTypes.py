@@ -104,7 +104,7 @@ if TYPE_CHECKING:
 	from numpy import bool as numpy_bool, intp as numpy_intp
 	from os import PathLike
 	from pathlib import PurePath, PurePosixPath
-	from typing import Any, LiteralString, TypeAlias
+	from typing import Any, Literal, LiteralString, TypeAlias
 	import polars
 
 type Folding = tuple[Leaf, ...]
@@ -115,6 +115,8 @@ Leaf: TypeAlias = int
 """Identify an individual panel in a folding."""
 
 type Pile = int
+
+type 形PartFoldings = Literal['foldingOfGroup', 'leavesOrdered', 'leafOriginFirst', 'everyFolding']
 """Location of a `Leaf` in a `Folding`."""
 
 type 形Triangle = Mapping[int, Sequence[int]]

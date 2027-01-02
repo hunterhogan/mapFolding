@@ -67,26 +67,31 @@ Functions
 from __future__ import annotations
 
 from csv import reader as csv_reader, writer as csv_writer
-from humpyToolz import compose
+from humpyToolz import compose, keymap, valmap
 from hunterMakesPy import errorL33T, oneIndexed
 from hunterMakesPy.kitFilesystem import writeStringToHere
-from itertools import chain, filterfalse, repeat, tee
+from itertools import accumulate, chain, filterfalse, repeat, starmap, tee
 from mapFolding.theSSOT import settingsPackage
 from more_itertools import consume
-from operator import itemgetter
+from operator import attrgetter, itemgetter, methodcaller
 from pathlib import Path, PurePath, PurePosixPath
 from platformdirs import user_data_dir
+from pyarrow import ArrowInvalid, schema as makeSchema, Table, uint8 as pyarrow_uint8
+from pyarrow.parquet import ParquetFile, ParquetWriter
 from sys import modules as sysModules, stdout
 from tempfile import TemporaryDirectory, TemporaryFile
 from typing import TYPE_CHECKING
+import numpy
 import os
 
 if TYPE_CHECKING:
 	from _csv import Writer
 	from collections.abc import Callable, Iterable, Mapping
 	from io import TextIOWrapper
-	from mapFolding.theTypes import Folding, 形Triangle
+	from mapFolding.theTypes import Folding, 形Array2Duint8, 形PartFoldings, 形Triangle
 	from os import PathLike
+	from pyarrow import Schema
+	from pyarrow.parquet import FileMetaData
 	from typing import Any, IO
 
 #======== Paths and filenames ======================================================================
@@ -583,6 +588,23 @@ def writeDiagonal(lookupDiagonal: Mapping[int, int], pathFilename: Path, 次diag
 		, pathFilename, append=append
 	)
 
+def writePermutations(partsFoldings: Iterable[tuple[形PartFoldings, Iterable[形Array2Duint8]]], totalLeaves: int, pathFilename: Path) -> Path:
+	pathFilename.parent.mkdir(parents=True, exist_ok=True)
+	pathFilenameIncomplete: Path = pathFilename.with_name(f'{pathFilename.name}.incomplete')
+	schema: Schema = makeSchema(zip(map('pile{}'.format, range(totalLeaves)), repeat(pyarrow_uint8(), totalLeaves), strict=True))
+	with ParquetWriter(pathFilenameIncomplete, schema, compression='zstd', store_schema=False) as parquetWriter:
+
+		def writeFoldings(foldings: 形Array2Duint8) -> int:
+			parquetWriter.write_table(Table.from_arrays(list(foldings.T), schema=schema))
+			return len(foldings)
+
+		def writePart(part: 形PartFoldings, boxOfFoldings: Iterable[形Array2Duint8]) -> tuple[形PartFoldings, int]:
+			return part, sum(map(writeFoldings, boxOfFoldings))
+
+		boxOfPart, boxOfTotalFoldings = zip(*starmap(writePart, partsFoldings), strict=True)
+		parquetWriter.add_key_value_metadata(dict(zip(boxOfPart, map(str, accumulate(boxOfTotalFoldings)), strict=True)))
+	return pathFilenameIncomplete.replace(pathFilename)
+
 def writeText(contents: str, pathFilename: Path) -> Path:
 	"""Write `contents` to `pathFilename` and create missing parent directories.
 
@@ -697,6 +719,15 @@ def filterPathAbsent[形Item](boxOfItem: Iterable[形Item], makePathFilenameOfIt
 	"""
 	return (*filterfalse(compose(Path.exists, makePathFilenameOfItem), boxOfItem),)
 
+def _openPermutations(pathFilename: Path | IO[bytes]) -> ParquetFile:
+	#=SIN= `raise`: #147 requires a clear message for a `.permutations` file of an earlier version, and PyArrow does not name the file.
+	try:
+		return ParquetFile(pathFilename)
+	except ArrowInvalid as ERRORmessage:
+		message: str = (f'I received `{pathFilename = }`, but it is not a Parquet file. Earlier versions of mapFolding wrote `.permutations`'
+			' files as CSV with leaves that count from 1. I need a Parquet file with leaves that count from 0.')
+		raise ValueError(message) from ERRORmessage
+
 def readAlbum(pathFilename: Path) -> tuple[Folding, ...]:
 	"""Load all foldings from `pathFilename` into a tuple.
 
@@ -765,6 +796,13 @@ def readDiagonal(pathFilename: Path, 次diagonal: int) -> dict[int, int]:
 		message = f"I received duplicate group keys for `{次diagonal = }`."
 		raise ValueError(message)
 	return dict(sorted(lookupDiagonal.items()))
+
+def readPartsPermutations(pathFilename: Path | IO[bytes]) -> dict[str, int]:
+	with _openPermutations(pathFilename) as parquetFile:
+		return keymap(bytes.decode, valmap(int, parquetFile.metadata.metadata))
+
+def readPermutations(pathFilename: Path | IO[bytes], part: 形PartFoldings = 'everyFolding') -> 形Array2Duint8:
+	return numpy.concatenate(tuple(streamPermutations(pathFilename, part)))
 
 def readText(pathFilename: Path, *, default: str | None = None) -> str:
 	"""Read the contents of `pathFilename` as UTF-8 text.
@@ -845,6 +883,9 @@ def readTriangle(pathFilename: Path) -> dict[int, tuple[int, ...]]:
 	return dict(map(itemgetter(0, slice(oneIndexed, None)), streamCSVintegers(pathFilename)))
 
 #======== Stream ===================================================================================
+
+def _makeFoldings(table: Table) -> 形Array2Duint8:
+	return numpy.stack(tuple(map(methodcaller('to_numpy'), table.columns)), axis=1)
 
 def streamAlbum(pathFilename: Path) -> Iterable[Folding]:
 	"""Yield foldings from `pathFilename` as the records are read.
@@ -927,3 +968,11 @@ def streamCSVintegers(pathFilename: Path) -> Iterable[tuple[int, ...]]:
 		Read parsed field strings without converting the fields to integers.
 	"""
 	yield from (tuple(map(int, boxOfStrings)) for boxOfStrings in streamCSV(pathFilename))
+
+def streamPermutations(pathFilename: Path | IO[bytes], part: 形PartFoldings = 'everyFolding') -> Iterable[形Array2Duint8]:
+	with _openPermutations(pathFilename) as parquetFile:
+		metadata: FileMetaData = parquetFile.metadata
+		totalFoldings: int = int(metadata.metadata[part.encode()])
+		boxOfTotalFoldings: Iterable[int] = accumulate(map(attrgetter('num_rows'), map(metadata.row_group, range(metadata.num_row_groups))))
+		rowGroups: int = sum(map(totalFoldings.__ge__, boxOfTotalFoldings))
+		yield from map(_makeFoldings, map(parquetFile.read_row_group, range(rowGroups)))

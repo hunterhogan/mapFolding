@@ -55,6 +55,7 @@ dependencies = [
   "numpy>=2.3.2",
   "oeis-tools>=0.2.1",
   "platformdirs>=4.5",
+  "pyarrow>=22.0.0",
   "sympy>=1.15.0rc3",
   "tqdm>=4.67",
   "typing_extensions>=4.16.0",
