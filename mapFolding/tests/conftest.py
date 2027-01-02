@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from contextlib import ExitStack
-from datasets import load_dataset
 from functools import partial
 from humpyToolz import compose_left, filterValue
 from hunterMakesPy import raiseIfNone
@@ -13,11 +12,10 @@ from mapFolding import kitFilesystem
 from mapFolding.algorithms import permutationsMeanders
 from mapFolding.beDRY import makeIdentifierMap
 from mapFolding.dataBaskets import StateMapFolding
-from mapFolding.dataStructures import makeTableFoldings
 from mapFolding.kitAST.RecipeJob import RecipeJobTheorem2
 from mapFolding.kitAST.theSSOT import (
 	default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)
-from mapFolding.kitFilesystem import readText, writeText
+from mapFolding.kitFilesystem import makeTableFoldings, readFoldings, readText, writeText
 from mapFolding.oeis import configureStorage, getMetadata, getTriangle, getValuesKnown, settingsOEIS
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
@@ -98,27 +96,26 @@ def repositoryDataRoot(request: pytest.FixtureRequest, monkeypatch: pytest.Monke
 
 	(AI generated docstring)
 
-	`request.param` has the foldings of each `mapShape`. Each map has only the split `leavesOrdered`, so a consumer that asks for another
-	split fails. At least one map is necessary, because `datasets` raises `EmptyDatasetError` for a directory without data.
+	`request.param` has the foldings of each `mapShape`. At least one map is necessary, because `datasets` raises `EmptyDatasetError` for a directory without data.
 	"""
 	pathRepository: Path = tmp_path / 'mapFolding'
 	boxOfIdentifierMap: tuple[str, ...] = tuple(map(makeIdentifierMap, request.param))
 	consume(map(partial(Path.mkdir, parents=True), map(pathRepository.joinpath, boxOfIdentifierMap)))
 	consume(map(write_table, map(makeTableFoldings, map(partial(numpy.array, dtype=numpy.uint8), request.param.values()))
-		, map(pathRepository.joinpath, map('{}/leavesOrdered-00000-of-00001.parquet'.format, boxOfIdentifierMap)), strict=True))
+		, map(pathRepository.joinpath, map('{}/train-00000-of-00001.parquet'.format, boxOfIdentifierMap)), strict=True))
 	writeText('\n'.join(('---', 'configs:', *map(
-		'- config_name: {0}\n  data_files:\n  - split: leavesOrdered\n    path: {0}/leavesOrdered-*'.format, boxOfIdentifierMap), '---', ''))
+		'- config_name: {0}\n  data_files:\n  - split: train\n    path: {0}/train-*'.format, boxOfIdentifierMap), '---', ''))
 		, pathRepository / 'README.md')
 	monkeypatch.setattr(settingsPackage, 'repositoryDataRoot', str(pathRepository))
 	return pathRepository
 
 @pytest.fixture(scope='session')
 def albumKnown(request: pytest.FixtureRequest) -> tuple[Folding, ...]:
-	"""The split `leavesOrdered` of the `mapShape` in `request.param` in `dataSamples`, or no foldings if `request.param` is `None`."""
+	"""The foldings of the `mapShape` in `request.param` in `dataSamples`, or no foldings if `request.param` is `None`."""
 	albumKnown: tuple[Folding, ...] = ()
 	if request.param is not None:
-		albumKnown = tuple(map(tuple, map(dict.values, load_dataset(str(settingsPackage.pathTestsDataSamples), makeIdentifierMap(request.param)
-			, split='leavesOrdered', streaming=True))))
+		with patch.object(settingsPackage, 'repositoryDataRoot', str(settingsPackage.pathTestsDataSamples)):
+			albumKnown = tuple(readFoldings(request.param))
 	return albumKnown
 
 @pytest.fixture

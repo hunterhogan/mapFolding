@@ -25,31 +25,6 @@ Leaf: TypeAlias = int
 type Pile = int
 """Location of a `Leaf` in a `Folding`."""
 
-type 形PartFoldings = Literal['foldingOfGroup', 'leavesOrdered', 'leafOriginFirst', 'everyFolding']
-"""Name the cumulative folding parts stored as dataset splits.
-
-(AI generated docstring)
-
-Each row lists leaves, numbered from zero, in pile order. The parts have the following order,
-and every part includes all rows of the preceding parts as its first rows.
-
-`'foldingOfGroup'` contains one representative of each group under reversal with the first leaf
-fixed, exchange of equal dimensions, and cyclic rotation. Representatives come from
-`'leavesOrdered'`.
-
-`'leavesOrdered'` contains every folding with leaf zero first and leaf one before leaf two,
-when both leaves exist. For maps of at least three dimensions, all of length two, the required
-order is instead leaves 1, 2, 4, and each later power of two below the number of leaves.
-
-`'leafOriginFirst'` contains every folding with leaf zero in the first pile. For a 1 × n map,
-these are the semi-meanders.
-
-`'everyFolding'` contains every folding of the map. For a 1 × n map, these are the stamp foldings.
-
-`mapFolding.dataStructures.makePartsFoldings` constructs these parts. A dataset can stop after
-an earlier part when later parts would be too large; request only a split that the dataset holds.
-"""
-
 type 形Triangle = Mapping[int, Sequence[int]]
 """Map each row number to the ordered values of the row."""
 

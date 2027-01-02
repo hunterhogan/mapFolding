@@ -31,13 +31,11 @@
 
 ## Data repositories
 
-- Large data lives in Hugging Face datasets, and the `datasets` library reads and writes it (Hunter). Ask for a map by name, and never handle a path or a filename of a dataset. Use `datasets` and `huggingface_hub` directly instead of writing functions around them.
-- `settingsPackage.repositoryDataRoot` is the dataset of the foldings. Each map is one subset, which `mapFolding.beDRY.makeIdentifierMap` names, and each of the four parts of `形PartFoldings` is one split. A package that builds on mapFolding uses its own `MapFoldingPackageSettings` with its own dataset.
-- Read with `load_dataset(..., streaming=True)`, and ask only for the split that the code needs (Hunter). Without streaming, `load_dataset` downloads every split of the subset.
-- Algorithms return foldings. Scripts write them with `push_to_hub`, as `easyRun/updateHuggingFace.py` does: check the access with `auth_check` before the computation, and save the result with `save_to_disk` before the push.
-- `load_dataset` also reads a local directory with the same layout, without a connection. It raises `EmptyDatasetError` for a dataset that has no data yet, and it cannot load a split that has no rows, so each split holds its whole part.
-- `makePartsFoldings` makes the parts from any foldings that include all of `leavesOrdered`. Every folding of 2^7 does not fit on a computer, so stop at an earlier part with `partLast`.
-- `insertion` extends the part `leavesOrdered`. For a map with at least three dimensions, all of length two, that part keeps one folding from each group that differs only in the order of the dimensions. Extend it only to another map of the same kind: starting `(2, 2, 3)` from it silently makes 33 foldings instead of 102.
+- Foldings of maps live in the Hugging Face dataset `settingsPackage.repositoryDataRoot`. `mapFolding.kitFilesystem.readFoldings(mapShape)` streams them, and `writeFoldings(foldings, mapShape)` uploads them. Every other module calls those two functions and does not import `datasets` (Hunter).
+- Each map is one subset, named by `makeIdentifierMap`, with one split. Do not store other forms of the same foldings: `makeGroupsExchange`, `makeGroupsReverse`, and `makeGroupsCycle` make the symmetric foldings from the stored ones (Hunter).
+- The stored foldings are the ones that `insertion` returns. `readFoldings` returns nothing for a map that the dataset lacks.
+- For a map with at least three dimensions, all of length two, the stored foldings have one folding from each group that differs only in the order of the dimensions. Extend them only to another map of the same kind: starting `(2, 2, 3)` from `(2, 2, 2)` silently makes 33 foldings instead of 102.
+- A package that builds on mapFolding uses its own `MapFoldingPackageSettings` with its own dataset.
 - Tests read `tests/dataSamples`, and `HF_HUB_OFFLINE` in `[tool.pytest_env]` prevents downloads. `mapFolding.tests.createDataSamples.copyAlbums` downloads samples with the layout of the dataset.
 
 ## Synthesized modules

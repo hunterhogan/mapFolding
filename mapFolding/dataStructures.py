@@ -1,25 +1,23 @@
 from __future__ import annotations
 
-from functools import partial, reduce
+from functools import partial
 from humpyToolz import compose
 from hunterMakesPy import inclusive
 from itertools import accumulate, chain, count, permutations, takewhile, tee
-from mapFolding import leafOrigin, pileOrigin
-from mapFolding.beDRY import getMapShapeProducts, mapShapeIs2上nDimensions
+from mapFolding.beDRY import getMapShapeProducts
 from mapFolding.kitFilesystem import openFileTemporary
-from more_itertools import split_into, takewhile_inclusive
+from more_itertools import split_into
 from numba import jit
 from numpy import dtype, memmap
-from operator import attrgetter, itemgetter, methodcaller
-from pyarrow import concat_tables, Table
+from operator import attrgetter, methodcaller
 from typing import NamedTuple, TYPE_CHECKING
 import numpy
 
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.theTypes import (
-		Leaf, Pile, 形ArrayBoolean, 形ArrayBoolean1D, 形ArrayInteger, 形ArrayInteger1D, 形ArrayInteger2D, 形ArraySelector, 形ArraySelector1D,
-		形NumPyBooleanInteger, 形NumPyInteger, 形PartFoldings, 形Triangle)
+		形ArrayBoolean, 形ArrayBoolean1D, 形ArrayInteger, 形ArrayInteger1D, 形ArrayInteger2D, 形ArraySelector1D, 形NumPyBooleanInteger, 形NumPyInteger,
+		形Triangle)
 	from numpy import dtype as numpy_dtype, int64 as numpy_int64, ndarray
 	from types import EllipsisType
 	from typing import Any
@@ -328,33 +326,6 @@ def makeSymmetries(leafByCoordinate: 形ArrayInteger2D, datatype: type[形NumPyI
 
 #======== Foldings =================================================================================
 
-def _cycleUntilLeafFirst(foldings: 形ArrayInteger2D[形NumPyInteger], leaf: Leaf) -> 形ArrayInteger2D[形NumPyInteger]:
-	def cyclePile(pile: Pile) -> 形ArrayInteger2D[形NumPyInteger]:
-		return numpy.roll(foldings[foldings[:, pile] == leaf], -pile, axis=1)
-
-	return _sortFoldings(numpy.concatenate(tuple(map(cyclePile, range(foldings.shape[1])))))
-
-def _exchangeUntilOrdered(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...]) -> 形ArrayInteger2D[形NumPyInteger]:
-	piles: 形ArraySelector = numpy.argsort(foldings, axis=1)[:, list(getMapShapeProducts(mapShape)[:-1])]
-	dimensionsOrdered: 形ArrayInteger2D[形NumPyInteger] = numpy.argsort(numpy.argsort(piles, axis=1), axis=1).astype(foldings.dtype)
-
-	def exchangeDimension(dimension: int) -> 形ArrayInteger2D[形NumPyInteger]:
-		return numpy.left_shift(foldings >> dimension & 1, dimensionsOrdered[:, dimension, None], dtype=foldings.dtype)
-
-	return reduce(numpy.bitwise_or, map(exchangeDimension, range(len(mapShape))))
-
-def _getFoldingsFirst(foldings: 形ArrayInteger2D[形NumPyInteger], foldingsComparand: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInteger2D[形NumPyInteger]:
-	pileDiffers: 形ArraySelector = (foldings != foldingsComparand).argmax(axis=1, keepdims=True)
-	return numpy.where(numpy.take_along_axis(foldings, pileDiffers, axis=1) < numpy.take_along_axis(foldingsComparand, pileDiffers, axis=1)
-		, foldings, foldingsComparand)
-
-def _leavesOrdered吗(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...]) -> 形ArrayBoolean1D:
-	leaves: list[Leaf] = list(range(foldings.shape[1])[1:3])
-	if mapShapeIs2上nDimensions(mapShape):
-		leaves = list(getMapShapeProducts(mapShape)[:-1])
-	piles: 形ArraySelector = numpy.argsort(foldings, axis=1)[:, leaves]
-	return (foldings[:, pileOrigin] == leafOrigin) & (0 < numpy.diff(piles, axis=1)).all(axis=1)
-
 def makeGroupsCycle(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInteger2D[形NumPyInteger]:
 	"""Make every cyclic rotation of each folding.
 
@@ -362,7 +333,7 @@ def makeGroupsCycle(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInt
 
 	Each row of `foldings` lists leaves, numbered from zero, in pile order. The result starts with
 	the supplied rows, then the same rows rotated by one pile, then by two piles, and so on.
-	Each block keeps the input row order, as `selectFoldingOfGroup` requires.
+	Each block keeps the input row order.
 
 	Cycling changes the first leaf. Apply it after `makeGroupsReverse` and `makeGroupsExchange`
 	when those operations must keep leaf zero first. The result has one block per leaf and keeps
@@ -380,8 +351,8 @@ def makeGroupsExchange(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: t
 	length one do not move leaves and are omitted from the exchanges.
 
 	The result starts with the supplied rows. Each later block applies one dimension permutation
-	to those rows in the same order, as `selectFoldingOfGroup` requires. The result has one block
-	per permutation that preserves `mapShape` after omitting dimensions of length one.
+	to those rows in the same order. The result has one block per permutation that preserves
+	`mapShape` after omitting dimensions of length one.
 
 	For a 2 × 2 map with leaf zero first, the exchange and `makeGroupsReverse` make the same
 	folding. Applying both operations therefore makes each folding twice.
@@ -401,7 +372,6 @@ def makeGroupsReverse(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayI
 	the supplied rows, followed by their reverses in the same row order. Only the piles after the
 	first pile are reversed. With one or two leaves, the result is the input array alone.
 
-	This block order lets `selectFoldingOfGroup` compare corresponding members of each group.
 	Use `makeGroupsCycle` last when composing operations that must keep leaf zero first. For a
 	2 × 2 map with leaf zero first, reversal and dimension exchange make the same folding, so
 	applying both operations makes each folding twice.
@@ -410,98 +380,6 @@ def makeGroupsReverse(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayI
 	if 2 < foldings.shape[1]:
 		foldings = numpy.concatenate((foldings, numpy.roll(foldings[:, ::-1], 1, axis=1)))
 	return foldings
-
-def makePartsFoldings(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...], partLast: 形PartFoldings = 'everyFolding'
-	) -> Iterable[tuple[形PartFoldings, Table]]:
-	"""Make cumulative folding parts for the splits of a map's dataset.
-
-	(AI generated docstring)
-
-	You can supply the foldings returned by `mapFolding.algorithms.insertion.doTheNeedful`, or
-	any collection containing every folding of the part `'leavesOrdered'`. Other supplied rows
-	are ignored, so every folding of the map is also suitable input. Each row lists leaves,
-	numbered from zero, in pile order. Supply each required row once.
-
-	The parts follow the order defined by `mapFolding.theTypes.形PartFoldings`. Each part contains
-	the preceding parts as its first rows. Rows added within each part are in lexicographic order.
-	Each table has one column per pile, as defined by `makeTableFoldings`.
-
-	Parameters
-	----------
-	foldings : 形ArrayInteger2D[形NumPyInteger]
-		Rows containing all foldings with leaf zero first and the required leaves in order.
-	mapShape : tuple[int, ...]
-		Map dimensions, with leaf labels increasing fastest along the first dimension.
-	partLast : 形PartFoldings = 'everyFolding'
-		Last part to produce, inclusive. Later parts are never constructed. Stop early for large
-		maps: every folding of 2⁷ needs more memory than a computer can hold.
-
-	Returns
-	-------
-	parts : Iterable[tuple[形PartFoldings, Table]]
-		Iterator of split names and complete cumulative tables, starting with `'foldingOfGroup'`.
-
-	See Also
-	--------
-	`mapFolding.theTypes.形PartFoldings`
-		Read the restrictions defining each part.
-	"""
-	return takewhile_inclusive(compose(partLast.__ne__, itemgetter(0)), _makePartsFoldings(foldings, mapShape))
-
-def _makePartsFoldings(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...]) -> Iterable[tuple[形PartFoldings, Table]]:
-	makeGroupsPart: Callable[[形ArrayInteger2D[形NumPyInteger]], 形ArrayInteger2D[形NumPyInteger]] = makeGroupsReverse
-	makeGroups: Callable[[形ArrayInteger2D[形NumPyInteger]], 形ArrayInteger2D[形NumPyInteger]] = compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
-	if mapShapeIs2上nDimensions(mapShape):
-		makeGroupsPart = partial(makeGroupsExchange, mapShape=mapShape)
-		# Each group has `2 * factorial(len(mapShape))` foldings, which need too much memory for 2^7, but only two have the leaves in order.
-		makeGroups = compose(partial(_exchangeUntilOrdered, mapShape=mapShape), makeGroupsReverse)
-
-	foldings = _sortFoldings(foldings[_leavesOrdered吗(foldings, mapShape)])
-	yield 'foldingOfGroup', makeTableFoldings(selectFoldingOfGroup(foldings, makeGroups))
-	yield 'leavesOrdered', makeTableFoldings(foldings)
-
-	foldings = _sortFoldings(makeGroupsPart(foldings))
-	yield 'leafOriginFirst', makeTableFoldings(foldings)
-	yield 'everyFolding', concat_tables(map(compose(makeTableFoldings, partial(_cycleUntilLeafFirst, foldings)), range(foldings.shape[1])))
-
-def makeTableFoldings(foldings: 形ArrayInteger2D[形NumPyInteger]) -> Table:
-	"""Store folding rows in an Arrow table with one column per pile.
-
-	(AI generated docstring)
-
-	Each input row lists leaves, numbered from zero, in pile order. The result preserves the row
-	order, duplicates, and element datatype. Columns are named `'pile0'`, `'pile1'`, and so on;
-	each cell holds the leaf at that pile. The table can become a `datasets.Dataset` or be written
-	with `pyarrow.parquet.write_table`. An array with zero columns makes a table with zero rows.
-	No file is written here.
-	"""
-	return Table.from_arrays(list(foldings.T), names=list(map('pile{}'.format, range(foldings.shape[1]))))
-
-def selectFoldingOfGroup(foldings: 形ArrayInteger2D[形NumPyInteger], makeGroups: Callable[[形ArrayInteger2D[形NumPyInteger]], 形ArrayInteger2D[形NumPyInteger]]) -> 形ArrayInteger2D[形NumPyInteger]:
-	"""Keep the first supplied folding from each complete symmetry group.
-
-	(AI generated docstring)
-
-	Each row of `foldings` lists leaves, numbered from zero, in pile order. You can supply any
-	`makeGroups` that produces complete groups, including a composition of `makeGroupsReverse`,
-	`makeGroupsExchange`, and `makeGroupsCycle`.
-
-	The rows returned by `makeGroups` must form blocks of `len(foldings)` rows. The first block is
-	the input, and each later block contains another member of every group in input row order.
-	This order aligns the members that the selection compares. The input can contain several
-	members of a group; the result keeps its first supplied member and preserves input row order.
-
-	All groups are materialized before selection, so memory grows as the input size multiplied
-	by the number of members produced per group. Duplicate members, such as those made by both
-	reversal and exchange on a 2 × 2 map, do not change which input row is selected.
-	"""
-	foldingsFirst: 形ArrayInteger2D[形NumPyInteger] = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
-	#=SIN= `numpy.sort`: `numpy.unique` orders the groups by `foldingsFirst`, but the selected rows keep the order of `foldings`.
-	return foldings[numpy.sort(numpy.unique(foldingsFirst, axis=0, return_index=True)[1])]
-
-def _sortFoldings(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInteger2D[形NumPyInteger]:
-	#=SIN= `numpy.lexsort`: each part has sorted rows, which compress better, and the operations that make `foldings` do not keep an order.
-	return foldings[numpy.lexsort(foldings.T[::-1])]
 
 #======== Triangles ================================================================================
 

@@ -2,17 +2,17 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import ExitStack
-from datasets import get_dataset_config_names, load_dataset
 from functools import partial
 from hunterMakesPy import decreasing
 from itertools import chain
 from mapFolding import leafOrigin, pileOrigin
 from mapFolding.algorithms.iff import creaseViolation吗 as archesCross吗, getCreasePost as getArchPost, leaf_kBeforeLeaf_r吗, oddLeaf吗
 from mapFolding.beDRY import (
-	defineProcessorLimit, getMapShapeProducts, getTotalLeaves, makeIdentifierMap, makeMapShapeAnte, mapShapeIs2上nDimensions, validateMapShape)
-from mapFolding.theSSOT import settingsPackage
+	defineProcessorLimit, getMapShapeProducts, getTotalLeaves, makeMapShapeAnte, mapShapeIs2上nDimensions, validateMapShape)
+from mapFolding.kitFilesystem import readFoldings
 from mapFolding.theTypes import 形NumPyTotalLeaves
 from math import ceil
+from more_itertools import peekable
 from timeit import repeat
 from typing import TYPE_CHECKING
 import numpy
@@ -174,16 +174,15 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 	`mapShape` has at least three dimensions and every length is two, you also retain only diagrams where
 	the leaves one, two, four, and each later power of two are in that order. The dimensions of such a map
 	are interchangeable, so this order retains one diagram from each group of `factorial(len(mapShape))`
-	diagrams. These rows form the part `'leavesOrdered'` described by
-	`mapFolding.theTypes.形PartFoldings`.
+	diagrams.
 
 	Starting Foldings
 	-----------------
-	If `settingsPackage.repositoryDataRoot` holds the smaller map named by
-	`mapFolding.beDRY.makeMapShapeAnte`, you stream its `'leavesOrdered'` split with
-	`datasets.load_dataset` instead of starting with one leaf. A smaller map with at least three
-	dimensions, all of length two, lacks representatives that other maps need, so it is used only
-	to extend a map of the same kind. Dataset access needs a connection unless the required data
+	If the dataset holds the smaller map named by `mapFolding.beDRY.makeMapShapeAnte`,
+	`mapFolding.kitFilesystem.readFoldings` streams its stored foldings instead of starting with
+	one leaf. A smaller map with at least three dimensions, all of length two, lacks
+	representatives that other maps need, so it is used only to extend a map of the same kind.
+	Dataset access needs a connection unless the required data
 	is available locally.
 
 	Parameters
@@ -230,16 +229,13 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 		lookupLeaf_k = dict(zip(mapShapeProducts[1:], mapShapeProducts, strict=False))
 
 	mapShapeAnte: tuple[int, ...] = makeMapShapeAnte(mapShape)
-	identifierMapAnte: str = makeIdentifierMap(mapShapeAnte)
-	if ((mapShapeIs2上nDimensions(mapShape) or not mapShapeIs2上nDimensions(mapShapeAnte))
-		and identifierMapAnte in get_dataset_config_names(settingsPackage.repositoryDataRoot)
-	):
-		leaf: Leaf = getTotalLeaves(mapShapeAnte)
-		diagrams: Iterable[Folding] = map(tuple, map(dict.values
-			, load_dataset(settingsPackage.repositoryDataRoot, identifierMapAnte, split='leavesOrdered', streaming=True)))
-	else:
-		leaf = leafOrigin + 1
-		diagrams = ((leafOrigin,),)
+	leaf: Leaf = leafOrigin + 1
+	diagrams: Iterable[Folding] = ((leafOrigin,),)
+	if mapShapeIs2上nDimensions(mapShape) or not mapShapeIs2上nDimensions(mapShapeAnte):
+		foldingsAnte: peekable[Folding] = peekable(readFoldings(mapShapeAnte))
+		if foldingsAnte:
+			leaf = getTotalLeaves(mapShapeAnte)
+			diagrams = foldingsAnte
 
 	with ExitStack() as resourceManager:
 		mapDiagrams: Callable[[Callable[[Folding], tuple[Folding, ...]], Iterable[Folding]], Iterable[tuple[Folding, ...]]] = map

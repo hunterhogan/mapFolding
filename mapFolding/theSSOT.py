@@ -42,9 +42,7 @@ class MapFoldingPackageSettings(PackageSettings):
 		mapFolding share the clone. Initialization does not create the directory. Hugging Face
 		datasets use their own storage and are not kept here.
 	repositoryDataRoot : str = 'hunterhogan/mapFolding'
-		Hugging Face folding dataset. Each map is a configuration named by
-		`mapFolding.beDRY.makeIdentifierMap`, and its cumulative parts are splits named by
-		`mapFolding.theTypes.形PartFoldings`.
+		Hugging Face dataset repository used to read and upload map foldings.
 
 	Examples
 	--------

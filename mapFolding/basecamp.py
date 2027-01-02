@@ -4,8 +4,8 @@ from __future__ import annotations
 from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, mapShapeIs2上nDimensions, validateMapShape
 from mapFolding.dataBaskets import (
 	StateMapFolding, StateMapFoldingNxN, StateMapFoldingParallel, StateMapFoldingSymmetric, StateMeanders, StateMeandersAxis)
-from mapFolding.dataStructures import makeTableFoldings
-from mapFolding.kitFilesystem import makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly
+from mapFolding.kitFilesystem import (
+	makePathFilename, makePathFilenameFolds, makeTableFoldings, resolvePathLikeWrite, saveTotal, saveTotalFAILearly)
 from mapFolding.theSSOT import settingsPackage
 from mapFolding.theTypes import 形NumPyTotalLeaves
 from pathlib import PurePath

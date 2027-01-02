@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from mapFolding.algorithms import insertion
-from mapFolding.dataStructures import makePartsFoldings
+from mapFolding.beDRY import getTotalLeaves, mapShapeIs2上nDimensions
+from mapFolding.dataStructures import makeGroupsExchange, makeGroupsReverse
 from mapFolding.kitTerminal import printEasyRunHeader
 from mapFolding.oeis import makeMapShape, printEasyRunBenchmark
 from time import perf_counter
@@ -34,6 +35,10 @@ if __name__ == '__main__':
 
 	foldings: 形ArrayTotalLeaves2D = insertion.doTheNeedful(mapShape, CPUlimit)
 
-	totalFolds: int = len(dict(makePartsFoldings(foldings, mapShape))['everyFolding'])
+	if mapShapeIs2上nDimensions(mapShape):
+		foldings = makeGroupsExchange(foldings, mapShape)
+	else:
+		foldings = makeGroupsReverse(foldings)
+	totalFolds: int = len(foldings) * getTotalLeaves(mapShape)
 
 	printEasyRunBenchmark(oeisID, n, totalFolds, timeStart, ratio=ratio)

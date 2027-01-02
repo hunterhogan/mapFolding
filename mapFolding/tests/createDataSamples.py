@@ -11,7 +11,8 @@ if TYPE_CHECKING:
 	from collections.abc import Iterable
 
 def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
-		(2,), (1, 2), (1, 5), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (3, 3), (3, 4), (2, 2, 2), (2, 2, 2, 2))) -> Path:
+		# `datasets` reads the files of the first map in `README.md` to determine their format, so (1, 1) is necessary.
+		(1, 1), (2,), (1, 2), (1, 5), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (3, 3), (3, 4), (2, 2, 2), (2, 2, 2, 2))) -> Path:
 	"""Download the dataset splits of the maps used by the tests.
 
 	(AI generated docstring)

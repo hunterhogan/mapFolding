@@ -303,9 +303,8 @@ def makeIdentifierMap(mapShape: tuple[int, ...]) -> str:
 	(AI generated docstring)
 
 	The result is `'p'` followed by the dimension lengths joined with `'x'`. For example, `(2, 3)`
-	produces `'p2x3'`, the configuration name passed to `datasets.load_dataset` and
-	`datasets.DatasetDict.push_to_hub`. Dimension order is preserved without validation or
-	normalization; `(3, 2)` therefore names a different subset. An empty shape produces `'p'`.
+	produces `'p2x3'`. Dimension order is preserved without validation or normalization;
+	`(3, 2)` therefore names a different subset. An empty shape produces `'p'`.
 	"""
 	return 'p' + 'x'.join(map(str, mapShape))
 

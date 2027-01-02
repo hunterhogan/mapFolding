@@ -1,7 +1,7 @@
-
 from __future__ import annotations
 
 from csv import reader as csv_reader, writer as csv_writer
+from datasets import Dataset, get_dataset_config_names, load_dataset
 from humpyToolz import compose
 from hunterMakesPy import errorL33T, oneIndexed
 from hunterMakesPy.kitFilesystem import writeStringToHere
@@ -12,6 +12,7 @@ from more_itertools import consume
 from operator import itemgetter
 from pathlib import Path, PurePath, PurePosixPath
 from platformdirs import user_data_dir
+from pyarrow import Table
 from sys import modules as sysModules, stdout
 from tempfile import TemporaryDirectory, TemporaryFile
 from typing import TYPE_CHECKING
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 	from _csv import Writer
 	from collections.abc import Callable, Iterable, Mapping
 	from io import TextIOWrapper
-	from mapFolding.theTypes import 形Triangle
+	from mapFolding.theTypes import Folding, 形ArrayInteger2D, 形NumPyInteger, 形Triangle
 	from os import PathLike
 	from typing import Any, IO
 
@@ -772,3 +773,66 @@ def streamCSVintegers(pathFilename: Path) -> Iterable[tuple[int, ...]]:
 		Read parsed field strings without converting the fields to integers.
 	"""
 	yield from (tuple(map(int, boxOfStrings)) for boxOfStrings in streamCSV(pathFilename))
+
+#======== Foldings =================================================================================
+
+def makeTableFoldings(foldings: 形ArrayInteger2D[形NumPyInteger]) -> Table:
+	"""Store folding rows in an Arrow table with one column per pile.
+
+	(AI generated docstring)
+
+	Each input row lists leaves, numbered from zero, in pile order. The result preserves the row
+	order, duplicates, and element datatype. Columns are named `'pile0'`, `'pile1'`, and so on;
+	each cell holds the leaf at that pile. The table can become a `datasets.Dataset` or be written
+	with `pyarrow.parquet.write_table`. An array with zero columns makes a table with zero rows.
+	No file is written here.
+	"""
+	return Table.from_arrays(list(foldings.T), names=list(map('pile{}'.format, range(foldings.shape[1]))))
+
+def readFoldings(mapShape: tuple[int, ...], repositoryDataRoot: str | None = None) -> Iterable[Folding]:
+	"""Read a map's stored folding representatives as a stream of tuples.
+
+	(AI generated docstring)
+
+	You can read a map's stored leaf orders without preparing the complete subset locally.
+	If the dataset does not contain the map, the result is empty.
+
+	Parameters
+	----------
+	mapShape : tuple[int, ...]
+		Ordered dimension lengths of the map to read.
+	repositoryDataRoot : str = settingsPackage.repositoryDataRoot
+		Hugging Face dataset repository or local dataset directory with the same layout and its
+		dataset card. Omitted text, `None`, and empty text use the package setting.
+
+	Returns
+	-------
+	foldings : Iterable[Folding]
+		Leaf orders in dataset row order, with zero-based leaf labels in pile order. An existing
+		map returns an iterator; an absent map returns an empty tuple.
+	"""
+	repositoryDataRoot = repositoryDataRoot or settingsPackage.repositoryDataRoot
+	identifierMap: str = makeIdentifierMap(mapShape)
+	if identifierMap not in get_dataset_config_names(repositoryDataRoot):
+		return ()
+	return map(tuple, map(dict.values, load_dataset(repositoryDataRoot, identifierMap, split='train', streaming=True)))
+
+def writeFoldings(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...], repositoryDataRoot: str | None = None) -> None:
+	"""Upload a map's folding representatives to its dataset subset.
+
+	(AI generated docstring)
+
+	You can store the supplied leaf orders for one map on Hugging Face. The upload preserves
+	the supplied rows. You need upload access to the dataset repository.
+
+	Parameters
+	----------
+	foldings : 形ArrayInteger2D[形NumPyInteger]
+		One representative per row, with zero-based leaf labels in pile order.
+	mapShape : tuple[int, ...]
+		Ordered dimension lengths of the map to upload.
+	repositoryDataRoot : str = settingsPackage.repositoryDataRoot
+		Hugging Face dataset repository receiving the upload. Omitted text, `None`, and empty
+		text use the package setting.
+	"""
+	Dataset(makeTableFoldings(foldings)).push_to_hub(repositoryDataRoot or settingsPackage.repositoryDataRoot, makeIdentifierMap(mapShape))

@@ -193,48 +193,41 @@ remains available while the memory map or its views retain it.
 | `pathTestsDataSamples` | Sample data for the tests                                             | `mapFolding/tests/dataSamples`, in the package |
 
 Foldings are stored in the [mapFolding dataset on Hugging Face](https://huggingface.co/datasets/hunterhogan/mapFolding).
-Each map is a subset, also called a configuration, named by `mapFolding.beDRY.makeIdentifierMap`:
-for example, `(2, 3)` is `p2x3`. Each row holds one folding with zero-based leaf labels in pile
+Each map has its own subset: for example, `(2, 3)` is `p2x3`.
+Each row holds one folding with zero-based leaf labels in pile
 order, in the columns `pile0`, `pile1`, and so on.
 
-Each split holds a complete cumulative part. The first rows of each part are the preceding parts.
+Each subset contains the rows returned by `mapFolding.algorithms.insertion.doTheNeedful`.
+These representatives have leaf zero first and leaf one before leaf two, when those leaves exist.
+For 2ⁿ maps from 2³, leaves 1, 2, 4, … are in that order too.
 
-| Split             | Foldings included                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------- |
-| `foldingOfGroup`  | One representative per group under reversal, exchange of equal dimensions, and cyclic rotation           |
-| `leavesOrdered`   | Leaf zero first, with leaf one before leaf two; for 2ⁿ maps from 2³, leaves 1, 2, 4, … are in that order |
-| `leafOriginFirst` | Every folding with leaf zero first                                                                       |
-| `everyFolding`    | Every folding of the map                                                                                 |
-
-For a 1 × n map, `leafOriginFirst` holds the semi-meanders and `everyFolding` holds the stamp
-foldings. Large maps can omit later splits: every folding of 2⁷ cannot fit in a computer's memory.
-Request the split you need with streaming so that reading begins without downloading and preparing
-the complete subset:
+Use `mapFolding.kitFilesystem.readFoldings` to stream the stored foldings as tuples without
+downloading and preparing the complete subset. It returns an empty iterable when the dataset
+does not contain the map:
 
 ```python
-from datasets import load_dataset
-from mapFolding.beDRY import makeIdentifierMap
-from mapFolding.theSSOT import settingsPackage
+from mapFolding.kitFilesystem import readFoldings
 
-foldings = load_dataset(
-    settingsPackage.repositoryDataRoot,
-    makeIdentifierMap((2, 3)),
-    split='leavesOrdered',
-    streaming=True,
-)
+foldings = readFoldings((2, 3))
 print(next(iter(foldings)))
 ```
 
-The `datasets` and `huggingface_hub` libraries manage dataset access and caching separately from
-`pathDataRoot`. `load_dataset` also accepts a local dataset directory with the same layout and its
-dataset card. Tests use the downloaded samples in `pathTestsDataSamples` with downloads disabled.
+To obtain the symmetric foldings in memory, use `mapFolding.dataStructures.makeGroupsExchange`
+for 2ⁿ maps from 2³, or `makeGroupsReverse` for other maps, then `makeGroupsCycle` for all cyclic
+rotations. For a 1 × n map, reversal produces the semi-meanders with leaf zero first; cycling
+those rows produces the stamp foldings. These functions take NumPy arrays. Applying multiple
+symmetry operations can produce duplicates; their docstrings describe the results.
 
-Algorithms return foldings in memory. `mapFolding.dataStructures.makePartsFoldings` turns the
-rows returned by insertion into Arrow tables for the dataset splits; `partLast` stops construction
-after the requested part. The runner
-[`easyRun/updateHuggingFace.py`](https://github.com/hunterhogan/mapFolding/blob/2546adbc73fcfe09d97e9c290e7265f57886d182/easyRun/updateHuggingFace.py#L22-L29)
-checks upload access before computation, saves the resulting `DatasetDict` locally with
-`save_to_disk`, and uploads it with `push_to_hub`.
+Algorithms return foldings in memory. To upload the rows returned by insertion, use
+`mapFolding.kitFilesystem.writeFoldings(foldings, mapShape)`.
+`mapFolding.kitFilesystem.makeTableFoldings` converts a folding array into an Arrow table when
+you need the table separately.
+
+Both `readFoldings` and `writeFoldings` accept `repositoryDataRoot` to select a different dataset;
+otherwise, they use `settingsPackage.repositoryDataRoot`. The `datasets` and `huggingface_hub`
+libraries manage dataset access and caching separately from `pathDataRoot`. `readFoldings` also
+accepts a local dataset directory with the same layout and its dataset card. Tests use the
+downloaded samples in `pathTestsDataSamples` with downloads disabled.
 
 `mapFolding.basecamp.enumerateSequences` returns permutation tuples and writes a file only when
 you supply `pathLikeWrite`. Its output is ordinary Parquet with Zstandard compression, with one
