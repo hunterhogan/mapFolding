@@ -1,22 +1,3 @@
-"""Resolve logical module paths and physical disk paths for AST-generated modules.
-
-(AI generated docstring)
-
-You can use this module to assemble dotted module paths, load source modules from those paths,
-and derive filesystem destinations for generated modules. The module centralizes fallback rules
-from `mapFolding.kitAST.theSSOT.default` and `mapFolding.theSSOT.settingsPackage` so
-the code-generation subpackage can resolve imports and output filenames consistently.
-
-Contents
---------
-Functions
-	getLogicalPath
-		Assemble a dotted logical module path from package and module components.
-	getModule
-		Parse a resolved logical module path into an `ast.Module`.
-	makePathFilenameModule
-		Construct a module filename from logical path components.
-"""
 from __future__ import annotations
 
 from astToolkit.filesystem import parseLogicalPath2astModule

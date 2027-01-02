@@ -1,8 +1,3 @@
-"""Diagonals of the semi-meander triangle, the A005315 anchors, and rational-series coefficients, `mapFolding.oeis.A400429`.
-
-The stored A400429 rows 2 through 45 are complete, and row 46 is partial, so every domain that reads the triangle stops at 45.
-Every value of a sequence is a(n) of its OEIS b-file, which the `expected` fixture reads; exceptions come from the docstring.
-"""
 from __future__ import annotations
 
 from itertools import chain, product as CartesianProduct, repeat

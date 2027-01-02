@@ -1,7 +1,3 @@
-"""Count and enumerate foldings and meanders with each algorithm.
-
-Each `flow` that selects an algorithm is a dimension, so a `flow` added to a parametrization meets every map there.
-"""
 from __future__ import annotations
 
 from collections import Counter
@@ -258,24 +254,21 @@ def test_enumerateSequencesConcurrency(nConcurrency: int, n: int, kind: LiteralS
 	assertEqualTo(Counter(enumerateSequences(n, kind, CPUlimit=2)), Counter(enumerateSequences(n, kind, CPUlimit=True)), enumerateSequences.__name__
 		, n, kind, CPUlimit=2)
 
-@pytest.mark.parametrize('suffix', (pytest.param('.parquet', id='parquet'), pytest.param('.csv', id='csv')))
 @markParametrizePathLikeWrite
 @pytest.mark.parametrize('flow', (None, 'permutations'))
 @markParametrizeSequencesWritten
-def test_enumerateSequencesWrite(pathRootJobDEFAULT: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, pathLikeWrite: Path, suffix: str, oeisID: OEISid) -> None:
+def test_enumerateSequencesWrite(pathRootJobDEFAULT: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, pathLikeWrite: Path, oeisID: OEISid) -> None:
 	"""The only file in the job directory is a Parquet file with one column for each pile, and its rows have the order of the returned list.
 
 	(AI generated docstring)
-
-	The suffix does not select the format.
 	"""
-	album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite, suffix=suffix)
+	album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite)
 	(pathFilename,) = filter(Path.is_file, pathRootJobDEFAULT.rglob('*'))
 	tableFoldings: Table = read_table(pathFilename)
 	assertEqualTo(tableFoldings.column_names, list(map('pile{}'.format, range(len(album[0])))), enumerateSequences.__name__
-		, n, kind, flow, pathLikeWrite, suffix=suffix)
+		, n, kind, flow, pathLikeWrite)
 	assertEqualTo(list(map(tuple, map(dict.values, tableFoldings.to_pylist()))), album, enumerateSequences.__name__
-		, n, kind, flow, pathLikeWrite, suffix=suffix)
+		, n, kind, flow, pathLikeWrite)
 
 @pytest.mark.parametrize('n, kind, flow, pathFilename, expected, match', (
 	pytest.param(6, 'unknown', 'permutations', None, KeyError, "'UNKNOWN'", id='kindUnknown-permutations')

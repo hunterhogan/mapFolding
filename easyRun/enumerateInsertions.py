@@ -10,7 +10,7 @@ import time
 
 if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import 形Array2Duint8
+	from mapFolding.theTypes import 形ArrayTotalLeaves2D
 
 if __name__ == '__main__':
 	flow = 'insertion'
@@ -32,7 +32,7 @@ if __name__ == '__main__':
 
 	timeStart: float = time.perf_counter()
 
-	foldings: 形Array2Duint8 = insertion.doTheNeedful(mapShape, CPUlimit)
+	foldings: 形ArrayTotalLeaves2D = insertion.doTheNeedful(mapShape, CPUlimit)
 
 	totalFolds: int = len(dict(makePartsFoldings(foldings, mapShape))['everyFolding'])
 

@@ -1,29 +1,3 @@
-"""Export functions of mapFolding, and their tests, to `oeis_tools`.
-
-(AI generated docstring)
-
-The code, types, sample values, and docstrings come from the source modules. The names, paths, and format of the receiving package come
-from `mapFolding.kitAST.oeis._exportSettings`. The transformations of syntax do not know the style of the receiving package: the functions
-that change the text of the source code apply it.
-
-Contents
---------
-Syntax
-	assertPlainly
-		Replace each call to an assertion function with an `assert` statement.
-	removeMapStrict
-		Remove the parameter `strict` of `map`, which Python 3.14 added.
-	substituteNames
-		Replace names with expressions.
-Text
-	conformCase
-		Change each camelCase word to snake case.
-Exports
-	exportCallables
-		Write a module of the receiving package from functions of `astModule`.
-	makeModulesExport
-		Write the exported module and the module of its tests.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then

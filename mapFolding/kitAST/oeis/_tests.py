@@ -1,32 +1,3 @@
-"""Generate the tests of the OEIS formulas and of the triangle relations, and the samples that they read.
-
-(AI generated docstring)
-
-Every expected value of a generated test reads the samples module, a static copy of the stored OEIS b-file values that
-the parameters from `mapFolding.kitAST.oeis._parametersTest` reference.
-
-Contents
---------
-Functions
-	getValueKnown
-		Obtain a stored sequence value at a specified index.
-	makeSamples
-		Write the samples module with every value that the generated tests read.
-	makeTestsByFormula
-		Write the module that tests each function in `mapFolding.oeis.byFormula`.
-	makeTestsTriangle
-		Write the module that tests each triangle relation.
-	make_astParameterFormula
-		Represent a formula test parameter and its reference value as a pytest call.
-	make_astParameterRelation
-		Represent an instantiated relation test as a pytest parameter call.
-	make_astReference
-		Represent a sequence reference as an AST tuple.
-	make_astSubscriptSamples
-		Represent a stored reference value as a subscript of the samples.
-	make_ast_exprSymbolic
-		Represent a formula over stored sequence values as a Python AST expression.
-"""
 
 from __future__ import annotations
 

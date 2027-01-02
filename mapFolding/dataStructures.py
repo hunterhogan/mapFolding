@@ -1,66 +1,3 @@
-"""Construct array storage and triangles of integers.
-
-(AI generated docstring)
-
-You can use this module to allocate NumPy arrays, construct folding connection graphs, and
-store integer sequences as triangles of rows.
-
-Contents
---------
-Array storage
-	extendArray
-		Extend a two-axis array's first axis with zero-filled records.
-	makeDataContainer
-		Allocate storage through a replaceable allocation interface.
-	make_memmap
-		Allocate file-backed integer storage that the operating system deletes after release.
-	make_zeros
-		Allocate a zero-filled array with the common container signature.
-Connection graphs
-	makeConnectionGraph
-		Construct a connection graph with the requested integer datatype.
-Foldings
-	makeGroupsCycle
-		Make every cyclic rotation of each folding.
-	makeGroupsExchange
-		Exchange dimensions of equal length in each folding.
-	makeGroupsReverse
-		Reverse each folding while keeping its first leaf.
-	makePartsFoldings
-		Make cumulative parts for the splits of a map's dataset.
-	makeTableFoldings
-		Store leaf labels in one Arrow column per pile.
-	selectFoldingOfGroup
-		Keep the first supplied folding of each symmetry group.
-Triangles
-	flattenTriangle
-		Key each cell of a triangle by its index in the flat sequence.
-	locateIndex
-		Locate the row and column of an index in the flat sequence.
-	locateRow
-		Locate the indices of a complete row in the flat sequence.
-	makeLookupDiagonal
-		Use complete row lengths to select known cells of a diagonal.
-	makeTriangle
-		Split a flat sequence into rows.
-Matrix-meander array shapes
-	ShapeArray
-		Name the array axes when specifying a shape.
-	ShapeSlicer
-		Name the array axes when selecting stored values.
-
-Row Layout
-----------
-A triangle maps each row number, `n`, to the cells of that row. The flat sequence stores the rows
-one after another: `offset` is the index of the first cell of row `rowStart`, and
-`rowLength(n)` is the length of complete row `n`.
-
-Columns start at zero. `locateIndex` and `locateRow` use complete row lengths independently of
-the available values. `makeTriangle` retains a final nonempty partial row, and `flattenTriangle`
-preserves gaps for missing rows and cells. `makeLookupDiagonal` uses complete row lengths to
-locate a diagonal, so diagonal 1 selects the last cell only when that cell is available.
-
-"""
 from __future__ import annotations
 
 from functools import partial, reduce
@@ -81,8 +18,8 @@ import numpy
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.theTypes import (
-		Leaf, Pile, 形Array1Dint64, 形Array2Dint64, 形Array2Duint8, 形ArrayArcCode, 形ArrayBoolean1D, 形ArrayInteger, 形ArraySelector, 形ArraySelector1D,
-		形NumPyInteger, 形PartFoldings, 形Triangle)
+		Leaf, Pile, 形ArrayBoolean, 形ArrayBoolean1D, 形ArrayInteger, 形ArrayInteger1D, 形ArrayInteger2D, 形ArraySelector, 形ArraySelector1D,
+		形NumPyBooleanInteger, 形NumPyInteger, 形PartFoldings, 形Triangle)
 	from numpy import dtype as numpy_dtype, int64 as numpy_int64, ndarray
 	from types import EllipsisType
 	from typing import Any
@@ -130,7 +67,7 @@ def make_memmap(shape: tuple[Any, ...], datatype: type[形NumPyInteger] | dtype[
 		return numpy.memmap(fileTemporary, datatype, mode='w+', shape=shape)
 
 # TODO This is not tenable. What is the shape?
-def extendArray(array: 形ArrayArcCode, length: int) -> 形ArrayArcCode:
+def extendArray(array: 形ArrayInteger[形NumPyInteger], length: int) -> 形ArrayInteger[形NumPyInteger]:
 	"""Extend the first axis of the two-axis working `array` to `length`.
 
 	(AI generated docstring)
@@ -141,14 +78,14 @@ def extendArray(array: 形ArrayArcCode, length: int) -> 形ArrayArcCode:
 
 	Parameters
 	----------
-	array : 形ArrayArcCode
+	array : 形ArrayInteger[形NumPyInteger]
 		Two-axis working array, optionally backed by a NumPy memory map.
 	length : int
 		Requested first-axis length, at least the existing first-axis length.
 
 	Returns
 	-------
-	arrayExtended : 形ArrayArcCode
+	arrayExtended : 形ArrayInteger[形NumPyInteger]
 		Array with the requested first-axis length, the same second-axis length, and preserved
 		element datatype.
 
@@ -159,7 +96,7 @@ def extendArray(array: 形ArrayArcCode, length: int) -> 形ArrayArcCode:
 	runtime.
 	"""
 	if isinstance(array, numpy.memmap):
-		arrayExtended: 形ArrayArcCode = make_memmap(ShapeArray(length=length, indexes=array.shape[1]), array.dtype.type)
+		arrayExtended: 形ArrayInteger[形NumPyInteger] = make_memmap(ShapeArray(length=length, indexes=array.shape[1]), array.dtype.type)
 		arrayExtended[0:len(array)] = array
 		array = arrayExtended
 	else:
@@ -169,8 +106,8 @@ def extendArray(array: 形ArrayArcCode, length: int) -> 形ArrayArcCode:
 # TODO Figure out `shape`. Factors include: `_ShapeLike`, `ShapeArray`, TypeVar for the shape?
 
 def makeDataContainer(
-	shape: int | tuple[Any, ...], datatype: 形NumPyInteger | numpy_dtype[形NumPyInteger]
-) -> ndarray[tuple[Any, ...], numpy_dtype[形NumPyInteger]]:
+	shape: int | tuple[Any, ...], datatype: type[形NumPyBooleanInteger] | numpy_dtype[形NumPyBooleanInteger]
+) -> ndarray[tuple[Any, ...], numpy_dtype[形NumPyBooleanInteger]]:
 	"""Allocate a zero-filled integer array through a replaceable container interface.
 
 	(AI generated docstring)
@@ -220,8 +157,8 @@ def makeDataContainer(
 
 @jit(nopython=True, error_model='numpy', fastmath=True)
 def make_zeros(
-	shape: int | tuple[Any, ...], datatype: 形NumPyInteger | numpy_dtype[形NumPyInteger]
-) -> ndarray[tuple[Any, ...], numpy_dtype[形NumPyInteger]]:
+	shape: int | tuple[Any, ...], datatype: type[形NumPyBooleanInteger] | numpy_dtype[形NumPyBooleanInteger]
+) -> ndarray[tuple[Any, ...], numpy_dtype[形NumPyBooleanInteger]]:
 	"""Allocate a zero-filled integer array with the common storage interface.
 
 	(AI generated docstring)
@@ -271,9 +208,9 @@ def _makeConnectionGraph(mapShape: tuple[int, ...], totalLeaves: int) -> ndarray
 	rules, boundary conditions, and dimensional constraints.
 	"""
 	totalDimensions: int = len(mapShape)
-	cumulativeProduct: 形Array1Dint64 = numpy.multiply.accumulate([1, *list(mapShape)], dtype=numpy.int64)
-	arrayDimensions: 形Array1Dint64 = numpy.array(mapShape, dtype=numpy.int64)
-	coordinateSystem: 形Array2Dint64 = numpy.zeros((totalDimensions, totalLeaves + 1), dtype=numpy.int64)
+	cumulativeProduct: 形ArrayInteger1D = numpy.multiply.accumulate([1, *list(mapShape)])
+	arrayDimensions: 形ArrayInteger1D = numpy.array(mapShape)
+	coordinateSystem: 形ArrayInteger2D = numpy.zeros((totalDimensions, totalLeaves + 1), dtype=numpy.int64)
 	for 次Dimension in range(totalDimensions):
 		for leaf1ndex in range(1, totalLeaves + inclusive):
 			coordinateSystem[次Dimension, leaf1ndex] = (((leaf1ndex - 1) // cumulativeProduct[次Dimension]) % arrayDimensions[次Dimension] + 1)
@@ -296,7 +233,7 @@ def _makeConnectionGraph(mapShape: tuple[int, ...], totalLeaves: int) -> ndarray
 	return connectionGraph
 
 def makeConnectionGraph(
-	mapShape: tuple[int, ...], totalLeaves: int, datatype: 形NumPyInteger | numpy_dtype[形NumPyInteger]
+	mapShape: tuple[int, ...], totalLeaves: int, datatype: type[形NumPyInteger] | numpy_dtype[形NumPyInteger]
 ) -> ndarray[tuple[int, int, int], numpy_dtype[形NumPyInteger]]:
 	"""Construct the map connection graph and cast its elements to `datatype`.
 
@@ -341,36 +278,36 @@ def makeConnectionGraph(
 	return _makeConnectionGraph(mapShape, totalLeaves).astype(datatype)
 
 def makeConnectionSpiral(
-	mapShape: tuple[int, ...], totalLeaves: int, datatype: 形NumPyInteger | numpy_dtype[形NumPyInteger]
+	mapShape: tuple[int, ...], totalLeaves: int, datatype: type[形NumPyInteger] | numpy_dtype[形NumPyInteger]
 ) -> ndarray[tuple[int, int, int], numpy_dtype[形NumPyInteger]]:
 	leafAbsent: int = totalLeaves + 1
 	leaves: 形ArraySelector1D = numpy.arange(leafAbsent)
-	spiral: 形Array2Dint64 = numpy.full((mapShape[0] + 2, mapShape[1] + 2), leafAbsent, dtype=numpy.int64)
+	spiral: 形ArrayInteger2D = numpy.full((mapShape[0] + 2, mapShape[1] + 2), leafAbsent, dtype=numpy.int64)
 	spiral[1:-1, 1:-1] = makeSpiral(mapShape[0])
-	coordinates: 形Array1Dint64 = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
-	leafPrior: 形Array1Dint64 = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
-	leafAfter: 形Array1Dint64 = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
+	coordinates: 形ArrayInteger1D = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
+	leafPrior: 形ArrayInteger1D = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
+	leafAfter: 形ArrayInteger1D = numpy.zeros(leafAbsent + 1, dtype=numpy.int64)
 	connectionGraph: ndarray[tuple[int, int, int], numpy_dtype[形NumPyInteger]] = numpy.empty((len(mapShape), leafAbsent, leafAbsent), dtype=datatype)
 	次Dimension: int = 0
 	while 次Dimension < len(mapShape):
-		leafByAxis: 形Array2Dint64 = numpy.moveaxis(spiral, 次Dimension, 0)
+		leafByAxis: 形ArrayInteger2D = numpy.moveaxis(spiral, 次Dimension, 0)
 		coordinates[leafByAxis[1:-1]] = numpy.arange(mapShape[次Dimension])[:, None]
 		leafPrior[leafByAxis[1:-1]] = leafByAxis[:-2]
 		leafAfter[leafByAxis[1:-1]] = leafByAxis[2:]
 
 		isEven吗: 形ArrayBoolean1D = coordinates[:-1] % 2 == 0
-		connectPrior吗: 形ArrayInteger = (isEven吗 == isEven吗[:, None]) == (leafPrior[:-1] < leaves)[:, None]
+		connectPrior吗: 形ArrayBoolean = (isEven吗 == isEven吗[:, None]) == (leafPrior[:-1] < leaves)[:, None]
 		leafConnectee: 形ArrayInteger = numpy.where(connectPrior吗, leafPrior[:-1], leafAfter[:-1])
 		connectionGraph[次Dimension] = numpy.tril(numpy.where(leafConnectee <= leaves[:, None], leafConnectee, leaves))
 		次Dimension += 1
 	return connectionGraph
 
-def makeSpiral(length: int) -> 形Array2Dint64:
-	spiral: 形Array2Dint64 = numpy.ones((length, length), dtype=numpy.int64)
+def makeSpiral(length: int) -> 形ArrayInteger2D:
+	spiral: 形ArrayInteger2D = numpy.ones((length, length), dtype=numpy.int64)
 	start: int = 0
 	stop: int = length - 1
 	while start < stop:
-		boxOfSides: 形Array2Dint64 = numpy.arange((stop - start + 1) ** 2, (stop - start - 1) ** 2, -1).reshape(4, stop - start)
+		boxOfSides: 形ArrayInteger2D = numpy.arange((stop - start + 1) ** 2, (stop - start - 1) ** 2, -1).reshape(4, stop - start)
 		spiral[start, start:stop] = boxOfSides[0]
 		spiral[start:stop, stop] = boxOfSides[1]
 		spiral[stop, stop:start:-1] = boxOfSides[2]
@@ -379,8 +316,8 @@ def makeSpiral(length: int) -> 形Array2Dint64:
 		stop -= 1
 	return spiral
 
-def makeSymmetries(leafByCoordinate: 形Array2Dint64, datatype: 形NumPyInteger | numpy_dtype[形NumPyInteger]) -> ndarray[tuple[int, int], numpy_dtype[形NumPyInteger]]:
-	leaves: 形Array1Dint64 = leafByCoordinate.ravel()
+def makeSymmetries(leafByCoordinate: 形ArrayInteger2D, datatype: type[形NumPyInteger] | numpy_dtype[形NumPyInteger]) -> ndarray[tuple[int, int], numpy_dtype[形NumPyInteger]]:
+	leaves: 形ArrayInteger1D = leafByCoordinate.ravel()
 	boxOfSymmetries: ndarray[tuple[int, int], numpy_dtype[形NumPyInteger]] = numpy.zeros((8, leaves.size + 1), dtype=datatype)
 	次Rotation: int = 0
 	while 次Rotation < 4:
@@ -391,34 +328,34 @@ def makeSymmetries(leafByCoordinate: 形Array2Dint64, datatype: 形NumPyInteger 
 
 #======== Foldings =================================================================================
 
-def _cycleUntilLeafFirst(foldings: 形Array2Duint8, leaf: Leaf) -> 形Array2Duint8:
-	def cyclePile(pile: Pile) -> 形Array2Duint8:
+def _cycleUntilLeafFirst(foldings: 形ArrayInteger2D[形NumPyInteger], leaf: Leaf) -> 形ArrayInteger2D[形NumPyInteger]:
+	def cyclePile(pile: Pile) -> 形ArrayInteger2D[形NumPyInteger]:
 		return numpy.roll(foldings[foldings[:, pile] == leaf], -pile, axis=1)
 
 	return _sortFoldings(numpy.concatenate(tuple(map(cyclePile, range(foldings.shape[1])))))
 
-def _exchangeUntilOrdered(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 形Array2Duint8:
+def _exchangeUntilOrdered(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...]) -> 形ArrayInteger2D[形NumPyInteger]:
 	piles: 形ArraySelector = numpy.argsort(foldings, axis=1)[:, list(getMapShapeProducts(mapShape)[:-1])]
-	dimensionsOrdered: 形Array2Duint8 = numpy.argsort(numpy.argsort(piles, axis=1), axis=1).astype(foldings.dtype)
+	dimensionsOrdered: 形ArrayInteger2D[形NumPyInteger] = numpy.argsort(numpy.argsort(piles, axis=1), axis=1).astype(foldings.dtype)
 
-	def exchangeDimension(dimension: int) -> 形Array2Duint8:
+	def exchangeDimension(dimension: int) -> 形ArrayInteger2D[形NumPyInteger]:
 		return numpy.left_shift(foldings >> dimension & 1, dimensionsOrdered[:, dimension, None], dtype=foldings.dtype)
 
 	return reduce(numpy.bitwise_or, map(exchangeDimension, range(len(mapShape))))
 
-def _getFoldingsFirst(foldings: 形Array2Duint8, foldingsComparand: 形Array2Duint8) -> 形Array2Duint8:
+def _getFoldingsFirst(foldings: 形ArrayInteger2D[形NumPyInteger], foldingsComparand: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInteger2D[形NumPyInteger]:
 	pileDiffers: 形ArraySelector = (foldings != foldingsComparand).argmax(axis=1, keepdims=True)
 	return numpy.where(numpy.take_along_axis(foldings, pileDiffers, axis=1) < numpy.take_along_axis(foldingsComparand, pileDiffers, axis=1)
 		, foldings, foldingsComparand)
 
-def _leavesOrdered吗(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 形ArrayBoolean1D:
+def _leavesOrdered吗(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...]) -> 形ArrayBoolean1D:
 	leaves: list[Leaf] = list(range(foldings.shape[1])[1:3])
 	if mapShapeIs2上nDimensions(mapShape):
 		leaves = list(getMapShapeProducts(mapShape)[:-1])
 	piles: 形ArraySelector = numpy.argsort(foldings, axis=1)[:, leaves]
 	return (foldings[:, pileOrigin] == leafOrigin) & (0 < numpy.diff(piles, axis=1)).all(axis=1)
 
-def makeGroupsCycle(foldings: 形Array2Duint8) -> 形Array2Duint8:
+def makeGroupsCycle(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInteger2D[形NumPyInteger]:
 	"""Make every cyclic rotation of each folding.
 
 	(AI generated docstring)
@@ -433,7 +370,7 @@ def makeGroupsCycle(foldings: 形Array2Duint8) -> 形Array2Duint8:
 	"""
 	return numpy.concatenate(tuple(map(partial(numpy.roll, foldings, axis=1), range(foldings.shape[1]))))
 
-def makeGroupsExchange(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 形Array2Duint8:
+def makeGroupsExchange(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...]) -> 形ArrayInteger2D[形NumPyInteger]:
 	"""Make the foldings obtained by exchanging dimensions of equal length.
 
 	(AI generated docstring)
@@ -450,12 +387,12 @@ def makeGroupsExchange(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 
 	folding. Applying both operations therefore makes each folding twice.
 	"""
 	# Exchanging dimensions of length 1 moves no leaf, so `squeeze` removes them.
-	leaves: 形ArrayInteger = numpy.arange(foldings.shape[1], dtype=foldings.dtype).reshape(mapShape, order='F').squeeze()
-	boxOfLeaves: Iterable[形ArrayInteger] = filter(compose(leaves.shape.__eq__, attrgetter('shape'))
+	leaves: 形ArrayInteger[形NumPyInteger] = numpy.arange(foldings.shape[1], dtype=foldings.dtype).reshape(mapShape, order='F').squeeze()
+	boxOfLeaves: Iterable[形ArrayInteger[形NumPyInteger]] = filter(compose(leaves.shape.__eq__, attrgetter('shape'))
 		, map(leaves.transpose, permutations(range(leaves.ndim))))
 	return numpy.stack(tuple(map(methodcaller('ravel', order='F'), boxOfLeaves)))[:, foldings].reshape(-1, foldings.shape[1])
 
-def makeGroupsReverse(foldings: 形Array2Duint8) -> 形Array2Duint8:
+def makeGroupsReverse(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInteger2D[形NumPyInteger]:
 	"""Make the reverse of each folding while keeping its first leaf.
 
 	(AI generated docstring)
@@ -474,7 +411,7 @@ def makeGroupsReverse(foldings: 形Array2Duint8) -> 形Array2Duint8:
 		foldings = numpy.concatenate((foldings, numpy.roll(foldings[:, ::-1], 1, axis=1)))
 	return foldings
 
-def makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...], partLast: 形PartFoldings = 'everyFolding'
+def makePartsFoldings(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...], partLast: 形PartFoldings = 'everyFolding'
 	) -> Iterable[tuple[形PartFoldings, Table]]:
 	"""Make cumulative folding parts for the splits of a map's dataset.
 
@@ -491,7 +428,7 @@ def makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...], part
 
 	Parameters
 	----------
-	foldings : 形Array2Duint8
+	foldings : 形ArrayInteger2D[形NumPyInteger]
 		Rows containing all foldings with leaf zero first and the required leaves in order.
 	mapShape : tuple[int, ...]
 		Map dimensions, with leaf labels increasing fastest along the first dimension.
@@ -511,9 +448,9 @@ def makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...], part
 	"""
 	return takewhile_inclusive(compose(partLast.__ne__, itemgetter(0)), _makePartsFoldings(foldings, mapShape))
 
-def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> Iterable[tuple[形PartFoldings, Table]]:
-	makeGroupsPart: Callable[[形Array2Duint8], 形Array2Duint8] = makeGroupsReverse
-	makeGroups: Callable[[形Array2Duint8], 形Array2Duint8] = compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
+def _makePartsFoldings(foldings: 形ArrayInteger2D[形NumPyInteger], mapShape: tuple[int, ...]) -> Iterable[tuple[形PartFoldings, Table]]:
+	makeGroupsPart: Callable[[形ArrayInteger2D[形NumPyInteger]], 形ArrayInteger2D[形NumPyInteger]] = makeGroupsReverse
+	makeGroups: Callable[[形ArrayInteger2D[形NumPyInteger]], 形ArrayInteger2D[形NumPyInteger]] = compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
 	if mapShapeIs2上nDimensions(mapShape):
 		makeGroupsPart = partial(makeGroupsExchange, mapShape=mapShape)
 		# Each group has `2 * factorial(len(mapShape))` foldings, which need too much memory for 2^7, but only two have the leaves in order.
@@ -527,7 +464,7 @@ def _makePartsFoldings(foldings: 形Array2Duint8, mapShape: tuple[int, ...]) -> 
 	yield 'leafOriginFirst', makeTableFoldings(foldings)
 	yield 'everyFolding', concat_tables(map(compose(makeTableFoldings, partial(_cycleUntilLeafFirst, foldings)), range(foldings.shape[1])))
 
-def makeTableFoldings(foldings: 形Array2Duint8) -> Table:
+def makeTableFoldings(foldings: 形ArrayInteger2D[形NumPyInteger]) -> Table:
 	"""Store folding rows in an Arrow table with one column per pile.
 
 	(AI generated docstring)
@@ -540,7 +477,7 @@ def makeTableFoldings(foldings: 形Array2Duint8) -> Table:
 	"""
 	return Table.from_arrays(list(foldings.T), names=list(map('pile{}'.format, range(foldings.shape[1]))))
 
-def selectFoldingOfGroup(foldings: 形Array2Duint8, makeGroups: Callable[[形Array2Duint8], 形Array2Duint8]) -> 形Array2Duint8:
+def selectFoldingOfGroup(foldings: 形ArrayInteger2D[形NumPyInteger], makeGroups: Callable[[形ArrayInteger2D[形NumPyInteger]], 形ArrayInteger2D[形NumPyInteger]]) -> 形ArrayInteger2D[形NumPyInteger]:
 	"""Keep the first supplied folding from each complete symmetry group.
 
 	(AI generated docstring)
@@ -558,11 +495,11 @@ def selectFoldingOfGroup(foldings: 形Array2Duint8, makeGroups: Callable[[形Arr
 	by the number of members produced per group. Duplicate members, such as those made by both
 	reversal and exchange on a 2 × 2 map, do not change which input row is selected.
 	"""
-	foldingsFirst: 形Array2Duint8 = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
+	foldingsFirst: 形ArrayInteger2D[形NumPyInteger] = reduce(_getFoldingsFirst, makeGroups(foldings).reshape(-1, *foldings.shape))
 	#=SIN= `numpy.sort`: `numpy.unique` orders the groups by `foldingsFirst`, but the selected rows keep the order of `foldings`.
 	return foldings[numpy.sort(numpy.unique(foldingsFirst, axis=0, return_index=True)[1])]
 
-def _sortFoldings(foldings: 形Array2Duint8) -> 形Array2Duint8:
+def _sortFoldings(foldings: 形ArrayInteger2D[形NumPyInteger]) -> 形ArrayInteger2D[形NumPyInteger]:
 	#=SIN= `numpy.lexsort`: each part has sorted rows, which compress better, and the operations that make `foldings` do not keep an order.
 	return foldings[numpy.lexsort(foldings.T[::-1])]
 

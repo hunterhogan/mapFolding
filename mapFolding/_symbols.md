@@ -2,12 +2,10 @@
 
 You only need to recognize a small set of symbols to read `mapFolding`. The names below give
 you handles for discussing the glyphs; you can use the notation without learning another language.
-For the coordinate model and the head/tail convention, read
-[Semiotics in mapFolding](_semiotics.md).
 
 (AI generated content)
 
-## The numeral glyphs name indices from zero through nine
+## The numeral glyphs name zero through nine
 
 | Glyph | Name | Meaning |
 | ----- | ---- | ------- |
@@ -26,19 +24,15 @@ Remember `一`, `二`, and `三` by their one, two, and three horizontal strokes
 strokes of `八` open apart. For any numeral you do not recognize, the snippets let you
 search with its familiar digit: `Z number 6` inserts `六`.
 
-These are index names in the positional notation. For example, imported `二` selects the
-dimension at tail index two. Its coordinate has `1` in that position. The digit `2` is not a
-coordinate value. [The coordinate guide](_semiotics.md) explains this distinction in detail.
-
 ## The surrounding glyphs tell you how to read an identifier
 
 | Glyph  | Name   | Role in this package                              | Example                          |
 | ------ | ------ | ------------------------------------------------- | -------------------------------- |
-| `首`   | shou   | Head; count or inspect from the head.             | `首零`, `工dimension首一`        |
+| `首`   | shou   | Head; count or inspect from the head.             | `mapShape首ProductsSums`         |
 | `次`   | ci     | An index or place in an ordering.                 | `次Dimension`, `次diagonal`      |
 | `形`   | xing   | A type or form.                                   | `形ArrayArcCode1D`, `形Triangle` |
 | `吗`   | ma     | A question, usually answered by a Boolean.        | `isOdd吗`, `leaf吗`              |
-| `工`   | gong   | A callable that produces the named value.         | `工dimensionTail`                |
+| `工`   | gong   | A callable that produces the named value.         | `工datatype`                     |
 | `名`   | ming   | A name, such as an identifier stored as text.     | `名Module`                       |
 | `个`   | ge     | An unspecified item or generic type.              | `getLeaf[个]`                    |
 | `是`   | shi    | “Is” or “to be”; read the rest of the expression. | `是valid`                        |
@@ -82,8 +76,7 @@ glyph's name or install a Chinese keyboard.
 
 Some snippet descriptions also describe uses in `astToolkit`. The `Expression` prefix finds
 `工`, whose role in `mapFolding` identifiers is to produce the named value. The snippet file
-includes additional AST vocabulary; you do not need that vocabulary to understand map
-coordinates.
+includes additional AST vocabulary.
 
 Outside VS Code, copy glyphs from this reference or from existing code. Each symbol is part
 of the Python identifier, so preserve it when copying a name or importing an object.
@@ -116,11 +109,10 @@ contains a font preference list and enables ligatures. Opening that workspace ap
 settings; listing a font does not install it. Choose the same family separately in your
 terminal if you also want the terminal's mixed text to align.
 
-## Both guides are available beside the installed Python modules
+## The reference is available beside the installed Python modules
 
-This reference is `_symbols.md`; the conceptual guide is [_semiotics.md](_semiotics.md).
-Both are included in the Python distribution and installed inside `mapFolding`. After
-`import mapFolding`, `print(mapFolding.__file__)` locates their directory.
+This reference is `_symbols.md`, included in the Python distribution inside `mapFolding`. After
+`import mapFolding`, `print(mapFolding.__file__)` locates its directory.
 
 [snippets]:
   https://github.com/hunterhogan/mapFolding/blob/main/.vscode/identifiers.code-snippets

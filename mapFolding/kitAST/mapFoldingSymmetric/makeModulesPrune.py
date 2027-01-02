@@ -1,19 +1,3 @@
-"""Generate symmetric counting variants that prune asymmetric foldings.
-
-(AI generated docstring)
-
-You can use this module to derive counters that test each inserted leaf for symmetry instead of
-testing each complete folding. A leaf that makes the folding asymmetric ends that part of the
-search, so the counters visit far fewer foldings.
-
-Contents
---------
-Functions
-	addSymmetryPrune
-		Write a counting module that prunes asymmetric foldings during the search.
-	makeModulesFoldsSymmetricPrune
-		Regenerate the pruning module and its Theorem 2 variants.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, NodeTourist, Then

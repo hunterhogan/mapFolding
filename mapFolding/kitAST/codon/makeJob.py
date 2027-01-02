@@ -1,26 +1,9 @@
-"""Write specialized counting jobs and compile source on Linux.
-
-(AI generated docstring)
-
-You can use this module to embed state values and insert datatype conversions for generated
-counting jobs. `mapFolding.kitAST.RecipeJob.工boxOfSettings形` selects the datatypes for the map
-shape. On Linux, generation also calls `mapFolding.kitAST.linux.toCodon`.
-
-Contents
---------
-Functions
-	makeJob
-		Write a specialized counting job and compile the source on Linux.
-	variableCompatibility
-		Insert datatype conversions around selected field operations.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, Then
 from humpyToolz import complement
 from hunterMakesPy import raiseIfNone
-from mapFolding.kitAST import (
-	astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, MakeCall, setDatatypeViaImport)
+from mapFolding.kitAST import astModuleToIngredientsFunction, IfThis, IngredientsFunction, IngredientsModule, MakeCall, setDatatypeViaImport
 from mapFolding.kitAST.RecipeJob import addLauncher, fromMapShape, move_argToBody, RecipeJobTheorem2, replaceStaticScalars, 工boxOfSettings形
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -156,7 +139,7 @@ def variableCompatibility(ingredientsFunction: IngredientsFunction, job: RecipeJ
 
 	#-------- `identifier` has multiple index values. -------------------------
 		NodeChanger(IfThis.isAllOf(Be.Subscript.valueIs(findThis), Be.Subscript.sliceIs(Be.Tuple))
-			, Grab.sliceAttribute(Grab.eltsAttribute(callInt.makeCalls))
+			, Grab.sliceAttribute(Grab.eltsAttribute(callInt.makeCalls))  # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 		).visit(ingredientsFunction.astFunctionDef)
 
 	return ingredientsFunction

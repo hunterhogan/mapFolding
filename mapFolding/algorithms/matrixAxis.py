@@ -1,82 +1,3 @@
-"""Reflect the arch codes of half meanders and check whether each half joins its half-turn image.
-
-(AI generated docstring)
-
-You can use these functions to finish a count of symmetric meanders. The axis-meander counters in
-`mapFolding.synthesized.matrixMeanders` cut each symmetric meander at its symmetry axis and count
-one half. A pile counter cuts along the road, and a strip counter cuts across the strip. At the cut,
-each arch code in `state.lookupMeanders` describes the terminals, which are the places where the
-arches of one half end at the cut. An `isHalfJoined…` function decides whether a half and its
-half-turn image join into one strand. A `reflectArcCode…` function reflects an arch code so that a
-counter can check the half in its other orientation. Each kind of arch code has its own pair of
-functions. The pile arch code is the arch code of `mapFolding.algorithms.matrixMeanders`, so its
-functions have the plain names `reflectArcCode` and `isHalfJoined吗`, and the names of the other
-functions add their kind. `mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeModulesAxis`
-copies these functions into the synthesized modules.
-
-Arch Codes
-----------
-A pile arch code describes the terminals on the two sides of the road, side alfa and side zulu.
-Bit `2 * k` holds terminal `k` of side alfa, and bit `2 * k + 1` holds terminal `k` of side zulu.
-Each side numbers its terminals from the road outward, so terminal 0 is nearest the road. On each
-side, a terminal bit 0 is the inner end of an arch. A terminal bit 1 is the outer end of the most
-recent arch on that side that still lacks an outer end. When no such arch exists, the terminal bit 1
-is the end of an arch that crosses the road. On each side, a bit 1 in the position after the last
-terminal marks the end of the side. With the mask `bitsLocator` from `getBitsLocator`,
-`arcCode & bitsLocator` holds the terminals of side alfa, and `arcCode >> 1 & bitsLocator` holds the
-terminals of side zulu.
-
-A dead-end arch code describes a half of a dead-end counter. In a dead-end counter, the strand of
-leaf 1 starts at a dead end, and the start of the strand can lie among the terminals. A nonnegative
-dead-end arch code is a pile arch code without the start. A negative dead-end arch code holds the
-start, and its complement `~arcCode` equals `arcCodePile << arcCodePile.bit_length() | bitStart`.
-In that packed value, `arcCodePile` is the pile arch code of the other terminals, and `bitStart` has
-a single bit 1 at the position of the start in the layout of `arcCodePile`. The position of
-`bitStart` therefore names the side of the start and the place of the start among the terminals of
-that side.
-
-A strip arch code lists the `N` terminals on the cut in circle order. Bit `k` holds the terminal at
-circle position `k`. A terminal bit 0 opens an arch, and a terminal bit 1 closes the most recent
-open arch. A bit 1 at position `N` marks the end of the list.
-
-A strip-gap arch code adds a gap mark to a strip arch code. A gap is a place before, between, or
-after the `N` terminals on the cut. Gap `g` lies just before terminal `g`, so the cut has `N + 1`
-gaps. The gap mark records the gap through which the road leaves toward infinity. The strip-gap arch
-code equals `arcCodeStrip << (N + 1) | bitGap`, in which `arcCodeStrip` is a strip arch code and
-`bitGap` equals `1 << g`.
-
-Contents
---------
-Functions
-	endStrandAtDeadEnd
-		End the innermost strand of side alfa at the dead end, and mark the start of the strand.
-	getBitsLocator
-		Make a mask that selects the terminals of one side of the road in a pile arch code.
-	isHalfJoinedDeadEnd吗
-		Check whether the half that a dead-end arch code describes joins its half-turn image.
-	isHalfJoinedStripGap吗
-		Check whether the half that a strip-gap arch code describes joins its half-turn image.
-	isHalfJoinedStrip吗
-		Check whether the half that a strip arch code describes joins its half-turn image.
-	isHalfJoined吗
-		Check whether the half that a pile arch code describes joins its half-turn image.
-	isJoined吗
-		Check whether a half and its half-turn image form one strand through every arch.
-	makeLookupPartner
-		Pair each terminal of a pile arch code with the other end of its arch, in circle order.
-	makeLookupPartnerStrip
-		Pair each terminal of a strip arch code with the other end of its arch.
-	pairTerminals
-		Pair the terminals of one side of the road, and collect the ends of arches that cross it.
-	reflectArcCode
-		Reflect a pile arch code across the road.
-	reflectArcCodeDeadEnd
-		Reflect a dead-end arch code across the road.
-	reflectArcCodeStrip
-		Reflect a strip arch code across the strip.
-	reflectArcCodeStripGap
-		Reflect a strip-gap arch code across the strip.
-"""
 from __future__ import annotations
 
 from itertools import filterfalse
@@ -85,7 +6,8 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from collections.abc import Iterator, Sequence
-	from mapFolding.theTypes import 形Array1Dint64
+	from mapFolding.theTypes import 形ArrayInteger1D
+	from numpy import int64 as numpy_int64
 
 def endStrandAtDeadEnd(bitsAlfa: int, bitsZulu: int) -> int:
 	"""End the innermost strand of side alfa at the dead end, and mark the start of the strand.
@@ -248,7 +170,7 @@ def isHalfJoinedStrip吗(arcCode: int) -> bool:
 	"""
 	return isJoined吗(makeLookupPartnerStrip(arcCode))
 
-def isJoined吗(lookupPartner: Sequence[int] | 形Array1Dint64) -> bool:
+def isJoined吗(lookupPartner: Sequence[int] | 形ArrayInteger1D[numpy_int64]) -> bool:
 	"""Check whether a half and its half-turn image form one strand through every arch.
 
 	(AI generated docstring)
@@ -263,7 +185,7 @@ def isJoined吗(lookupPartner: Sequence[int] | 形Array1Dint64) -> bool:
 
 	Parameters
 	----------
-	lookupPartner : Sequence[int] | 形Array1Dint64
+	lookupPartner : Sequence[int] | 形ArrayInteger1D[numpy_int64]
 		Partner of each circle position. A terminal without a partner is its own partner.
 
 	Returns

@@ -353,7 +353,7 @@ def solveRelationSymbolic(relation: tuple[Expr, Range], oeisID: OEISid) -> tuple
 	nRelation: Expr = (nSequence - index.subs(n, 0)) / index.coeff(n)
 	difference: Expr = piecewise_fold(difference.subs(n, nRelation))
 	if isinstance(difference, Piecewise):
-		boxOfBranches: tuple[ExprCondPair, ...] | tuple[tuple[Expr, Boolean], ...] = difference.args
+		boxOfBranches: tuple[ExprCondPair, ...] | tuple[tuple[Expr, Boolean], ...] = difference.args  # pyrefly: ignore[bad-assignment] # ty: ignore[invalid-assignment]
 	else:
 		boxOfBranches = ((difference, true),)
 	boxOfDifferences, boxOfConditions = zip(*boxOfBranches, strict=True)

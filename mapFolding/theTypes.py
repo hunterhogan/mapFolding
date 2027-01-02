@@ -1,101 +1,7 @@
-"""Describe arch and folding labels, integer storage, array shapes, and configuration records.
-
-(AI generated docstring)
-
-You can use this module to annotate domain values and select integer storage for counting
-algorithms.
-
-Contents
---------
-Domain labels
-	DimensionIndex
-		Identify a zero-based dimension position.
-	Folding
-		Represent leaf labels indexed by pile position.
-	Leaf
-		Identify a leaf.
-	Pile
-		Identify a pile position.
-	PinnedLeaves
-		Map pile positions to pinned leaf indices.
-	形PartFoldings
-		Name the cumulative folding parts stored as dataset splits.
-	形Triangle
-		Map row numbers to ordered integer values.
-	形TriangleSparse
-		Map row and column numbers to individual terms.
-Generic NumPy
-	形Array1Dint32
-		Describe a one-axis signed 32-bit integer array.
-	形Array1Dint64
-		Describe a one-axis signed 64-bit integer array.
-	形Array2Dint32
-		Describe a two-axis signed 32-bit integer array.
-	形Array2Dint64
-		Describe a two-axis signed 64-bit integer array.
-	形Array2Duint8
-		Describe a two-axis unsigned 8-bit integer array.
-	形ArrayBoolean1D
-		Describe a one-axis boolean array.
-	形ArrayInteger
-		Describe an integer array of unrestricted rank.
-	形ArraySelector
-		Describe an indexing-integer array of unrestricted rank.
-	形ArraySelector1D
-		Describe a one-axis indexing-integer array.
-	形NumPyInteger
-		Describe a covariant integer type variable.
-Matrix meanders
-	形ArcCode
-		Select fixed-size integer storage for arch codes.
-	形ArrayArcCode
-		Describe an arch-code array of unrestricted rank.
-	形ArrayArcCode1D
-		Describe a one-axis arch-code array.
-	形PolarsUInt
-		Select unsigned Polars storage for arch codes and meander counts.
-	形Meanders
-		Select fixed-size integer storage for meander counts.
-Domain integer aliases
-	形MaximumGaps
-		Annotate gap-bounded values.
-	形TotalFolds
-		Annotate folding counts.
-	形TotalLeaves
-		Annotate leaf-bounded values.
-	NumPy scalar defaults
-		形NumPyMaximumGaps
-			Select fixed-size integer storage for gap-bounded values.
-		形NumPyTotalFolds
-			Select fixed-size integer storage for folding counts.
-		形NumPyTotalLeaves
-			Select fixed-size integer storage for leaf-bounded values.
-	NumPy array defaults
-		形ArrayMaximumGaps1D
-			Describe a one-axis gap-bounded array.
-		形ArrayTotalFolds1D
-			Describe a one-axis folding-count array.
-		形ArrayTotalLeaves1D
-			Describe a one-axis leaf-bounded array.
-		形ArrayTotalLeaves2D
-			Describe a two-axis leaf-bounded array.
-		形ArrayTotalLeaves3D
-			Describe a three-axis leaf-bounded array.
-Function signatures
-	形KeywordArgumentsCount
-		Describe optional counting keyword arguments.
-Managing values with defaults
-	Default
-		Group default configuration values by role.
-	DefaultOverride
-		Replace individual `Default` values for one generator call.
-"""
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from numpy import (
-	dtype, int32 as numpy_int32, int64 as numpy_int64, integer, ndarray, uint8 as numpy_uint8, uint16 as numpy_uint16, uint32 as numpy_uint32,
-	uint64 as numpy_uint64)
+from numpy import bool as numpy_bool, dtype, int32 as numpy_int32, integer, ndarray, uint16 as numpy_uint16, uint32 as numpy_uint32, uint64 as numpy_uint64
 from typing import TYPE_CHECKING, TypeVar
 from typing_extensions import TypedDict
 
@@ -103,7 +9,7 @@ if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit, identifierDotAttribute
 	from mapFolding.kitAST import Settings形
 	from mapFolding.kitAST.numba.kitNumba import ParametersNumba
-	from numpy import bool as numpy_bool, intp as numpy_intp
+	from numpy import intp as numpy_intp
 	from os import PathLike
 	from pathlib import PurePath, PurePosixPath
 	from typing import Any, Literal, LiteralString, TypeAlias
@@ -152,24 +58,16 @@ type 形TriangleSparse = Mapping[int, Mapping[int, int]]
 
 #================== Generic NumPy =================================================================
 
-type 形Array1Dint32 = ndarray[tuple[int], dtype[numpy_int32]]
-"""Describe an array with one axis containing signed 32-bit integers."""
-type 形Array1Dint64 = ndarray[tuple[int], dtype[numpy_int64]]
-"""Describe an array with one axis containing signed 64-bit integers."""
-type 形Array2Dint32 = ndarray[tuple[int, int], dtype[numpy_int32]]
-"""Describe an array with two axes containing signed 32-bit integers."""
-type 形Array2Dint64 = ndarray[tuple[int, int], dtype[numpy_int64]]
-"""Describe an array with two axes containing signed 64-bit integers."""
-type 形Array2Duint8 = ndarray[tuple[int, int], dtype[numpy_uint8]]
-"""Describe an array with two axes containing unsigned 8-bit integers."""
+type 形ArrayBoolean = ndarray[tuple[Any, ...], dtype[numpy_bool]]
+"""Describe an array with any number of axes containing boolean values."""
 type 形ArrayBoolean1D = ndarray[tuple[int], dtype[numpy_bool]]
-"""Describe an array with one axis containing boolean values."""
-type 形ArrayInteger = ndarray[tuple[Any, ...], dtype[integer]]
+type 形ArrayInteger[形NumPyInteger: integer = integer] = ndarray[tuple[Any, ...], dtype[形NumPyInteger]]
 """Describe an array with any number of axes containing integer values."""
+type 形ArrayInteger1D[形NumPyInteger: integer = integer] = ndarray[tuple[int], dtype[形NumPyInteger]]
+type 形ArrayInteger2D[形NumPyInteger: integer = integer] = ndarray[tuple[int, int], dtype[形NumPyInteger]]
 type 形ArraySelector = ndarray[tuple[Any, ...], dtype[numpy_intp]]
 """Describe an array with any number of axes containing platform-sized indexing integers."""
 type 形ArraySelector1D = ndarray[tuple[int], dtype[numpy_intp]]
-"""Describe an array with one axis containing platform-sized indexing integers."""
 
 # Change to generic class? "The preferred way to construct a type variable is via the dedicated syntax
 # for generic functions, classes, and type aliases." The documentation sucks. ^^^ That is a
@@ -179,7 +77,7 @@ type 形ArraySelector1D = ndarray[tuple[int], dtype[numpy_intp]]
 # But all of the Python priests believe they are Ronan Farrow, and they have rejected all of my offers
 # to improve the documentation. Most of the rejections have been openly contemptuous.
 形NumPyInteger = TypeVar('形NumPyInteger', bound=integer, covariant=True)
-"""Any NumPy integer type, which is usually between 8-bit signed and 64-bit unsigned."""
+形NumPyBooleanInteger = TypeVar('形NumPyBooleanInteger', bound=numpy_bool | integer, covariant=True)
 
 #================== Matrix meanders ===============================================================
 
@@ -196,11 +94,12 @@ type 形ArrayArcCode1D = ndarray[tuple[int], dtype[形ArcCode]]
 """Describe an array with one axis containing `形ArcCode` values."""
 
 type 形PolarsUInt = type[polars.UInt64 | polars.UInt128]
-"""The unsigned Polars integer types that store `arcCode` and `meanders`."""
 
 #================== Permutations ==================================================================
 
-type CrossingToDo = tuple[int, tuple[形Array1Dint32, ...], 形Array2Dint32, 形Array2Dint32]
+形NumPyCoordinate: TypeAlias = numpy_int32
+
+type CrossingToDo = tuple[int, tuple[形ArrayInteger1D[形NumPyCoordinate], ...], 形ArrayInteger2D[形NumPyCoordinate], 形ArrayInteger2D[形NumPyCoordinate]]
 
 #================== Flexible `TypeAlias` for granular control over fixed-width integers ===========
 
@@ -236,19 +135,14 @@ extra steps to ensure the integrity of the data in NumPy or use a different data
 # Reminder: you can override the types with anything you want, not just `ndarray`. See, e.g., `makeJobTheorem2Numba`.
 
 形ArrayMaximumGaps1D: TypeAlias = ndarray[tuple[int], dtype[形NumPyMaximumGaps]]
-"""A `numpy.ndarray` with one axis and elements of type `形NumPyMaximumGaps`."""
 
 形ArrayTotalFolds1D: TypeAlias = ndarray[tuple[int], dtype[形NumPyTotalFolds]]
-"""A `numpy.ndarray` with one axis and elements of type `形NumPyTotalFolds`."""
 
 形ArrayTotalLeaves1D: TypeAlias = ndarray[tuple[int], dtype[形NumPyTotalLeaves]]
-"""A `numpy.ndarray` with one axis and elements of type `形NumPyTotalLeaves`."""
 
 形ArrayTotalLeaves2D: TypeAlias = ndarray[tuple[int, int], dtype[形NumPyTotalLeaves]]
-"""A `numpy.ndarray` with two axes and elements of type `形NumPyTotalLeaves`."""
 
 形ArrayTotalLeaves3D: TypeAlias = ndarray[tuple[int, int, int], dtype[形NumPyTotalLeaves]]
-"""A `numpy.ndarray` with three axes and elements of type `形NumPyTotalLeaves`."""
 
 #================== Function signatures ===========================================================
 

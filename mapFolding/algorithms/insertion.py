@@ -1,17 +1,3 @@
-"""Generate arch-diagram representatives by inserting leaves.
-
-(AI generated docstring)
-
-You can build leaf orders incrementally and receive the surviving diagrams as an array. When the
-dataset holds a suitable smaller map, enumeration streams its `'leavesOrdered'` split as a starting
-point. Each newly inserted leaf is checked for crossing arches in every map dimension.
-
-Contents
---------
-Functions
-	doTheNeedful
-		Generate arch-diagram representatives and return their leaf orders.
-"""
 from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
@@ -25,6 +11,7 @@ from mapFolding.algorithms.iff import creaseViolation吗 as archesCross吗, getC
 from mapFolding.beDRY import (
 	defineProcessorLimit, getMapShapeProducts, getTotalLeaves, makeIdentifierMap, makeMapShapeAnte, mapShapeIs2上nDimensions, validateMapShape)
 from mapFolding.theSSOT import settingsPackage
+from mapFolding.theTypes import 形NumPyTotalLeaves
 from math import ceil
 from timeit import repeat
 from typing import TYPE_CHECKING
@@ -33,7 +20,7 @@ import numpy
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import Folding, Leaf, Pile, 形Array2Duint8
+	from mapFolding.theTypes import Folding, Leaf, Pile, 形ArrayInteger2D
 
 # joblib measured that a task of at least 0.2 seconds hides the overhead of sending it to another process: `MIN_IDEAL_BATCH_DURATION`.
 secondsPerTaskHARDCODED: float = 0.2
@@ -172,7 +159,7 @@ def _archesCross吗(pilesArch: tuple[Pile, Pile], pilesComparand: tuple[Pile, Pi
 	archesSorted: list[tuple[Pile, Pile]] = sorted((pilesArch, pilesComparand))
 	return archesCross吗(archesSorted[0][0], archesSorted[1][0], archesSorted[0][1], archesSorted[1][1])
 
-def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> 形Array2Duint8:
+def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -> 形ArrayInteger2D[形NumPyTotalLeaves]:
 	"""Generate arch-diagram representatives and return their leaf orders.
 
 	(AI generated docstring)
@@ -210,7 +197,7 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 
 	Returns
 	-------
-	foldings : 形Array2Duint8
+	foldings : 形ArrayInteger2D[形NumPyTotalLeaves]
 		One folding per row, with zero-based leaf labels in pile order. Every row has leaf zero
 		first and the representative leaf order described above.
 
@@ -268,4 +255,4 @@ def doTheNeedful(mapShape: tuple[int, ...], CPUlimit: ConcurrencyLimit = None) -
 			if leaf in lookupLeaf_k:
 				diagrams = filter(partial(leaf_kBeforeLeaf_r吗, lookupLeaf_k[leaf], leaf), diagrams)
 			leaf += 1
-		return numpy.fromiter(chain.from_iterable(diagrams), dtype=numpy.uint8).reshape(-1, totalLeaves)
+		return numpy.fromiter(chain.from_iterable(diagrams), dtype=形NumPyTotalLeaves).reshape(-1, totalLeaves)

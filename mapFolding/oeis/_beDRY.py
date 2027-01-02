@@ -1,9 +1,3 @@
-"""Read and write the text formats of OEIS: b-files, sequence entries, and names.
-
-(AI generated docstring)
-
-The functions here only change text to values and values to text. `mapFolding.oeis._kitFilesystem` knows where the files are.
-"""
 from __future__ import annotations
 
 from humpyToolz import DOTitems

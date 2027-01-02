@@ -1,9 +1,3 @@
-"""Fixtures that own temporary files, package state, the processor total, a command, and expensive immutable objects.
-
-Another package that counts with `mapFolding` receives these fixtures by registering this module as a plugin in a `conftest.py`
-that pytest loads at startup, such as the one in the tests directory that its `testpaths` names:
-`pytest_plugins = ('mapFolding.tests.conftest',)`.
-"""
 from __future__ import annotations
 
 from contextlib import ExitStack
@@ -53,10 +47,6 @@ if TYPE_CHECKING:
 	from typing import Any
 
 collect_ignore: list[str] = []
-"""Test modules that need the dependency group `export`, which the group `testing` does not install.
-
-(AI generated docstring)
-"""
 if find_spec('pydantic') is None:
 	collect_ignore.append('test_exportFunctions.py')
 

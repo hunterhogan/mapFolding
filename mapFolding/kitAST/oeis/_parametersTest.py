@@ -1,74 +1,3 @@
-"""Select the parameters of the tests of the OEIS formulas and of the triangle relations.
-
-(AI generated docstring)
-
-The parameters come from the same symbolic relations that generate `mapFolding.oeis.byFormula`. Every value that a
-test reads is stored, and `makeReferences` lists those values for the samples module.
-
-Contents
---------
-Functions
-	callCounter吗
-		Check whether a formula reads a symbolic call from a counting algorithm.
-	callIndexInteger吗
-		Check whether a symbolic sequence call has an integer first argument.
-	callTriangle吗
-		Check whether a symbolic call names a registered triangle.
-	counterBounded吗
-		Check the index of a call to a counting algorithm against the test selection limits.
-	formulaBounded吗
-		Check a formula test and its dependencies against the test selection limits.
-	getReference
-		Obtain the sequence ID and integer index from a symbolic call.
-	identifyRelations
-		Give each relation of the same sequences a numbered identifier.
-	instantiateRelation
-		Instantiate a relation where every required sequence value is stored.
-	makeIdentifier_f
-		Make the formula selector's contribution to a pytest parameter ID.
-	makeParameterFormula
-		Make a formula test parameter from a symbolic sequence call.
-	makeParameterRelation
-		Make a relation test parameter from an instance of the relation.
-	makeParametersFormula
-		Select the formula selectors and indices whose evaluation the test settings bound.
-	makeParametersFormulaSequence
-		Collect candidate formula tests for one sequence.
-	makeParametersFormulaTriangle
-		Collect candidate tests for a formula that reads a triangle.
-	makeParametersRelation
-		Instantiate each triangle relation at every index whose sequence values are stored.
-	makeReferences
-		Collect the sequence values that the generated tests read.
-	makeReferencesRelation
-		Collect the sequence references from both sides of a relation test.
-	relationTriangle吗
-		Check whether a symbolic relation is an equality containing a registered triangle.
-	selectFormula
-		Select the first applicable formula and substitute its index.
-	sumBounded吗
-		Check the length of a sum's first index range against the configured limit.
-
-Types
-	形ParameterFormula
-		Sequence ID, index, and formula selector of a formula test.
-	形ParameterRelation
-		Relation identifier, index, right side, and left side of a relation test.
-	形Reference
-		Sequence ID and b-file index of a stored value.
-
-Test settings
-	boxOfIndicesLarge
-		Additional sequence indices considered alongside the initial indices.
-	countCallsMaximum
-		Maximum number of formula requests examined for one candidate test.
-	countIndicesFirst
-		Number of candidate indices beginning at each sequence's offset.
-	lengthSumMaximum
-		Maximum accepted length of a sum's first index range.
-	nCountedMaximum
-		Maximum index to count with an algorithm, apart from the offset of the sequence.
-"""
 
 from __future__ import annotations
 
@@ -97,13 +26,10 @@ if TYPE_CHECKING:
 	from sympy import Basic
 
 type 形ParameterFormula = tuple[OEISid, int, str | None]
-"""Sequence ID, index, and formula selector of a formula test; the selector `None` selects no formula."""
 
 type 形ParameterRelation = tuple[str, int, Expr, Expr]
-"""Relation identifier, index, right side, and left side of a relation test, each triangle cell by its b-file index."""
 
 type 形Reference = tuple[OEISid, int]
-"""Sequence ID and b-file index of a stored value."""
 
 countIndicesFirst: int = 8
 boxOfIndicesLarge: tuple[int, ...] = (31, 129, 300)

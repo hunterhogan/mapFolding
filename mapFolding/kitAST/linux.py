@@ -1,19 +1,3 @@
-"""Compile generated computation jobs and strip their Linux binaries.
-
-(AI generated docstring)
-
-You can use this module to prepare generated source for Codon, build an executable,
-and rewrite the executable with LIEF. Source preparation and binary stripping replace
-the supplied files. Compilation requires Linux and an installed `codon` command.
-
-Contents
---------
-Functions
-	binaryStrip
-		Strip a supported binary in place and return the original path.
-	toCodon
-		Rewrite generated source, compile on Linux, and print launch commands.
-"""
 from __future__ import annotations
 
 from hunterMakesPy import raiseIfNone

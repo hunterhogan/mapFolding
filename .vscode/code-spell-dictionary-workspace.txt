@@ -57,6 +57,7 @@ boolop
 boundscheck
 bsgs
 bsolute
+buffersize
 CAPSLOCK
 carmichaels
 Cassio

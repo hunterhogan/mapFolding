@@ -1,29 +1,3 @@
-"""Select the formulas that compute a sequence when no selector applies.
-
-(AI generated docstring)
-
-The functions in `mapFolding.oeis.byFormula` call each other without a selector, so the formulas that they use by
-default must not depend on each other in a cycle. A sequence with a counting algorithm ends a chain of dependencies:
-another sequence reads its values from `mapFolding.oeis.oeisIDfor_n`. The stored cells of a triangle also end a chain.
-
-Contents
---------
-Functions
-	coverIndices
-		Keep the solutions that apply at an index where no earlier solution applies.
-	formulaApplies吗
-		Check whether a formula's condition holds at an index.
-	formulaTriangle吗
-		Check whether a symbolic expression contains a registered triangle.
-	getIndicesUncovered
-		Find the stored indices at which no solution applies.
-	makeLookupDefault
-		Select the default solutions of each sequence.
-	rankDefault
-		Rank the default solutions of a sequence against alternatives.
-	selectDefault
-		Select the default solutions of one sequence from the sequences that it may read.
-"""
 from __future__ import annotations
 
 from functools import cache, partial

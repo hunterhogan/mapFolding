@@ -1,7 +1,3 @@
-"""Synthesize complete matrix-meander modules and their shared algorithm functions.
-
-(AI generated docstring)
-"""
 from __future__ import annotations
 
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then

@@ -1,18 +1,3 @@
-"""Generate synchronous symmetric counting and Theorem 2 variants.
-
-(AI generated docstring)
-
-You can use this module to insert symmetry filtering into map-folding source and coordinate
-generation of compilation, initialization, and Theorem 2 variants.
-
-Contents
---------
-Functions
-	addSymmetryCheck
-		Write a counting module that filters discovered fold groups for symmetry.
-	makeModulesFoldsSymmetric
-		Regenerate synchronous symmetric counting and Theorem 2 modules.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, Then

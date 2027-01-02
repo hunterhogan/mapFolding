@@ -1,27 +1,3 @@
-"""Settings of the modules that mapFolding exports to `oeis_tools`.
-
-(AI generated docstring)
-
-`mapFolding.kitAST.oeis._exportFunctions` reads every name, path, and format of the receiving package from this module.
-
-Contents
---------
-Variables
-	boxOfCallables
-		Functions to export. The export of the tests adds the prefix `test_` to each.
-	defaultExport
-		Access identifier and output defaults for the exports.
-	docstringModule
-		Docstring of the exported module.
-	docstringTests
-		Docstring of the module of exported tests.
-	formatExport
-		Settings for `hunterMakesPy.writePython`.
-	headerExport
-		Comments that begin each file of the receiving package.
-	settingsExport
-		Settings of the receiving package for `Z0Z_tools.wrapDocstrings`.
-"""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -35,16 +11,8 @@ if TYPE_CHECKING:
 	from mapFolding.theTypes import Default
 
 boxOfCallables: Final[tuple[str, ...]] = ('flattenTriangle', 'locateIndex', 'locateRow')
-"""Functions to export. The export of the tests adds the prefix `test_` to each."""
 
 defaultExport: Default = deepcopy(default)
-"""Access identifier and output defaults for the exports.
-
-(AI generated docstring)
-
-`filesystem['pathRoot']` is the root of the repository that receives the modules. `logicalPath['synthetic']` and
-`logicalPath['tests']` are directories in that repository, and `logicalPath['export']` is the package that its tests import.
-"""
 defaultExport['filesystem']['pathRoot'] = PurePosixPath('/clones/oeis-tools')
 defaultExport['function']['assertEqualTo'] = 'assertEqualTo'
 defaultExport['logicalPath'].update({
@@ -66,10 +34,8 @@ The b-file of a triangle has one flat sequence: the rows, one after another. The
 """Docstring of the exported module."""
 
 docstringTests: Final[str] = 'Test the conversion between triangle cells and b-file indices.'
-"""Docstring of the module of exported tests."""
 
 settingsExport: DocstringSettings = DocstringSettings(docstringIndentation='    ', docstringWidth=72)
-"""Settings of the receiving package for `Z0Z_tools.wrapDocstrings`, which `hunterMakesPy.kitFilesystem.writePython` uses."""
 
 formatExport: Final[Parameters_writePython] = {
 	'settings_docstring': settingsExport,
@@ -77,7 +43,6 @@ formatExport: Final[Parameters_writePython] = {
 	'settings_ruff': (),
 	'settings_ruffCheck': (),
 }
-"""Settings for `hunterMakesPy.writePython`. Without arguments, Ruff reads the `pyproject.toml` of the receiving package."""
 
 headerExport: Final[str] = """\
 # SPDX-License-Identifier: MIT

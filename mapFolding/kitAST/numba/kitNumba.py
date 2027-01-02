@@ -1,27 +1,3 @@
-"""Configure and emit Numba compilation for generated functions and modules.
-
-(AI generated docstring)
-
-You can attach compiler calls to individual functions or complete source modules. Compiler
-settings describe generated source: use AST expressions for types, custom compiler classes,
-and structured options. Identifier mappings select compiler imports and output destinations.
-
-Contents
---------
-Classes
-	ParametersNumba
-		Describe compiler options accepted by generated Numba calls.
-Functions
-	decorateCallableWithNumba
-		Attach a configured compiler decorator to a function container.
-	make_jit_module
-		Write a complete source module with module compilation.
-	makeNumbaModule
-		Write a source module with compiler decorators on selected functions.
-Variables
-	parametersNumbaDefault
-		Access the shared default compilation options.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, Grab, IfThis, Make, NodeChanger, Then
@@ -79,14 +55,6 @@ class ParametersNumba(TypedDict, total=False, closed=True):
 	target: str
 
 parametersNumbaDefault: Final[ParametersNumba] = {'boundscheck': False, 'cache': True, 'error_model': 'numpy', 'forceinline': True, 'inline': 'always', 'nopython': True, 'parallel': False}
-"""Access the shared default compilation option mapping.
-
-(AI generated docstring)
-
-This mapping enables caching, selects `error_model='numpy'`, and requests inlining with
-`forceinline=True` and `inline='always'`. Compilation uses `nopython=True`. Bounds checking
-and automatic parallel transformations are disabled. Unspecified options use compiler defaults.
-"""
 
 def _numbaExpression(parameterValue: bool | str | ast.expr | Mapping[str, ast.expr] | Sequence[str]) -> ast.expr:  # ruff: ignore[boolean-annotated-positional-parameter]
 	"""I use this function to represent a compiler option as an AST expression.

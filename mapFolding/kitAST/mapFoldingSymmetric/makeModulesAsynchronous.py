@@ -1,18 +1,3 @@
-"""Generate symmetric counting with queued background filtering.
-
-(AI generated docstring)
-
-You can use this module to combine synchronous counting source with a worker template,
-rewrite filter calls as queued submissions, and collect accumulated symmetric counts.
-
-Contents
---------
-Functions
-	addSymmetryCheckAsynchronous
-		Write a symmetric counting module with queued background filtering.
-	makeModulesFoldsSymmetricAsynchronous
-		Regenerate the configured asynchronous symmetric counting module.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, Grab, Make, NodeChanger, Then

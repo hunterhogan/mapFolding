@@ -1,23 +1,3 @@
-"""I use this module to derive counting variants from map-folding source.
-
-(AI generated docstring)
-
-This module generates sequential, parallel, and Theorem 2 counting variants. The transforms
-expect the source structures and state metadata configured by
-`mapFolding.kitAST.theSSOT.defaultMapFolding`.
-
-Contents
---------
-Functions
-	makeInlineNumba
-		Write a sequential counting module with field parameters and Numba compilation.
-	makeInlineParallelNumba
-		Write a counting module with compiled workers and a process dispatcher.
-	makeTheorem2
-		Write a counting module restricted to the initial fold-group search.
-	makeTheorem2Numba
-		Write a Numba counting module from a Theorem 2 source variant.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then
@@ -241,7 +221,7 @@ def makeTheorem2(astModule: ast.Module, identifiers: Default | None = None, **ov
 	NodeChanger(
 		findThis=findThisSearch
 		, doThat=Grab.andDoAllOf([
-			Grab.testAttribute(Grab.leftAttribute(Then.replaceWith(Make.Constant(4))))
+			Grab.testAttribute(Grab.leftAttribute(Then.replaceWith(Make.Constant(4))))  # pyrefly: ignore[bad-argument-type] # ty: ignore[invalid-argument-type]
 			, NodeChanger(IfThis.isIf0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex'), DOT.body).visit
 			, NodeChanger(IfThis.isIfUnaryNotAttributeNamespaceIdentifier(名DataclassInstance, 'dimensionsUnconstrained'), Then.removeIt).visit
 			, NodeChanger(IfThis.is0LessThanAttributeNamespaceIdentifier(名DataclassInstance, 'leaf1ndex'), Then.removeIt).visit

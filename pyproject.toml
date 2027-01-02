@@ -79,7 +79,7 @@ optional-dependencies = { codon = [
 
 [project.urls]
 Context7 = "https://context7.com/hunterhogan/mapfolding"
-Documentation = "https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/_semiotics.md"
+Documentation = "https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/_symbols.md"
 Donate = "https://www.patreon.com/integrated"
 Download = "https://pypi.org/project/mapFolding"
 Homepage = "https://github.com/hunterhogan/mapFolding"
@@ -340,7 +340,7 @@ skip-magic-trailing-comma = true
 # === OK_EDIT: path-sync hunterhogan ===
 
 [tool.setuptools]
-package-data = { "*" = ["py.typed"], mapFolding = ["_semiotics.md", "_symbols.md", "oeis/oeisdata/**/*", "oeis/terms/**/*", "tests/dataSamples/README.md", "tests/dataSamples/*/*.parquet"] }
+package-data = { "*" = ["py.typed"], mapFolding = ["_symbols.md", "oeis/oeisdata/**/*", "oeis/terms/**/*", "tests/dataSamples/README.md", "tests/dataSamples/*/*.parquet"] }
 packages = { find = { include = ["mapFolding*"] } }
 
 # To fill `typings/` with these stubs, run this in this folder: uv run https://raw.githubusercontent.com/hunterhogan/stubFileNotFound/main/stubFileNotFound/installStubs.py

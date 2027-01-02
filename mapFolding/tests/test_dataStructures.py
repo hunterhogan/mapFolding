@@ -23,7 +23,7 @@ import pytest
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.oeis import OEISid
-	from mapFolding.theTypes import Folding, 形Array2Dint64, 形Array2Duint8, 形PartFoldings, 形Triangle
+	from mapFolding.theTypes import Folding, 形ArrayInteger2D, 形PartFoldings, 形Triangle
 	from numpy import unsignedinteger
 	from pyarrow import Table
 
@@ -65,7 +65,7 @@ markParametrizeAlbums: pytest.MarkDecorator = pytest.mark.parametrize('oeisID, n
 	, pytest.param([(0, 1, 3, 2)], [(0, 1, 3, 2), (1, 3, 2, 0), (3, 2, 0, 1), (2, 0, 1, 3)], id='p2x2')
 ))
 def test_makeGroupsCycle(foldings: list[Folding], expected: list[Folding]) -> None:
-	groups: 形Array2Duint8 = makeGroupsCycle(numpy.array(foldings, dtype=numpy.uint8))
+	groups: 形ArrayInteger2D[numpy.uint8] = makeGroupsCycle(numpy.array(foldings, dtype=numpy.uint8))
 	assert_array_equal(groups[:len(foldings)], numpy.array(foldings, dtype=numpy.uint8), makeGroupsCycle.__name__, foldings)
 	assertEqualTo(Counter(map(tuple, groups.tolist())), Counter(expected), makeGroupsCycle.__name__, foldings)
 
@@ -82,7 +82,7 @@ def test_makeGroupsCycle(foldings: list[Folding], expected: list[Folding]) -> No
 		, (0, 2, 6, 4, 5, 7, 3, 1), (0, 4, 5, 1, 3, 7, 6, 2), (0, 4, 6, 2, 3, 7, 5, 1)], id='p2x2x2')
 ))
 def test_makeGroupsExchange(foldings: list[Folding], mapShape: tuple[int, ...], expected: list[Folding]) -> None:
-	groups: 形Array2Duint8 = makeGroupsExchange(numpy.array(foldings, dtype=numpy.uint8), mapShape)
+	groups: 形ArrayInteger2D[numpy.uint8] = makeGroupsExchange(numpy.array(foldings, dtype=numpy.uint8), mapShape)
 	assert_array_equal(groups[:len(foldings)], numpy.array(foldings, dtype=numpy.uint8), makeGroupsExchange.__name__, foldings, mapShape)
 	assertEqualTo(Counter(map(tuple, groups.tolist())), Counter(expected), makeGroupsExchange.__name__, foldings, mapShape)
 
@@ -95,7 +95,7 @@ def test_makeGroupsExchange(foldings: list[Folding], mapShape: tuple[int, ...], 
 ))
 def test_makeGroupsReverse(foldings: list[Folding], expected: list[Folding]) -> None:
 	"""With one leaf or two leaves, the reverse is the same folding, so each folding appears once."""
-	groups: 形Array2Duint8 = makeGroupsReverse(numpy.array(foldings, dtype=numpy.uint8))
+	groups: 形ArrayInteger2D[numpy.uint8] = makeGroupsReverse(numpy.array(foldings, dtype=numpy.uint8))
 	assert_array_equal(groups[:len(foldings)], numpy.array(foldings, dtype=numpy.uint8), makeGroupsReverse.__name__, foldings)
 	assertEqualTo(Counter(map(tuple, groups.tolist())), Counter(expected), makeGroupsReverse.__name__, foldings)
 
@@ -107,30 +107,30 @@ def test_makeGroupsReverseExchange(foldings: list[Folding], mapShape: tuple[int,
 
 	(AI generated docstring)
 	"""
-	groups: 形Array2Duint8 = makeGroupsReverse(makeGroupsExchange(numpy.array(foldings, dtype=numpy.uint8), mapShape))
+	groups: 形ArrayInteger2D[numpy.uint8] = makeGroupsReverse(makeGroupsExchange(numpy.array(foldings, dtype=numpy.uint8), mapShape))
 	assertEqualTo(Counter(map(tuple, groups.tolist())), Counter(expected), makeGroupsReverse.__name__, foldings, mapShape)
 
 @markParametrizeAlbums
 def test_makeGroupsCycleAlbum(albumKnown: tuple[Folding, ...], oeisID: OEISid, n: int) -> None:
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
-	foldings: 形Array2Duint8 = numpy.array(albumKnown, dtype=numpy.uint8)
-	groups: 形Array2Duint8 = makeGroupsCycle(foldings)
+	foldings: 形ArrayInteger2D[numpy.uint8] = numpy.array(albumKnown, dtype=numpy.uint8)
+	groups: 形ArrayInteger2D[numpy.uint8] = makeGroupsCycle(foldings)
 	assert_array_equal(groups[:len(foldings)], foldings, makeGroupsCycle.__name__, mapShape)
 	assertEqualTo(all(map(partial(foldingValid吗, mapShape=mapShape), map(tuple, groups.tolist()))), True, makeGroupsCycle.__name__, mapShape)
 
 @markParametrizeAlbums
 def test_makeGroupsExchangeAlbum(albumKnown: tuple[Folding, ...], oeisID: OEISid, n: int) -> None:
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
-	foldings: 形Array2Duint8 = numpy.array(albumKnown, dtype=numpy.uint8)
-	groups: 形Array2Duint8 = makeGroupsExchange(foldings, mapShape)
+	foldings: 形ArrayInteger2D[numpy.uint8] = numpy.array(albumKnown, dtype=numpy.uint8)
+	groups: 形ArrayInteger2D[numpy.uint8] = makeGroupsExchange(foldings, mapShape)
 	assert_array_equal(groups[:len(foldings)], foldings, makeGroupsExchange.__name__, mapShape)
 	assertEqualTo(all(map(partial(foldingValid吗, mapShape=mapShape), map(tuple, groups.tolist()))), True, makeGroupsExchange.__name__, mapShape)
 
 @markParametrizeAlbums
 def test_makeGroupsReverseAlbum(albumKnown: tuple[Folding, ...], oeisID: OEISid, n: int) -> None:
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
-	foldings: 形Array2Duint8 = numpy.array(albumKnown, dtype=numpy.uint8)
-	groups: 形Array2Duint8 = makeGroupsReverse(foldings)
+	foldings: 形ArrayInteger2D[numpy.uint8] = numpy.array(albumKnown, dtype=numpy.uint8)
+	groups: 形ArrayInteger2D[numpy.uint8] = makeGroupsReverse(foldings)
 	assert_array_equal(groups[:len(foldings)], foldings, makeGroupsReverse.__name__, mapShape)
 	assertEqualTo(all(map(partial(foldingValid吗, mapShape=mapShape), map(tuple, groups.tolist()))), True, makeGroupsReverse.__name__, mapShape)
 
@@ -142,7 +142,7 @@ def test_makeGroupsReverseAlbum(albumKnown: tuple[Folding, ...], oeisID: OEISid,
 	, pytest.param([(0, 2, 3, 1)], compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=(2, 2))), [(0, 2, 3, 1)], id='p2x2-reverseExchange')
 	, pytest.param([(0, 5, 4, 2, 3, 1), (0, 1, 5, 3, 2, 4)], makeGroupsReverse, [(0, 5, 4, 2, 3, 1), (0, 1, 5, 3, 2, 4)], id='p2x3-reverse')
 ))
-def test_selectFoldingOfGroup(foldings: list[Folding], makeGroups: Callable[[形Array2Duint8], 形Array2Duint8], expected: list[Folding]) -> None:
+def test_selectFoldingOfGroup(foldings: list[Folding], makeGroups: Callable[[形ArrayInteger2D[numpy.uint8]], 形ArrayInteger2D[numpy.uint8]], expected: list[Folding]) -> None:
 	"""Each group has one member among `foldings`, so every folding is selected, in the order of `foldings`.
 
 	(AI generated docstring)
@@ -160,8 +160,8 @@ def test_selectFoldingOfGroupAlbum(albumKnown: tuple[Folding, ...], oeisID: OEIS
 	because its reverse and its exchange make the same folding.
 	"""
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
-	makeGroups: Callable[[形Array2Duint8], 形Array2Duint8] = compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
-	foldings: 形Array2Duint8 = selectFoldingOfGroup(numpy.array(albumKnown, dtype=numpy.uint8), makeGroups)
+	makeGroups: Callable[[形ArrayInteger2D[numpy.uint8]], 形ArrayInteger2D[numpy.uint8]] = compose(makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
+	foldings: 形ArrayInteger2D[numpy.uint8] = selectFoldingOfGroup(numpy.array(albumKnown, dtype=numpy.uint8), makeGroups)
 	album: tuple[Folding, ...] = tuple(map(tuple, foldings.tolist()))
 	assertEqualTo(album, tuple(filter(set(album).__contains__, albumKnown)), selectFoldingOfGroup.__name__, mapShape)
 	albumGroups: list[Folding] = list(map(tuple, makeGroupsCycle(makeGroups(foldings)).tolist()))
@@ -176,9 +176,9 @@ def test_selectFoldingOfGroupComplete(albumKnown: tuple[Folding, ...], oeisID: O
 	(AI generated docstring)
 	"""
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
-	makeGroups: Callable[[形Array2Duint8], 形Array2Duint8] = compose(makeGroupsCycle, makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
-	foldingsMap: 形Array2Duint8 = makeGroups(selectFoldingOfGroup(numpy.array(albumKnown, dtype=numpy.uint8), makeGroups))[::-1]
-	foldings: 形Array2Duint8 = selectFoldingOfGroup(foldingsMap, makeGroups)
+	makeGroups: Callable[[形ArrayInteger2D[numpy.uint8]], 形ArrayInteger2D[numpy.uint8]] = compose(makeGroupsCycle, makeGroupsReverse, partial(makeGroupsExchange, mapShape=mapShape))
+	foldingsMap: 形ArrayInteger2D[numpy.uint8] = makeGroups(selectFoldingOfGroup(numpy.array(albumKnown, dtype=numpy.uint8), makeGroups))[::-1]
+	foldings: 形ArrayInteger2D[numpy.uint8] = selectFoldingOfGroup(foldingsMap, makeGroups)
 	album: tuple[Folding, ...] = tuple(map(tuple, foldings.tolist()))
 	assertEqualTo(album, tuple(filter(set(album).__contains__, map(tuple, foldingsMap.tolist()))), selectFoldingOfGroup.__name__, mapShape)
 	albumGroups: list[Folding] = list(map(tuple, makeGroups(foldings).tolist()))
@@ -258,7 +258,7 @@ def test_makePartsFoldingsPartKnown(albumKnown: tuple[Folding, ...], oeisID: OEI
 	"""
 	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
 	parts: dict[形PartFoldings, Table] = dict(makePartsFoldings(numpy.array(albumKnown, dtype=numpy.uint8), mapShape))
-	foldings: 形Array2Duint8 = numpy.column_stack(parts[partKnown].columns)[::-1]
+	foldings: 形ArrayInteger2D[numpy.uint8] = numpy.column_stack(parts[partKnown].columns)[::-1]
 	assertEqualTo(dict(makePartsFoldings(foldings, mapShape)), parts, makePartsFoldings.__name__, partKnown, mapShape)
 
 @pytest.mark.parametrize('partLast, expected', (
@@ -274,7 +274,7 @@ def test_makePartsFoldingsPartLast(albumKnown: tuple[Folding, ...], mapShape: tu
 
 	(AI generated docstring)
 	"""
-	foldings: 形Array2Duint8 = numpy.array(albumKnown, dtype=numpy.uint8)
+	foldings: 形ArrayInteger2D[numpy.uint8] = numpy.array(albumKnown, dtype=numpy.uint8)
 	parts: list[tuple[形PartFoldings, Table]] = list(makePartsFoldings(foldings, mapShape, partLast))
 	assertEqualTo(list(map(itemgetter(0), parts)), expected, makePartsFoldings.__name__, mapShape, partLast)
 	assertEqualTo(parts, list(makePartsFoldings(foldings, mapShape))[:len(expected)], makePartsFoldings.__name__, mapShape, partLast)
@@ -346,6 +346,6 @@ def test_locateRow(n: int, rowLength: Callable[[int], int], rowStart: int, offse
 @pytest.mark.parametrize('length, indexes, values, expected', (
 	pytest.param(3, 5, (2, 3, 5), numpy.array([[0, 0, 1, 0, 0], [0, 0, 1, 3, 0], [0, 0, 2, 5, 0]], dtype=numpy.int64), id='shape3x5'),
 ))
-def test_ShapeSlicer(length: int, indexes: int, values: tuple[int, ...], expected: 形Array2Dint64) -> None:
+def test_ShapeSlicer(length: int, indexes: int, values: tuple[int, ...], expected: 形ArrayInteger2D[numpy.int64]) -> None:
 	"""`ShapeArray` and `ShapeSlicer`, constructed with keywords, shape and index arrays inside Numba-compiled code."""
 	assert_array_equal(assignShapeSlicersNumba(length, indexes, values), expected, ShapeSlicer.__name__, length, indexes, values)

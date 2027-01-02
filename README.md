@@ -418,19 +418,15 @@ def test_doTheNeedful(oeisID: str, n: int, expected: int) -> None:
 
 Each fixture in [`mapFolding/tests/conftest.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/conftest.py) documents what it yields, and [`mapFolding/tests/__init__.py`](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/tests/__init__.py) describes the samples that the distribution includes.
 
-## The supplemental guides explain the notation and how to type it
+## The symbol reference explains the notation and how to type it
 
 [![Documentation on Context7](https://img.shields.io/badge/documentation-Context7-blue)](https://context7.com/hunterhogan/mapfolding)
 
-- [Read spatial coordinates through the notation](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/_semiotics.md)
-  explains the coordinate model for maps whose dimensions all have length two, including
-  tail/head indexing and the distinction between a coordinate and its stored integer.
 - [Recognize and type the glyphs](https://github.com/hunterhogan/mapFolding/blob/main/mapFolding/_symbols.md)
   provides meanings, memory aids, the VS Code snippets, and fonts for consistent spacing in code.
 
-Both guides ship with the PyPI package, inside the installed `mapFolding` directory beside
-`_semiotics.py`. To locate them, run `print(mapFolding.__file__)` after `import mapFolding`.
-The coordinate symbols are available through `from mapFolding import ...`.
+The reference ships with the PyPI package, inside the installed `mapFolding` directory.
+To locate it, run `print(mapFolding.__file__)` after `import mapFolding`.
 
 <!-- === DO_NOT_EDIT: path-sync hunterhogan === -->
 ## My recovery

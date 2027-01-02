@@ -1,16 +1,3 @@
-"""I use this module to derive state initialization from counting source.
-
-(AI generated docstring)
-
-This module extracts and rewrites source counting so initialization stops after the first
-counted group, then writes the derived function to a configured module.
-
-Contents
---------
-Functions
-	makeInitializeState
-		Write a state initializer that stops after the first counted fold group.
-"""
 from __future__ import annotations
 
 from astToolkit import Grab, Make, NodeChanger, NodeTourist, Then

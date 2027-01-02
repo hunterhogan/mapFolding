@@ -1,33 +1,13 @@
 
-"""Select and run map-folding, stamp-folding, and meander algorithms.
-
-(AI generated docstring)
-
-You can use this module as the entry point for counting map foldings, rotationally symmetric
-foldings, and meander sequence terms, or enumerate stamp-folding and meander permutations. Each
-entry point selects an algorithm, prepares computation state, and optionally saves a result.
-
-Contents
---------
-Functions
-	countFolds
-		Count distinct foldings of a map with the supplied dimensions.
-	countFoldsSymmetric
-		Count foldings constrained by rotational symmetry.
-	countMeanders
-		Compute a meander term and return the completed computation state.
-	enumerateSequences
-		Generate stamp-folding or meander permutations.
-"""
 from __future__ import annotations
 
 from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, mapShapeIs2上nDimensions, validateMapShape
 from mapFolding.dataBaskets import (
 	StateMapFolding, StateMapFoldingNxN, StateMapFoldingParallel, StateMapFoldingSymmetric, StateMeanders, StateMeandersAxis)
 from mapFolding.dataStructures import makeTableFoldings
-from mapFolding.kitFilesystem import (
-	makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly)
+from mapFolding.kitFilesystem import makePathFilename, makePathFilenameFolds, resolvePathLikeWrite, saveTotal, saveTotalFAILearly
 from mapFolding.theSSOT import settingsPackage
+from mapFolding.theTypes import 形NumPyTotalLeaves
 from pathlib import PurePath
 from pyarrow.parquet import write_table
 from typing import TYPE_CHECKING
@@ -543,7 +523,6 @@ def enumerateSequences(
 	, pathLikeWrite: PathLike[str] | None = None
 	, *
 	, CPUlimit: ConcurrencyLimit = None
-	, suffix: str = '.parquet'
 ) -> list[Folding]:
 	"""Generate stamp-folding or meander permutations at sequence index `n`.
 
@@ -595,16 +574,13 @@ def enumerateSequences(
 		`'permutations'` generates a list for any supported family.
 	pathLikeWrite : PathLike[str] | None = None
 		New output filename or existing output directory. `None` skips all file output. An existing
-		directory receives a filename formed from the canonical family name, `n`, and `suffix`.
+		directory receives a filename formed from the canonical family name, `n`, and `.parquet`.
 		Relative file paths resolve under the default job directory.
 	CPUlimit : ConcurrencyLimit = None
 		Limit on worker processes. It has the same meaning as in `countFolds`: `None` uses all
 		available processors, `True` limits to one processor, an `int` of at least 1 sets the
 		maximum number of workers, and a `float` between -1 and 1 is a fraction of available
 		processors to use or not use.
-	suffix : str = '.parquet'
-		Suffix for a generated filename. An explicit filename keeps its supplied suffix. This
-		parameter does not select the output format.
 
 	Returns
 	-------
@@ -640,7 +616,7 @@ def enumerateSequences(
 
 	pathFilenameAlbum: Path | None = None
 	if pathLikeWrite is not None:
-		pathFilenameAlbum = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, makePathFilename(PurePath(), kind, str(n), suffix=suffix)))
+		pathFilenameAlbum = saveTotalFAILearly(resolvePathLikeWrite(pathLikeWrite, makePathFilename(PurePath(), kind, str(n), suffix='.parquet')))
 
 	#================== Algorithm selection and execution =========================================
 
@@ -665,6 +641,6 @@ def enumerateSequences(
 	#================== Follow memorialization instructions =======================================
 
 	if pathFilenameAlbum is not None:
-		write_table(makeTableFoldings(numpy.array(album, dtype=numpy.uint8)), pathFilenameAlbum, compression='zstd')
+		write_table(makeTableFoldings(numpy.array(album, dtype=形NumPyTotalLeaves)), pathFilenameAlbum, compression='zstd')
 
 	return album

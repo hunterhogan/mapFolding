@@ -1,31 +1,3 @@
-"""Generate `mapFolding.oeis.byFormula` from the symbolic relations.
-
-(AI generated docstring)
-
-Each relation, solved for a sequence at the general index `n`, is a formula of that sequence. A generated function of
-`n` offers one selector for each formula that reads other sequences. When no selected formula applies, the function uses
-the formulas from `mapFolding.kitAST.oeis._formulaDefault`.
-
-Contents
---------
-Functions
-	makeBoxOf_f
-		Make a distinct selector for each formula that depends on other sequences.
-	makeByFormula
-		Write the module of the functions that compute each sequence from its formulas.
-	makeIngredientsOEISid
-		Build a sequence function with formula selectors and its import dependencies.
-	makeLookupSolutions
-		Solve every relation for each sequence, and identify each solution of a sequence by its selector.
-	make_ast_exprInteger
-		Represent an integer-valued formula or condition as a Python AST expression.
-	make_f
-		Describe the sequence dependencies used to select a formula.
-
-Types
-	形Solution
-		Selector, formula, and applicability condition of one solution of a sequence.
-"""
 
 from __future__ import annotations
 
@@ -58,11 +30,6 @@ if TYPE_CHECKING:
 	import ast
 
 type 形Solution = tuple[str, Expr, Boolean]
-"""Selector, formula, and applicability condition of one solution of a sequence.
-
-The selector is the `f` that selects the formula in the generated function; a formula without sequence dependencies has
-the empty selector.
-"""
 
 lookupOperator: dict[str, str] = {
 	'Add': 'add', 'FloorDiv': 'floordiv', 'Mod': 'mod', 'Mult': 'mul', 'Pow': 'pow', 'Sub': 'sub', 'USub': 'neg',

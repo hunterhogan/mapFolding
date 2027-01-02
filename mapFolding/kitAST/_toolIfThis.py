@@ -1,16 +1,3 @@
-"""I use this module to extend state-pattern predicates for source generation.
-
-(AI generated docstring)
-
-This module defines comparison and control-flow predicates on Python syntax.
-The exported class extends `astToolkit.IfThis` with state-attribute patterns.
-
-Contents
---------
-Classes
-	IfThis
-		Build predicates for state comparisons and control-flow syntax.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, IfThis as astToolkit_IfThis

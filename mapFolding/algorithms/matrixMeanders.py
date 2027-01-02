@@ -1,20 +1,3 @@
-"""Count meanders with a dictionary of packed arch states and their multiplicities.
-
-(AI generated docstring)
-
-You can advance a prepared `mapFolding.dataBaskets.StateMeanders` through its remaining
-crossings. Each transfer combines counts for identical arch states in `state.lookupMeanders`.
-
-Contents
---------
-Functions
-	count
-		Advance the transfer until no boundary crossings remain.
-	doTheNeedful
-		Run the dictionary transfer for a prepared meander state.
-	walkDyckPath
-		Locate the endpoint bit needed to join two arches.
-"""
 from __future__ import annotations
 
 from functools import cache

@@ -1,10 +1,3 @@
-"""Compute new terms of A400429, semi-meanders by winding number.
-
-(AI generated docstring)
-
-`writeTriangleRows` continues the triangle from the first unknown term. A known formula gives a term when there is one, and a transfer
-matrix that starts from one arch code counts the others.
-"""
 from __future__ import annotations
 
 from hunterMakesPy import oneIndexed

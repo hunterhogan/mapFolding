@@ -1,14 +1,3 @@
-"""Update the snapshot of OEIS in the package from a local clone of oeis/oeisdata.
-
-(AI generated docstring)
-
-`update_oeisdata` does the complete update: it pulls the clone, copies the files of the registered sequences to the snapshot, and
-removes the published terms from the computed terms.
-
-The clone is partial and has a sparse checkout: it has the names of more than 687,000 files, but the contents of only a few. Other
-projects share it. Therefore, the functions change it only with operations of `dulwich`, and avoid the operations that read
-every file.
-"""
 from __future__ import annotations
 
 from dulwich import client, diff_tree, index, objectspec, porcelain, repo

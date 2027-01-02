@@ -1,50 +1,3 @@
-"""Count symmetric meanders with compiled transfers in concurrent parts.
-
-(AI generated docstring)
-
-You can use these functions as the annex of a strip-axis counter.
-`mapFolding.kitAST.matrixMeanders.makeModulesAxis.makeAxisStripNumba` puts them in place of the
-functions of the counter that have the same names, and compiles every function except
-`doTheNeedful`. The transfer step, the walks along a Dyck path, and the test of a completed half come
-from the counter.
-
-Parts
------
-Each half contributes to the total independently of the other halves. Therefore, you can divide the
-arch codes among parts, finish each part alone, and add the totals of the parts. Two parts can reach
-the same arch code, and then both parts transfer it, which costs time but needs no exchange between
-the parts. `weighHalves` divides a part again whenever the part has `arcCodesMaximum` arch codes, so
-the memory that a worker needs does not depend on `n`.
-
-Integers
---------
-A compiled arch code is a signed 64-bit integer, and one transfer adds at most two bits. The first
-transfers stop before an arch code could outgrow 63 bits. Then `doTheNeedful` selects the few arch
-codes that could outgrow 63 bits in the transfers that are left, and
-`mapFolding.synthesized.matrixMeanders.matrixAxisStripOrbit` finishes them with Python integers.
-
-Contents
---------
-Functions
-	advanceHalves
-		Transfer halves until no boundary is left or until there are `arcCodesMaximum` arch codes.
-	doTheNeedful
-		Divide the halves among workers, and add the totals of the parts.
-	getBitLength
-		Count the bits of a compiled integer.
-	makeLookupPartner
-		Pair each terminal of a strip arch code with the other end of its arch.
-	reflectArcCode
-		Reflect a compiled strip arch code across the strip.
-	weighHalves
-		Finish one part, and count each orientation in which a half joins its half-turn image.
-
-Settings
-	arcCodesMaximum
-		Number of arch codes at which a part is divided.
-	arcCodesPart
-		Number of arch codes in a new part.
-"""
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
@@ -60,28 +13,28 @@ from tqdm.auto import tqdm
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-	from mapFolding.theTypes import 形Array1Dint64, 形ArrayBoolean1D
+	from mapFolding.theTypes import 形ArrayBoolean1D, 形ArrayInteger1D
 
 arcCodesMaximum: int = 2**20
 arcCodesPart: int = 2**14
 
-def advanceHalves(arrayArcCodes: 形Array1Dint64, arrayMeanders: 形Array1Dint64, boundary: int) -> tuple[形Array1Dint64, 形Array1Dint64, int]:
+def advanceHalves(arrayArcCodes: 形ArrayInteger1D[numpy_int64], arrayMeanders: 形ArrayInteger1D[numpy_int64], boundary: int) -> tuple[形ArrayInteger1D[numpy_int64], 形ArrayInteger1D[numpy_int64], int]:
 	"""Transfer halves until no boundary is left or until there are `arcCodesMaximum` arch codes.
 
 	(AI generated docstring)
 
 	Parameters
 	----------
-	arrayArcCodes : 形Array1Dint64
+	arrayArcCodes : 形ArrayInteger1D[numpy_int64]
 		Strip arch codes, each at most 63 bits wide after `boundary` transfers.
-	arrayMeanders : 形Array1Dint64
+	arrayMeanders : 形ArrayInteger1D[numpy_int64]
 		Number of halves that each arch code describes.
 	boundary : int
 		Number of transfers left.
 
 	Returns
 	-------
-	arrayArcCodes, arrayMeanders, boundary : tuple[形Array1Dint64, 形Array1Dint64, int]
+	arrayArcCodes, arrayMeanders, boundary : tuple[形ArrayInteger1D[numpy_int64], 形ArrayInteger1D[numpy_int64], int]
 		The transferred halves and the number of transfers still left.
 	"""
 	lookupMeanders: dict[int, int] = Dict.empty(int64, int64)
@@ -123,7 +76,7 @@ def getBitLength(integer: int) -> int:
 	"""
 	return frexp(integer & ~(integer >> 1))[1]
 
-def makeLookupPartner(arcCode: int) -> 形Array1Dint64:
+def makeLookupPartner(arcCode: int) -> 形ArrayInteger1D[numpy_int64]:
 	"""Pair each terminal of a strip arch code with the other end of its arch.
 
 	(AI generated docstring)
@@ -138,11 +91,11 @@ def makeLookupPartner(arcCode: int) -> 形Array1Dint64:
 
 	Returns
 	-------
-	lookupPartner : 形Array1Dint64
+	lookupPartner : 形ArrayInteger1D[numpy_int64]
 		Partner of each circle position.
 	"""
-	lookupPartner: 形Array1Dint64 = empty(getBitLength(arcCode) - 1, numpy_int64)
-	boxOfOpen: 形Array1Dint64 = empty(len(lookupPartner), numpy_int64)
+	lookupPartner: 形ArrayInteger1D[numpy_int64] = empty(getBitLength(arcCode) - 1, numpy_int64)
+	boxOfOpen: 形ArrayInteger1D[numpy_int64] = empty(len(lookupPartner), numpy_int64)
 	opened: int = 0
 	for terminal in range(len(lookupPartner)):
 		if arcCode >> terminal & 1:
@@ -182,7 +135,7 @@ def reflectArcCode(arcCode: int) -> int:
 	arcCode = arcCode >> 32 & 0x00000000FFFFFFFF | arcCode << 32
 	return arcCode >> 64 - terminals ^ (1 << terminals + 1) - 1
 
-def weighHalves(arrayArcCodes: 形Array1Dint64, arrayMeanders: 形Array1Dint64, boundary: int) -> int:
+def weighHalves(arrayArcCodes: 形ArrayInteger1D[numpy_int64], arrayMeanders: 形ArrayInteger1D[numpy_int64], boundary: int) -> int:
 	"""Finish one part, and count each orientation in which a half joins its half-turn image.
 
 	(AI generated docstring)
@@ -193,9 +146,9 @@ def weighHalves(arrayArcCodes: 形Array1Dint64, arrayMeanders: 形Array1Dint64, 
 
 	Parameters
 	----------
-	arrayArcCodes : 形Array1Dint64
+	arrayArcCodes : 形ArrayInteger1D[numpy_int64]
 		Strip arch codes, each at most 63 bits wide after `boundary` transfers.
-	arrayMeanders : 形Array1Dint64
+	arrayMeanders : 形ArrayInteger1D[numpy_int64]
 		Number of halves that each arch code describes.
 	boundary : int
 		Number of transfers left.

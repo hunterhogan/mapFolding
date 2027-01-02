@@ -1,56 +1,3 @@
-"""Enumerate open meanders from interval coordinates and crossing choices.
-
-(AI generated docstring)
-
-You can enumerate meander permutations or one representative per meander shape. The same source
-also supplies function docstrings to the generated semi-meander and stamp-folding modules.
-`mapFolding.basecamp.enumerateSequences` selects the family and translates its sequence index.
-
-Contents
---------
-Crossing state
-	crossRoads
-		Extend each partial diagram through its next possible crossings.
-	divideCrossings
-		Divide traversal choices while sharing interval and coordinate storage.
-	makeCrossingToDo
-		Make the initial interval, traversal, and coordinate state.
-Foldings
-	addReversed
-		Append the pile-reversed rows.
-	doTheNeedful
-		Enumerate the selected family's permutations with optional worker processes.
-	enumerateFoldings
-		Complete one batch of partial diagrams.
-	foldingsCanonical吗
-		Select rows satisfying the canonical leaf-order restrictions.
-	makeAlbum
-		Expose array rows as tuples of Python leaf labels.
-	makeFoldings
-		Recover pile order from completed coordinate rows.
-
-Intervals and Coordinates
--------------------------
-An interval is a place on the axis where the next crossing can be inserted. Its coordinate
-records its order among the other intervals. Each new interval lies one `displacement` from the
-crossing that created it, and the magnitude of `displacement` halves at each extension. The low
-`n.bit_length()` bits are reserved for a leaf label, where `n` is the coordinate-row width.
-`boxOfCoordinates` stores an interval coordinate plus the leaf label at that leaf's index.
-Sorting a completed row therefore puts leaves in pile order; masking the low bits recovers the
-labels without retaining the coordinates.
-
-A milepost describes a traversal starting at an interval. The interval's `milepostNext` and
-`complementNext` identify the next interval for the two directions of travel; `distal` continues
-the search beyond the interval. A traversal's `milepost` and `complement` exchange roles when its
-direction changes, and its signed `displacement` changes sign. `次Coordinates` identifies the
-partial diagram to extend. These links let several traversal choices share stored intervals.
-
-For open meanders, `wind` counts outstanding winding that must be removed before the curve can
-finish. `windStop` marks an interval at which a crossing can stop winding, so a traversal may
-cross there even when too few crossings remain to finish by increasing winding. The update of
-`wind` decreases it at a marked interval and increases it otherwise, with a lower bound of zero.
-The generated semi-meander and stamp algorithms omit this winding restriction.
-"""
 
 from __future__ import annotations
 
@@ -61,6 +8,7 @@ from hunterMakesPy import oneIndexed
 from hunterMakesPy.parseParameters import defineConcurrencyLimit
 from itertools import batched, chain, repeat
 from mapFolding import leafOrigin
+from mapFolding.theTypes import 形NumPyCoordinate, 形NumPyTotalLeaves
 from typing import TYPE_CHECKING
 import gc
 import numpy
@@ -68,7 +16,7 @@ import numpy
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import CrossingToDo, Folding, Leaf, 形Array1Dint32, 形Array1Dint64, 形Array2Dint32, 形Array2Duint8, 形ArrayBoolean1D
+	from mapFolding.theTypes import CrossingToDo, Folding, Leaf, 形ArrayBoolean1D, 形ArrayInteger1D, 形ArrayInteger2D, 形NumPyTotalFolds
 
 # The arrays of this many crossings fit in the cache of one processor: fewer would multiply the calls to NumPy, and more would use slower memory.
 crossingsPerBlockHARDCODED: int = 10000
@@ -91,7 +39,7 @@ def makeCrossingToDo(n: int) -> CrossingToDo:
 	and links use signed 32-bit storage; the coordinate encoding fits when `n` is less than 27.
 	The family-specific caller decides how its sequence index determines `n`.
 	"""
-	# The low bits of a coordinate hold its leaf, so `numpy.int32` holds every coordinate if `n` is less than 27.
+	# The low bits of a coordinate hold its leaf, so `形NumPyCoordinate` holds every coordinate if `n` is less than 27.
 	displacement: int = 2**(n + n.bit_length()) // 4
 	wind: int = 0
 	windStop: bool = False
@@ -99,11 +47,11 @@ def makeCrossingToDo(n: int) -> CrossingToDo:
 	if 1 < n and n % 2 == 0:
 		boxOfMilepost.append((0, 2, 1, displacement // 2, wind))
 	return (2
-		, tuple(numpy.array([(0, 0, 0, 0, windStop), (-displacement, 0, 0, 0, windStop), (displacement, 0, 0, 0, not windStop)], numpy.int32).T)
-		, numpy.array(boxOfMilepost, numpy.int32).T
-		, numpy.full((1, n), leafOrigin, numpy.int32))
+		, tuple(numpy.array([(0, 0, 0, 0, windStop), (-displacement, 0, 0, 0, windStop), (displacement, 0, 0, 0, not windStop)], 形NumPyCoordinate).T)
+		, numpy.array(boxOfMilepost, 形NumPyCoordinate).T
+		, numpy.full((1, n), leafOrigin, 形NumPyCoordinate))
 
-def crossRoads(n下i: int, boxOfInterval: tuple[形Array1Dint32, ...], boxOfMilepost: 形Array2Dint32, boxOfCoordinates: 形Array2Dint32) -> CrossingToDo:
+def crossRoads(n下i: int, boxOfInterval: tuple[形ArrayInteger1D[形NumPyCoordinate], ...], boxOfMilepost: 形ArrayInteger2D[形NumPyCoordinate], boxOfCoordinates: 形ArrayInteger2D[形NumPyCoordinate]) -> CrossingToDo:
 	"""Extend partial diagrams through the possible positions of the next crossing.
 
 	(AI generated docstring)
@@ -123,9 +71,9 @@ def crossRoads(n下i: int, boxOfInterval: tuple[形Array1Dint32, ...], boxOfMile
 	次Coordinates, milepost, complement, displacement, wind = boxOfMilepost
 	windShort = n下i + wind < n
 	windStopProximal = numpy.zeros_like(milepost)
-	crossing: 形Array2Dint32 = numpy.stack((milepost, numpy.zeros_like(milepost), numpy.arange(milepost.size, dtype=numpy.int32), windStopProximal))
-	boxOfCrossing: list[形Array2Dint32] = [crossing[:, :0]]
-	boxOfPassed: list[形Array2Dint32] = [crossing[:2, :0]]
+	crossing: 形ArrayInteger2D[形NumPyCoordinate] = numpy.stack((milepost, numpy.zeros_like(milepost), numpy.arange(milepost.size, dtype=形NumPyCoordinate), windStopProximal))
+	boxOfCrossing: list[形ArrayInteger2D[形NumPyCoordinate]] = [crossing[:, :0]]
+	boxOfPassed: list[形ArrayInteger2D[形NumPyCoordinate]] = [crossing[:2, :0]]
 	intervalsTotal: int = coordinate.size
 
 	while crossing.size:
@@ -136,7 +84,7 @@ def crossRoads(n下i: int, boxOfInterval: tuple[形Array1Dint32, ...], boxOfMile
 		milepost, proximal, 次Milepost, windStopProximal = crossing
 		crossing = numpy.stack((
 			distal.take(milepost)
-			, numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=numpy.int32)
+			, numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=形NumPyCoordinate)
 			, 次Milepost
 			, windStopProximal | windStop.take(milepost)
 		))
@@ -160,8 +108,8 @@ def crossRoads(n下i: int, boxOfInterval: tuple[形Array1Dint32, ...], boxOfMile
 			, numpy.concatenate((distal, proximalPassed, milepostNext.take(milepost), complementNext.take(milepost)))
 			, numpy.concatenate((windStop, windStop.take(passed), (windStopProximal | (windStopMilepost & (0 < wind))) ^ 1, windStopProximal))
 		)
-		次Coordinates = numpy.arange(milepost.size, dtype=numpy.int32)
-		milepost = numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=numpy.int32)
+		次Coordinates = numpy.arange(milepost.size, dtype=形NumPyCoordinate)
+		milepost = numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=形NumPyCoordinate)
 		complement = milepost + milepost.size
 		displacement //= 2
 		wind = numpy.maximum(0, wind + 1 - 2 * windStopMilepost)
@@ -185,7 +133,7 @@ def divideCrossings(toDo: CrossingToDo, crossingsMaximum: int) -> Iterable[Cross
 	return zip(repeat(n下i), repeat(boxOfInterval)
 		, numpy.array_split(boxOfMilepost, 1 + boxOfMilepost.shape[1] // crossingsMaximum, axis=1), repeat(boxOfCoordinates), strict=False)
 
-def addReversed(foldings: 形Array2Duint8) -> 形Array2Duint8:
+def addReversed(foldings: 形ArrayInteger2D[形NumPyTotalLeaves]) -> 形ArrayInteger2D[形NumPyTotalLeaves]:
 	"""Append the pile-reversed copy of every supplied folding row.
 
 	(AI generated docstring)
@@ -195,7 +143,7 @@ def addReversed(foldings: 形Array2Duint8) -> 形Array2Duint8:
 	"""
 	return numpy.concatenate((foldings, foldings[:, ::-1]))
 
-def foldingsCanonical吗(foldings: 形Array2Duint8) -> 形ArrayBoolean1D:
+def foldingsCanonical吗(foldings: 形ArrayInteger2D[形NumPyTotalLeaves]) -> 形ArrayBoolean1D:
 	"""Select folding rows satisfying the canonical leaf-order restrictions.
 
 	(AI generated docstring)
@@ -207,11 +155,11 @@ def foldingsCanonical吗(foldings: 形Array2Duint8) -> 形ArrayBoolean1D:
 	classes; it does not remove duplicate input rows.
 	"""
 	n: int = foldings.shape[1]
-	placeValue: 形Array1Dint64 = n ** (numpy.abs(numpy.arange(1 - n, n, 2)) // 2)
+	placeValue: 形ArrayInteger1D[形NumPyTotalFolds] = n ** (numpy.absolute(numpy.arange(1 - n, n, 2)) // 2)
 	return ((foldings[(foldings == leafOrigin) | (foldings == n - 1)][::2] == leafOrigin)
 		& (foldings @ placeValue <= numpy.arange(n) @ placeValue))
 
-def makeFoldings(boxOfCoordinates: 形Array2Dint32, *, equivalenceClasses: bool) -> 形Array2Duint8:
+def makeFoldings(arrayCoordinates: 形ArrayInteger2D[形NumPyCoordinate], *, equivalenceClasses: bool) -> 形ArrayInteger2D[形NumPyTotalLeaves]:
 	"""Recover folding permutations from completed interval-coordinate rows.
 
 	(AI generated docstring)
@@ -227,15 +175,15 @@ def makeFoldings(boxOfCoordinates: 形Array2Dint32, *, equivalenceClasses: bool)
 	canonical classes. Every stamp folding has exactly one rotation with leaf zero first, which
 	is why rotations of all semi-meanders give all stamp foldings.
 	"""
-	n: int = boxOfCoordinates.shape[1]
-	foldings: 形Array2Duint8 = (numpy.sort(boxOfCoordinates) & (2**n.bit_length() - 1)).astype(numpy.uint8)
+	n: int = arrayCoordinates.shape[1]
+	foldings: 形ArrayInteger2D[形NumPyTotalLeaves] = (numpy.sort(arrayCoordinates) & (2**n.bit_length() - 1)).astype(形NumPyTotalLeaves)
 	if 1 < n and n % 2:
 		foldings = addReversed(foldings)
 	if equivalenceClasses:
 		foldings = foldings[foldingsCanonical吗(foldings)]
 	return foldings
 
-def enumerateFoldings(toDo: CrossingToDo, *, equivalenceClasses: bool) -> list[形Array2Duint8]:
+def enumerateFoldings(toDo: CrossingToDo, *, equivalenceClasses: bool) -> list[形ArrayInteger2D[形NumPyTotalLeaves]]:
 	"""Complete a batch of crossing choices and return its folding arrays.
 
 	(AI generated docstring)
@@ -245,7 +193,7 @@ def enumerateFoldings(toDo: CrossingToDo, *, equivalenceClasses: bool) -> list[�
 	separate array for each completed batch, allowing the caller to consume arrays before
 	assembling the final list of folding tuples.
 	"""
-	boxOfFoldings: list[形Array2Duint8] = []
+	boxOfFoldings: list[形ArrayInteger2D[形NumPyTotalLeaves]] = []
 	toDoLIFO: list[CrossingToDo] = [toDo]
 	while toDoLIFO:
 		n下i, boxOfInterval, boxOfMilepost, boxOfCoordinates = toDoLIFO.pop()
@@ -255,7 +203,7 @@ def enumerateFoldings(toDo: CrossingToDo, *, equivalenceClasses: bool) -> list[�
 			boxOfFoldings.append(makeFoldings(boxOfCoordinates, equivalenceClasses=equivalenceClasses))
 	return boxOfFoldings
 
-def makeAlbum(foldings: 形Array2Duint8) -> Iterable[Folding]:
+def makeAlbum(foldings: 形ArrayInteger2D[形NumPyTotalLeaves]) -> Iterable[Folding]:
 	"""Expose folding-array rows as tuples of Python leaf labels.
 
 	(AI generated docstring)
@@ -266,7 +214,7 @@ def makeAlbum(foldings: 形Array2Duint8) -> Iterable[Folding]:
 	"""
 	album: Iterable[Folding] = map(tuple, foldings.tolist())
 	if foldings.size:
-		album = batched(foldings.tobytes(), foldings.shape[1], strict=True)
+		album = batched(memoryview(foldings.ravel()), foldings.shape[1], strict=True)
 	return album
 
 def doTheNeedful(n: int, *, equivalenceClasses: bool, CPUlimit: ConcurrencyLimit = None) -> list[Folding]:
@@ -293,12 +241,12 @@ def doTheNeedful(n: int, *, equivalenceClasses: bool, CPUlimit: ConcurrencyLimit
 		if gc.isenabled():
 			resourceManager.callback(gc.enable)
 			gc.disable()
-		mapToDo: Callable[[Callable[[CrossingToDo], list[形Array2Duint8]], Iterable[CrossingToDo]], Iterable[list[形Array2Duint8]]] = map
+		mapToDo: Callable[[Callable[[CrossingToDo], list[形ArrayInteger2D[形NumPyTotalLeaves]]], Iterable[CrossingToDo]], Iterable[list[形ArrayInteger2D[形NumPyTotalLeaves]]]] = map
 		if 1 < workersMaximum and nConcurrency <= n:
 			while toDo[0] < min(n, n下iPerTask):
 				toDo = crossRoads(*toDo)
 			boxOfToDo = divideCrossings(toDo, crossingsPerTask)
 			# Each worker has one task to execute and one that waits: fewer would idle the worker, and more would only use memory.
 			mapToDo = partial(resourceManager.enter_context(ProcessPoolExecutor(workersMaximum)).map, buffersize=2 * workersMaximum)
-		boxOfFoldings: Iterable[形Array2Duint8] = chain.from_iterable(mapToDo(partial(enumerateFoldings, equivalenceClasses=equivalenceClasses), boxOfToDo))
+		boxOfFoldings: Iterable[形ArrayInteger2D[形NumPyTotalLeaves]] = chain.from_iterable(mapToDo(partial(enumerateFoldings, equivalenceClasses=equivalenceClasses), boxOfToDo))
 		return list(chain.from_iterable(map(makeAlbum, boxOfFoldings)))

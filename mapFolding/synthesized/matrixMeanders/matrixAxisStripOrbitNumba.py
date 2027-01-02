@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
 	from collections.abc import Sequence
-	from mapFolding.theTypes import 形Array1Dint64, 形ArrayBoolean1D
+	from mapFolding.theTypes import 形ArrayBoolean1D, 形ArrayInteger1D
 
 @jit(boundscheck=False, cache=True, error_model='numpy', nogil=True, nopython=True)
 def walkDyckPathAlfa(intWithExtra_0b1: int) -> int:
@@ -64,7 +64,7 @@ def analyzeArcCode(arcCode: int, meanders: int, lookupMeanders: dict[int, int], 
 			lookupMeanders[arcCodeAnalysis] = lookupMeanders.get(arcCodeAnalysis, 0) + meanders
 
 @jit(boundscheck=False, cache=True, error_model='numpy', nogil=True, nopython=True)
-def isJoined吗(lookupPartner: Sequence[int] | 形Array1Dint64) -> bool:
+def isJoined吗(lookupPartner: Sequence[int] | 形ArrayInteger1D[numpy_int64]) -> bool:
 	"""Check whether a half and its half-turn image form one strand through every arch.
 
 	(AI generated docstring)
@@ -79,7 +79,7 @@ def isJoined吗(lookupPartner: Sequence[int] | 形Array1Dint64) -> bool:
 
 	Parameters
 	----------
-	lookupPartner : Sequence[int] | 形Array1Dint64
+	lookupPartner : Sequence[int] | 形ArrayInteger1D[numpy_int64]
 		Partner of each circle position. A terminal without a partner is its own partner.
 
 	Returns
@@ -120,24 +120,25 @@ arcCodesPart: int = 2**14
 
 @jit(boundscheck=False, cache=True, error_model='numpy', nogil=True, nopython=True)
 def advanceHalves(
-	arrayArcCodes: 形Array1Dint64, arrayMeanders: 形Array1Dint64, boundary: int
-) -> tuple[形Array1Dint64, 形Array1Dint64, int]:
+	arrayArcCodes: 形ArrayInteger1D[numpy_int64], arrayMeanders: 形ArrayInteger1D[numpy_int64], boundary: int
+) -> tuple[形ArrayInteger1D[numpy_int64], 形ArrayInteger1D[numpy_int64], int]:
 	"""Transfer halves until no boundary is left or until there are `arcCodesMaximum` arch codes.
 
 	(AI generated docstring)
 
 	Parameters
 	----------
-	arrayArcCodes : 形Array1Dint64
+	arrayArcCodes : 形ArrayInteger1D[numpy_int64]
 		Strip arch codes, each at most 63 bits wide after `boundary` transfers.
-	arrayMeanders : 形Array1Dint64
+	arrayMeanders : 形ArrayInteger1D[numpy_int64]
 		Number of halves that each arch code describes.
 	boundary : int
 		Number of transfers left.
 
 	Returns
 	-------
-	arrayArcCodes, arrayMeanders, boundary : tuple[形Array1Dint64, 形Array1Dint64, int]
+	arrayArcCodes, arrayMeanders, boundary : tuple[形ArrayInteger1D[numpy_int64],
+	形ArrayInteger1D[numpy_int64], int]
 		The transferred halves and the number of transfers still left.
 	"""
 	lookupMeanders: dict[int, int] = Dict.empty(int64, int64)
@@ -180,7 +181,7 @@ def getBitLength(integer: int) -> int:
 	return frexp(integer & ~(integer >> 1))[1]
 
 @jit(boundscheck=False, cache=True, error_model='numpy', nogil=True, nopython=True)
-def makeLookupPartner(arcCode: int) -> 形Array1Dint64:
+def makeLookupPartner(arcCode: int) -> 形ArrayInteger1D[numpy_int64]:
 	"""Pair each terminal of a strip arch code with the other end of its arch.
 
 	(AI generated docstring)
@@ -195,11 +196,11 @@ def makeLookupPartner(arcCode: int) -> 形Array1Dint64:
 
 	Returns
 	-------
-	lookupPartner : 形Array1Dint64
+	lookupPartner : 形ArrayInteger1D[numpy_int64]
 		Partner of each circle position.
 	"""
-	lookupPartner: 形Array1Dint64 = empty(getBitLength(arcCode) - 1, numpy_int64)
-	boxOfOpen: 形Array1Dint64 = empty(len(lookupPartner), numpy_int64)
+	lookupPartner: 形ArrayInteger1D[numpy_int64] = empty(getBitLength(arcCode) - 1, numpy_int64)
+	boxOfOpen: 形ArrayInteger1D[numpy_int64] = empty(len(lookupPartner), numpy_int64)
 	opened: int = 0
 	for terminal in range(len(lookupPartner)):
 		if arcCode >> terminal & 1:
@@ -241,7 +242,7 @@ def reflectArcCode(arcCode: int) -> int:
 	return arcCode >> 64 - terminals ^ (1 << terminals + 1) - 1
 
 @jit(boundscheck=False, cache=True, error_model='numpy', nogil=True, nopython=True)
-def weighHalves(arrayArcCodes: 形Array1Dint64, arrayMeanders: 形Array1Dint64, boundary: int) -> int:
+def weighHalves(arrayArcCodes: 形ArrayInteger1D[numpy_int64], arrayMeanders: 形ArrayInteger1D[numpy_int64], boundary: int) -> int:
 	"""Finish one part, and count each orientation in which a half joins its half-turn image.
 
 	(AI generated docstring)
@@ -252,9 +253,9 @@ def weighHalves(arrayArcCodes: 形Array1Dint64, arrayMeanders: 形Array1Dint64, 
 
 	Parameters
 	----------
-	arrayArcCodes : 形Array1Dint64
+	arrayArcCodes : 形ArrayInteger1D[numpy_int64]
 		Strip arch codes, each at most 63 bits wide after `boundary` transfers.
-	arrayMeanders : 形Array1Dint64
+	arrayMeanders : 形ArrayInteger1D[numpy_int64]
 		Number of halves that each arch code describes.
 	boundary : int
 		Number of transfers left.

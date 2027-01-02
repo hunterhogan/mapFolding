@@ -7,6 +7,7 @@ from hunterMakesPy import oneIndexed
 from hunterMakesPy.parseParameters import defineConcurrencyLimit
 from itertools import batched, chain, repeat
 from mapFolding import leafOrigin
+from mapFolding.theTypes import 形NumPyCoordinate, 形NumPyTotalLeaves
 from typing import TYPE_CHECKING
 import gc
 import numpy
@@ -14,7 +15,7 @@ import numpy
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import CrossingToDo, Folding, Leaf, 形Array1Dint32, 形Array1Dint64, 形Array2Dint32, 形Array2Duint8, 形ArrayBoolean1D
+	from mapFolding.theTypes import CrossingToDo, Folding, Leaf, 形ArrayBoolean1D, 形ArrayInteger1D, 形ArrayInteger2D, 形NumPyTotalFolds
 crossingsPerBlockHARDCODED: int = 10000
 crossingsPerBlock: int = crossingsPerBlockHARDCODED
 crossingsPerTaskHARDCODED: int = 5
@@ -38,13 +39,16 @@ def makeCrossingToDo(n: int) -> CrossingToDo:
 	boxOfMilepost: list[tuple[int, ...]] = [(0, 1, 2, -displacement // 2)]
 	return (
 		2,
-		tuple(numpy.array([(0, 0, 0, 0), (-displacement, 0, 0, 0), (displacement, 0, 0, 0)], numpy.int32).T),
-		numpy.array(boxOfMilepost, numpy.int32).T,
-		numpy.full((1, n), leafOrigin, numpy.int32),
+		tuple(numpy.array([(0, 0, 0, 0), (-displacement, 0, 0, 0), (displacement, 0, 0, 0)], 形NumPyCoordinate).T),
+		numpy.array(boxOfMilepost, 形NumPyCoordinate).T,
+		numpy.full((1, n), leafOrigin, 形NumPyCoordinate),
 	)
 
 def crossRoads(
-	n下i: int, boxOfInterval: tuple[形Array1Dint32, ...], boxOfMilepost: 形Array2Dint32, boxOfCoordinates: 形Array2Dint32
+	n下i: int,
+	boxOfInterval: tuple[形ArrayInteger1D[形NumPyCoordinate], ...],
+	boxOfMilepost: 形ArrayInteger2D[形NumPyCoordinate],
+	boxOfCoordinates: 形ArrayInteger2D[形NumPyCoordinate],
 ) -> CrossingToDo:
 	"""Extend partial diagrams through the possible positions of the next crossing.
 
@@ -63,9 +67,11 @@ def crossRoads(
 	n: int = boxOfCoordinates.shape[1]
 	coordinate, milepostNext, complementNext, distal = boxOfInterval
 	次Coordinates, milepost, complement, displacement = boxOfMilepost
-	crossing: 形Array2Dint32 = numpy.stack((milepost, numpy.zeros_like(milepost), numpy.arange(milepost.size, dtype=numpy.int32)))
-	boxOfCrossing: list[形Array2Dint32] = [crossing[:, :0]]
-	boxOfPassed: list[形Array2Dint32] = [crossing[:2, :0]]
+	crossing: 形ArrayInteger2D[形NumPyCoordinate] = numpy.stack(
+		(milepost, numpy.zeros_like(milepost), numpy.arange(milepost.size, dtype=形NumPyCoordinate))
+	)
+	boxOfCrossing: list[形ArrayInteger2D[形NumPyCoordinate]] = [crossing[:, :0]]
+	boxOfPassed: list[形ArrayInteger2D[形NumPyCoordinate]] = [crossing[:2, :0]]
 	intervalsTotal: int = coordinate.size
 	while crossing.size:
 		milepost, proximal, 次Milepost = crossing
@@ -74,7 +80,7 @@ def crossRoads(
 		boxOfPassed.append(crossing[:2])
 		milepost, proximal, 次Milepost = crossing
 		crossing = numpy.stack(
-			(distal.take(milepost), numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=numpy.int32), 次Milepost)
+			(distal.take(milepost), numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=形NumPyCoordinate), 次Milepost)
 		)
 		intervalsTotal += milepost.size
 	milepost, proximal, 次Milepost = numpy.concatenate(boxOfCrossing, axis=1)
@@ -92,8 +98,8 @@ def crossRoads(
 			numpy.concatenate((complementNext, milepostNext.take(passed), complement, numpy.zeros_like(proximal))),
 			numpy.concatenate((distal, proximalPassed, milepostNext.take(milepost), complementNext.take(milepost))),
 		)
-		次Coordinates = numpy.arange(milepost.size, dtype=numpy.int32)
-		milepost = numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=numpy.int32)
+		次Coordinates = numpy.arange(milepost.size, dtype=形NumPyCoordinate)
+		milepost = numpy.arange(intervalsTotal, intervalsTotal + milepost.size, dtype=形NumPyCoordinate)
 		complement = milepost + milepost.size
 		displacement //= 2
 		boxOfMilepost = numpy.concatenate(
@@ -124,7 +130,7 @@ def divideCrossings(toDo: CrossingToDo, crossingsMaximum: int) -> Iterable[Cross
 		strict=False,
 	)
 
-def addReversed(foldings: 形Array2Duint8) -> 形Array2Duint8:
+def addReversed(foldings: 形ArrayInteger2D[形NumPyTotalLeaves]) -> 形ArrayInteger2D[形NumPyTotalLeaves]:
 	"""Append the pile-reversed copy of every supplied folding row.
 
 	(AI generated docstring)
@@ -134,7 +140,7 @@ def addReversed(foldings: 形Array2Duint8) -> 形Array2Duint8:
 	"""
 	return numpy.concatenate((foldings, foldings[:, ::-1]))
 
-def foldingsCanonical吗(foldings: 形Array2Duint8) -> 形ArrayBoolean1D:
+def foldingsCanonical吗(foldings: 形ArrayInteger2D[形NumPyTotalLeaves]) -> 形ArrayBoolean1D:
 	"""Select folding rows satisfying the canonical leaf-order restrictions.
 
 	(AI generated docstring)
@@ -146,12 +152,12 @@ def foldingsCanonical吗(foldings: 形Array2Duint8) -> 形ArrayBoolean1D:
 	remove duplicate input rows.
 	"""
 	n: int = foldings.shape[1]
-	placeValue: 形Array1Dint64 = n ** (numpy.abs(numpy.arange(1 - n, n, 2)) // 2)
+	placeValue: 形ArrayInteger1D[形NumPyTotalFolds] = n ** (numpy.absolute(numpy.arange(1 - n, n, 2)) // 2)
 	return (foldings[(foldings == leafOrigin) | (foldings == n - 1)][::2] == leafOrigin) & (
 		foldings @ placeValue <= numpy.arange(n) @ placeValue
 	)
 
-def makeFoldings(boxOfCoordinates: 形Array2Dint32, *, symmetric: bool) -> 形Array2Duint8:
+def makeFoldings(arrayCoordinates: 形ArrayInteger2D[形NumPyCoordinate], *, symmetric: bool) -> 形ArrayInteger2D[形NumPyTotalLeaves]:
 	"""Recover folding permutations from completed interval-coordinate rows.
 
 	(AI generated docstring)
@@ -167,15 +173,15 @@ def makeFoldings(boxOfCoordinates: 形Array2Dint32, *, symmetric: bool) -> 形Ar
 	classes. Every stamp folding has exactly one rotation with leaf zero first, which is why rotations
 	of all semi-meanders give all stamp foldings.
 	"""
-	n: int = boxOfCoordinates.shape[1]
-	foldings: 形Array2Duint8 = (numpy.sort(boxOfCoordinates) & 2 ** n.bit_length() - 1).astype(numpy.uint8)
+	n: int = arrayCoordinates.shape[1]
+	foldings: 形ArrayInteger2D[形NumPyTotalLeaves] = (numpy.sort(arrayCoordinates) & 2 ** n.bit_length() - 1).astype(形NumPyTotalLeaves)
 	if 1 < n and (not symmetric):
 		foldings = addReversed(foldings)
 	if not symmetric:
 		foldings = numpy.insert(foldings + 1, 0, leafOrigin, axis=1)
 	return foldings
 
-def enumerateFoldings(toDo: CrossingToDo, *, symmetric: bool) -> list[形Array2Duint8]:
+def enumerateFoldings(toDo: CrossingToDo, *, symmetric: bool) -> list[形ArrayInteger2D[形NumPyTotalLeaves]]:
 	"""Complete a batch of crossing choices and return its folding arrays.
 
 	(AI generated docstring)
@@ -185,7 +191,7 @@ def enumerateFoldings(toDo: CrossingToDo, *, symmetric: bool) -> list[形Array2D
 	array for each completed batch, allowing the caller to consume arrays before assembling the final
 	list of folding tuples.
 	"""
-	boxOfFoldings: list[形Array2Duint8] = []
+	boxOfFoldings: list[形ArrayInteger2D[形NumPyTotalLeaves]] = []
 	toDoLIFO: list[CrossingToDo] = [toDo]
 	while toDoLIFO:
 		n下i, boxOfInterval, boxOfMilepost, boxOfCoordinates = toDoLIFO.pop()
@@ -195,7 +201,7 @@ def enumerateFoldings(toDo: CrossingToDo, *, symmetric: bool) -> list[形Array2D
 			boxOfFoldings.append(makeFoldings(boxOfCoordinates, symmetric=symmetric))
 	return boxOfFoldings
 
-def makeAlbum(foldings: 形Array2Duint8) -> Iterable[Folding]:
+def makeAlbum(foldings: 形ArrayInteger2D[形NumPyTotalLeaves]) -> Iterable[Folding]:
 	"""Expose folding-array rows as tuples of Python leaf labels.
 
 	(AI generated docstring)
@@ -205,7 +211,7 @@ def makeAlbum(foldings: 形Array2Duint8) -> Iterable[Folding]:
 	"""
 	album: Iterable[Folding] = map(tuple, foldings.tolist())
 	if foldings.size:
-		album = batched(foldings.tobytes(), foldings.shape[1], strict=True)
+		album = batched(memoryview(foldings.ravel()), foldings.shape[1], strict=True)
 	return album
 
 def doTheNeedful(n: int, *, symmetric: bool, CPUlimit: ConcurrencyLimit = None) -> list[Folding]:
@@ -230,11 +236,16 @@ def doTheNeedful(n: int, *, symmetric: bool, CPUlimit: ConcurrencyLimit = None) 
 		if gc.isenabled():
 			resourceManager.callback(gc.enable)
 			gc.disable()
-		mapToDo: Callable[[Callable[[CrossingToDo], list[形Array2Duint8]], Iterable[CrossingToDo]], Iterable[list[形Array2Duint8]]] = map
+		mapToDo: Callable[
+			[Callable[[CrossingToDo], list[形ArrayInteger2D[形NumPyTotalLeaves]]], Iterable[CrossingToDo]],
+			Iterable[list[形ArrayInteger2D[形NumPyTotalLeaves]]],
+		] = map
 		if 1 < workersMaximum and nConcurrency <= n:
 			while toDo[0] < min(n, n下iPerTask):
 				toDo = crossRoads(*toDo)
 			boxOfToDo = divideCrossings(toDo, crossingsPerTask)
 			mapToDo = partial(resourceManager.enter_context(ProcessPoolExecutor(workersMaximum)).map, buffersize=2 * workersMaximum)
-		boxOfFoldings: Iterable[形Array2Duint8] = chain.from_iterable(mapToDo(partial(enumerateFoldings, symmetric=symmetric), boxOfToDo))
+		boxOfFoldings: Iterable[形ArrayInteger2D[形NumPyTotalLeaves]] = chain.from_iterable(
+			mapToDo(partial(enumerateFoldings, symmetric=symmetric), boxOfToDo)
+		)
 		return list(chain.from_iterable(map(makeAlbum, boxOfFoldings)))

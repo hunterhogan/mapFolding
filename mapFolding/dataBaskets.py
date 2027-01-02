@@ -1,32 +1,3 @@
-"""Store folding and meander computation state.
-
-(AI generated docstring)
-
-You can use this module to construct mutable state for map-folding and meander algorithms.
-State initialization derives map sizes, connection lookups, or arch-code limits from the supplied
-problem. `StateMeandersAxis` selects the initial arch code and fixed threshold for axis-meanders.
-
-Contents
---------
-Folding state
-	StateMapFolding
-		Store insertion-search state and count folding groups.
-	StateMapFoldingParallel
-		Extend insertion-search state with task-division fields.
-	StateMapFoldingSymmetric
-		Store insertion-search state and count symmetric foldings.
-Meander state
-	StateMeanders
-		Store transfer counts, boundary position, and integer-width limits.
-	StateMeandersAxis
-		Store pile-axis or strip-axis transfer counts with a fixed arch-code threshold.
-Numba types
-	形DataclassNumba
-		Re-export the compiled-state adapter from `mapFolding.dataBasketsAnnex`.
-	形StateMapFoldingNumba
-		Re-export the compiled map-folding state type from `mapFolding.dataBasketsAnnex`.
-
-"""
 from __future__ import annotations
 
 from mapFolding.beDRY import getTotalLeaves

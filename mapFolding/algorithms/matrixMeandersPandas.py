@@ -1,19 +1,3 @@
-"""Count meanders with pandas tables of packed arch states and their multiplicities.
-
-(AI generated docstring)
-
-You can combine counts for identical successor states in a table and resume with Python
-integers when fixed-width integers cannot hold the next step. The entry point accepts and
-returns a dictionary-backed `mapFolding.dataBaskets.StateMeanders`.
-
-Contents
---------
-Functions
-	count
-		Advance transfers while the pandas integer capacity permits.
-	doTheNeedful
-		Complete a count with pandas transfers and Python-integer transfers as needed.
-"""
 from __future__ import annotations
 
 from gc import collect as goByeBye

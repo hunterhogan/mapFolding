@@ -1,15 +1,3 @@
-"""Regenerate `mapFolding.oeis.byFormula`, the tests of its formulas and of the triangle relations, and their samples.
-
-(AI generated docstring)
-
-You can regenerate the modules after changing the symbolic relations in `mapFolding.oeis`.
-
-Contents
---------
-Functions
-	makeModulesOEIS
-		Regenerate the formula module, its tests, and their samples.
-"""
 from __future__ import annotations
 
 from mapFolding.kitAST.oeis._byFormula import makeByFormula, makeLookupSolutions

@@ -1,33 +1,3 @@
-"""Access shared identifier mappings and estimated counts for source generation.
-
-(AI generated docstring)
-
-You can use this module to inspect package roots, source and generated module identifiers,
-state names, and selected progress estimates. The specialized mappings are independent
-copies of the base mapping, while each mapping remains mutable.
-
-Contents
---------
-Variables
-	default
-		Access the base identifier and filesystem defaults for module generation.
-	defaultMapFolding
-		Access identifier and output defaults for multidimensional folding modules.
-	defaultMapFoldingNxN
-		Access identifier and output defaults for the modules that count the foldings of n × n maps.
-	defaultMapFoldingSymmetric
-		Access identifier and output defaults for symmetric folding modules.
-	defaultMatrixAxis
-		Access identifier and output defaults for axis-meander modules.
-	defaultMatrixMeanders
-		Access identifier and output defaults for matrix-meander modules.
-	defaultOEIS
-		Access identifier and output defaults for the OEIS formula module and its tests and samples.
-	defaultPermutations
-		Access identifier and output defaults for the modules that enumerate permutations.
-	lookupMapFoldingEstimates
-		Look up selected estimates of `totalFolds` for expensive map shapes.
-"""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -217,13 +187,6 @@ defaultMatrixMeanders['logicalPath']['default'] = defaultMatrixMeanders['logical
 defaultMatrixMeanders['module']['default'] = defaultMatrixMeanders['module']['algorithm']
 
 defaultMatrixAxis: Default = deepcopy(defaultMatrixMeanders)
-"""Access identifier and output defaults for axis-meander modules.
-
-(AI generated docstring)
-
-This mapping extends the matrix-meander defaults with the functions, modules, and variables of
-the axis-meander counters that `mapFolding.kitAST.matrixMeanders.makeModulesAxis` generates.
-"""
 defaultMatrixAxis['function'].update({
 	'bitLength': 'getBitLength'
 	, 'bitsLocator': 'getBitsLocator'
@@ -277,14 +240,6 @@ defaultMatrixAxis['variable'].update({
 })
 
 defaultOEIS: Default = deepcopy(default)
-"""Access identifier and output defaults for the OEIS formula module and its tests and samples.
-
-(AI generated docstring)
-
-The label `byFormula` names the formula module, `samples` the module and variable of the stored
-values that the tests read, `testsByFormula` the tests of the formulas, and `testsTriangle` the
-tests of the triangle relations.
-"""
 defaultOEIS['function'].update({
 	'testsByFormula': 'test_byFormula'
 	, 'testsTriangle': 'test_relationsTriangle'
@@ -305,13 +260,6 @@ defaultOEIS['variable'].update({
 })
 
 defaultPermutations: Default = deepcopy(default)
-"""Access identifier and output defaults for the modules that enumerate permutations.
-
-(AI generated docstring)
-
-This mapping extends the base defaults with the functions, types, and variables of
-`mapFolding.algorithms.permutationsMeanders` and the identifiers of the modules derived from it.
-"""
 defaultPermutations['function'].update({
 	'canonical': 'foldingsCanonical吗'
 	, 'crossingToDo': 'makeCrossingToDo'

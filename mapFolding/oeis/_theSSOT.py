@@ -1,10 +1,3 @@
-"""Settings of the `mapFolding.oeis` package.
-
-(AI generated docstring)
-
-`settingsOEIS` is the registry of the sequences, and it locates their data. `mapFolding.theSSOT.settingsPackage` has the settings
-that the package shares with other packages, such as the directory of the computed terms.
-"""
 from __future__ import annotations
 
 from functools import partial

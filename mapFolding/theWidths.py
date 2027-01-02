@@ -1,34 +1,3 @@
-"""Compute the width of each datatype from the largest value that it must hold.
-
-(AI generated docstring)
-
-You can use this module to find the narrowest datatype for a map or for a meander transfer. The width is mathematics, not a
-setting: a narrower datatype gives wrong counts without an error.
-
-The name of the datatype finds the computation. Every module, also a module that a generator in
-`mapFolding.kitAST` made from another module, keeps names such as `形TotalLeaves` in its annotations.
-`lookupCeiling` maps each name to the function that computes the largest value.
-
-If you add an algorithm with a new datatype name, add the name to `lookupCeiling`. The largest value
-must also cover the results of additions between elements of the array.
-
-Contents
---------
-lookupCeiling
-	Datatype names mapped to the functions that compute the largest value.
-工ceilingArcCode
-	Compute an upper bound of the arch codes in the next transfer.
-工ceilingArrayArcCode
-	Compute an upper bound for an array that has both arch codes and counts.
-工ceilingMaximumGaps
-	Compute an upper bound of the offsets in a count of the map.
-工ceilingMeanders
-	Compute an upper bound of the counts in the next transfer.
-工ceilingTotalLeaves
-	Compute the largest leaf value.
-工datatype
-	Select the narrowest unsigned datatype.
-"""
 from __future__ import annotations
 
 from hunterMakesPy import inclusive, oneIndexed

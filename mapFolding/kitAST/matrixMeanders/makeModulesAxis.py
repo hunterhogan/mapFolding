@@ -1,58 +1,3 @@
-"""Generate the axis-meander counters from the axis source module and the meander algorithms.
-
-(AI generated docstring)
-
-You can regenerate the axis-meander counters in `mapFolding.synthesized.matrixMeanders`. An
-axis-meander counter counts symmetric meanders by counting one half of each meander, as
-`mapFolding.algorithms.matrixAxis` describes. The synthesizers start from the transfer step of
-`mapFolding.algorithms.matrixMeanders` and add the functions of `mapFolding.algorithms.matrixAxis`,
-which check whether a half joins its half-turn image. A pile counter cuts each meander along the
-road, and a dead-end pile counter also follows the start of the strand of leaf 1 at a dead end. A
-strip counter cuts each meander across the strip, and a strip-gap counter also follows the gap
-through which the road leaves toward infinity. Each kind of counter has an orbit variant that
-combines the counts of an arch code and its reflection. The pile counter also has a NumPy variant,
-and the strip orbit counter has a Numba variant.
-`makeModulesAxis` writes all of these modules.
-
-The transformations change the supplied syntax trees, because the function definitions that they
-transform belong to the supplied modules.
-
-Contents
---------
-Functions
-	makeAxisPile
-		Write the pile-axis counter.
-	makeAxisPileDeadEnd
-		Write the dead-end pile-axis counter.
-	makeAxisPileNumPy
-		Combine NumPy meander counting with pile-axis completion.
-	makeAxisPileOrbit
-		Combine reflection-orbit counting with pile-axis completion.
-	makeAxisStrip
-		Write the strip-axis counter.
-	makeAxisStripGap
-		Write the strip-gap counter from the strip-axis counter.
-	makeAxisStripNumba
-		Write the compiled strip counter from the strip orbit counter and its annex.
-	makeCountAxis
-		Make the meander counting function annotated with the axis-meander state.
-	makeCountAxisPileDeadEnd
-		Make the counting function of the dead-end pile-axis counter.
-	makeCountAxisStrip
-		Make the counting function of the strip-axis counter.
-	makeDispatcherAxis
-		Make the dispatcher that adds the joined halves of an axis-meander counter to the count.
-	makeModulesAxis
-		Write every axis-meander counter from the source modules of the package.
-	makeOrbit
-		Count each arch code and its reflection under one representative in a counting module.
-	makeWalkDyckPathAlfa
-		Make the Dyck-path walk that finds the partner of the first terminal of a strip arch code.
-	makeWalkDyckPathZulu
-		Make the Dyck-path walk that finds the partner of the last terminal of a strip arch code.
-	markArcCode
-		Carry a mark, packed beside each arch code, through the transitions of an analysis function.
-"""
 
 from __future__ import annotations
 
@@ -80,13 +25,6 @@ if TYPE_CHECKING:
 	from typing import Unpack
 
 parametersNumbaConcurrent: ParametersNumba = {'boundscheck': False, 'cache': True, 'error_model': 'numpy', 'nogil': True, 'nopython': True}
-"""Access the compiler options of a function that runs in concurrent threads.
-
-(AI generated docstring)
-
-`nogil=True` lets the threads run at the same time. `inline='always'` is absent because Numba cannot
-inline a function that calls itself.
-"""
 
 def makeWalkDyckPathAlfa(astModule: ast.Module, identifiers: Default | None = None, **override: Unpack[DefaultOverride]) -> IngredientsFunction:
 	"""Make the Dyck-path walk that finds the partner of the first terminal of a strip arch code.

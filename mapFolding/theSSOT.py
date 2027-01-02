@@ -1,19 +1,3 @@
-"""Access shared package settings and bundled sample-data paths.
-
-(AI generated docstring)
-
-You can use this module to inspect package metadata and the default concurrency backend through
-a shared settings instance.
-
-Contents
---------
-Classes
-	MapFoldingPackageSettings
-		Extend package settings with concurrency and sample-data locations.
-Shared settings
-	settingsPackage
-		Access the initialized settings shared by package modules.
-"""
 from __future__ import annotations
 
 from hunterMakesPy import PackageSettings

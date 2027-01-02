@@ -1,22 +1,8 @@
-"""Regenerate multidimensional map-folding modules from configured source.
-
-(AI generated docstring)
-
-You can use this module to coordinate dependent source transformations and overwrite the
-configured sequential, parallel, initialization, and Theorem 2 output modules.
-
-Contents
---------
-Functions
-	makeModulesMapFolding
-		Regenerate the configured multidimensional counting modules.
-"""
 from __future__ import annotations
 
 from astToolkit.changeDef import inlineFunctionDef
 from astToolkit.filesystem import parsePathFilename2astModule
-from mapFolding.kitAST.mapFolding._count import (
-	makeInlineNumba, makeInlineParallelNumba, makeTheorem2, makeTheorem2Numba, nestOrbitSearch)
+from mapFolding.kitAST.mapFolding._count import makeInlineNumba, makeInlineParallelNumba, makeTheorem2, makeTheorem2Numba, nestOrbitSearch
 from mapFolding.kitAST.mapFolding._doTheNeedful import makeInitializeState
 from mapFolding.kitAST.numba.kitNumba import make_jit_module
 from mapFolding.kitAST.paths import getModule

@@ -1,25 +1,3 @@
-"""Decompose state dataclasses and adapt generated field-based functions.
-
-(AI generated docstring)
-
-You can use this module to extract field syntax from Python dataclasses, replace
-state-object parameters with field parameters, and reconstruct state after generated calls.
-
-Contents
---------
-Classes
-	DeReConstructField2ast
-		Represent one dataclass field as reusable syntax nodes.
-	ShatteredDataclass
-		Store field syntax for removing and reconstructing a dataclass.
-Functions
-	removeDataclass
-		Replace a dataclass parameter with individual field parameters.
-	shatterDataclass
-		Decompose a source dataclass into field and reconstruction syntax.
-	toFieldsToCallToDataclass
-		Adapt assigned calls to unpack fields and reconstruct a dataclass.
-"""
 from __future__ import annotations
 
 from astToolkit import Be, DOT, Grab, Make, NodeChanger, NodeTourist, Then

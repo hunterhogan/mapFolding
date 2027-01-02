@@ -1,22 +1,3 @@
-"""Print benchmark comparisons and labels with reproducible terminal colors.
-
-(AI generated docstring)
-
-You can use this module to compare a computed value with a known value, one term or one row at a
-time, and to label a benchmark run. Colors come from `hunterMakesPy.ansiColor`.
-
-Contents
---------
-Functions
-	formatBenchmarkRatio
-		Format the ratio of a known value to a computed value with a match color.
-	printBenchmark
-		Print computed and known values with elapsed time and an optional ratio.
-	printBenchmarkTriangle
-		Compare a computed row with known cells and align differing rows.
-	printEasyRunHeader
-		Print two labels with reproducible terminal colors.
-"""
 from __future__ import annotations
 
 from functools import partial

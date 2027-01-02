@@ -9,14 +9,14 @@ from mapFolding.algorithms import insertion
 from mapFolding.algorithms.iff import foldingValid吗
 from mapFolding.beDRY import getTotalLeaves
 from mapFolding.tests import assertEqualTo
+from mapFolding.theTypes import 形NumPyTotalLeaves
 from operator import itemgetter
 from typing import TYPE_CHECKING
-import numpy
 import pytest
 
 if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit
-	from mapFolding.theTypes import Folding, 形Array2Duint8
+	from mapFolding.theTypes import Folding, 形ArrayTotalLeaves2D
 	from pathlib import Path
 
 @pytest.mark.parametrize('CPUlimit', (1, 2))
@@ -58,11 +58,11 @@ def test_insertion(repositoryDataRoot: Path, albumKnown: tuple[Folding, ...], ma
 	fewer than three leaves has the leaves of `(1, 2)` that exist. The representatives include every folding of the sample map named by
 	`albumKnown`. By the docstring, `p2x2x3` does not extend `p2x2x2`, which lacks representatives.
 	"""
-	foldings: 形Array2Duint8 = insertion.doTheNeedful(mapShape, CPUlimit)
+	foldings: 形ArrayTotalLeaves2D = insertion.doTheNeedful(mapShape, CPUlimit)
 	album: list[Folding] = list(map(tuple, foldings.tolist()))
 	totalLeaves: int = getTotalLeaves(mapShape)
 
-	assertEqualTo((foldings.shape, foldings.dtype), ((expected, totalLeaves), numpy.uint8), insertion.doTheNeedful.__name__, mapShape, CPUlimit)
+	assertEqualTo((foldings.shape, foldings.dtype), ((expected, totalLeaves), 形NumPyTotalLeaves), insertion.doTheNeedful.__name__, mapShape, CPUlimit)
 	assertEqualTo(len(set(album)), expected, insertion.doTheNeedful.__name__, mapShape, CPUlimit)
 	assertEqualTo(set(map(frozenset, album)), {frozenset(range(totalLeaves))}, insertion.doTheNeedful.__name__, mapShape, CPUlimit)
 	assertEqualTo(set(map(itemgetter(pileOrigin), album)), {leafOrigin}, insertion.doTheNeedful.__name__, mapShape, CPUlimit)

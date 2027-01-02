@@ -1,35 +1,3 @@
-"""Count meanders with Polars queries that stream packed arch states between Parquet files.
-
-(AI generated docstring)
-
-You can count meanders whose transfer tables are larger than memory. Between boundaries, the arch
-codes and their counts are Parquet files in a temporary directory. Each transfer streams the files
-through Polars expressions, and the aggregation holds the distinct successors of one hash partition
-at a time. The entry point accepts and returns a dictionary-backed
-`mapFolding.dataBaskets.StateMeanders`.
-
-Contents
---------
-Functions
-	count
-		Advance transfers while 128-bit integers hold the next step.
-	doTheNeedful
-		Complete a count with Polars transfers and Python-integer transfers as needed.
-	flipDyckEndpoint
-		Flip the matched endpoint of the first unbalanced arch.
-	getDatatype
-		Select the narrowest unsigned Polars integer for a bit width.
-	integersWidePolars吗
-		Determine whether the next transfer exceeds 128-bit integers.
-	makeBuckets
-		Make the successor arch codes and their counts before aggregation.
-	transferArcCodes
-		Aggregate the successors of one boundary into Parquet files.
-
-Settings
-	groupsPerPartition
-		Limit the distinct arch codes that one aggregation holds in memory.
-"""
 from __future__ import annotations
 
 from mapFolding.kitFilesystem import makeDirectoryTemporary, makePathFilename
@@ -47,16 +15,6 @@ if TYPE_CHECKING:
 	from tempfile import TemporaryDirectory
 	from typing import Never
 
-"""Transfer flow, for each boundary:
-1. Scan `arcCode` and `meanders` from the Parquet files of the boundary.
-2. Make up to four successor `arcCode` from each `arcCode`; keep each successor below `arcCodeMaximum`. These are the buckets.
-3. Measure the buckets: the sum of their `meanders` and the estimated quantity of distinct `arcCode`.
-4. For each hash partition of the successor `arcCode`, sum `meanders` of each distinct `arcCode` and write a Parquet file.
-5. Measure the distinct `arcCode`: the largest `arcCode` and the sum of `meanders`.
-6. If the sum of `meanders` differs from the sum in step 3, a sum wrapped around: repeat steps 4 and 5 with 128-bit `meanders`.
-
-No step holds a table of the boundary in memory: each query streams, and step 4 holds the distinct `arcCode` of one partition.
-"""
 
 groupsPerPartition: int = 2**26
 """Polars needs about 60 bytes for each distinct `arcCode` in an aggregation, so 2**26 is about 4 GB."""

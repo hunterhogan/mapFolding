@@ -1,13 +1,3 @@
-"""Locate, read, and write the files of sequences in the directory layout of oeis/oeisdata.
-
-(AI generated docstring)
-
-Three directory trees have the same layout: the local clone of oeis/oeisdata, the snapshot in the package, and each directory of
-computed terms. For A000682, the entry is `seq/A000/A000682.seq` and the b-file is `files/A000/b000682.txt`.
-
-A published term comes from the clone or the snapshot. A computed term is a term that the package computed, and a directory of
-computed terms has only b-files.
-"""
 from __future__ import annotations
 
 from functools import partial

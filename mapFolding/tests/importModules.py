@@ -1,15 +1,3 @@
-"""Import each module of a package while some import names are absent, and write the name that each failed import lacks.
-
-`mapFolding.tests.conftest.commandImport` makes the command that runs this program in a new interpreter. The arguments are the
-directory that contains the package, the name of the package, and the absent import names.
-
-The program imports only the standard library, and the command gives the path of the program. The option `-m` would import
-the package before the program makes the import names absent.
-
-The program writes one JSON object to `sys.stdout`: the name of each module that does not import, and the import name that the
-module lacks. For each of those modules, the program writes to `sys.stderr` the source line of the import that failed, which
-can be in another module.
-"""
 from __future__ import annotations
 
 from collections import deque
