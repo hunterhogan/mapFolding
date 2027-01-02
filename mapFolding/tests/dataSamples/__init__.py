@@ -7,8 +7,8 @@
 - sourcesPython.py: Python source texts for the syntax transformations of `mapFolding.kitAST`
 - states.py: Computation states that observe an algorithm
 - triangles.py: Triangles of integers, and a sequence that forms a triangle
-- p{mapShape}.album: Representative foldings of a map, copied from the albums data repository by
-	`mapFolding.tests.createDataSamples.copyAlbums`
+- README.md and p{mapShape}/: Foldings of some maps, with the layout of the dataset `settingsPackage.repositoryDataRoot`, so
+	`datasets.load_dataset` reads this directory. `mapFolding.tests.createDataSamples.copyAlbums` downloads them.
 
 Each test module holds its own parametrization. Consumers do not mutate any object here.
 """

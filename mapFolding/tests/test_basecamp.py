@@ -9,7 +9,7 @@ from itertools import chain, product as CartesianProduct, starmap
 from mapFolding.algorithms.matrixMeandersShare import getTotalBuckets
 from mapFolding.basecamp import countFolds, countFoldsSymmetric, countMeanders, enumerateSequences
 from mapFolding.dataBaskets import StateMeanders
-from mapFolding.kitFilesystem import readAlbum, readText
+from mapFolding.kitFilesystem import readText
 from mapFolding.oeis import makeMapShape
 from mapFolding.tests import assertEqualTo
 from mapFolding.tests.dataSamples.albums import (
@@ -18,6 +18,7 @@ from mapFolding.tests.dataSamples.albums import (
 from mapFolding.tests.dataSamples.maps import boxOfMaps, boxOfMapsLarge
 from operator import add
 from pathlib import Path
+from pyarrow.parquet import read_table
 from typing import Literal, LiteralString, TYPE_CHECKING
 import pytest
 
@@ -25,6 +26,7 @@ if TYPE_CHECKING:
 	from hunterMakesPy import ConcurrencyLimit
 	from mapFolding.oeis import OEISid
 	from mapFolding.theTypes import Folding
+	from pyarrow import Table
 
 @pytest.mark.parametrize('oeisID, n, flow', tuple(starmap(add, chain(
 	CartesianProduct((*boxOfMaps, *boxOfMapsLarge), (('daoOfMapFoldingNumba',), ('numba',), ('theorem2Numba',)))
@@ -46,7 +48,7 @@ def test_countFoldsDivided(oeisID: OEISid, n: int, computationDivisions: int | s
 markParametrizeFoldsWritten: pytest.MarkDecorator = pytest.mark.parametrize('oeisID, n', (('A000136', 5), ('A001415', 3)))
 
 markParametrizePathLikeWrite: pytest.MarkDecorator = pytest.mark.parametrize('pathLikeWrite', (
-	pytest.param('.', id='directoryExisting'), pytest.param('nested/sequences.album', id='pathFilenameRelative')), indirect=True)
+	pytest.param('.', id='directoryExisting'), pytest.param('nested/sequences.parquet', id='pathFilenameRelative')), indirect=True)
 
 @markParametrizePathLikeWrite
 @markParametrizeFoldsWritten
@@ -198,24 +200,19 @@ markParametrizeSequencesWritten: pytest.MarkDecorator = pytest.mark.parametrize(
 	, pytest.param(4, 'stamps blank', 'A001011', id='4-stampsBlank')
 ))
 
-markParametrizePathAlbumEmpty: pytest.MarkDecorator = pytest.mark.parametrize('pathAlbum', (pytest.param(None, id='pathAlbumEmpty'),), indirect=True)
-
-@markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('flow', (None, 'permutations'))
 @pytest.mark.parametrize(markParametrizeSequencesWritten.args[0]
 	, (pytest.param(0, 'meanders', 'A005316', id='0-meanders'), *markParametrizeSequencesWritten.args[1]), **markParametrizeSequencesWritten.kwargs)
-def test_enumerateSequences(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, oeisID: OEISid, expected: int) -> None:
-	"""The album has a(n) distinct foldings, and `pathLikeWrite=None` writes no file in the job directory or the album directory.
+def test_enumerateSequences(pathRootJobDEFAULT: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, oeisID: OEISid, expected: int) -> None:
+	"""The album has a(n) distinct foldings, and `pathLikeWrite=None` writes no file in the job directory.
 
-	`readAlbum` skips empty records, so the album of zero meanders, which holds one empty folding, is not among the written albums.
+	The one folding of zero meanders has no piles, and a table without columns has no rows, so zero meanders are not among the written sequences.
 	"""
 	album: list[Folding] = enumerateSequences(n, kind, flow)
 	assertEqualTo(len(album), expected, enumerateSequences.__name__, n, kind, flow)
 	assertEqualTo(len(set(album)), expected, enumerateSequences.__name__, n, kind, flow)
 	assertEqualTo(tuple(pathRootJobDEFAULT.iterdir()), (), enumerateSequences.__name__, n, kind, flow)
-	assertEqualTo(tuple(pathAlbum.iterdir()), (), enumerateSequences.__name__, n, kind, flow)
 
-@markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('flow', (None, 'permutations'))
 @pytest.mark.parametrize('n, kind, expected', (
 	pytest.param(3, 'meanders', albumMeanders3, id='3-meanders')
@@ -229,19 +226,17 @@ def test_enumerateSequences(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, k
 	, pytest.param(4, 'stamps', albumStamps4, id='4-stamps')
 	, pytest.param(4, 'stamps blank', albumStampsBlank4, id='4-stampsBlank')
 ))
-def test_enumerateSequencesAlbum(pathAlbum: Path, n: int, kind: LiteralString, flow: Literal['permutations'] | None, expected: list[Folding]) -> None:
+def test_enumerateSequencesAlbum(n: int, kind: LiteralString, flow: Literal['permutations'] | None, expected: list[Folding]) -> None:
 	"""The album holds the recorded foldings. The docstring promises no order, so the albums are compared as collections."""
 	album: list[Folding] = enumerateSequences(n, kind, flow)
 	assertEqualTo(Counter(album), Counter(expected), enumerateSequences.__name__, n, kind, flow)
 
-@markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('flow', (None, 'permutations'))
 @pytest.mark.parametrize('n, kind', (pytest.param(4, None, id='4-None'), pytest.param(5, 'semi', id='5-semi')))
-def test_enumerateSequencesRepeated(pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None) -> None:
+def test_enumerateSequencesRepeated(n: int, kind: LiteralString | None, flow: Literal['permutations'] | None) -> None:
 	album: list[Folding] = enumerateSequences(n, kind, flow)
 	assertEqualTo(enumerateSequences(n, kind, flow), album, enumerateSequences.__name__, n, kind, flow)
 
-@markParametrizePathAlbumEmpty
 @pytest.mark.parametrize('nConcurrency', (10,), indirect=True)
 @pytest.mark.parametrize('n', (11, 12))
 @pytest.mark.parametrize('kind', (
@@ -252,7 +247,7 @@ def test_enumerateSequencesRepeated(pathAlbum: Path, n: int, kind: LiteralString
 	, 'stamps'
 	, pytest.param('stamps blank', id='stampsBlank')
 ))
-def test_enumerateSequencesConcurrency(pathAlbum: Path, nConcurrency: int, n: int, kind: LiteralString) -> None:
+def test_enumerateSequencesConcurrency(nConcurrency: int, n: int, kind: LiteralString) -> None:
 	"""Two worker processes make the same foldings as one process, in another order.
 
 	(AI generated docstring)
@@ -263,19 +258,24 @@ def test_enumerateSequencesConcurrency(pathAlbum: Path, nConcurrency: int, n: in
 	assertEqualTo(Counter(enumerateSequences(n, kind, CPUlimit=2)), Counter(enumerateSequences(n, kind, CPUlimit=True)), enumerateSequences.__name__
 		, n, kind, CPUlimit=2)
 
-markParametrizeSuffix: pytest.MarkDecorator = pytest.mark.parametrize('suffix', (pytest.param('.album', id='album'), pytest.param('.csv', id='csv')))
-
-@markParametrizePathAlbumEmpty
-@markParametrizeSuffix
+@pytest.mark.parametrize('suffix', (pytest.param('.parquet', id='parquet'), pytest.param('.csv', id='csv')))
 @markParametrizePathLikeWrite
 @pytest.mark.parametrize('flow', (None, 'permutations'))
 @markParametrizeSequencesWritten
-def test_enumerateSequencesWriteAlbum(pathRootJobDEFAULT: Path, pathAlbum: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, pathLikeWrite: Path, suffix: str, oeisID: OEISid) -> None:
-	"""The only file in the job directory holds the returned album, and the album directory stays empty."""
+def test_enumerateSequencesWrite(pathRootJobDEFAULT: Path, n: int, kind: LiteralString | None, flow: Literal['permutations'] | None, pathLikeWrite: Path, suffix: str, oeisID: OEISid) -> None:
+	"""The only file in the job directory is a Parquet file with one column for each pile, and its rows have the order of the returned list.
+
+	(AI generated docstring)
+
+	The suffix does not select the format.
+	"""
 	album: list[Folding] = enumerateSequences(n, kind, flow, pathLikeWrite, suffix=suffix)
-	assertEqualTo(tuple(map(readAlbum, filter(Path.is_file, pathRootJobDEFAULT.rglob('*')))), (tuple(album),), enumerateSequences.__name__
+	(pathFilename,) = filter(Path.is_file, pathRootJobDEFAULT.rglob('*'))
+	tableFoldings: Table = read_table(pathFilename)
+	assertEqualTo(tableFoldings.column_names, list(map('pile{}'.format, range(len(album[0])))), enumerateSequences.__name__
 		, n, kind, flow, pathLikeWrite, suffix=suffix)
-	assertEqualTo(tuple(pathAlbum.iterdir()), (), enumerateSequences.__name__, n, kind, flow, pathLikeWrite, suffix=suffix)
+	assertEqualTo(list(map(tuple, map(dict.values, tableFoldings.to_pylist()))), album, enumerateSequences.__name__
+		, n, kind, flow, pathLikeWrite, suffix=suffix)
 
 @pytest.mark.parametrize('n, kind, flow, pathFilename, expected, match', (
 	pytest.param(6, 'unknown', 'permutations', None, KeyError, "'UNKNOWN'", id='kindUnknown-permutations')

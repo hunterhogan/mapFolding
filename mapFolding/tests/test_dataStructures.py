@@ -1,17 +1,21 @@
-"""Connections between leaves, groups of symmetric foldings, triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code."""
+"""Connections between leaves, groups of symmetric foldings, the parts of the foldings of a map, triangle diagonals and flattening, and array shapes and slicers inside Numba-compiled code."""
 from __future__ import annotations
 
 from collections import Counter
 from functools import partial
 from humpyToolz import compose
+from itertools import pairwise, repeat, starmap
+from mapFolding import leafOrigin, pileOrigin
 from mapFolding.algorithms.iff import foldingValid吗
 from mapFolding.dataStructures import (
 	flattenTriangle, locateIndex, locateRow, makeConnectionGraph, makeGroupsCycle, makeGroupsExchange, makeGroupsReverse, makeLookupDiagonal,
-	makeTriangle, selectFoldingOfGroup, ShapeSlicer)
+	makePartsFoldings, makeTriangle, selectFoldingOfGroup, ShapeSlicer)
 from mapFolding.oeis import makeMapShape
 from mapFolding.tests import assert_array_equal, assertEqualTo
 from mapFolding.tests.dataSamples.callables import assignShapeSlicersNumba
 from mapFolding.tests.dataSamples.triangles import triangleBeyondInt64, triangleDense, triangleInt64Edges
+from operator import attrgetter, floordiv, itemgetter, methodcaller
+from pyarrow import schema, uint8
 from typing import TYPE_CHECKING
 import numpy
 import pytest
@@ -19,8 +23,9 @@ import pytest
 if TYPE_CHECKING:
 	from collections.abc import Callable, Iterable
 	from mapFolding.oeis import OEISid
-	from mapFolding.theTypes import Folding, 形Array2Dint64, 形Array2Duint8, 形Triangle
+	from mapFolding.theTypes import Folding, 形Array2Dint64, 形Array2Duint8, 形PartFoldings, 形Triangle
 	from numpy import unsignedinteger
+	from pyarrow import Table
 
 @pytest.mark.parametrize('mapShape, totalLeaves, expected', (
 	pytest.param((3,), 3, [[[0, 0, 0, 0], [0, 1, 0, 0], [0, 2, 1, 0], [0, 1, 3, 2]]], id='p3')
@@ -179,6 +184,100 @@ def test_selectFoldingOfGroupComplete(albumKnown: tuple[Folding, ...], oeisID: O
 	albumGroups: list[Folding] = list(map(tuple, makeGroups(foldings).tolist()))
 	assertEqualTo(len(albumGroups), expected, selectFoldingOfGroup.__name__, mapShape)
 	assertEqualTo(len(set(albumGroups)), expected, selectFoldingOfGroup.__name__, mapShape)
+
+@pytest.mark.parametrize('foldings, mapShape, expected', (
+	pytest.param([(0,)], (1,), {'foldingOfGroup': [(0,)], 'leavesOrdered': [(0,)], 'leafOriginFirst': [(0,)], 'everyFolding': [(0,)]}, id='p1')
+	, pytest.param([(0, 1)], (2,), {'foldingOfGroup': [(0, 1)], 'leavesOrdered': [(0, 1)], 'leafOriginFirst': [(0, 1)]
+		, 'everyFolding': [(0, 1), (1, 0)]}, id='p2')
+	, pytest.param([(0, 1, 2)], (1, 1, 3), {'foldingOfGroup': [(0, 1, 2)], 'leavesOrdered': [(0, 1, 2)], 'leafOriginFirst': [(0, 1, 2), (0, 2, 1)]
+		, 'everyFolding': [(0, 1, 2), (0, 2, 1), (1, 0, 2), (1, 2, 0), (2, 0, 1), (2, 1, 0)]}, id='p1x1x3')
+	, pytest.param([(0, 1, 3, 2)], (2, 2), {'foldingOfGroup': [(0, 1, 3, 2)], 'leavesOrdered': [(0, 1, 3, 2)]
+		, 'leafOriginFirst': [(0, 1, 3, 2), (0, 2, 3, 1)], 'everyFolding': [(0, 1, 3, 2), (0, 2, 3, 1), (1, 0, 2, 3), (1, 3, 2, 0)
+			, (2, 0, 1, 3), (2, 3, 1, 0), (3, 1, 0, 2), (3, 2, 0, 1)]}, id='p2x2')
+	, pytest.param([(0, 1, 3, 2)], (2, 1, 2), {'foldingOfGroup': [(0, 1, 3, 2)], 'leavesOrdered': [(0, 1, 3, 2)]
+		, 'leafOriginFirst': [(0, 1, 3, 2), (0, 2, 3, 1)], 'everyFolding': [(0, 1, 3, 2), (0, 2, 3, 1), (1, 0, 2, 3), (1, 3, 2, 0)
+			, (2, 0, 1, 3), (2, 3, 1, 0), (3, 1, 0, 2), (3, 2, 0, 1)]}, id='p2x1x2')
+))
+def test_makePartsFoldings(foldings: list[Folding], mapShape: tuple[int, ...], expected: dict[形PartFoldings, list[Folding]]) -> None:
+	"""Each part is a table with one column of bytes for each pile.
+
+	(AI generated docstring)
+
+	With one leaf or two leaves, the reverse of a folding is the same folding. In a 2 × 2 map, the reverse and the exchange make the
+	same folding, so the first part has one row instead of one half.
+	"""
+	parts: dict[形PartFoldings, Table] = dict(makePartsFoldings(numpy.array(foldings, dtype=numpy.uint8), mapShape))
+	assertEqualTo(dict(zip(parts, map(list, starmap(zip, map(dict.values, map(methodcaller('to_pydict'), parts.values())))), strict=True)), expected
+		, makePartsFoldings.__name__, foldings, mapShape)
+	assertEqualTo(list(map(attrgetter('schema'), parts.values())), [schema(zip(map('pile{}'.format, range(len(foldings[0]))), repeat(uint8())))] * 4
+		, makePartsFoldings.__name__, foldings, mapShape)
+
+@pytest.mark.parametrize('oeisID, n, albumKnown, divisors', (
+	pytest.param('A000136', 2, (1, 2), (2, 2, 2, 1), id='p1x2')
+	, pytest.param('A000136', 5, (1, 5), (10, 10, 5, 1), id='p1x5')
+	, pytest.param('A001415', 2, (2, 2), (8, 8, 4, 1), id='p2x2')
+	, pytest.param('A001415', 3, (2, 3), (12, 12, 6, 1), id='p2x3')
+	, pytest.param('A001415', 6, (2, 6), (24, 24, 12, 1), id='p2x6')
+	, pytest.param('A001416', 4, (3, 4), (24, 24, 12, 1), id='p3x4')
+	, pytest.param('A001418', 3, (3, 3), (36, 18, 9, 1), id='p3x3')
+	, pytest.param('A001417', 3, (2, 2, 2), (96, 48, 8, 1), id='p2x2x2')
+	, pytest.param('A001417', 4, (2, 2, 2, 2), (768, 384, 16, 1), id='p2x2x2x2')
+), indirect=['albumKnown'])
+def test_makePartsFoldingsAlbum(albumKnown: tuple[Folding, ...], oeisID: OEISid, n: int, divisors: tuple[int, int, int, int], expected: int) -> None:
+	"""Each part includes the part before it, and its number of rows is a(n) divided by the product of the symmetries that it omits.
+
+	(AI generated docstring)
+
+	The last part is every folding of the map, and the groups of the first part are every folding with leaf 0 first.
+	"""
+	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
+	parts: dict[形PartFoldings, Table] = dict(makePartsFoldings(numpy.array(albumKnown, dtype=numpy.uint8), mapShape))
+	lookupAlbums: dict[形PartFoldings, set[Folding]] = dict(zip(parts
+		, map(set, starmap(zip, map(dict.values, map(methodcaller('to_pydict'), parts.values())))), strict=True))
+
+	assertEqualTo(list(map(attrgetter('num_rows'), parts.values())), list(map(floordiv, repeat(expected, 4), divisors, strict=True)), makePartsFoldings.__name__, mapShape)
+	assertEqualTo(list(map(len, lookupAlbums.values())), list(map(floordiv, repeat(expected, 4), divisors, strict=True)), makePartsFoldings.__name__, mapShape)
+	assertEqualTo(list(starmap(set.issubset, pairwise(lookupAlbums.values()))), [True] * 3, makePartsFoldings.__name__, mapShape)
+	assertEqualTo(lookupAlbums['leavesOrdered'], set(albumKnown), makePartsFoldings.__name__, mapShape)
+	assertEqualTo(lookupAlbums['leafOriginFirst'], set(filter(compose(leafOrigin.__eq__, itemgetter(pileOrigin)), lookupAlbums['everyFolding']))
+		, makePartsFoldings.__name__, mapShape)
+	assertEqualTo(all(map(partial(foldingValid吗, mapShape=mapShape), lookupAlbums['everyFolding'])), True, makePartsFoldings.__name__, mapShape)
+	assertEqualTo(set(map(tuple, makeGroupsReverse(makeGroupsExchange(
+			numpy.array(tuple(lookupAlbums['foldingOfGroup']), dtype=numpy.uint8), mapShape)).tolist())), lookupAlbums['leafOriginFirst']
+		, makePartsFoldings.__name__, mapShape)
+
+@pytest.mark.parametrize('partKnown', ('leavesOrdered', 'leafOriginFirst', 'everyFolding'))
+@pytest.mark.parametrize(markParametrizeAlbums.args[0], (*markParametrizeAlbums.args[1], pytest.param('A001415', 2, (2, 2), id='p2x2'))
+	, **markParametrizeAlbums.kwargs)
+def test_makePartsFoldingsPartKnown(albumKnown: tuple[Folding, ...], oeisID: OEISid, n: int, partKnown: 形PartFoldings) -> None:
+	"""The foldings of `partKnown`, in the opposite order, make the same parts as the album.
+
+	(AI generated docstring)
+
+	The part `foldingOfGroup` is not in the domain, because it lacks foldings of the part `leavesOrdered`.
+	"""
+	mapShape: tuple[int, ...] = makeMapShape(oeisID, n)
+	parts: dict[形PartFoldings, Table] = dict(makePartsFoldings(numpy.array(albumKnown, dtype=numpy.uint8), mapShape))
+	foldings: 形Array2Duint8 = numpy.column_stack(parts[partKnown].columns)[::-1]
+	assertEqualTo(dict(makePartsFoldings(foldings, mapShape)), parts, makePartsFoldings.__name__, partKnown, mapShape)
+
+@pytest.mark.parametrize('partLast, expected', (
+	pytest.param('foldingOfGroup', ['foldingOfGroup'], id='foldingOfGroup')
+	, pytest.param('leavesOrdered', ['foldingOfGroup', 'leavesOrdered'], id='leavesOrdered')
+	, pytest.param('leafOriginFirst', ['foldingOfGroup', 'leavesOrdered', 'leafOriginFirst'], id='leafOriginFirst')
+	, pytest.param('everyFolding', ['foldingOfGroup', 'leavesOrdered', 'leafOriginFirst', 'everyFolding'], id='everyFolding')
+))
+@pytest.mark.parametrize('mapShape, albumKnown', (pytest.param((2, 3), (2, 3), id='p2x3'), pytest.param((2, 2, 2), (2, 2, 2), id='p2x2x2'))
+	, indirect=['albumKnown'])
+def test_makePartsFoldingsPartLast(albumKnown: tuple[Folding, ...], mapShape: tuple[int, ...], partLast: 形PartFoldings, expected: list[形PartFoldings]) -> None:
+	"""The parts end with `partLast`, and they are the same as without a limit.
+
+	(AI generated docstring)
+	"""
+	foldings: 形Array2Duint8 = numpy.array(albumKnown, dtype=numpy.uint8)
+	parts: list[tuple[形PartFoldings, Table]] = list(makePartsFoldings(foldings, mapShape, partLast))
+	assertEqualTo(list(map(itemgetter(0), parts)), expected, makePartsFoldings.__name__, mapShape, partLast)
+	assertEqualTo(parts, list(makePartsFoldings(foldings, mapShape))[:len(expected)], makePartsFoldings.__name__, mapShape, partLast)
 
 @pytest.mark.parametrize('triangle, 次diagonal, rowLength, expected', (
 	pytest.param(triangleDense, 1, int, {2: 13, 3: 23}, id='triangleDense-1')

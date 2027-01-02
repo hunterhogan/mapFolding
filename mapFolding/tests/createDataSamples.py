@@ -12,23 +12,23 @@ if TYPE_CHECKING:
 
 def copyAlbums(boxOfMapShape: Iterable[tuple[int, ...]] = (
 		(2,), (1, 2), (1, 5), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (3, 3), (3, 4), (2, 2, 2), (2, 2, 2, 2))) -> Path:
-	"""Copy the album of each `mapShape` from `settingsPackage.Z0Z_pathHuggingFace` to `settingsPackage.pathTestsDataSamples`.
+	"""Download every split of each `mapShape` from `settingsPackage.repositoryDataRoot` to `settingsPackage.pathTestsDataSamples`.
 
 	(AI generated docstring)
 
-	You can use this function to update the albums that the tests read. An album that is absent from
-	`settingsPackage.Z0Z_pathHuggingFace` is first downloaded from `settingsPackage.repositoryDataRoot`. Existing
-	sample albums are replaced.
+	You can use this function to update the foldings that the tests read. Existing samples of the same maps are replaced. The `README.md`
+	of the dataset is necessary because `datasets.load_dataset` finds the maps in it. It also names the maps that you do not download,
+	and `load_dataset` ignores them until you ask for one.
 
 	Parameters
 	----------
 	boxOfMapShape : Iterable[tuple[int, ...]]
-		Map shapes of the albums to copy. The default is every album that the tests read.
+		Map shapes to download. The default is every map that the tests read. Nothing reports a map that the dataset lacks.
 
 	Returns
 	-------
 	pathTestsDataSamples : Path
-		The directory that received the albums.
+		The directory that received the files.
 	"""
 	return Path(snapshot_download(settingsPackage.repositoryDataRoot, repo_type='dataset', local_dir=settingsPackage.pathTestsDataSamples
 		, allow_patterns=['README.md', *map(compose('{}/*'.format, makeIdentifierMap), boxOfMapShape)]))

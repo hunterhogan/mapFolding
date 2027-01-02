@@ -20,11 +20,9 @@ if TYPE_CHECKING:
 
 @pytest.mark.parametrize('extra, expected', (
 	pytest.param('', {
-		'mapFolding.algorithms.matrixMeandersPandas': 'pandas',
 		'mapFolding.algorithms.matrixMeandersPolars': 'polars',
 		'mapFolding.kitAST.linux': 'lief',
 		'mapFolding.kitAST.oeis._exportFunctions': 'pydantic',
-		'mapFolding.synthesized.matrixMeanders.prunePandas': 'pandas',
 		'mapFolding.tests': 'pytest',
 	}, id='extraNone'),
 ))
