@@ -7,6 +7,7 @@ that pytest loads at startup, such as the one in the tests directory that its `t
 from __future__ import annotations
 
 from contextlib import ExitStack
+from datasets import load_dataset
 from functools import partial
 from humpyToolz import compose_left, filterValue
 from hunterMakesPy import raiseIfNone
@@ -16,11 +17,13 @@ from importlib.util import find_spec
 from itertools import chain, product as CartesianProduct, repeat
 from mapFolding import kitFilesystem
 from mapFolding.algorithms import permutationsMeanders
+from mapFolding.beDRY import makeIdentifierMap
 from mapFolding.dataBaskets import StateMapFolding
+from mapFolding.dataStructures import makeTableFoldings
 from mapFolding.kitAST.RecipeJob import RecipeJobTheorem2
 from mapFolding.kitAST.theSSOT import (
 	default, defaultMapFolding, defaultMapFoldingNxN, defaultMapFoldingSymmetric, defaultMatrixAxis, defaultMatrixMeanders, defaultOEIS)
-from mapFolding.kitFilesystem import makePathFilenameFolds, readAlbum, readText, writeAlbum, writeText
+from mapFolding.kitFilesystem import readText, writeText
 from mapFolding.oeis import configureStorage, getMetadata, getTriangle, getValuesKnown, settingsOEIS
 from mapFolding.oeis._beDRY import formatOEISid
 from mapFolding.oeis._kitFilesystem import makePathFilename_bFile
@@ -35,8 +38,10 @@ from operator import add, itemgetter
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
 from pathlib import Path, PurePosixPath
+from pyarrow.parquet import write_table
 from typing import TYPE_CHECKING
 from unittest.mock import patch
+import numpy
 import pytest
 import sys
 import tomllib
@@ -98,25 +103,32 @@ def pathLikeWrite(request: pytest.FixtureRequest, pathRootJobDEFAULT: Path) -> P
 	return pathRootJobDEFAULT / request.param
 
 @pytest.fixture
-def pathAlbum(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
-	"""Album directory, owned by one test, in place of `settingsPackage.Z0Z_pathHuggingFace`.
+def repositoryDataRoot(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+	"""Directory with the layout of the dataset, owned by one test, in place of `settingsPackage.repositoryDataRoot`.
 
-	The directory holds a copy of the sample album of the `mapShape` in `request.param`, or no album if `request.param` is `None`.
+	(AI generated docstring)
+
+	`request.param` has the foldings of each `mapShape`. Each map has only the split `leavesOrdered`, so a consumer that asks for another
+	split fails. At least one map is necessary, because `datasets` raises `EmptyDatasetError` for a directory without data.
 	"""
-	pathAlbum: Path = tmp_path / 'albums'
-	pathAlbum.mkdir()
-	if request.param is not None:
-		writeAlbum(readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathTestsDataSamples, suffix='.album'))
-			, makePathFilenameFolds(request.param, pathAlbum, suffix='.album'))
-	monkeypatch.setattr(settingsPackage, 'repositoryDataRoot', str(pathAlbum))
-	return pathAlbum
+	pathRepository: Path = tmp_path / 'mapFolding'
+	boxOfIdentifierMap: tuple[str, ...] = tuple(map(makeIdentifierMap, request.param))
+	consume(map(partial(Path.mkdir, parents=True), map(pathRepository.joinpath, boxOfIdentifierMap)))
+	consume(map(write_table, map(makeTableFoldings, map(partial(numpy.array, dtype=numpy.uint8), request.param.values()))
+		, map(pathRepository.joinpath, map('{}/leavesOrdered-00000-of-00001.parquet'.format, boxOfIdentifierMap)), strict=True))
+	writeText('\n'.join(('---', 'configs:', *map(
+		'- config_name: {0}\n  data_files:\n  - split: leavesOrdered\n    path: {0}/leavesOrdered-*'.format, boxOfIdentifierMap), '---', ''))
+		, pathRepository / 'README.md')
+	monkeypatch.setattr(settingsPackage, 'repositoryDataRoot', str(pathRepository))
+	return pathRepository
 
 @pytest.fixture(scope='session')
 def albumKnown(request: pytest.FixtureRequest) -> tuple[Folding, ...]:
-	"""The sample album of the `mapShape` in `request.param`, or no foldings if `request.param` is `None`."""
+	"""The split `leavesOrdered` of the `mapShape` in `request.param` in `dataSamples`, or no foldings if `request.param` is `None`."""
 	albumKnown: tuple[Folding, ...] = ()
 	if request.param is not None:
-		albumKnown = readAlbum(makePathFilenameFolds(request.param, settingsPackage.pathTestsDataSamples, suffix='.album'))
+		albumKnown = tuple(map(tuple, map(dict.values, load_dataset(str(settingsPackage.pathTestsDataSamples), makeIdentifierMap(request.param)
+			, split='leavesOrdered', streaming=True))))
 	return albumKnown
 
 @pytest.fixture

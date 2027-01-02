@@ -1,8 +1,8 @@
-"""Validate map shapes, count their leaves, and resolve processor limits and task divisions."""
+"""Validate and name map shapes, count their leaves, and resolve processor limits and task divisions."""
 from __future__ import annotations
 
 from hypothesis import given, strategies
-from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, validateMapShape
+from mapFolding.beDRY import defineProcessorLimit, getTaskDivisions, getTotalLeaves, makeIdentifierMap, validateMapShape
 from mapFolding.tests import assertEqualTo
 from numba import get_num_threads
 #pyrefly: ignore[missing-module-attribute] # ty: ignore[missing-module-member] #=SIN= `numba.core.config` creates `NUMBA_NUM_THREADS` at runtime.
@@ -41,6 +41,16 @@ def test_getTotalLeavesGenerated(mapShape: list[int], dimension: int) -> None:
 def test_getTotalLeavesError(mapShape: tuple[int, ...], expected: type[Exception], match: str) -> None:
 	with pytest.raises(expected, match=match):
 		getTotalLeaves(mapShape)
+
+@pytest.mark.parametrize('mapShape, expected', (
+	pytest.param((13,), 'p13', id='p13')
+	, pytest.param((1, 13), 'p1x13', id='p1x13')
+	, pytest.param((2, 3), 'p2x3', id='p2x3')
+	, pytest.param((3, 2), 'p3x2', id='p3x2')
+	, pytest.param((2, 2, 2, 2), 'p2x2x2x2', id='p2x2x2x2')
+))
+def test_makeIdentifierMap(mapShape: tuple[int, ...], expected: str) -> None:
+	assertEqualTo(makeIdentifierMap(mapShape), expected, makeIdentifierMap.__name__, mapShape)
 
 @pytest.mark.parametrize('mapShape, expected', (
 	pytest.param([2, 3], (2, 3), id='list2x3')
